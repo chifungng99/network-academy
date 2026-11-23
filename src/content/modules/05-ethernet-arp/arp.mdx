@@ -1,0 +1,257 @@
+---
+title: ARP on a local network
+summary: How a host turns an IP address into the MAC address it needs to deliver a frame — and why that matters for security.
+estMinutes: 30
+objectives: [ccna2:2.4, ccna2:1.6, ccna2:4.7, np009:1.1, np009:4.2, np009:5.5]
+simulations: [arp-local]
+glossary:
+  [
+    arp,
+    mac-address,
+    ip-address,
+    broadcast,
+    broadcast-domain,
+    ethertype,
+    default-gateway,
+    mac-address-table,
+    dai,
+  ]
+sources:
+  - title: 'RFC 826 — An Ethernet Address Resolution Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc826'
+  - title: 'RFC 1122 — Requirements for Internet Hosts (§2.3.2 ARP)'
+    url: 'https://www.rfc-editor.org/rfc/rfc1122'
+  - title: 'RFC 5227 — IPv4 Address Conflict Detection'
+    url: 'https://www.rfc-editor.org/rfc/rfc5227'
+  - title: 'Microsoft Learn — arp command'
+    url: 'https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/arp'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-23'
+---
+
+# ARP on a local network
+
+Every time a device on your network talks to another, it first has to answer a question you never see: **"what is the hardware address of the next device I'm handing this to?"** The Address Resolution Protocol (<Term id="arp">ARP</Term>) answers it. It is tiny, it runs constantly, it has no security whatsoever — and understanding it explains a surprising number of real-world faults and attacks.
+
+## Why ARP exists
+
+A device on an Ethernet network has two different addresses, and they do different jobs:
+
+|             | <Term id="ip-address">IP address</Term>         | <Term id="mac-address">MAC address</Term>          |
+| ----------- | ----------------------------------------------- | -------------------------------------------------- |
+| Layer       | 3 — Network                                     | 2 — Data link                                      |
+| Example     | `192.168.10.20`                                 | `00:1a:a0:10:00:14`                                |
+| Assigned by | Configuration (manual or DHCP)                  | The NIC manufacturer (burned in)                   |
+| Scope       | End to end, across many networks                | Only the local link — it changes at every router   |
+| Answers     | _Where_ in the internetwork is the destination? | _Which NIC_ on this wire should pick up the frame? |
+
+Applications and users work with IP addresses (or with names that DNS turns into IP addresses). But an Ethernet <Term id="nic">NIC</Term> only accepts frames addressed to **its own MAC address** (or to broadcast/multicast addresses). So before a host can put an IP packet on the wire, it has to fill in the frame's destination MAC address. It knows the IP address; it needs the MAC.
+
+ARP is the bridge between the two: given an IPv4 address on the local network, find the MAC address that owns it.
+
+## How ARP works
+
+### 1. Local or remote? Decide the _next hop_
+
+Before ARP is involved at all, the sending host decides **who it is going to hand the packet to**. It compares the destination with its own address using its <Term id="subnet-mask">subnet mask</Term>:
+
+- **Same network** → deliver directly. The next hop _is_ the destination.
+- **Different network** → hand it to the <Term id="default-gateway">default gateway</Term> (a router). The next hop is the gateway.
+
+<Callout type="key" title="The point most beginners miss">
+  A host only ever ARPs for its **next hop**. When you browse to a server on the internet, your laptop never
+  ARPs for the server — it ARPs for your router. The IP destination stays the server's address; only the
+  *frame's* MAC destination is the router's.
+</Callout>
+
+### 2. Check the ARP cache
+
+Every host keeps an **ARP cache**: a short-lived table of IP → MAC mappings it has recently learned. If the next hop is in the cache, the frame is built straight away. If not, the packet is held in a queue while the host asks.
+
+### 3. Broadcast the question
+
+The ARP **request** says, in effect: _"Who has 192.168.10.20? Tell 192.168.10.10."_ Because the sender doesn't know which device that is, the frame is sent to the <Term id="broadcast">broadcast</Term> MAC address `ff:ff:ff:ff:ff:ff`, so every device in the <Term id="broadcast-domain">broadcast domain</Term> receives it. The request includes the sender's own IP _and_ MAC, so the answer can come straight back.
+
+### 4. The owner replies — unicast
+
+Only the device that owns the target IP replies. Its ARP **reply** — _"192.168.10.20 is at 00:1a:a0:10:00:14"_ — is sent **unicast**, directly to the requester's MAC. Before replying, it also caches the requester's mapping: it is about to need it.
+
+### 5. Cache it, release the packet
+
+The requester stores the answer and finally sends the held packet, now inside a frame with the correct destination MAC.
+
+<Callout type="info" title="ARP never leaves the local network">
+  ARP messages sit directly inside Ethernet frames — <Term id="ethertype">EtherType</Term> `0x0806` — with no
+  IP header. Routers do not forward them. That is why ARP only ever resolves addresses within one broadcast
+  domain (one VLAN, one subnet).
+</Callout>
+
+## See it: the simulation
+
+PC-A pings PC-B. Nobody knows anybody yet: all three ARP caches and the switch's MAC address table are empty. Step through it, open the frames in the inspector, and watch the tables fill in. The simulation will pause and ask you to predict what happens at key moments.
+
+<Simulation id="arp-local" topic="05-ethernet-arp/arp" />
+
+**Things to notice**
+
+- The switch learns from the **source** MAC of every frame, and makes its forwarding decision from the **destination** MAC. It never looks at IP addresses.
+- The ARP request is flooded to PC-C too. PC-C had to receive and examine it, then throw it away.
+- The ARP reply and the ping itself are **not** flooded: by then the switch knows where each MAC lives.
+- PC-B doesn't need to ARP before replying to the ping. It learned PC-A's MAC from the request.
+- In the inspector, the ARP frame is padded from 42 to 60 bytes: Ethernet's minimum frame size.
+
+## Do it: what-if experiments
+
+Use the **What if…** selector in the simulation. For each one, **predict first**, then run it.
+
+1. **PC-A already has PC-B in its ARP cache** (but the switch was just rebooted). _Does anything still get flooded?_
+2. **Everything already learned.** _How many frames does a ping take now?_
+3. **PC-B is switched off.** _What exactly does PC-A's ping print, and who generates that message?_
+4. **PC-A has the wrong subnet mask (/28).** Same cable, same switch, PC-B is right there. _Why does the ping fail, and what is PC-A ARPing for?_
+
+<Deeper title="Answers (open after you've tried them)">
+
+1. Yes. PC-A skips ARP, but SW1's MAC table is empty, so the echo request is **unknown unicast** and gets flooded. PC-C's NIC discards it because the destination MAC isn't its own. And PC-B still has to ARP for PC-A before it can reply — it never saw PC-A's ARP request this time.
+2. Four: echo request PC-A → SW1 → PC-B, and echo reply PC-B → SW1 → PC-A. No broadcasts at all. This is the normal steady state of a network.
+3. Three ARP requests a second apart, then `Reply from 192.168.10.10: Destination host unreachable.` Note the address: **PC-A's own**. Windows generates this message locally when ARP fails. It is _not_ a router reporting a problem. Misreading this sends people hunting for a routing fault that doesn't exist.
+4. With a /28 mask PC-A's network is 192.168.10.0–15, so .20 looks **remote**. PC-A ARPs for its default gateway (192.168.10.1) instead of PC-B — and there is no router. A wrong mask is a classic help-desk fault: "I can reach some machines on my floor but not others."
+
+</Deeper>
+
+## On your own machine
+
+You can see your own ARP cache right now:
+
+| OS      | Show the cache  | Clear it (admin/root)     |
+| ------- | --------------- | ------------------------- |
+| Windows | `arp -a`        | `arp -d *`                |
+| macOS   | `arp -a`        | `sudo arp -a -d`          |
+| Linux   | `ip neigh show` | `sudo ip neigh flush all` |
+
+Typical Windows output:
+
+```
+Interface: 192.168.10.10 --- 0x12
+  Internet Address      Physical Address      Type
+  192.168.10.1          00-1e-7a-51-00-fe     dynamic
+  192.168.10.20         00-1a-a0-10-00-14     dynamic
+  192.168.10.255        ff-ff-ff-ff-ff-ff     static
+  224.0.0.22            01-00-5e-00-00-16     static
+```
+
+- **dynamic** entries were learned by ARP and expire. Your default gateway is almost always there.
+- **static** entries are built in. Broadcast and multicast addresses map to fixed MAC addresses, so they never need resolving.
+
+To watch ARP in Wireshark, use the display filter `arp` (or `arp.opcode == 1` for requests only), then clear your cache and ping your gateway.
+
+<ProductionNote>
+**Cache lifetimes vary a lot.**
+
+- Windows and Linux keep an entry "reachable" for a randomised 15–45 seconds, then re-confirm it when it is next used.
+- Cisco IOS routers keep ARP entries for **4 hours** by default.
+
+The simulation keeps entries for the whole scenario.
+
+**Receiving behaviour varies slightly too.** RFC 826 says a non-target host should only update an entry it already has. Some operating systems also learn from requests aimed at them, or from gratuitous ARP. The simulation follows RFC 826.
+
+</ProductionNote>
+
+<Deeper title="Gratuitous ARP and Proxy ARP">
+
+**Gratuitous ARP** is an ARP message that nobody asked for: a host announces its own IP → MAC mapping. It is used to:
+
+- detect duplicate IP addresses when an interface comes up (RFC 5227 "ARP probes");
+- update everyone's caches after a failover. When a standby router or firewall takes over a virtual IP (HSRP/VRRP, Module 10), it announces the new mapping immediately rather than waiting for caches to expire.
+
+**Proxy ARP** is a router answering ARP requests on behalf of hosts on another network. It can make a mis-masked host "work" by accident, which hides configuration errors. It is often disabled in hardened configurations.
+
+**IPv6 doesn't use ARP.** It uses the Neighbor Discovery Protocol (NDP), which sends ICMPv6 messages to multicast addresses instead of broadcasts (Module 06).
+
+</Deeper>
+
+## Security: ARP trusts everyone
+
+ARP has **no authentication**. Any device can send an ARP reply — even one nobody asked for — and most hosts will update their caches from it. That makes **ARP spoofing** (also called ARP poisoning) one of the simplest attacks on a local network:
+
+1. An attacker on the same VLAN sends forged ARP replies: _"192.168.10.1 (the gateway) is at **my** MAC."_
+2. Victims update their caches. Their traffic to the internet now goes to the attacker first.
+3. The attacker forwards it to the real gateway, so nothing appears broken: an **on-path** (man-in-the-middle) position.
+4. From there, they can read unencrypted traffic, capture credentials from legacy protocols, or tamper with sessions.
+
+Every host in the broadcast domain is exposed, which is one reason large, flat networks are a recurring audit finding.
+
+**Controls that mitigate it:**
+
+- **Dynamic ARP Inspection (DAI)** on switches drops ARP messages whose IP–MAC pairing doesn't match the DHCP snooping binding table. This is the direct technical control (Module 16).
+- **Segmentation** into smaller VLANs limits who can reach whom at Layer 2.
+- **802.1X / network access control** keeps unknown devices off the network in the first place.
+- **Encryption everywhere** (TLS, SSH) means an on-path attacker gains far less.
+- **Detection**: IDS signatures and switch logs for MAC addresses "flapping" between ports, or one MAC claiming many IPs.
+
+<ConsultantLens>
+
+### What you need to understand
+
+ARP defines the boundary of a Layer 2 attack: anyone on the same VLAN can attempt ARP spoofing. When a client says a network is "segmented", ask _at which layer_. Two systems in the same VLAN are not segmented from each other by any firewall.
+
+### Evidence to request
+
+- VLAN and IP addressing plan, with which user, server and management groups share VLANs.
+- Access switch configuration (or a configuration standard) showing DHCP snooping, Dynamic ARP Inspection and port security settings.
+- 802.1X / NAC policy and coverage report: which ports enforce it and which are exempt.
+- IDS/NDR detection rules relating to ARP spoofing or MAC flapping, and evidence that alerts are reviewed.
+
+### Questions to ask
+
+- "Which VLANs do user workstations share with servers or management interfaces?"
+- "Is Dynamic ARP Inspection enabled on access switches? On which VLANs? How are statically-addressed devices handled?"
+- "Can a visitor plug a laptop into a meeting-room port and get on the corporate network?"
+- "Would you be alerted if a device started claiming to be the default gateway?"
+
+### Risks and misconfigurations
+
+- Large flat VLANs mixing users, servers, printers and management interfaces.
+- DAI not enabled, or enabled without DHCP snooping (so it has no binding table to validate against).
+- Unused switch ports left enabled in a user VLAN; no 802.1X.
+- Legacy cleartext protocols (Telnet, HTTP admin pages, SNMPv1/v2c, FTP) still in use inside the network, so an on-path attacker can harvest credentials.
+
+### Relevant controls and frameworks
+
+- **ISO/IEC 27001:2022** Annex A 8.20 _Networks security_ and 8.22 _Segregation of networks_.
+- **NIST CSF 2.0** PR.IR-01 (networks protected from unauthorised logical access) and DE.CM-01 (networks monitored).
+- **CIS Controls v8.1** Control 12 (Network Infrastructure Management) and 13 (Network Monitoring and Defense).
+- **ACSC ISM** _Guidelines for Networking_ (network segmentation and segregation).
+
+### What good looks like
+
+- User, server, voice, printer and management traffic in separate VLANs, with filtering between them.
+- DHCP snooping and DAI enabled on access VLANs.
+- 802.1X on user ports; unused ports shut down.
+- Management protocols encrypted; ARP-spoofing detection alerts monitored.
+
+### Typical finding
+
+> **Insufficient Layer 2 protections on user access networks (Medium).**
+>
+> **Observation:** Access switches in the head office do not have Dynamic ARP Inspection or DHCP snooping enabled. User workstations, network printers and the switch management interfaces share VLAN 10.
+>
+> **Risk:** Any device connected to a user port could perform ARP spoofing to intercept traffic between users and the default gateway, including cleartext management sessions.
+>
+> **Recommendation:** Enable DHCP snooping and DAI on user VLANs; move management interfaces to a dedicated management VLAN reachable only from authorised admin hosts; disable cleartext management protocols.
+
+</ConsultantLens>
+
+## Check your understanding
+
+Answer every question, then submit. You need 80% to count this topic as _practised_. You'll be asked again in a few days before it counts as _mastered_.
+
+<KnowledgeCheck topic="05-ethernet-arp/arp" />
+
+## Key takeaways
+
+- IP addresses get a packet to the right **network**; MAC addresses get a frame to the right **NIC** on the local link. ARP translates between them.
+- A host ARPs only for its **next hop**: the destination if it is local, otherwise the default gateway.
+- ARP requests are **broadcast**; ARP replies are **unicast**.
+- Switches learn from **source** MACs and forward on **destination** MACs. Broadcasts and unknown unicasts are flooded within the VLAN.
+- ARP has no authentication. ARP spoofing gives an attacker on the same VLAN an on-path position. DAI, segmentation, NAC and encryption are the defences.

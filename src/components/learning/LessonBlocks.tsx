@@ -1,0 +1,118 @@
+import { useId, useState, type ReactNode } from 'react';
+import { AlertTriangle, Briefcase, ChevronDown, Factory, Info, KeyRound } from 'lucide-react';
+import { Link } from 'react-router';
+import { getTerm } from '@/content/glossary';
+import { cn } from '@/lib/cn';
+
+type CalloutType = 'info' | 'key' | 'warning';
+
+const calloutStyle: Record<CalloutType, { icon: ReactNode; cls: string }> = {
+  info: { icon: <Info size={16} />, cls: 'border-l3/50 bg-l3/8 [&_.callout-icon]:text-l3' },
+  key: { icon: <KeyRound size={16} />, cls: 'border-accent/50 bg-accent/8 [&_.callout-icon]:text-accent' },
+  warning: { icon: <AlertTriangle size={16} />, cls: 'border-warn/50 bg-warn/8 [&_.callout-icon]:text-warn' },
+};
+
+export function Callout({
+  type = 'info',
+  title,
+  children,
+}: {
+  type?: CalloutType;
+  title?: string;
+  children: ReactNode;
+}) {
+  const s = calloutStyle[type];
+  return (
+    <aside className={cn('my-5 rounded-lg border-l-4 p-4 [&>div>p:last-child]:mb-0', s.cls)}>
+      {title && (
+        <p className="mb-1.5 flex items-center gap-2 font-semibold">
+          <span className="callout-icon">{s.icon}</span>
+          {title}
+        </p>
+      )}
+      <div>{children}</div>
+    </aside>
+  );
+}
+
+export function Deeper({ title = 'Go deeper', children }: { title?: string; children: ReactNode }) {
+  return (
+    <details className="group my-5 rounded-lg border border-border bg-surface">
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 font-semibold select-none">
+        <ChevronDown size={16} className="transition-transform group-open:rotate-180" />
+        {title}
+      </summary>
+      <div className="border-t border-border px-4 pt-3 pb-1">{children}</div>
+    </details>
+  );
+}
+
+export function ProductionNote({ children }: { children: ReactNode }) {
+  return (
+    <aside className="my-5 rounded-lg border border-dashed border-border-strong bg-surface p-4 [&>div>p:last-child]:mb-0">
+      <p className="mb-1.5 flex items-center gap-2 text-[0.72rem] font-semibold tracking-[0.08em] text-muted uppercase">
+        <Factory size={14} /> Real networks vs this simulation
+      </p>
+      <div className="text-[0.95rem]">{children}</div>
+    </aside>
+  );
+}
+
+export function ConsultantLens({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(true);
+  const id = useId();
+  return (
+    <section className="my-8 rounded-xl border border-sec/40 bg-sec/5" aria-labelledby={id}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-3 px-5 py-4 text-left"
+      >
+        <span className="grid size-9 place-items-center rounded-lg bg-sec/15 text-sec">
+          <Briefcase size={18} />
+        </span>
+        <span>
+          <span id={id} className="block font-semibold">
+            Consultant lens
+          </span>
+          <span className="block text-sm text-muted">How this shows up in security assessments</span>
+        </span>
+        <ChevronDown size={18} className={cn('ml-auto transition-transform', open && 'rotate-180')} />
+      </button>
+      {open && <div className="border-t border-sec/25 px-5 pb-3 [&_h3:first-child]:mt-3">{children}</div>}
+    </section>
+  );
+}
+
+/** Glossary term with a hover/focus definition card. */
+export function Term({ id, children }: { id: string; children: ReactNode }) {
+  const term = getTerm(id);
+  const tipId = useId();
+  if (!term) {
+    if (import.meta.env.DEV) console.warn(`Unknown glossary term: ${id}`);
+    return <>{children}</>;
+  }
+  return (
+    <span className="group relative inline">
+      <Link
+        to={`/glossary#${id}`}
+        aria-describedby={tipId}
+        className="text-inherit underline decoration-faint decoration-dotted underline-offset-4 hover:decoration-accent"
+      >
+        {children}
+      </Link>
+      <span
+        role="tooltip"
+        id={tipId}
+        className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 hidden w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg border border-border bg-surface-3 p-3 text-left text-[0.82rem] leading-snug font-normal text-text shadow-xl group-focus-within:block group-hover:block"
+      >
+        <span className="block font-semibold">
+          {term.term}
+          {term.expansion && <span className="font-normal text-muted"> — {term.expansion}</span>}
+        </span>
+        <span className="mt-1 block text-muted">{term.definition}</span>
+      </span>
+    </span>
+  );
+}

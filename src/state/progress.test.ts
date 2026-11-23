@@ -1,0 +1,57 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { DAY_MS } from './mastery';
+import { PROGRESS_SCHEMA_VERSION, useProgress } from './progress';
+
+const key = '05-ethernet-arp/arp';
+const t0 = Date.UTC(2026, 10, 23);
+
+describe('progress store', () => {
+  beforeEach(() => useProgress.getState().reset());
+
+  it('records opening, simulations, checkpoints and attempts', () => {
+    const s = useProgress.getState();
+    s.openTopic('05-ethernet-arp', 'arp', t0);
+    s.openTopic('05-ethernet-arp', 'arp', t0 + 1000); // first open time is kept
+    s.completeSimulation(key, 'arp-local');
+    s.completeSimulation(key, 'arp-local');
+    s.answerCheckpoint('arp-local', 'sw1-broadcast', false, t0);
+    s.answerCheckpoint('arp-local', 'sw1-broadcast', true, t0 + 5); // first answer is kept
+    s.submitCheck(key, 0.9, [{ questionId: 'q', correct: true, tags: ['arp'] }], t0);
+
+    const p = useProgress.getState();
+    expect(p.topics[key]!.openedAt).toBe(t0);
+    expect(p.topics[key]!.simsCompleted).toEqual(['arp-local']);
+    expect(p.checkpoints['arp-local:sw1-broadcast']).toEqual({ correct: false, at: t0 });
+    expect(p.topics[key]!.nextReviewAt).toBe(t0 + 3 * DAY_MS);
+    expect(p.lastVisited).toEqual({ moduleId: '05-ethernet-arp', topicId: 'arp', at: t0 + 1000 });
+  });
+
+  it('round-trips through export and import', () => {
+    useProgress.getState().completeSimulation(key, 'arp-local');
+    const json = useProgress.getState().exportData();
+    expect(JSON.parse(json)).toMatchObject({
+      app: 'network-academy',
+      schemaVersion: PROGRESS_SCHEMA_VERSION,
+    });
+    useProgress.getState().reset();
+    expect(useProgress.getState().topics).toEqual({});
+    expect(useProgress.getState().importData(json)).toEqual({ ok: true });
+    expect(useProgress.getState().topics[key]!.simsCompleted).toEqual(['arp-local']);
+  });
+
+  it('rejects files that are not exports, or from a newer version', () => {
+    const s = useProgress.getState();
+    expect(s.importData('not json')).toMatchObject({ ok: false });
+    expect(s.importData('{"app":"something-else"}')).toMatchObject({ ok: false });
+    expect(
+      s.importData(JSON.stringify({ app: 'network-academy', schemaVersion: 99, data: { topics: {} } })),
+    ).toMatchObject({ ok: false, error: expect.stringMatching(/newer/) });
+  });
+
+  it('persists to localStorage', () => {
+    useProgress.getState().completeSimulation(key, 'arp-local');
+    const stored = JSON.parse(localStorage.getItem('network-academy:progress')!);
+    expect(stored.version).toBe(PROGRESS_SCHEMA_VERSION);
+    expect(stored.state.topics[key].simsCompleted).toEqual(['arp-local']);
+  });
+});

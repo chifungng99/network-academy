@@ -1,0 +1,303 @@
+import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { ListChecks } from 'lucide-react';
+import { packetRows, runScenario, type EthernetFrame, type PacketRow } from '@/engine';
+import { TopologyCanvas } from '@/components/diagram/TopologyCanvas';
+import { Button, Panel, Tabs } from '@/components/ui/primitives';
+import { getScenario } from '@/scenarios';
+import { useProgress } from '@/state/progress';
+import { useSettings } from '@/state/settings';
+import { useReducedMotion } from '@/lib/use-reduced-motion';
+import { AnimationControls } from './AnimationControls';
+import { DeviceInspector } from './DeviceInspector';
+import { PacketInspector } from './PacketInspector';
+import { PacketList } from './PacketList';
+import { PlaybackController, usePlayback } from './playback';
+import { SequenceView } from './SequenceView';
+import { StepPanel } from './StepPanel';
+
+/**
+ * The simulation centrepiece: topology/sequence views, step explanation with prediction
+ * checkpoints, playback controls, packet list, packet inspector and device tables — all views of
+ * one engine trace.
+ */
+export function SimulationWorkspace({ scenarioId, topicKey }: { scenarioId: string; topicKey?: string }) {
+  const scenario = getScenario(scenarioId);
+  const [variantId, setVariantId] = useState<string | null>(null);
+  const run = useMemo(() => runScenario(scenario, variantId), [scenario, variantId]);
+  const rows = useMemo(() => packetRows(run.trace), [run]);
+
+  const speed = useSettings((s) => s.speed);
+  const setSpeed = useSettings((s) => s.setSpeed);
+  const completeSimulation = useProgress((s) => s.completeSimulation);
+  const answerCheckpoint = useProgress((s) => s.answerCheckpoint);
+  const reducedMotion = useReducedMotion();
+
+  const controller = useMemo(
+    () =>
+      new PlaybackController({
+        steps: run.trace.steps,
+        checkpoints: run.checkpoints,
+        speed,
+        onCheckpointAnswered: (cp, _chosen, correct) =>
+          answerCheckpoint(`${scenarioId}${variantId ? `~${variantId}` : ''}`, cp.checkpoint.id, correct),
+        // Completing the default scenario (with its checkpoints) counts towards the topic.
+        onComplete: () => {
+          if (topicKey && !variantId) completeSimulation(topicKey, scenarioId);
+        },
+      }),
+    // Speed is applied separately below: recreating the controller would reset playback.
+    [run],
+  );
+  useEffect(() => () => controller.destroy(), [controller]);
+  useEffect(() => controller.setSpeed(speed), [controller, speed]);
+
+  const index = usePlayback(controller, (s) => s.index);
+  const progress = usePlayback(controller, (s) => s.progress);
+  const playing = usePlayback(controller, (s) => s.playing);
+  const checkpoint = usePlayback(controller, (s) => s.checkpoint);
+  const completed = usePlayback(controller, (s) => s.completed);
+
+  const step = index >= 0 ? run.trace.steps[index] : undefined;
+  const world = step?.state ?? run.trace.initial;
+  const visibleRows = useMemo(() => rows.filter((r) => r.stepIndex <= index), [rows, index]);
+
+  const [view, setView] = useState<'topology' | 'sequence'>('topology');
+  const [bottom, setBottom] = useState<'packet' | 'device'>('packet');
+  const [pinnedRow, setPinnedRow] = useState<PacketRow | null>(null);
+  const [pinnedDevice, setPinnedDevice] = useState<string | null>(null);
+  const [showAssumptions, setShowAssumptions] = useState(false);
+
+  // Reset selections when the scenario variant changes.
+  useEffect(() => {
+    setPinnedRow(null);
+    setPinnedDevice(null);
+  }, [run]);
+
+  const followFrame: EthernetFrame | null = step?.frame ?? step?.transmissions?.[0]?.frame ?? null;
+  const inspected = pinnedRow ? pinnedRow.transmission.frame : followFrame;
+  const inspectedCaption = pinnedRow
+    ? `Frame ${pinnedRow.no} · seen on ${pinnedRow.where}`
+    : followFrame
+      ? `Current step’s frame`
+      : undefined;
+  const deviceId = pinnedDevice ?? step?.device ?? run.trace.topology.devices[0]!.id;
+
+  const onKey = useCallback(
+    (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest('input, select, textarea')) return;
+      if (e.key === ' ') {
+        e.preventDefault();
+        controller.toggle();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        controller.stepForward();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        controller.stepBack();
+      } else if (e.key === 'r' || e.key === 'R') {
+        controller.reset();
+      }
+    },
+    [controller],
+  );
+
+  return (
+    <div
+      className="not-prose my-6 flex flex-col gap-2 rounded-xl border border-border bg-canvas p-2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      tabIndex={0}
+      onKeyDown={onKey}
+      aria-label={`Simulation: ${scenario.title}. Space to play, arrow keys to step.`}
+      data-testid="simulation"
+    >
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center gap-2 px-1">
+        <Tabs<'topology' | 'sequence'>
+          label="Diagram view"
+          value={view}
+          onChange={setView}
+          items={[
+            { id: 'topology', label: 'Topology' },
+            { id: 'sequence', label: 'Sequence' },
+          ]}
+        />
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <label htmlFor={`variant-${scenarioId}`} className="text-xs text-muted">
+            What if…
+          </label>
+          <select
+            id={`variant-${scenarioId}`}
+            value={variantId ?? ''}
+            onChange={(e) => setVariantId(e.target.value || null)}
+            className="max-w-[16rem] rounded border border-border bg-surface-2 px-2 py-1 text-xs"
+          >
+            <option value="">Default: everything starts empty</option>
+            {scenario.variants?.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.label}
+              </option>
+            ))}
+          </select>
+          <Button
+            variant="secondary"
+            onClick={() => setShowAssumptions((s) => !s)}
+            aria-expanded={showAssumptions}
+            className="text-xs"
+          >
+            <ListChecks size={14} /> Assumptions
+          </Button>
+        </div>
+      </div>
+
+      {showAssumptions && (
+        <div className="rounded-lg border border-border bg-surface p-3 text-sm">
+          <p className="mb-1.5 text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">
+            Assumptions used in this simulation
+          </p>
+          <ul className="list-disc space-y-1 pl-5 text-muted">
+            {run.assumptions.map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Diagram + step panel */}
+      <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface/40">
+          <div className="canvas-grid relative aspect-[800/460] min-h-56">
+            {view === 'topology' ? (
+              <TopologyCanvas
+                topology={run.trace.topology}
+                step={step}
+                progress={progress}
+                reducedMotion={reducedMotion}
+                selectedDevice={pinnedDevice}
+                onSelectDevice={(id) => {
+                  setPinnedDevice(id);
+                  setBottom('device');
+                }}
+              />
+            ) : (
+              <SequenceView
+                topology={run.trace.topology}
+                rows={visibleRows}
+                currentStep={index}
+                onSelectRow={(r) => {
+                  setPinnedRow(r);
+                  setBottom('packet');
+                }}
+              />
+            )}
+          </div>
+          <Legend />
+        </div>
+        <Panel className="max-h-[32rem] lg:h-0 lg:max-h-none lg:min-h-full" bodyClassName="overflow-auto">
+          <StepPanel
+            run={run}
+            step={step}
+            total={run.trace.steps.length}
+            checkpoint={checkpoint}
+            completed={completed}
+            onAnswer={(id) => controller.answer(id)}
+            onContinue={() => controller.continueAfterCheckpoint()}
+          />
+        </Panel>
+      </div>
+
+      <AnimationControls
+        index={index}
+        total={run.trace.steps.length}
+        playing={playing}
+        speed={speed}
+        blocked={checkpoint !== null}
+        checkpointSteps={run.checkpoints.map((c) => c.stepIndex)}
+        onToggle={() => controller.toggle()}
+        onBack={() => controller.stepBack()}
+        onForward={() => controller.stepForward()}
+        onSeek={(i) => controller.seek(i)}
+        onReset={() => controller.reset()}
+        onSpeed={setSpeed}
+      />
+
+      {/* Packet list + inspectors */}
+      <div className="grid gap-2 lg:grid-cols-2">
+        <Panel title="Packet list — every frame on every link" className="h-72 lg:h-[26rem]">
+          <PacketList
+            rows={visibleRows}
+            currentStep={index}
+            selectedNo={pinnedRow?.no ?? null}
+            onSelect={(r) => {
+              setPinnedRow(r);
+              setBottom('packet');
+            }}
+          />
+        </Panel>
+        <Panel
+          className="h-[30rem] lg:h-[26rem]"
+          title={
+            <Tabs<'packet' | 'device'>
+              label="Inspector"
+              value={bottom}
+              onChange={setBottom}
+              items={[
+                { id: 'packet', label: 'Packet inspector' },
+                { id: 'device', label: 'Device tables' },
+              ]}
+            />
+          }
+          actions={
+            bottom === 'packet' && pinnedRow ? (
+              <Button variant="ghost" className="text-xs" onClick={() => setPinnedRow(null)}>
+                Follow simulation
+              </Button>
+            ) : bottom === 'device' && pinnedDevice ? (
+              <Button variant="ghost" className="text-xs" onClick={() => setPinnedDevice(null)}>
+                Follow simulation
+              </Button>
+            ) : null
+          }
+        >
+          {bottom === 'packet' ? (
+            <PacketInspector
+              key={inspected ? JSON.stringify(inspected) : 'none'}
+              frame={inspected}
+              caption={inspectedCaption}
+            />
+          ) : (
+            <DeviceInspector
+              topology={run.trace.topology}
+              world={world}
+              deviceId={deviceId}
+              changes={step?.changes ?? []}
+              onSelect={setPinnedDevice}
+            />
+          )}
+        </Panel>
+      </div>
+    </div>
+  );
+}
+
+function Legend() {
+  const item = (colour: string, label: string, dashed = false) => (
+    <span className="flex items-center gap-1">
+      <span
+        className="inline-block h-2.5 w-4 rounded-sm border-2"
+        style={{
+          borderColor: colour,
+          borderStyle: dashed ? 'dashed' : 'solid',
+          background: `color-mix(in srgb, ${colour} 25%, transparent)`,
+        }}
+      />
+      {label}
+    </span>
+  );
+  return (
+    <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border bg-surface px-3 py-1.5 text-[11px] text-muted">
+      {item('var(--l2)', 'Layer 2 (ARP)')}
+      {item('var(--l3)', 'Layer 3 (IP/ICMP)')}
+      {item('var(--text-muted)', 'Broadcast / flooded', true)}
+      <span className="ml-auto text-faint">Click a device to see its tables</span>
+    </div>
+  );
+}

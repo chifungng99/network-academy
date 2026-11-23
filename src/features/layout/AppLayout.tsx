@@ -1,0 +1,149 @@
+import { useEffect, useState } from 'react';
+import {
+  BookOpen,
+  Boxes,
+  Briefcase,
+  ChartNoAxesColumn,
+  FlaskConical,
+  GraduationCap,
+  LayoutDashboard,
+  Library,
+  Menu,
+  Moon,
+  Network,
+  PencilRuler,
+  Sun,
+  Waypoints,
+  X,
+} from 'lucide-react';
+import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { cn } from '@/lib/cn';
+import { useSettings } from '@/state/settings';
+
+const nav = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/learn', label: 'Learn', icon: BookOpen },
+  { to: '/simulations', label: 'Simulations', icon: Waypoints },
+  { to: '/practice', label: 'Practice', icon: PencilRuler },
+  { to: '/sandbox', label: 'Sandbox', icon: Boxes, planned: true },
+  { to: '/labs', label: 'Labs', icon: FlaskConical, planned: true },
+  { to: '/casebook', label: 'Casebook', icon: Briefcase, planned: true },
+  { to: '/certification', label: 'Certification', icon: GraduationCap, planned: true },
+  { to: '/glossary', label: 'Glossary', icon: Library },
+  { to: '/progress', label: 'Progress', icon: ChartNoAxesColumn },
+];
+
+export function AppLayout() {
+  const theme = useSettings((s) => s.theme);
+  const setTheme = useSettings((s) => s.setTheme);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+  useEffect(() => setMenuOpen(false), [location.pathname]);
+
+  return (
+    <div className="flex min-h-full">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded bg-accent px-3 py-2 text-accent-contrast focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        Skip to content
+      </a>
+
+      {/* Sidebar */}
+      <aside
+        className={cn(
+          'fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-border bg-surface transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
+          menuOpen ? 'translate-x-0' : '-translate-x-full',
+        )}
+        aria-label="Main navigation"
+      >
+        <div className="flex h-14 items-center gap-2.5 border-b border-border px-4">
+          <span className="grid size-8 place-items-center rounded-lg bg-accent/15 text-accent">
+            <Network size={18} />
+          </span>
+          <span className="leading-tight">
+            <span className="block font-semibold">Network Academy</span>
+            <span className="block text-[11px] text-faint">See how networks really work</span>
+          </span>
+          <button
+            type="button"
+            className="ml-auto lg:hidden"
+            onClick={() => setMenuOpen(false)}
+            aria-label="Close menu"
+          >
+            <X size={18} />
+          </button>
+        </div>
+        <nav className="flex-1 overflow-y-auto p-2">
+          <ul className="space-y-0.5">
+            {nav.map((n) => (
+              <li key={n.to}>
+                <NavLink
+                  to={n.to}
+                  end={n.end}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex items-center gap-2.5 rounded-md px-3 py-2 text-sm',
+                      isActive
+                        ? 'bg-accent/12 font-medium text-accent'
+                        : 'text-muted hover:bg-surface-2 hover:text-text',
+                    )
+                  }
+                >
+                  <n.icon size={16} />
+                  {n.label}
+                  {n.planned && (
+                    <span className="ml-auto rounded bg-surface-3 px-1.5 text-[10px] text-faint">soon</span>
+                  )}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="border-t border-border p-3">
+          <button
+            type="button"
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-muted hover:bg-surface-2 hover:text-text"
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+          >
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            {theme === 'dark' ? 'Light theme' : 'Dark theme'}
+          </button>
+          <p className="px-3 pt-2 text-[10.5px] leading-snug text-faint">
+            Not affiliated with Cisco or CompTIA. Progress is stored only in this browser.
+          </p>
+        </div>
+      </aside>
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+          onClick={() => setMenuOpen(false)}
+          aria-hidden
+        />
+      )}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-canvas/90 px-4 backdrop-blur lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+          >
+            <Menu size={20} />
+          </button>
+          <span className="font-semibold">Network Academy</span>
+        </header>
+        <main id="main" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+          <Outlet />
+        </main>
+      </div>
+      <ScrollRestoration />
+    </div>
+  );
+}

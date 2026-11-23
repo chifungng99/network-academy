@@ -1,0 +1,286 @@
+import type { ReactNode } from 'react';
+import {
+  parseCidr,
+  prefixToMask,
+  toCiscoMac,
+  toWindowsMac,
+  type DeviceSpec,
+  type HostState,
+  type StateChange,
+  type SwitchState,
+  type Topology,
+  type WorldState,
+} from '@/engine';
+import { cn } from '@/lib/cn';
+
+/**
+ * Shows a device's live tables at the current step, formatted the way the real tools show them
+ * (Windows `arp -a`, Cisco `show mac address-table`), with rows changed by this step highlighted.
+ */
+export function DeviceInspector({
+  topology,
+  world,
+  deviceId,
+  changes,
+  onSelect,
+}: {
+  topology: Topology;
+  world: WorldState;
+  deviceId: string;
+  changes: StateChange[];
+  onSelect(id: string): void;
+}) {
+  const device = topology.devices.find((d) => d.id === deviceId) ?? topology.devices[0]!;
+  const state = world[device.id]!;
+  const mine = changes.filter((c) => c.device === device.id);
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div
+        className="flex shrink-0 flex-wrap gap-1 border-b border-border p-1.5"
+        role="tablist"
+        aria-label="Device"
+      >
+        {topology.devices.map((d) => (
+          <button
+            key={d.id}
+            type="button"
+            role="tab"
+            aria-selected={d.id === device.id}
+            onClick={() => onSelect(d.id)}
+            className={cn(
+              'rounded px-2 py-0.5 text-xs font-medium',
+              d.id === device.id
+                ? 'bg-accent text-accent-contrast'
+                : 'bg-surface-2 text-muted hover:text-text',
+            )}
+          >
+            {d.label}
+            {changes.some((c) => c.device === d.id) && (
+              <span
+                className="ml-1 inline-block size-1.5 rounded-full bg-warn align-middle"
+                aria-label="changed"
+              />
+            )}
+          </button>
+        ))}
+      </div>
+      <div className="min-h-0 flex-1 overflow-auto p-3 text-xs">
+        {state.kind === 'switch' ? (
+          <SwitchView topology={topology} device={device} state={state} changes={mine} />
+        ) : (
+          <HostView device={device} state={state} changes={mine} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <div className="mb-4 last:mb-0">
+      <div className="mb-1.5 flex items-baseline justify-between gap-2">
+        <h4 className="text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">{title}</h4>
+        {hint && <span className="font-mono text-[10.5px] text-faint">{hint}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+const opLabel: Record<StateChange['op'], string> = {
+  add: 'new',
+  update: 'changed',
+  refresh: 'refreshed',
+  remove: 'removed',
+};
+
+function ChangeTag({ op }: { op: StateChange['op'] }) {
+  return (
+    <span
+      className={cn(
+        'ml-2 rounded px-1 font-sans text-[9.5px] font-semibold uppercase',
+        op === 'refresh' ? 'bg-surface-3 text-muted' : 'bg-warn/20 text-warn',
+      )}
+    >
+      {opLabel[op]}
+    </span>
+  );
+}
+
+function HostView({
+  device,
+  state,
+  changes,
+}: {
+  device: DeviceSpec;
+  state: HostState;
+  changes: StateChange[];
+}) {
+  const ifc = device.interfaces[0]!;
+  const cidr = ifc.ip ? parseCidr(ifc.ip) : null;
+  const arpChange = (ip: string) => changes.find((c) => c.table === 'arp' && c.key === ip);
+  return (
+    <>
+      <p className="mb-3 text-muted">{device.model}</p>
+      <Section title="IP configuration" hint="ipconfig /all">
+        <dl className="grid grid-cols-[8.5rem_1fr] gap-y-0.5 font-mono">
+          <dt className="font-sans text-muted">Physical address</dt>
+          <dd>{toWindowsMac(ifc.mac)}</dd>
+          <dt className="font-sans text-muted">IPv4 address</dt>
+          <dd>{cidr?.address ?? '—'}</dd>
+          <dt className="font-sans text-muted">Subnet mask</dt>
+          <dd>{cidr ? prefixToMask(cidr.prefix) : '—'}</dd>
+          <dt className="font-sans text-muted">Default gateway</dt>
+          <dd>{device.gateway ?? '—'}</dd>
+          <dt className="font-sans text-muted">Link</dt>
+          <dd className={ifc.up === false ? 'text-bad' : 'text-ok'}>
+            {ifc.up === false ? 'Media disconnected' : 'Up'}
+          </dd>
+        </dl>
+      </Section>
+      <Section title="ARP cache" hint="arp -a">
+        {state.arp.length === 0 ? (
+          <p className="text-faint">Empty — no dynamic entries.</p>
+        ) : (
+          <table className="w-full font-mono">
+            <thead className="text-left text-faint">
+              <tr>
+                <th className="py-0.5 pr-3 font-normal">Internet Address</th>
+                <th className="py-0.5 pr-3 font-normal">Physical Address</th>
+                <th className="py-0.5 font-normal">Type</th>
+              </tr>
+            </thead>
+            <tbody>
+              {state.arp.map((e) => {
+                const c = arpChange(e.ip);
+                return (
+                  <tr key={e.ip} className={cn(c && c.op !== 'refresh' && 'bg-changed')}>
+                    <td className="py-0.5 pr-3">{e.ip}</td>
+                    <td className="py-0.5 pr-3">{toWindowsMac(e.mac)}</td>
+                    <td className="py-0.5">
+                      {e.type}
+                      {c && <ChangeTag op={c.op} />}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </Section>
+      {state.pending.length > 0 && (
+        <Section title="Waiting for ARP">
+          <ul className="font-mono">
+            {state.pending.map((p, i) => (
+              <li key={i}>
+                packet to {p.frame.payload.kind === 'ipv4' ? p.frame.payload.dst : '?'} — next hop {p.nextHop}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      <Section title="Console">
+        <pre className="min-h-8 rounded bg-canvas p-2 font-mono text-[11px] whitespace-pre-wrap text-text">
+          {state.console.length ? (
+            state.console.join('\n')
+          ) : (
+            <span className="text-faint">(no output yet)</span>
+          )}
+        </pre>
+      </Section>
+    </>
+  );
+}
+
+function SwitchView({
+  topology,
+  device,
+  state,
+  changes,
+}: {
+  topology: Topology;
+  device: DeviceSpec;
+  state: SwitchState;
+  changes: StateChange[];
+}) {
+  const macChange = (mac: string) => changes.find((c) => c.table === 'mac' && c.key === mac);
+  return (
+    <>
+      <p className="mb-3 text-muted">{device.model}</p>
+      <Section title="MAC address table" hint={`${device.label}# show mac address-table`}>
+        <table className="w-full font-mono">
+          <thead className="text-left text-faint">
+            <tr>
+              <th className="py-0.5 pr-3 font-normal">Vlan</th>
+              <th className="py-0.5 pr-3 font-normal">Mac Address</th>
+              <th className="py-0.5 pr-3 font-normal">Type</th>
+              <th className="py-0.5 font-normal">Ports</th>
+            </tr>
+          </thead>
+          <tbody>
+            {state.macTable.length === 0 && (
+              <tr>
+                <td colSpan={4} className="py-1 font-sans text-faint">
+                  Empty — the switch hasn’t seen any frames yet.
+                </td>
+              </tr>
+            )}
+            {state.macTable.map((e) => {
+              const c = macChange(e.mac);
+              return (
+                <tr key={`${e.vlan}-${e.mac}`} className={cn(c && c.op !== 'refresh' && 'bg-changed')}>
+                  <td className="py-0.5 pr-3">{e.vlan}</td>
+                  <td className="py-0.5 pr-3">{toCiscoMac(e.mac)}</td>
+                  <td className="py-0.5 pr-3">{e.type.toUpperCase()}</td>
+                  <td className="py-0.5">
+                    {e.port}
+                    {c && <ChangeTag op={c.op} />}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p className="mt-1 text-faint">Total Mac Addresses for this criterion: {state.macTable.length}</p>
+      </Section>
+      <Section title="Ports" hint={`${device.label}# show interfaces status`}>
+        <ul className="grid grid-cols-2 gap-1 font-mono">
+          {device.interfaces.map((i) => {
+            const st = portStatus(topology, device.id, i.id, i.up);
+            return (
+              <li key={i.id} className="flex items-center gap-1.5">
+                <span
+                  className="size-2 rounded-full"
+                  style={{ background: st === 'connected' ? 'var(--ok)' : 'var(--text-faint)' }}
+                />
+                {i.id} <span className={st === 'connected' ? 'text-faint' : 'text-faint italic'}>{st}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </Section>
+    </>
+  );
+}
+
+/** Cisco-style port status: "connected" needs a cable and an active device at the other end. */
+function portStatus(
+  topology: Topology,
+  deviceId: string,
+  ifaceId: string,
+  adminUp?: boolean,
+): 'connected' | 'notconnect' | 'disabled' {
+  if (adminUp === false) return 'disabled';
+  const link = topology.links.find(
+    (l) =>
+      (l.a.device === deviceId && l.a.iface === ifaceId) ||
+      (l.b.device === deviceId && l.b.iface === ifaceId),
+  );
+  if (!link) return 'notconnect';
+  const far = link.a.device === deviceId && link.a.iface === ifaceId ? link.b : link.a;
+  const farIface = topology.devices
+    .find((d) => d.id === far.device)
+    ?.interfaces.find((i) => i.id === far.iface);
+  return farIface?.up === false ? 'notconnect' : 'connected';
+}

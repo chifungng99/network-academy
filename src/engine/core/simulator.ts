@@ -1,0 +1,232 @@
+/**
+ * Discrete-event network simulator.
+ *
+ * Events (a frame arriving on an interface, a timer firing, a user action) sit in a queue ordered
+ * by simulated time, then by insertion order. Each event is handled by the receiving device's
+ * behaviour, which updates that device's state and records one or more trace steps. Every step
+ * stores a reference to the complete (immutable) world state at that moment, so the UI can move
+ * backwards and forwards through the trace without re-running anything.
+ */
+import type { Ipv4 } from '../addressing/ipv4';
+import type { EthernetFrame } from '../pdu/types';
+import { createRng, type Rng } from './rng';
+import type {
+  ArpEntry,
+  DeviceId,
+  DeviceSpec,
+  DeviceState,
+  InterfaceId,
+  InterfaceSpec,
+  LinkSpec,
+  MacEntry,
+  PortRef,
+  Topology,
+  Trace,
+  TraceStep,
+  Transmission,
+  WorldState,
+} from './types';
+
+export type Action = { type: 'ping'; to: Ipv4; count?: number };
+
+export type Timer =
+  | { type: 'arp-timeout'; target: Ipv4; attempt: number }
+  | { type: 'ping-next'; to: Ipv4; seq: number; count: number };
+
+export interface ScheduledAction {
+  /** Simulation time in ms. */
+  at: number;
+  device: DeviceId;
+  action: Action;
+}
+
+type SimEvent =
+  | { type: 'arrive'; time: number; seq: number; to: PortRef; link: string; frame: EthernetFrame }
+  | { type: 'action'; time: number; seq: number; device: DeviceId; action: Action }
+  | { type: 'timer'; time: number; seq: number; device: DeviceId; timer: Timer };
+
+export type StepInput = Omit<TraceStep, 'index' | 'time' | 'state'>;
+
+/** What device behaviours can see and do. */
+export interface SimContext {
+  readonly now: number;
+  readonly rng: Rng;
+  readonly topology: Topology;
+  device(id: DeviceId): DeviceSpec;
+  iface(device: DeviceId, iface: InterfaceId): InterfaceSpec;
+  state<S extends DeviceState>(id: DeviceId): S;
+  setState(id: DeviceId, s: DeviceState): void;
+  /** Puts a frame on the link attached to `from`. Returns null if the port is unconnected or down. */
+  send(from: PortRef, frame: EthernetFrame): Transmission | null;
+  /** Finds the link and far-end port attached to a local port. */
+  peer(from: PortRef): { link: LinkSpec; to: PortRef } | null;
+  schedule(delayMs: number, device: DeviceId, timer: Timer): void;
+  step(input: StepInput): void;
+}
+
+export interface DeviceBehaviour {
+  onFrame(ctx: SimContext, device: DeviceSpec, ingress: InterfaceId, frame: EthernetFrame): void;
+  onAction?(ctx: SimContext, device: DeviceSpec, action: Action): void;
+  onTimer?(ctx: SimContext, device: DeviceSpec, timer: Timer): void;
+}
+
+export interface InitialStateOverrides {
+  arp?: Record<DeviceId, Omit<ArpEntry, 'updatedAt'>[]>;
+  mac?: Record<DeviceId, Omit<MacEntry, 'updatedAt'>[]>;
+}
+
+export interface SimulateOptions {
+  actions: ScheduledAction[];
+  initial?: InitialStateOverrides;
+  seed?: number;
+  /** Safety valve against runaway scenarios (e.g. a loop without STP). */
+  maxSteps?: number;
+  behaviours: Partial<Record<DeviceSpec['kind'], DeviceBehaviour>>;
+}
+
+const DEFAULT_LINK_DELAY_MS = 0.05;
+
+export function buildInitialState(topology: Topology, overrides: InitialStateOverrides = {}): WorldState {
+  const world: WorldState = {};
+  for (const d of topology.devices) {
+    if (d.kind === 'switch') {
+      world[d.id] = {
+        kind: 'switch',
+        macTable: (overrides.mac?.[d.id] ?? []).map((e) => ({ ...e, updatedAt: 0 })),
+      };
+    } else {
+      world[d.id] = {
+        kind: 'host',
+        arp: (overrides.arp?.[d.id] ?? []).map((e) => ({ ...e, updatedAt: 0 })),
+        pending: [],
+        arpAttempts: {},
+        ipId: 0,
+        console: [],
+      };
+    }
+  }
+  return world;
+}
+
+export function simulate(topology: Topology, opts: SimulateOptions): Trace {
+  validateTopology(topology);
+  const rng = createRng(opts.seed ?? 1);
+  const maxSteps = opts.maxSteps ?? 500;
+  const initial = buildInitialState(topology, opts.initial);
+  // Per-host IP identification counters start from a seeded value (they are effectively random in practice).
+  for (const d of topology.devices) {
+    const s = initial[d.id]!;
+    if (s.kind === 'host') s.ipId = rng.int(0x1000, 0xefff);
+  }
+
+  let world: WorldState = initial;
+  let now = 0;
+  let seq = 0;
+  const queue: SimEvent[] = [];
+  const steps: TraceStep[] = [];
+
+  const devices = new Map(topology.devices.map((d) => [d.id, d]));
+  const push = (e: SimEvent) => {
+    // Stable insertion: after all events with time <= e.time.
+    let i = queue.length;
+    while (i > 0 && queue[i - 1]!.time > e.time) i--;
+    queue.splice(i, 0, e);
+  };
+
+  const ctx: SimContext = {
+    get now() {
+      return now;
+    },
+    rng,
+    topology,
+    device(id) {
+      const d = devices.get(id);
+      if (!d) throw new Error(`Unknown device ${id}`);
+      return d;
+    },
+    iface(deviceId, ifaceId) {
+      const i = ctx.device(deviceId).interfaces.find((x) => x.id === ifaceId);
+      if (!i) throw new Error(`Unknown interface ${deviceId}:${ifaceId}`);
+      return i;
+    },
+    state<S extends DeviceState>(id: DeviceId) {
+      return world[id] as S;
+    },
+    setState(id, s) {
+      world = { ...world, [id]: s };
+    },
+    peer(from) {
+      for (const link of topology.links) {
+        if (link.a.device === from.device && link.a.iface === from.iface) return { link, to: link.b };
+        if (link.b.device === from.device && link.b.iface === from.iface) return { link, to: link.a };
+      }
+      return null;
+    },
+    send(from, frame) {
+      const p = ctx.peer(from);
+      if (!p) return null;
+      if (ctx.iface(from.device, from.iface).up === false) return null;
+      if (ctx.iface(p.to.device, p.to.iface).up === false) return null;
+      const delay = p.link.delayMs ?? DEFAULT_LINK_DELAY_MS;
+      push({ type: 'arrive', time: now + delay, seq: seq++, to: p.to, link: p.link.id, frame });
+      return { link: p.link.id, from, to: p.to, frame };
+    },
+    schedule(delayMs, device, timer) {
+      push({ type: 'timer', time: now + delayMs, seq: seq++, device, timer });
+    },
+    step(input) {
+      steps.push({ ...input, index: steps.length, time: now, state: world });
+    },
+  };
+
+  for (const a of opts.actions)
+    push({ type: 'action', time: a.at, seq: seq++, device: a.device, action: a.action });
+
+  while (queue.length > 0) {
+    if (steps.length >= maxSteps) throw new Error(`Simulation exceeded ${maxSteps} steps — possible loop.`);
+    const ev = queue.shift()!;
+    now = ev.time;
+    if (ev.type === 'arrive') {
+      const d = ctx.device(ev.to.device);
+      behaviourFor(d, opts.behaviours).onFrame(ctx, d, ev.to.iface, ev.frame);
+    } else if (ev.type === 'action') {
+      const d = ctx.device(ev.device);
+      const b = behaviourFor(d, opts.behaviours);
+      if (!b.onAction) throw new Error(`${d.kind} ${d.id} cannot perform actions`);
+      b.onAction(ctx, d, ev.action);
+    } else {
+      const d = ctx.device(ev.device);
+      behaviourFor(d, opts.behaviours).onTimer?.(ctx, d, ev.timer);
+    }
+  }
+
+  return { topology, initial, steps };
+}
+
+function behaviourFor(d: DeviceSpec, behaviours: SimulateOptions['behaviours']): DeviceBehaviour {
+  const kind = d.kind === 'server' ? 'host' : d.kind;
+  const b = behaviours[d.kind] ?? behaviours[kind];
+  if (!b) throw new Error(`No behaviour registered for device kind "${d.kind}"`);
+  return b;
+}
+
+/** Catches authoring mistakes early: dangling links, duplicate IDs, double-connected ports. */
+export function validateTopology(t: Topology): void {
+  const ids = new Set<string>();
+  for (const d of t.devices) {
+    if (ids.has(d.id)) throw new Error(`Duplicate device id ${d.id}`);
+    ids.add(d.id);
+  }
+  const used = new Set<string>();
+  for (const l of t.links) {
+    for (const end of [l.a, l.b]) {
+      const d = t.devices.find((x) => x.id === end.device);
+      if (!d) throw new Error(`Link ${l.id} references unknown device ${end.device}`);
+      if (!d.interfaces.some((i) => i.id === end.iface))
+        throw new Error(`Link ${l.id} references unknown interface ${end.device}:${end.iface}`);
+      const key = `${end.device}:${end.iface}`;
+      if (used.has(key)) throw new Error(`Port ${key} is connected twice`);
+      used.add(key);
+    }
+  }
+}

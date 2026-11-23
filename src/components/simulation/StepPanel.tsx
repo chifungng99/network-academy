@@ -1,0 +1,192 @@
+import { CheckCircle2, HelpCircle, XCircle } from 'lucide-react';
+import type { ResolvedCheckpoint, ScenarioRun, StateChange, Topology, TraceStep } from '@/engine';
+import { Button, LayerBadge } from '@/components/ui/primitives';
+import { RichText } from '@/components/ui/RichText';
+import { cn } from '@/lib/cn';
+
+const layerName: Record<number, string> = {
+  1: 'Physical',
+  2: 'Data link',
+  3: 'Network',
+  4: 'Transport',
+  7: 'Application',
+};
+
+export function StepPanel({
+  run,
+  step,
+  total,
+  checkpoint,
+  onAnswer,
+  onContinue,
+  completed,
+}: {
+  run: ScenarioRun;
+  step: TraceStep | undefined;
+  total: number;
+  checkpoint: { cp: ResolvedCheckpoint; chosen?: string } | null;
+  onAnswer(id: string): void;
+  onContinue(): void;
+  completed: boolean;
+}) {
+  if (checkpoint)
+    return (
+      <CheckpointCard
+        cp={checkpoint.cp}
+        chosen={checkpoint.chosen}
+        onAnswer={onAnswer}
+        onContinue={onContinue}
+      />
+    );
+
+  if (!step) {
+    return (
+      <div className="space-y-3 p-4 text-sm">
+        <p className="text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">
+          Scenario{run.variant ? ' · what-if' : ''}
+        </p>
+        <h3 className="text-lg leading-snug font-semibold">
+          {run.variant ? run.variant.label : run.scenario.title}
+        </h3>
+        <p className="leading-relaxed text-muted">
+          {run.variant ? run.variant.description : run.scenario.summary}
+        </p>
+        <p className="text-muted">
+          <strong className="text-text">{total} steps.</strong> Press{' '}
+          <kbd className="rounded border border-border bg-surface-2 px-1 font-mono text-[11px]">Space</kbd> to
+          play, or use{' '}
+          <kbd className="rounded border border-border bg-surface-2 px-1 font-mono text-[11px]">→</kbd> to go
+          one step at a time. The simulation will stop and ask you to predict what happens at{' '}
+          {run.checkpoints.length} key moments.
+        </p>
+      </div>
+    );
+  }
+
+  const narration = run.narration.get(step.index);
+  const device = run.trace.topology.devices.find((d) => d.id === step.device);
+  return (
+    <div className="space-y-3 p-4 text-sm" aria-live="polite">
+      <div className="flex flex-wrap items-center gap-2 text-[0.7rem] text-muted">
+        <span className="font-semibold tracking-[0.08em] uppercase">
+          Step {step.index + 1} of {total}
+        </span>
+        <span>·</span>
+        <span className="font-medium text-text">{device?.label}</span>
+        <LayerBadge layer={step.layer} label={`L${step.layer} ${layerName[step.layer]}`} />
+      </div>
+      <h3 className="text-[1.05rem] leading-snug font-semibold">{narration?.title ?? step.summary}</h3>
+      {narration ? <RichText text={narration.body} className="leading-relaxed text-muted" /> : null}
+      {step.decision && (
+        <div className="rounded-md border border-border bg-surface-2 p-2.5">
+          <p className="mb-1 text-[0.68rem] font-semibold tracking-[0.08em] text-faint uppercase">
+            What the device did, and why
+          </p>
+          {narration && <p className="mb-1 font-medium">{step.summary}</p>}
+          <p className="leading-relaxed text-muted">{step.decision.detail}</p>
+        </div>
+      )}
+      {step.changes && step.changes.length > 0 && (
+        <ChangeList changes={step.changes} topology={run.trace.topology} />
+      )}
+      {completed && step.index === total - 1 && (
+        <div className="rounded-md border border-ok/40 bg-ok/10 p-2.5 text-ok">
+          <p className="font-semibold">Simulation complete.</p>
+          <p className="mt-0.5 text-muted">
+            Try a different “What if…” variant: predict what changes before you press play.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ChangeList({ changes, topology }: { changes: StateChange[]; topology: Topology }) {
+  const label = (id: string) => topology.devices.find((d) => d.id === id)?.label ?? id;
+  const text = (c: StateChange) => {
+    const after = c.after as Record<string, string> | undefined;
+    if (c.table === 'mac')
+      return `${label(c.device)} MAC table ${c.op === 'refresh' ? 'refresh' : c.op === 'add' ? '+' : 'update'}: ${c.key} → ${after?.port}`;
+    if (c.table === 'arp')
+      return `${label(c.device)} ARP cache ${c.op === 'add' ? '+' : c.op}: ${c.key} → ${after?.mac}`;
+    return `${label(c.device)} ${c.op === 'add' ? 'queues a packet' : 'releases a queued packet'} for next hop ${c.key}`;
+  };
+  return (
+    <ul className="space-y-1 font-mono text-[11.5px]">
+      {changes.map((c, i) => (
+        <li
+          key={i}
+          className={cn(
+            'rounded px-2 py-1',
+            c.op === 'refresh' ? 'bg-surface-2 text-muted' : 'bg-changed text-text',
+          )}
+        >
+          {text(c)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CheckpointCard({
+  cp,
+  chosen,
+  onAnswer,
+  onContinue,
+}: {
+  cp: ResolvedCheckpoint;
+  chosen?: string;
+  onAnswer(id: string): void;
+  onContinue(): void;
+}) {
+  const answered = chosen !== undefined;
+  const right = chosen === cp.correct;
+  return (
+    <div className="space-y-3 p-4 text-sm" role="group" aria-labelledby={`cp-${cp.checkpoint.id}`}>
+      <p className="flex items-center gap-1.5 text-[0.7rem] font-semibold tracking-[0.08em] text-accent uppercase">
+        <HelpCircle size={14} /> Predict before you see
+      </p>
+      <h3 id={`cp-${cp.checkpoint.id}`} className="text-[1.02rem] leading-snug font-semibold">
+        {cp.checkpoint.prompt}
+      </h3>
+      <div className="space-y-1.5">
+        {cp.checkpoint.options.map((o) => {
+          const isChosen = chosen === o.id;
+          const isCorrect = o.id === cp.correct;
+          return (
+            <button
+              key={o.id}
+              type="button"
+              disabled={answered}
+              onClick={() => onAnswer(o.id)}
+              className={cn(
+                'flex w-full items-start gap-2 rounded-md border px-3 py-2 text-left transition-colors',
+                !answered && 'border-border bg-surface-2 hover:border-accent',
+                answered && isCorrect && 'border-ok bg-ok/10',
+                answered && isChosen && !isCorrect && 'border-bad bg-bad/10',
+                answered && !isChosen && !isCorrect && 'border-border opacity-60',
+              )}
+            >
+              {answered && isCorrect && <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-ok" />}
+              {answered && isChosen && !isCorrect && (
+                <XCircle size={16} className="mt-0.5 shrink-0 text-bad" />
+              )}
+              <span>{o.label}</span>
+            </button>
+          );
+        })}
+      </div>
+      {answered && (
+        <div className="space-y-2">
+          <p className={cn('font-semibold', right ? 'text-ok' : 'text-bad')}>
+            {right ? 'Correct.' : 'Not quite.'}
+          </p>
+          <p className="leading-relaxed text-muted">{cp.checkpoint.explanation}</p>
+          <Button variant="primary" onClick={onContinue} autoFocus>
+            Show me
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

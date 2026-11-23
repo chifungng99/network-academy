@@ -1,0 +1,114 @@
+/**
+ * Learner progress, persisted to localStorage (no accounts, no server). The schema is versioned so
+ * future releases can migrate old data; export/import lets learners back it up or move devices.
+ */
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { emptyTopicProgress, recordAttempt, type QuestionResult, type TopicProgress } from './mastery';
+
+export const PROGRESS_SCHEMA_VERSION = 1;
+const STORAGE_KEY = 'network-academy:progress';
+
+export interface CheckpointAnswer {
+  correct: boolean;
+  at: number;
+}
+
+export interface ProgressData {
+  topics: Record<string, TopicProgress>;
+  /** `${scenarioId}:${checkpointId}` → first answer. */
+  checkpoints: Record<string, CheckpointAnswer>;
+  lastVisited?: { moduleId: string; topicId: string; at: number };
+}
+
+interface ProgressActions {
+  openTopic(moduleId: string, topicId: string, now?: number): void;
+  completeSimulation(topicKey: string, scenarioId: string): void;
+  answerCheckpoint(scenarioId: string, checkpointId: string, correct: boolean, now?: number): void;
+  submitCheck(topicKey: string, score: number, results: QuestionResult[], now?: number): void;
+  reset(): void;
+  importData(json: string): { ok: true } | { ok: false; error: string };
+  exportData(): string;
+}
+
+const initial = (): ProgressData => ({ topics: {}, checkpoints: {} });
+
+export const topicKey = (moduleId: string, topicId: string) => `${moduleId}/${topicId}`;
+
+export const useProgress = create<ProgressData & ProgressActions>()(
+  persist(
+    (set, get) => {
+      const updateTopic = (key: string, fn: (p: TopicProgress) => TopicProgress) =>
+        set((s) => ({ topics: { ...s.topics, [key]: fn(s.topics[key] ?? emptyTopicProgress()) } }));
+
+      return {
+        ...initial(),
+        openTopic(moduleId, topicId, now = Date.now()) {
+          updateTopic(topicKey(moduleId, topicId), (p) => (p.openedAt ? p : { ...p, openedAt: now }));
+          set({ lastVisited: { moduleId, topicId, at: now } });
+        },
+        completeSimulation(key, scenarioId) {
+          updateTopic(key, (p) =>
+            p.simsCompleted.includes(scenarioId)
+              ? p
+              : { ...p, simsCompleted: [...p.simsCompleted, scenarioId] },
+          );
+        },
+        answerCheckpoint(scenarioId, checkpointId, correct, now = Date.now()) {
+          const k = `${scenarioId}:${checkpointId}`;
+          if (get().checkpoints[k]) return; // first answer is the honest one
+          set((s) => ({ checkpoints: { ...s.checkpoints, [k]: { correct, at: now } } }));
+        },
+        submitCheck(key, score, results, now = Date.now()) {
+          updateTopic(key, (p) => recordAttempt(p, score, results, now));
+        },
+        reset() {
+          set(initial());
+        },
+        exportData() {
+          const { topics, checkpoints, lastVisited } = get();
+          return JSON.stringify(
+            {
+              app: 'network-academy',
+              schemaVersion: PROGRESS_SCHEMA_VERSION,
+              exportedAt: new Date().toISOString(),
+              data: { topics, checkpoints, lastVisited },
+            },
+            null,
+            2,
+          );
+        },
+        importData(json) {
+          try {
+            const parsed = JSON.parse(json);
+            if (
+              parsed?.app !== 'network-academy' ||
+              typeof parsed.schemaVersion !== 'number' ||
+              !parsed.data?.topics
+            ) {
+              return { ok: false, error: 'This file is not a Network Academy progress export.' };
+            }
+            if (parsed.schemaVersion > PROGRESS_SCHEMA_VERSION) {
+              return { ok: false, error: 'This export comes from a newer version of Network Academy.' };
+            }
+            set({
+              topics: parsed.data.topics,
+              checkpoints: parsed.data.checkpoints ?? {},
+              lastVisited: parsed.data.lastVisited,
+            });
+            return { ok: true };
+          } catch {
+            return { ok: false, error: 'Could not read the file as JSON.' };
+          }
+        },
+      };
+    },
+    {
+      name: STORAGE_KEY,
+      version: PROGRESS_SCHEMA_VERSION,
+      storage: createJSONStorage(() => localStorage),
+      partialize: (s) => ({ topics: s.topics, checkpoints: s.checkpoints, lastVisited: s.lastVisited }),
+      // migrate: (persisted, version) => { … } — add when PROGRESS_SCHEMA_VERSION increases.
+    },
+  ),
+);

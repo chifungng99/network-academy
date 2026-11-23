@@ -1,0 +1,117 @@
+# Architecture
+
+## The core idea
+
+```
+Scenario definition ─▶ ENGINE (pure TS, deterministic) ─▶ Trace (steps + immutable state snapshots)
+                                                                │
+        ┌───────────────┬───────────────┬──────────────┬────────┴──────┬──────────────┐
+        ▼               ▼               ▼              ▼               ▼              ▼
+   Topology view   Sequence view   Packet list   Packet inspector  Device tables  Step panel
+```
+
+The engine decides what happens, and the UI only renders the trace. Nothing in the UI computes network behaviour.
+
+That rule keeps the animations, the packet list, the device tables and the explanations consistent with each other, and it lets us test behaviour without rendering anything.
+
+## Layers and boundaries
+
+| Folder            | Responsibility                                                                                                                     | May import                                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `src/engine/`     | Network simulation: addressing, PDUs, serialisation and dissection, simulator, device behaviours, scenario runner, trace utilities | Nothing outside `engine/` (enforced by `tests/unit/content.test.ts`) |
+| `src/scenarios/`  | Scenario definitions and reusable topology presets                                                                                 | `@/engine`                                                           |
+| `src/content/`    | Curriculum, MDX lessons, question banks, glossary, objectives, schemas                                                             | Data only (plus Zod schemas)                                         |
+| `src/state/`      | Progress, mastery rules (pure functions) and settings                                                                              | —                                                                    |
+| `src/components/` | Reusable UI: `diagram/`, `simulation/`, `learning/`, `assessment/`, `ui/`                                                          | All of the above                                                     |
+| `src/features/`   | Pages                                                                                                                              | All of the above                                                     |
+
+## Engine
+
+### Data model
+
+- **`Topology`**: `devices` (with interfaces, MAC and IP addresses, gateway, diagram position) and `links` (port to port). This is static configuration.
+- **`WorldState`**: runtime state per device: host ARP cache, pending queue, console output; switch MAC table. **It is immutable.** Each change produces a new object, so every trace step can keep a reference to the world as it was.
+- **PDUs** are nested plain objects (`EthernetFrame → ArpPacket | Ipv4Packet → IcmpMessage | UdpDatagram`). `dissectFrame()` turns them into real bytes plus a field list.
+
+### Execution
+
+`simulate(topology, { actions, initial, seed, behaviours })` runs a discrete-event loop:
+
+1. The queue holds `arrive`, `action` and `timer` events, ordered by time, then by insertion order.
+2. Each event is handed to the receiving device's **behaviour** (`hostBehaviour`, `switchBehaviour`).
+3. Behaviours call `ctx.setState`, `ctx.send` (which schedules an arrival at the far end of the link), `ctx.schedule` (timers) and `ctx.step` (records a trace step).
+
+Each **trace step** records:
+
+- the device, the step kind and the OSI layer it worked at;
+- an engine-generated summary;
+- the frame involved;
+- the transmissions it put on links;
+- a **decision** (a machine-readable rule plus a human explanation);
+- the **state changes** it made;
+- a snapshot of the world afterwards.
+
+### Determinism
+
+Values that are random in real life come from a seeded generator, so the same scenario always produces the same trace. This applies to IP IDs today, and will apply to ephemeral ports and TCP initial sequence numbers. The inspector marks such values with an _e.g._ badge.
+
+### Adding a device type
+
+1. Add its runtime state to `core/types.ts`.
+2. Initialise it in `buildInitialState`.
+3. Write a `DeviceBehaviour` in `devices/`.
+4. Register it in `defaultBehaviours` (`scenario.ts`).
+5. Add unit tests that assert the exact step sequence.
+
+## Scenarios
+
+Each `defineScenario({...})` declares:
+
+- the topology, user actions and starting state;
+- **assumptions**, shown in the UI;
+- **narration** bound by `StepMatcher` (`{ kind, device, pdu, rule, nth }`);
+- **checkpoints**, whose correct answer is a function of the actual step;
+- **variants**, which patch the starting state or the topology.
+
+The integrity tests require every narration entry and every checkpoint to match a step, so a change in engine behaviour cannot silently leave the teaching text describing something that no longer happens.
+
+## Playback
+
+`PlaybackController` (`components/simulation/playback.ts`) is a framework-agnostic store driven by one `requestAnimationFrame` clock. Components read it through `useSyncExternalStore` selectors.
+
+- **State:** `index` (−1 is the intro), `progress` (0 → 1, the animation of the current step), `playing`, `speed`, `checkpoint`, `answered` and `completed`.
+- **Checkpoint gating:** stepping or seeking into a step that has an unanswered checkpoint pauses on the question instead.
+- **Stepping backwards** just moves the index. The snapshot is already stored, so nothing needs reversing.
+
+## Content pipeline
+
+- **Lessons** live at `src/content/modules/<module-id>/<topic-id>.mdx`.
+  - Frontmatter is loaded eagerly through a custom `?frontmatter` import (`tooling/mdx-frontmatter-plugin.ts`) and validated with Zod.
+  - Lesson bodies are lazy-loaded.
+- **Question banks** live at `<topic-id>.checks.ts` and are validated on load.
+- **The curriculum registry** (`curriculum.ts`) lists every module and topic. A topic becomes available when its MDX file exists.
+- **Content integrity tests** check that every referenced simulation, objective and glossary term exists, that every `<Term>`, `<Simulation>` and `<KnowledgeCheck>` used in MDX resolves, that question answers are valid, and that each lesson has at least 8 questions.
+
+## State and persistence
+
+Zustand stores are persisted to `localStorage`:
+
+- `network-academy:progress` (schema version 1, with a `migrate` hook for later versions);
+- `network-academy:settings`.
+
+Export and import go through JSON files. Mastery rules are pure functions in `state/mastery.ts`.
+
+## Routing and deployment
+
+React Router uses a browser router with the base path taken from `BASE_URL`. Routes are code-split; only the shell and the dashboard load up front.
+
+GitHub Pages serves `404.html` (a copy of `index.html`) for deep links.
+
+## Key decisions and trade-offs
+
+| Decision                                                                    | Why                                                            | Trade-off                                                                                                                                                        |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Custom SVG for guided simulations (no React Flow yet)                       | Full control over the visual grammar and packet paths; light   | React Flow arrives with the sandbox in Phase 3, so there will be two diagram layers sharing one set of device components                                         |
+| Own `requestAnimationFrame` playback clock rather than an animation library | One time source makes scrubbing and stepping backwards trivial | Easing and other animation polish are hand-written                                                                                                               |
+| TypeScript 7                                                                | Current release; very fast type checking                       | Some tools that use the TS compiler API (e.g. typescript-eslint) may lag, so ESLint is deferred and Prettier, strict TypeScript and boundary tests cover for now |
+| Windows 11 host model                                                       | The most common client in enterprise environments              | Linux and macOS differences (TTL 64, 56-byte ping, cache timers) are noted in the content; per-OS variants can come later                                        |

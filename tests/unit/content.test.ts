@@ -1,0 +1,110 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { allQuestionBanks } from '@/content/checks';
+import { allTopics, modules } from '@/content/curriculum';
+import { getTerm, glossary } from '@/content/glossary';
+import { lessonIndex } from '@/content/lessons';
+import { getObjective } from '@/content/objectives';
+import { scenarios } from '@/scenarios';
+
+const root = join(__dirname, '../../src');
+
+function walk(dir: string): string[] {
+  return readdirSync(dir).flatMap((f) => {
+    const p = join(dir, f);
+    return statSync(p).isDirectory() ? walk(p) : [p];
+  });
+}
+
+describe('curriculum registry', () => {
+  it('has 24 modules numbered 0–23 with unique topic ids', () => {
+    expect(modules.map((m) => m.number)).toEqual([...Array(24).keys()]);
+    const keys = allTopics().map(({ module, topic }) => `${module.id}/${topic.id}`);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('prerequisites refer to existing, earlier modules', () => {
+    for (const m of modules) {
+      for (const p of m.prerequisites) {
+        const pre = modules.find((x) => x.id === p);
+        expect(pre, `${m.id} → ${p}`).toBeDefined();
+        expect(pre!.number).toBeLessThan(m.number);
+      }
+    }
+  });
+});
+
+describe('lessons', () => {
+  const lessons = Object.values(lessonIndex);
+
+  it('every lesson belongs to a topic in the curriculum', () => {
+    const topicKeys = new Set(allTopics().map(({ module, topic }) => `${module.id}/${topic.id}`));
+    for (const l of lessons) expect(topicKeys.has(l.key), l.key).toBe(true);
+  });
+
+  it('every referenced simulation, objective and glossary term exists', () => {
+    for (const l of lessons) {
+      for (const s of l.simulations) expect(scenarios[s], `${l.key}: scenario ${s}`).toBeDefined();
+      for (const o of l.objectives) expect(getObjective(o), `${l.key}: objective ${o}`).toBeDefined();
+      for (const g of l.glossary) expect(getTerm(g), `${l.key}: term ${g}`).toBeDefined();
+    }
+  });
+
+  it('every <Term>, <Simulation> and <KnowledgeCheck> used in MDX resolves', () => {
+    for (const file of walk(join(root, 'content/modules')).filter((f) => f.endsWith('.mdx'))) {
+      const src = readFileSync(file, 'utf8');
+      const rel = relative(root, file);
+      for (const [, id] of src.matchAll(/<Term id="([^"]+)"/g))
+        expect(getTerm(id!), `${rel}: <Term id="${id}">`).toBeDefined();
+      for (const [, id] of src.matchAll(/<Simulation id="([^"]+)"/g))
+        expect(scenarios[id!], `${rel}: <Simulation id="${id}">`).toBeDefined();
+      for (const [, key] of src.matchAll(/<KnowledgeCheck topic="([^"]+)"/g))
+        expect(allQuestionBanks()[key!]?.length, `${rel}: <KnowledgeCheck topic="${key}">`).toBeGreaterThan(
+          0,
+        );
+    }
+  });
+
+  it('every lesson has a knowledge check of at least 8 questions', () => {
+    for (const l of lessons) expect(allQuestionBanks()[l.key]?.length ?? 0, l.key).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe('question banks', () => {
+  it('answers reference real options, and ids are unique', () => {
+    const ids = new Set<string>();
+    for (const qs of Object.values(allQuestionBanks())) {
+      for (const q of qs) {
+        expect(ids.has(q.id), `duplicate question id ${q.id}`).toBe(false);
+        ids.add(q.id);
+        if (q.type === 'single') expect(q.options.map((o) => o.id)).toContain(q.answer);
+        if (q.type === 'multi') for (const a of q.answer) expect(q.options.map((o) => o.id)).toContain(a);
+        if (q.type === 'order') expect([...q.answer].sort()).toEqual(q.items.map((i) => i.id).sort());
+        for (const o of q.objectives) expect(getObjective(o), `${q.id}: ${o}`).toBeDefined();
+      }
+    }
+  });
+});
+
+describe('glossary', () => {
+  it('see-also links resolve and ids are unique', () => {
+    expect(new Set(glossary.map((t) => t.id)).size).toBe(glossary.length);
+    for (const t of glossary) for (const s of t.seeAlso) expect(getTerm(s), `${t.id} → ${s}`).toBeDefined();
+  });
+});
+
+describe('architecture boundaries', () => {
+  it('the engine imports nothing from React, the UI, or content', () => {
+    for (const file of walk(join(root, 'engine')).filter((f) => /\.tsx?$/.test(f))) {
+      const src = readFileSync(file, 'utf8');
+      const imports = [...src.matchAll(/from '([^']+)'/g)].map((m) => m[1]!);
+      for (const i of imports) {
+        expect(
+          /^react|^@\/(components|features|content|state)|^lucide/.test(i),
+          `${relative(root, file)} imports ${i}`,
+        ).toBe(false);
+      }
+    }
+  });
+});
