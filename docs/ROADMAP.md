@@ -2,15 +2,15 @@
 
 The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.md#14-roadmap). This file tracks status.
 
-| Phase                             | Status                | Notes                                                            |
-| --------------------------------- | --------------------- | ---------------------------------------------------------------- |
-| **1 · Discovery & planning**      | ✅ Done (23 Nov 2026) | Specification approved                                           |
-| **2 · Foundation**                | ✅ Done (23 Nov 2026) | v0.1.0. Vertical slice: the ARP lesson, end to end               |
-| **3 · First complete experience** | ⏭ Next                | Modules 00–03, the web request journey, subnet tools, sandbox v1 |
-| 4 · Expand curriculum             | Planned               | 4a–4f groups                                                     |
-| 5 · Labs & assessment depth       | Planned               |                                                                  |
-| 6 · Certification pathways        | Planned               | Re-verify blueprints first                                       |
-| 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0                            |
+| Phase                             | Status                | Notes                                              |
+| --------------------------------- | --------------------- | -------------------------------------------------- |
+| **1 · Discovery & planning**      | ✅ Done (23 Nov 2026) | Specification approved                             |
+| **2 · Foundation**                | ✅ Done (23 Nov 2026) | v0.1.0. Vertical slice: the ARP lesson, end to end |
+| **3 · First complete experience** | 🚧 In progress        | Milestone 3.1 (routing) built; see below           |
+| 4 · Expand curriculum             | Planned               | 4a–4f groups                                       |
+| 5 · Labs & assessment depth       | Planned               |                                                    |
+| 6 · Certification pathways        | Planned               | Re-verify blueprints first                         |
+| 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0              |
 
 ## Phase 2 — exit criteria
 
@@ -21,7 +21,18 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 | Deployed to GitHub Pages                                                                                         | ⚠ Workflow written and the production build verified locally. **Not deployed:** there is no GitHub repository yet (by design; Phase 7) |
 | Engine test coverage ≥ 90%                                                                                       | ✅ Engine 95% lines / 93–100% per folder; whole project 96% lines (`npm run test:coverage`)                                            |
 
-## Phase 3 — plan
+## Phase 3 — milestones
+
+| Milestone                                                                                                | Status                                    |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| **3.1 Routing:** router engine, remote-delivery simulation, lesson _Local vs remote delivery_            | ✅ Built (branch `phase-3/router-engine`) |
+| **3.2 Subnetting:** subnet calculator and IP explorer, VLSM planner, subnetting drill, Module 03 lessons | Next                                      |
+| 3.3 Transport and services engine: UDP, DNS, TCP, NAT, TLS structure                                     | Planned                                   |
+| 3.4 Web request journey and Module 00                                                                    | Planned                                   |
+| 3.5 Modules 01–02, plus the Layers (encapsulation) view                                                  | Planned                                   |
+| 3.6 Module assessments, sandbox v1, labs L00–L03, accessibility audit, mobile diagram zoom               | Planned                                   |
+
+## Phase 3 — plan (detail)
 
 1. **Engine:**
    - Router behaviour: routing table, longest prefix match, MAC rewrite, TTL, ICMP time-exceeded and unreachable.

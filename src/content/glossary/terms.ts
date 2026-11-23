@@ -153,4 +153,46 @@ export const terms: Term[] = [
       'A logically separate Layer 2 network (broadcast domain) created on switches, so one physical switch can host several isolated networks.',
     seeAlso: ['broadcast-domain'],
   },
+  {
+    id: 'administrative-distance',
+    term: 'Administrative distance',
+    definition:
+      'A router’s measure of trust in a route’s source (lower is better): 0 connected, 1 static, 110 OSPF, 20 external BGP on Cisco. Only used to choose between routes to the same prefix.',
+    seeAlso: ['longest-prefix-match', 'routing-table'],
+  },
+  {
+    id: 'default-route',
+    term: 'Default route',
+    definition:
+      'The route 0.0.0.0/0, which matches every destination and is used when nothing more specific does. Cisco calls it the gateway of last resort.',
+    seeAlso: ['routing-table'],
+  },
+  {
+    id: 'longest-prefix-match',
+    term: 'Longest prefix match',
+    definition:
+      'The rule routers use to choose a route: of all routes containing the destination address, the one with the longest prefix (most specific, e.g. /24 over /16) wins.',
+    seeAlso: ['routing-table', 'administrative-distance'],
+  },
+  {
+    id: 'next-hop',
+    term: 'Next hop',
+    definition:
+      'The next device a packet is handed to on its way to the destination: the destination itself if it is on a directly connected network, otherwise a router. Frames are addressed to the next hop’s MAC address.',
+    seeAlso: ['default-gateway'],
+  },
+  {
+    id: 'router',
+    term: 'Router',
+    definition:
+      'A Layer 3 device that connects different IP networks. It forwards packets based on their destination IP address and its routing table, decrementing the TTL and building a new frame for each link.',
+    seeAlso: ['routing-table', 'default-gateway'],
+  },
+  {
+    id: 'routing-table',
+    term: 'Routing table',
+    definition:
+      'A router’s (or host’s) list of known destination networks, each with how to reach it: directly connected, or via a next-hop router, plus administrative distance and metric.',
+    seeAlso: ['longest-prefix-match', 'default-route'],
+  },
 ];

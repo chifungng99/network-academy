@@ -30,3 +30,20 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | Multicast flooded (no IGMP snooping)    | Often constrained by IGMP snooping                                            | Engine decision text                            |
 | Access ports only                       | Trunks, 802.1Q                                                                | Module 07                                       |
 | Unconnected ports shown as `notconnect` | Matches IOS                                                                   | —                                               |
+
+## Routers (`devices/router.ts`)
+
+| Simplification                                                                 | Real behaviour                                                              | Disclosed in                            |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------- | --------------------------------------- |
+| No ICMP rate limiting; unreachables are always sent                            | IOS rate-limits ICMP errors and may have `no ip unreachables` configured    | Local-vs-remote lesson `ProductionNote` |
+| An ICMP error's source is the ingress interface address                        | Implementations vary (IOS typically uses the interface the error leaves by) | — (not observable in current scenarios) |
+| ARP failure on the exit interface drops silently                               | Matches IOS (incomplete ARP entry; packets dropped)                         | Router ARP-failed step explanation      |
+| One route per prefix and AD is used; no ECMP load-balancing                    | Equal-cost routes are load-shared                                           | To be covered in Module 09              |
+| Routes never change during a scenario (no interface flaps, no dynamic routing) | Routes appear and disappear with link state and routing protocols           | Module 10                               |
+
+## Host ping (`devices/host.ts`)
+
+| Simplification                                       | Real behaviour                              | Disclosed in         |
+| ---------------------------------------------------- | ------------------------------------------- | -------------------- |
+| A 4 s timeout per echo; output strings match Windows | Linux and macOS formats and timeouts differ | Scenario assumptions |
+| Replies are matched by sequence number only          | The identifier is matched too               | —                    |

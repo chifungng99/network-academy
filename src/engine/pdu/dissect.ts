@@ -498,12 +498,34 @@ function icmpTypeName(t: number): string {
   );
 }
 
+/** ICMP error messages (types 3 and 11) carry the start of the packet that caused the error. */
+export function isIcmpError(type: number): boolean {
+  return type === 3 || type === 11;
+}
+
+const UNREACHABLE_CODES: Record<number, string> = {
+  0: 'Net unreachable',
+  1: 'Host unreachable',
+  3: 'Port unreachable',
+  4: 'Fragmentation needed',
+  13: 'Administratively prohibited',
+};
+
+function icmpCodeName(type: number, code: number): string {
+  if (type === 3) return UNREACHABLE_CODES[code] ?? `Code ${code}`;
+  if (type === 11) return code === 0 ? 'TTL exceeded in transit' : 'Fragment reassembly time exceeded';
+  return String(code);
+}
+
 function writeIcmp(w: Writer, m: IcmpMessage, bytes: number[]) {
+  const error = isIcmpError(m.type);
   w.begin(
     'icmp',
     3,
     'Internet Control Message Protocol',
-    `${icmpTypeName(m.type)} id=${m.identifier} seq=${m.sequence}`,
+    error
+      ? `${icmpTypeName(m.type)} (${icmpCodeName(m.type, m.code)})`
+      : `${icmpTypeName(m.type)} id=${m.identifier} seq=${m.sequence}`,
   );
   w.field(
     {
@@ -515,7 +537,11 @@ function writeIcmp(w: Writer, m: IcmpMessage, bytes: number[]) {
           ? 'A ping: "are you there?"'
           : m.type === 0
             ? 'The answer to a ping.'
-            : 'ICMP message type.',
+            : m.type === 11
+              ? 'A router discarded the original packet because its TTL reached zero. Traceroute relies on exactly this message.'
+              : m.type === 3
+                ? 'The original packet could not be delivered; the code says why.'
+                : 'ICMP message type.',
     },
     [bytes[0]!],
   );
@@ -523,8 +549,8 @@ function writeIcmp(w: Writer, m: IcmpMessage, bytes: number[]) {
     {
       id: 'icmp.code',
       name: 'Code',
-      value: String(m.code),
-      meaning: 'Sub-type. Always 0 for echo messages.',
+      value: error ? `${m.code} (${icmpCodeName(m.type, m.code)})` : String(m.code),
+      meaning: error ? 'The specific reason for the error.' : 'Sub-type. Always 0 for echo messages.',
     },
     [bytes[1]!],
   );
@@ -538,40 +564,88 @@ function writeIcmp(w: Writer, m: IcmpMessage, bytes: number[]) {
     },
     bytes.slice(2, 4),
   );
-  w.field(
-    {
-      id: 'icmp.ident',
-      name: 'Identifier',
-      value: String(m.identifier),
-      meaning: 'Matches replies to the ping process that sent the request.',
-      illustrative: true,
-    },
-    bytes.slice(4, 6),
-  );
-  w.field(
-    {
-      id: 'icmp.seq',
-      name: 'Sequence number',
-      value: String(m.sequence),
-      meaning: 'Counts the pings: 1, 2, 3… so lost replies can be spotted.',
-    },
-    bytes.slice(6, 8),
-  );
-  w.end();
-  if (m.data.length) {
-    w.begin('data', 7, 'Data', `${m.data.length} bytes`);
+  if (error) {
     w.field(
       {
-        id: 'icmp.data',
-        name: 'Payload',
-        value: `"${String.fromCharCode(...m.data)}"`,
-        meaning:
-          'Filler data. Windows sends 32 bytes of the alphabet; Linux and macOS send 56 bytes including a timestamp. The reply echoes it back unchanged.',
+        id: 'icmp.unused',
+        name: 'Unused',
+        value: '0',
+        meaning: 'Error messages have no identifier or sequence number; these 4 bytes are zero.',
       },
+      bytes.slice(4, 8),
+    );
+  } else {
+    w.field(
+      {
+        id: 'icmp.ident',
+        name: 'Identifier',
+        value: String(m.identifier),
+        meaning: 'Matches replies to the ping process that sent the request.',
+        illustrative: true,
+      },
+      bytes.slice(4, 6),
+    );
+    w.field(
+      {
+        id: 'icmp.seq',
+        name: 'Sequence number',
+        value: String(m.sequence),
+        meaning: 'Counts the pings: 1, 2, 3… so lost replies can be spotted.',
+      },
+      bytes.slice(6, 8),
+    );
+  }
+  w.end();
+  if (m.data.length) {
+    w.begin('data', error ? 3 : 7, error ? 'Original datagram' : 'Data', `${m.data.length} bytes`);
+    w.field(
+      error
+        ? {
+            id: 'icmp.original',
+            name: 'Original IP header + 8 bytes',
+            value: `${m.data.length} bytes`,
+            meaning:
+              'The start of the packet that caused the error (its IP header and first 8 bytes of payload), so the sender can tell which of its packets failed — here, which ping sequence number.',
+          }
+        : {
+            id: 'icmp.data',
+            name: 'Payload',
+            value: `"${String.fromCharCode(...m.data)}"`,
+            meaning:
+              'Filler data. Windows sends 32 bytes of the alphabet; Linux and macOS send 56 bytes including a timestamp. The reply echoes it back unchanged.',
+          },
       bytes.slice(8),
     );
     w.end();
   }
+}
+
+/** The complete IPv4 packet as bytes (header with checksum + payload). */
+export function ipv4Bytes(ip: Ipv4Packet): number[] {
+  const l4 = ip.payload.kind === 'icmp' ? icmpBytes(ip.payload) : udpBytes(ip.payload, ip);
+  const flagsFrag =
+    (ip.dontFragment ? 0x4000 : 0) | (ip.moreFragments ? 0x2000 : 0) | (ip.fragmentOffset & 0x1fff);
+  const total = 20 + l4.length;
+  const header = [
+    0x45,
+    (ip.dscp << 2) | ip.ecn,
+    (total >>> 8) & 0xff,
+    total & 0xff,
+    (ip.identification >>> 8) & 0xff,
+    ip.identification & 0xff,
+    (flagsFrag >>> 8) & 0xff,
+    flagsFrag & 0xff,
+    ip.ttl,
+    ip.protocol,
+    0,
+    0,
+    ...ipToBytes(ip.src),
+    ...ipToBytes(ip.dst),
+  ];
+  const c = internetChecksum(header);
+  header[10] = (c >>> 8) & 0xff;
+  header[11] = c & 0xff;
+  return [...header, ...l4];
 }
 
 function udpBytes(u: UdpDatagram, ip: Ipv4Packet): number[] {

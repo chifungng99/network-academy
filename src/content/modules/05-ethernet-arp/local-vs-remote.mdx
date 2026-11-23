@@ -1,0 +1,203 @@
+---
+title: Local vs remote delivery
+summary: How a host decides between delivering a packet itself and handing it to a router — and what the router changes (and doesn’t) on the way through.
+estMinutes: 35
+objectives: [ccna2:1.3, ccna2:1.6, ccna2:3.1, np009:1.7, np009:2.1, np009:5.5]
+simulations: [remote-delivery]
+glossary: [default-gateway, router, routing-table, next-hop, longest-prefix-match, ttl, icmp]
+sources:
+  - title: 'RFC 1122 — Requirements for Internet Hosts (§3.3.1 Routing Outbound Datagrams)'
+    url: 'https://www.rfc-editor.org/rfc/rfc1122'
+  - title: 'RFC 1812 — Requirements for IP Version 4 Routers (§5.3.1 TTL, §4.3 ICMP)'
+    url: 'https://www.rfc-editor.org/rfc/rfc1812'
+  - title: 'RFC 792 — Internet Control Message Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc792'
+  - title: 'RFC 1624 — Computation of the Internet Checksum via Incremental Update'
+    url: 'https://www.rfc-editor.org/rfc/rfc1624'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-23'
+---
+
+# Local vs remote delivery
+
+In the ARP lesson, PC-A and PC-B were on the same subnet, and a switch was all they needed. Most real traffic is not like that: your laptop talks to servers in a data centre, a cloud region or the other side of the world. This lesson follows a packet from one subnet to another, through a <Term id="router">router</Term>, and shows the single decision that sets the whole journey in motion.
+
+## The question every packet starts with
+
+Before a host sends anything, it asks: **is the destination on my own network?**
+
+It answers using nothing but its own IP address and <Term id="subnet-mask">subnet mask</Term>. It ANDs its own address with the mask, ANDs the destination with the same mask, and compares the results:
+
+| PC-A (192.168.10.10 / 255.255.255.0) sends to… | Destination AND mask | PC-A’s network | Decision                                                        |
+| ---------------------------------------------- | -------------------- | -------------- | --------------------------------------------------------------- |
+| 192.168.10.20 (PC-B)                           | 192.168.10.0         | 192.168.10.0   | **Local:** deliver directly; ARP for PC-B                       |
+| 192.168.20.10 (SRV1)                           | 192.168.20.0         | 192.168.10.0   | **Remote:** hand it to the default gateway; ARP for the gateway |
+
+That is it. The host does not know where 192.168.20.10 is, how many routers lie in between, or which path to take. It only needs to know one thing: if a destination is not local, give it to the gateway.
+
+## What a default gateway really is
+
+The <Term id="default-gateway">default gateway</Term> is simply **a router’s interface address on your own subnet**. It has to be on your subnet, because the host must be able to reach it directly with a frame, using ARP.
+
+Hosts can have more detailed routing tables, but a typical PC’s table boils down to two entries: “my own subnet: deliver directly” and “everything else (0.0.0.0/0): send to the gateway”. On Linux you can see exactly this with `ip route`.
+
+## Two addresses, two jobs
+
+When PC-A sends its ping to SRV1, the packet crosses two Ethernet links with R1 in between. Here is what the headers look like on each link:
+
+| Field           | Link 1: PC-A → R1                | Link 2: R1 → SRV1                |
+| --------------- | -------------------------------- | -------------------------------- |
+| Source MAC      | PC-A `00:1a:a0:10:00:0a`         | **R1 Gi0/1** `00:1e:7a:a1:00:01` |
+| Destination MAC | **R1 Gi0/0** `00:1e:7a:a1:00:00` | SRV1 `00:1a:a0:20:00:0a`         |
+| Source IP       | 192.168.10.10                    | 192.168.10.10                    |
+| Destination IP  | 192.168.20.10                    | 192.168.20.10                    |
+| TTL             | 128                              | **127**                          |
+
+<Callout type="key" title="The rule to remember">
+  **MAC addresses identify the next hop and are rewritten at every router. IP addresses identify the endpoints
+  and travel unchanged from end to end.** (Network Address Translation is the deliberate exception — Module
+  14.)
+</Callout>
+
+## Inside the router
+
+When the frame reaches R1:
+
+1. **Layer 2 check.** The frame is addressed to R1’s Gi0/0 MAC, so R1 accepts it and removes the Ethernet header.
+2. **Is it for me?** The destination IP (192.168.20.10) is not one of R1’s own addresses, so R1 will **route** it.
+3. **TTL.** R1 decrements the <Term id="ttl">TTL</Term> from 128 to 127. If it had reached 0, R1 would discard the packet and send an <Term id="icmp">ICMP</Term> _Time Exceeded_ message back to the sender. That is what stops packets looping forever.
+4. **Routing table lookup.** R1 finds the most specific route containing the destination (<Term id="longest-prefix-match">longest prefix match</Term>). Here that is the _connected_ route 192.168.20.0/24, which IOS created automatically when Gi0/1 was given an address.
+5. **Next hop.** For a connected network, the <Term id="next-hop">next hop</Term> is the destination itself. For a route learned from elsewhere, it would be another router.
+6. **ARP on the exit interface.** R1 needs SRV1’s MAC, so it ARPs out of Gi0/1. That is a separate broadcast domain, so PC-A never sees it.
+7. **A new frame.** R1’s Gi0/1 MAC becomes the source, SRV1’s MAC the destination, and the IP header checksum is recalculated because the TTL changed.
+
+The <Term id="routing-table">routing table</Term> and longest-prefix matching are the heart of Modules 09–10. For now, look at R1’s table in the simulation’s device inspector.
+
+## See it: the simulation
+
+<Simulation id="remote-delivery" topic="05-ethernet-arp/local-vs-remote" />
+
+**Things to notice**
+
+- PC-A ARPs for **192.168.10.1**, never for SRV1.
+- Compare the frame PC-A sends with the frame R1 sends: open each one in the packet inspector, from the packet list.
+- R1’s ARP broadcast on the server side does not reach PC-A or PC-B.
+- SRV1 makes its **own** local-or-remote decision for the reply, using its own gateway.
+- The reply arrives with **TTL=127**.
+
+## Do it: what-if experiments
+
+Predict first, then run each one.
+
+1. **Everything already learned.** How many frames does one ping take now?
+2. **SRV1 has no default gateway.** Does the request reach SRV1? What does PC-A print, and after how long?
+3. **PC-A’s gateway is set to a wrong address.** What does PC-A print — and which device generates the message?
+4. **Ping a network R1 has no route to.** Who replies, and what does the reply tell you?
+
+<Deeper title="Answers (open after you’ve tried them)">
+
+1. **Eight:** the echo request and the echo reply each cross four links (PC-A–SW1, SW1–R1, R1–SW2, SW2–SRV1). No ARP and no flooding.
+2. **The request arrives; the reply never leaves.** SRV1 builds the reply, but 192.168.10.10 is off its subnet and it has no gateway, so the reply is discarded inside SRV1. PC-A waits 4 seconds and prints `Request timed out.` This is the classic asymmetric fault: a capture on SRV1 would show requests arriving, and someone will say “the network is fine, the packets are getting there”.
+3. `Reply from 192.168.10.10: Destination host unreachable.` comes from **PC-A itself**: its ARP for 192.168.10.254 got no answer. Nothing left the local subnet.
+4. `Reply from 192.168.10.1: Destination net unreachable.` **R1** had no route (and no default route), so it dropped the packet and sent an ICMP error. The address in the message tells you exactly which router gave up.
+
+</Deeper>
+
+## Reading ping results like an engineer
+
+The **address in “Reply from …”** and the **wording** together tell you where to look:
+
+| Output                                                    | Who generated it | What it tells you                                                                                                                                  |
+| --------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Reply from <destination>: … TTL=127`                     | The destination  | Success. The TTL hints at the hop count: Windows starts at 128, Linux and macOS at 64, network devices often at 255.                               |
+| `Reply from <your own IP>: Destination host unreachable.` | Your PC          | ARP failed for the next hop: the target (if local) or your gateway (if remote) did not answer.                                                     |
+| `Reply from <router>: Destination net unreachable.`       | That router      | It has no route to the destination network.                                                                                                        |
+| `Reply from <router>: TTL expired in transit.`            | That router      | The TTL ran out: usually a routing loop.                                                                                                           |
+| `Request timed out.`                                      | Nobody           | Silence. Something discarded the request **or the reply**, without reporting it: a firewall, a missing return route, or a host that cannot answer. |
+| `PING: transmit failed. General failure.`                 | Your PC          | It could not send at all: no route and no default gateway, or the adapter is down.                                                                 |
+
+<ProductionNote>
+  - **ICMP is often filtered.** Many firewalls and hosts block echo requests, or the ICMP errors themselves.
+  Then “Request timed out” can appear even when the path is fine for the traffic that matters (e.g. HTTPS).
+  Ping is evidence, not proof. - **Routers rate-limit the ICMP errors they generate**, and some are configured
+  not to send unreachables at all (a common hardening step). - **Hosts may have more than one gateway or
+  route**, with metrics choosing between them. The simulation uses one default gateway per host. - **ICMP
+  errors need a route home.** A router that drops your packet sends its error to your IP address; if *it* has
+  no route back to you, you see a timeout instead.
+</ProductionNote>
+
+## On your own machine
+
+| OS      | Your gateway and routes    | Which route would be used for a destination           | Trace the path                     |
+| ------- | -------------------------- | ----------------------------------------------------- | ---------------------------------- |
+| Windows | `ipconfig` · `route print` | `Find-NetRoute -RemoteIPAddress 1.1.1.1` (PowerShell) | `tracert 1.1.1.1`                  |
+| macOS   | `netstat -rn`              | `route -n get 1.1.1.1`                                | `traceroute 1.1.1.1`               |
+| Linux   | `ip route`                 | `ip route get 1.1.1.1`                                | `traceroute 1.1.1.1` / `tracepath` |
+
+Try `ip route get` (or its macOS/Windows equivalent) with a local address and then with a public one. You will see exactly the local-or-remote decision from this lesson.
+
+<ConsultantLens>
+
+### What you need to understand
+
+When traffic crosses from one subnet to another, it must pass through a routing device. That makes routed boundaries the **natural place to enforce controls**: access control lists (ACLs), firewalls and inspection. Traffic between two hosts in the _same_ subnet never touches that device. So “different subnets” is a prerequisite for segmentation; on its own, it is not segmentation.
+
+### Evidence to request
+
+- A network diagram showing subnets/VLANs and which device routes between them (core switch, router or firewall).
+- Routing tables or a routing summary for the inter-VLAN routing devices, and any ACLs or firewall policies applied to the routed interfaces.
+- The ICMP policy: what is permitted or blocked, where and why.
+- For servers: the standard build or configuration showing default gateways and any static routes.
+
+### Questions to ask
+
+- “Which device routes between the user and server networks — and is any filtering applied there?”
+- “Are there servers or appliances with interfaces in more than one network (dual-homed)? How is forwarding between them prevented?”
+- “Do you have consistent return paths, or can traffic come back through a different device than it went out on?” (Asymmetric routing breaks stateful firewalls; see Module 15.)
+- “When an application team reports an outage, how do you tell whether it’s routing, filtering or the host?”
+
+### Risks and misconfigurations
+
+- **Routed but unfiltered:** inter-VLAN routing on a core switch with no ACLs, so every subnet can reach every other on every port.
+- **Dual-homed hosts** with IP forwarding enabled, quietly bridging a restricted network to a general one.
+- **Inconsistent or missing default gateways**, causing outages that look like application faults. Worse, “temporary” routes added to bypass controls.
+- **Overly verbose ICMP to untrusted networks:** unreachables and TTL-expired messages help outsiders map internal topology. Conversely, blocking all ICMP internally hampers troubleshooting and breaks Path MTU Discovery.
+
+### Relevant controls and frameworks
+
+- **ISO/IEC 27001:2022** Annex A 8.22 _Segregation of networks_, 8.20 _Networks security_.
+- **NIST CSF 2.0** PR.IR-01 (networks protected from unauthorised logical access).
+- **CIS Controls v8.1** Control 12 (_Network Infrastructure Management_ — secure network architecture).
+- **ACSC ISM** _Guidelines for Networking_ (network segmentation and segregation).
+
+### What good looks like
+
+- Routing between security zones happens on a device that **filters** it: a firewall, or ACLs maintained like a firewall policy.
+- Routing is documented, with consistent paths, and the default gateways are part of the standard build.
+- Changes to routes go through change management.
+- ICMP is deliberately permitted internally for operations and restricted at the perimeter.
+
+### Typical finding
+
+> **Unfiltered routing between user and server networks (High).**
+>
+> **Observation:** The core switch provides inter-VLAN routing for the user (VLAN 10) and server (VLAN 20) networks. No access control lists are applied to either VLAN interface, so any user workstation can initiate connections to any port on any server.
+>
+> **Risk:** A compromised workstation can directly reach management interfaces, databases and file shares in the server network, enabling lateral movement and data exfiltration.
+>
+> **Recommendation:** Route between security zones through a firewall, or apply ACLs on the routed interfaces that permit only documented, required flows. Review the rules periodically.
+
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="05-ethernet-arp/local-vs-remote" />
+
+## Key takeaways
+
+- A host decides **local or remote** using only its own IP address and subnet mask. Remote traffic goes to the **default gateway**, which must be on the host’s own subnet.
+- A host ARPs for its **next hop**: the destination if local, the gateway if remote.
+- Routers **decapsulate to Layer 3**, check the TTL, find the longest matching route, **decrement the TTL**, and build a **new frame** with new MAC addresses. IP addresses stay the same.
+- ICMP errors come from the device that gave up. The address in “Reply from …” tells you where to look; “Request timed out” tells you only that something stayed silent.
+- Routed boundaries are where segmentation is enforced, but only if something actually filters there.
