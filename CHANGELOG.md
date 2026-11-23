@@ -4,6 +4,32 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 3, milestone 3.1: routing
+
+- **Router behaviour** (`engine/devices/router.ts`), modelled on Cisco IOS:
+  - connected and local routes created from interface addresses; static routes installed only when the next hop resolves;
+  - longest prefix match, then administrative distance, then metric;
+  - TTL check and decrement (ICMP Time Exceeded at TTL ≤ 1);
+  - no route → ICMP Destination Unreachable (net unreachable);
+  - re-framing with new source and destination MACs on each hop;
+  - answers pings to its own addresses (TTL 255);
+  - ICMP errors carry the original IP header plus 8 bytes, and are never sent about other ICMP errors.
+- **Routing module** (`engine/behaviours/routing.ts`): routing-table construction, lookup with an explanation of why a route won, and IOS-style route descriptions. Floating static routes are supported via the AD setting.
+- **Host:**
+  - Windows-style ping timeout (4 s, "Request timed out.");
+  - ICMP errors reported as Windows does ("TTL expired in transit.", "Destination net unreachable.");
+  - TTL-based hop estimate in the reply explanation.
+- **ICMP error dissection** in the packet inspector (unused field, original datagram); `ipv4Bytes()` encoder.
+- **Scenario `remote-delivery`:** PC-A pings SRV1 across R1, in 40 steps. It has 4 prediction checkpoints, 4 what-if variants (warm caches, server without a gateway, wrong gateway on PC-A, no route on R1) and variant-specific narration.
+- **Narration can target variants** (`variants` / `exceptVariants`), so the teaching text is accurate in every what-if.
+- **Router view in the device tables:** `show ip interface brief`, `show ip route` (with gateway of last resort) and `show ip arp`. The diagram shows each router interface's address.
+- **Lesson _Local vs remote delivery_ (Module 05):** the local-vs-remote decision, the default gateway, MAC-versus-IP rewriting, inside the router, a table for reading ping results, OS commands, a consultant lens on routed-but-unfiltered segmentation, and an 11-question check.
+- **Glossary:** router, routing table, next hop, longest prefix match, administrative distance, default route.
+
+### Changed
+
+- Shared ARP, NIC filter and transmit logic moved from `devices/host.ts` into `engine/behaviours/ip-node.ts`, used by both hosts and routers. ARP behaviour is unchanged, and all existing tests pass without modification.
+
 ## [0.1.0] — 2026-11-23 — Phase 2: Foundation
 
 ### Added

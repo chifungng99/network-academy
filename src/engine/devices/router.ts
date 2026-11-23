@@ -1,0 +1,224 @@
+/**
+ * IPv4 router, modelled on Cisco IOS behaviour:
+ *   1. Accept frames addressed to the ingress interface's MAC (or broadcast); answer ARP for its
+ *      own interface addresses.
+ *   2. Packet for one of its own addresses → process it (answers pings).
+ *   3. Otherwise forward: check TTL (≤ 1 → discard + ICMP Time Exceeded), look up the destination
+ *      in the routing table (longest prefix match; no match → discard + ICMP Net Unreachable),
+ *      decrement TTL, then re-frame the packet for the next hop: NEW source MAC (the exit
+ *      interface) and NEW destination MAC (the next hop, via ARP). IP addresses do not change.
+ *
+ * Simplifications (scenario assumptions): no ICMP rate limiting; ARP failure on the exit
+ * interface drops the packet silently (IOS behaviour for incomplete ARP); no ACLs or NAT yet.
+ */
+import type { Ipv4 } from '../addressing/ipv4';
+import {
+  handleArp,
+  handleArpTimeout,
+  ipOf,
+  nextIpId,
+  nicAccepts,
+  resolveAndSend,
+} from '../behaviours/ip-node';
+import { describeRoute, lookupRoute } from '../behaviours/routing';
+import type { DeviceBehaviour, SimContext } from '../core/simulator';
+import type { DeviceSpec, InterfaceSpec, RouterState } from '../core/types';
+import { ipv4Bytes, isIcmpError } from '../pdu/dissect';
+import { IP_PROTO_ICMP, type EthernetFrame, type IcmpMessage, type Ipv4Packet } from '../pdu/types';
+
+/** Cisco IOS originates packets (pings, ICMP errors) with TTL 255. */
+export const ROUTER_TTL = 255;
+
+const routerState = (ctx: SimContext, device: DeviceSpec) => ctx.state<RouterState>(device.id);
+
+export const routerBehaviour: DeviceBehaviour = {
+  onTimer(ctx, device, timer) {
+    if (timer.type !== 'arp-timeout') return;
+    handleArpTimeout(ctx, device, timer.target, timer.attempt, () => ({
+      detail: `Nothing answered for ${timer.target}, so ${device.label} discards the packets waiting for it. A router does not tell the sender about an ARP failure; the sender's ping simply times out.`,
+    }));
+  },
+
+  onFrame(ctx, device, ingress, frame) {
+    const ifc = ctx.iface(device.id, ingress);
+    if (!nicAccepts(ctx, device, ifc, frame)) return;
+    const p = frame.payload;
+    if (p.kind === 'arp') {
+      handleArp(ctx, device, ifc, frame, p);
+      return;
+    }
+    const mine = device.interfaces.find((i) => ipOf(i) === p.dst);
+    if (mine) receiveForMe(ctx, device, ifc, frame, p);
+    else forward(ctx, device, ifc, frame, p);
+  },
+};
+
+function receiveForMe(
+  ctx: SimContext,
+  device: DeviceSpec,
+  ifc: InterfaceSpec,
+  frame: EthernetFrame,
+  ip: Ipv4Packet,
+) {
+  const icmp = ip.payload;
+  if (icmp.kind === 'icmp' && icmp.type === 8) {
+    ctx.step({
+      device: device.id,
+      kind: 'icmp-reply',
+      layer: 3,
+      ingress: ifc.id,
+      frame,
+      summary: `${ip.dst} is one of ${device.label}'s own addresses: it answers the ping itself`,
+      decision: {
+        rule: 'echo-request',
+        detail: `The packet is addressed to the router (a "local" /32 route), so it is processed rather than forwarded. The Echo Reply is sent back to ${ip.src}.`,
+      },
+    });
+    originate(ctx, device, ip.dst, ip.src, { ...icmp, type: 0 });
+    return;
+  }
+  ctx.step({
+    device: device.id,
+    kind: 'deliver',
+    layer: 3,
+    ingress: ifc.id,
+    frame,
+    summary: `${device.label} receives a packet addressed to itself and has nothing more to do with it`,
+    decision: {
+      rule: 'to-router',
+      detail: 'Packets addressed to the router are handled by its own control plane, not forwarded.',
+    },
+  });
+}
+
+function forward(
+  ctx: SimContext,
+  device: DeviceSpec,
+  ingress: InterfaceSpec,
+  frame: EthernetFrame,
+  ip: Ipv4Packet,
+) {
+  // ── TTL ────────────────────────────────────────────────────────────────
+  if (ip.ttl <= 1) {
+    ctx.step({
+      device: device.id,
+      kind: 'ttl-expired',
+      layer: 3,
+      ingress: ingress.id,
+      frame,
+      summary: `${device.label} discards the packet: its TTL is ${ip.ttl}, and forwarding would take it to 0`,
+      decision: {
+        rule: 'ttl-expired',
+        detail: `Every router decrements TTL by 1 and must not forward a packet whose TTL would reach 0. This stops packets circling forever in a routing loop. ${device.label} reports it to the sender with ICMP Time Exceeded — the same message traceroute uses to discover each hop.`,
+      },
+    });
+    sendIcmpError(ctx, device, ingress, ip, 11, 0);
+    return;
+  }
+
+  // ── Routing table lookup ───────────────────────────────────────────────
+  const { routes } = routerState(ctx, device);
+  const { best, candidates, why } = lookupRoute(routes, ip.dst);
+  if (!best) {
+    ctx.step({
+      device: device.id,
+      kind: 'no-route',
+      layer: 3,
+      ingress: ingress.id,
+      frame,
+      summary: `${device.label} has no route to ${ip.dst}: the packet is discarded`,
+      decision: {
+        rule: 'no-route',
+        detail: `${why} ${device.label} drops the packet and tells the sender with ICMP Destination Unreachable (code 0, net unreachable).`,
+      },
+    });
+    sendIcmpError(ctx, device, ingress, ip, 3, 0);
+    return;
+  }
+
+  const exit = device.interfaces.find((i) => i.id === best.iface)!;
+  const nextHop = best.source === 'static' ? best.nextHop! : ip.dst;
+  const forwarded: Ipv4Packet = { ...ip, ttl: ip.ttl - 1 };
+  ctx.step({
+    device: device.id,
+    kind: 'route-lookup',
+    layer: 3,
+    ingress: ingress.id,
+    frame,
+    summary: `${device.label} looks up ${ip.dst}: best match ${best.network}/${best.prefix} → ${best.source === 'static' ? `next hop ${best.nextHop}` : 'directly connected'}, out of ${exit.id}`,
+    decision: {
+      rule:
+        best.source === 'static' ? (best.prefix === 0 ? 'default-route' : 'static-route') : 'connected-route',
+      detail: `Decapsulation stops at Layer 3: the frame was addressed to ${device.label}'s ${ingress.id} MAC, but the packet is for ${ip.dst}. ${why} ${
+        best.source === 'static'
+          ? `The route says "send it to ${best.nextHop}", which is reachable out of ${exit.id}.`
+          : `The destination's network is directly attached to ${exit.id}, so the next hop is the destination itself.`
+      } TTL ${ip.ttl} → ${forwarded.ttl}; the header checksum is recalculated.`,
+      data: {
+        candidates: candidates.map(describeRoute),
+        chosen: describeRoute(best),
+        nextHop,
+        exit: exit.id,
+      },
+    },
+  });
+  resolveAndSend(
+    ctx,
+    device,
+    exit,
+    nextHop,
+    forwarded,
+    `Re-framed for the next link: source MAC is now ${device.label}'s ${exit.id} (${exit.mac}) and destination MAC is the next hop ${nextHop}. The source and destination IP addresses are unchanged (${ip.src} → ${ip.dst}); only the TTL went down by one.`,
+  );
+}
+
+/** Sends a packet that the router itself creates (ping reply, ICMP error). */
+function originate(ctx: SimContext, device: DeviceSpec, src: Ipv4, dst: Ipv4, icmp: IcmpMessage) {
+  const { routes } = routerState(ctx, device);
+  const { best } = lookupRoute(routes, dst);
+  if (!best) return; // nowhere to send it: silently dropped (as IOS would)
+  const exit = device.interfaces.find((i) => i.id === best.iface)!;
+  const packet: Ipv4Packet = {
+    kind: 'ipv4',
+    dscp: 0,
+    ecn: 0,
+    identification: nextIpId(ctx, device),
+    dontFragment: false,
+    moreFragments: false,
+    fragmentOffset: 0,
+    ttl: ROUTER_TTL,
+    protocol: IP_PROTO_ICMP,
+    src,
+    dst,
+    payload: icmp,
+  };
+  resolveAndSend(ctx, device, exit, best.source === 'static' ? best.nextHop! : dst, packet);
+}
+
+/**
+ * ICMP error back to the original sender (RFC 792 / RFC 1812): carries the original IP header plus
+ * the first 8 bytes of its payload. Never sent in response to another ICMP error.
+ */
+function sendIcmpError(
+  ctx: SimContext,
+  device: DeviceSpec,
+  ingress: InterfaceSpec,
+  original: Ipv4Packet,
+  type: 3 | 11,
+  code: number,
+) {
+  if (original.payload.kind === 'icmp' && isIcmpError(original.payload.type)) return;
+  const src = ipOf(ingress) ?? ipOf(device.interfaces.find((i) => i.ip)!)!;
+  const data = ipv4Bytes(original).slice(0, 28);
+  ctx.step({
+    device: device.id,
+    kind: 'icmp-error',
+    layer: 3,
+    summary: `${device.label} sends ICMP ${type === 11 ? 'Time Exceeded' : 'Destination Unreachable'} back to ${original.src}`,
+    decision: {
+      rule: type === 11 ? 'icmp-time-exceeded' : 'icmp-unreachable',
+      detail: `The error is a brand-new packet from ${src} (the interface the bad packet arrived on) to ${original.src}. It carries the original IP header and first 8 bytes, so the sender can match it to the packet that failed.`,
+    },
+  });
+  originate(ctx, device, src, original.src, { kind: 'icmp', type, code, identifier: 0, sequence: 0, data });
+}

@@ -33,8 +33,18 @@ export interface DeviceSpec {
   interfaces: InterfaceSpec[];
   /** Default gateway for hosts. */
   gateway?: Ipv4;
+  /** Static routes for routers. */
+  routes?: StaticRouteSpec[];
   /** Diagram position (ignored by the engine). */
   position: { x: number; y: number };
+}
+
+export interface StaticRouteSpec {
+  /** Destination prefix, e.g. "10.20.0.0/16" or "0.0.0.0/0" for a default route. */
+  to: string;
+  via: Ipv4;
+  /** Administrative distance (default 1; set higher for a floating static route). */
+  ad?: number;
 }
 
 export interface PortRef {
@@ -82,10 +92,12 @@ export interface PendingPacket {
   nextHop: Ipv4;
   iface: InterfaceId;
   frame: EthernetFrame;
+  /** Explanation to show when the packet is finally sent. */
+  note?: string;
 }
 
-export interface HostState {
-  kind: 'host';
+/** State shared by every device that has an IP stack (hosts, servers, routers). */
+export interface IpNodeState {
   arp: ArpEntry[];
   pending: PendingPacket[];
   /** Outstanding ARP resolutions: next-hop IP → requests sent so far. */
@@ -95,12 +107,37 @@ export interface HostState {
   console: string[];
 }
 
+export interface HostState extends IpNodeState {
+  kind: 'host';
+  /** Echo requests sent and not yet answered (by a reply or an ICMP error). */
+  awaiting: { seq: number; to: Ipv4 }[];
+}
+
+export type RouteSource = 'connected' | 'local' | 'static';
+
+export interface Route {
+  network: Ipv4;
+  prefix: number;
+  source: RouteSource;
+  /** Administrative distance: 0 connected/local, 1 static by default. */
+  ad: number;
+  metric: number;
+  nextHop?: Ipv4;
+  /** Exit interface (resolved recursively for static routes). */
+  iface: InterfaceId;
+}
+
+export interface RouterState extends IpNodeState {
+  kind: 'router';
+  routes: Route[];
+}
+
 export interface SwitchState {
   kind: 'switch';
   macTable: MacEntry[];
 }
 
-export type DeviceState = HostState | SwitchState;
+export type DeviceState = HostState | RouterState | SwitchState;
 
 /** Snapshot of every device's runtime state. Immutable: each step produces a new object. */
 export type WorldState = Record<DeviceId, DeviceState>;
@@ -125,7 +162,11 @@ export type StepKind =
   | 'deliver' // payload accepted by the destination's IP stack
   | 'icmp-reply' // host answers an echo request
   | 'complete' // a conversation finished (e.g. ping reply received)
-  | 'no-route';
+  | 'no-route' // no route / no gateway: the packet cannot be sent
+  | 'route-lookup' // router consults its routing table (longest prefix match)
+  | 'ttl-expired' // router discards a packet whose TTL reached zero
+  | 'icmp-error' // router generates an ICMP error back to the source
+  | 'ping-timeout'; // no reply within the ping timeout
 
 export interface Transmission {
   link: LinkId;

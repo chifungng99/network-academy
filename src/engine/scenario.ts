@@ -10,6 +10,7 @@ import type { InitialStateOverrides, ScheduledAction } from './core/simulator';
 import { simulate } from './core/simulator';
 import type { DeviceId, StepKind, Topology, Trace, TraceStep } from './core/types';
 import { hostBehaviour } from './devices/host';
+import { routerBehaviour } from './devices/router';
 import { switchBehaviour } from './devices/switch';
 import { pduLabel, type PduLabel } from './pdu/types';
 
@@ -17,6 +18,7 @@ export const defaultBehaviours = {
   host: hostBehaviour,
   server: hostBehaviour,
   switch: switchBehaviour,
+  router: routerBehaviour,
 };
 
 export interface StepMatcher {
@@ -33,6 +35,17 @@ export interface Narration {
   title: string;
   /** Teaching text. Plain text; blank lines separate paragraphs. */
   body: string;
+  /** Only use in these runs ('default' = no variant). Variant-specific entries take priority. */
+  variants?: string[];
+  /** Never use in these runs (for text that would be untrue there). */
+  exceptVariants?: string[];
+}
+
+/** Whether a narration entry applies to the given run ('default' when no variant is selected). */
+export function narrationApplies(n: Narration, runId: string): boolean {
+  if (n.variants && !n.variants.includes(runId)) return false;
+  if (n.exceptVariants?.includes(runId)) return false;
+  return true;
 }
 
 export interface CheckpointOption {
@@ -121,7 +134,12 @@ export function runScenario(def: ScenarioDef, variantId?: string | null): Scenar
   });
 
   const narration = new Map<number, Narration>();
-  for (const n of def.narration) {
+  const runId = variant?.id ?? 'default';
+  // Variant-specific narration first, so it wins over general entries for the same step.
+  const applicable = def.narration
+    .filter((n) => narrationApplies(n, runId))
+    .sort((a, b) => Number(Boolean(b.variants)) - Number(Boolean(a.variants)));
+  for (const n of applicable) {
     const step = findStep(trace, n.match);
     if (step && !narration.has(step.index)) narration.set(step.index, n);
   }

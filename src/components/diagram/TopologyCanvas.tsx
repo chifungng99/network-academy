@@ -113,6 +113,13 @@ export const TopologyCanvas = memo(function TopologyCanvas({
         const done = isCurrent && step!.kind === 'complete';
         const selected = selectedDevice === d.id;
         const ip = ifaceLabel(d);
+        // Routers have an address per interface; show each one next to its interface name.
+        const addrLines =
+          d.kind === 'router'
+            ? d.interfaces.filter((i) => i.ip).map((i) => `${i.id}  ${i.ip}`)
+            : ip
+              ? [ip]
+              : [];
         const labelBelow = d.position.y > height / 2 || d.kind !== 'switch';
         const ly = labelBelow ? 48 : -40;
         return (
@@ -121,7 +128,7 @@ export const TopologyCanvas = memo(function TopologyCanvas({
             transform={`translate(${d.position.x} ${d.position.y})`}
             role="button"
             tabIndex={0}
-            aria-label={`${d.label}${d.model ? `, ${d.model}` : ''}${ip ? `, ${ip}` : ''}. Show device tables.`}
+            aria-label={`${d.label}${d.model ? `, ${d.model}` : ''}${addrLines.length ? `, ${addrLines.join(', ')}` : ''}. Show device tables.`}
             aria-pressed={selected}
             onClick={() => onSelectDevice(d.id)}
             onKeyDown={(e) => {
@@ -156,12 +163,17 @@ export const TopologyCanvas = memo(function TopologyCanvas({
             <text y={ly} textAnchor="middle" className="fill-text text-[14px] font-semibold">
               {d.label}
             </text>
-            {ip && (
-              <text y={ly + 16} textAnchor="middle" className="fill-muted font-mono text-[11.5px]">
-                {ip}
+            {addrLines.map((line, i) => (
+              <text
+                key={line}
+                y={ly + 16 + i * 14}
+                textAnchor="middle"
+                className="fill-muted font-mono text-[11.5px] whitespace-pre"
+              >
+                {line}
               </text>
-            )}
-            {d.kind !== 'switch' && (
+            ))}
+            {(d.kind === 'host' || d.kind === 'server') && (
               <text y={ly + 30} textAnchor="middle" className="fill-faint font-mono text-[10px]">
                 {d.interfaces[0]?.mac}
               </text>

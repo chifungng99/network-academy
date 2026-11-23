@@ -7,3 +7,4 @@ export * from './pdu/types';
 export * from './pdu/dissect';
 export * from './scenario';
 export * from './trace-utils';
+export * from './behaviours/routing';

@@ -7,6 +7,7 @@ import {
   type DeviceSpec,
   type HostState,
   type StateChange,
+  type RouterState,
   type SwitchState,
   type Topology,
   type WorldState,
@@ -68,6 +69,8 @@ export function DeviceInspector({
       <div className="min-h-0 flex-1 overflow-auto p-3 text-xs">
         {state.kind === 'switch' ? (
           <SwitchView topology={topology} device={device} state={state} changes={mine} />
+        ) : state.kind === 'router' ? (
+          <RouterView topology={topology} device={device} state={state} changes={mine} />
         ) : (
           <HostView device={device} state={state} changes={mine} />
         )}
@@ -283,4 +286,124 @@ function portStatus(
     .find((d) => d.id === far.device)
     ?.interfaces.find((i) => i.id === far.iface);
   return farIface?.up === false ? 'notconnect' : 'connected';
+}
+
+function RouterView({
+  topology,
+  device,
+  state,
+  changes,
+}: {
+  topology: Topology;
+  device: DeviceSpec;
+  state: RouterState;
+  changes: StateChange[];
+}) {
+  const arpChange = (ip: string) => changes.find((c) => c.table === 'arp' && c.key === ip);
+  const hasDefault = state.routes.find((r) => r.prefix === 0);
+  return (
+    <>
+      <p className="mb-3 text-muted">{device.model}</p>
+      <Section title="Interfaces" hint={`${device.label}# show ip interface brief`}>
+        <table className="w-full font-mono">
+          <thead className="text-left text-faint">
+            <tr>
+              <th className="py-0.5 pr-3 font-normal">Interface</th>
+              <th className="py-0.5 pr-3 font-normal">IP-Address</th>
+              <th className="py-0.5 pr-3 font-normal">Status</th>
+              <th className="py-0.5 font-normal">Protocol</th>
+            </tr>
+          </thead>
+          <tbody>
+            {device.interfaces.map((i) => {
+              const st = portStatus(topology, device.id, i.id, i.up);
+              const up = st === 'connected';
+              return (
+                <tr key={i.id}>
+                  <td className="py-0.5 pr-3">{i.id}</td>
+                  <td className="py-0.5 pr-3">{i.ip ? parseCidr(i.ip).address : 'unassigned'}</td>
+                  <td className={cn('py-0.5 pr-3', up ? 'text-ok' : 'text-bad')}>
+                    {i.up === false ? 'administratively down' : up ? 'up' : 'down'}
+                  </td>
+                  <td className={cn('py-0.5', up ? 'text-ok' : 'text-bad')}>{up ? 'up' : 'down'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </Section>
+      <Section title="Routing table" hint={`${device.label}# show ip route`}>
+        <p className="mb-1 font-mono text-faint">
+          Codes: C - connected, L - local, S - static, * - candidate default
+        </p>
+        <p className="mb-1.5 font-mono text-faint">
+          Gateway of last resort is {hasDefault ? `${hasDefault.nextHop} to network 0.0.0.0` : 'not set'}
+        </p>
+        <ul className="space-y-0.5 font-mono">
+          {state.routes.map((r) => (
+            <li
+              key={`${r.source}-${r.network}/${r.prefix}-${r.nextHop ?? ''}`}
+              className="whitespace-pre-wrap"
+            >
+              <span className="inline-block w-7 font-semibold text-l3">
+                {r.source === 'connected' ? 'C' : r.source === 'local' ? 'L' : r.prefix === 0 ? 'S*' : 'S'}
+              </span>
+              {r.network}/{r.prefix}
+              {r.source === 'static' ? (
+                <span className="text-muted">
+                  {' '}
+                  [{r.ad}/{r.metric}] via {r.nextHop}
+                </span>
+              ) : (
+                <span className="text-muted"> is directly connected, {r.iface}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1.5 text-faint">
+          [AD/metric]: administrative distance (trust in the route's source) / metric (cost). Lookups use the
+          longest matching prefix first.
+        </p>
+      </Section>
+      <Section title="ARP table" hint={`${device.label}# show ip arp`}>
+        <table className="w-full font-mono">
+          <thead className="text-left text-faint">
+            <tr>
+              <th className="py-0.5 pr-3 font-normal">Address</th>
+              <th className="py-0.5 pr-3 font-normal">Age</th>
+              <th className="py-0.5 pr-3 font-normal">Hardware Addr</th>
+              <th className="py-0.5 font-normal">Interface</th>
+            </tr>
+          </thead>
+          <tbody>
+            {device.interfaces
+              .filter((i) => i.ip)
+              .map((i) => (
+                <tr key={`own-${i.id}`} className="text-muted">
+                  <td className="py-0.5 pr-3">{parseCidr(i.ip!).address}</td>
+                  <td className="py-0.5 pr-3">-</td>
+                  <td className="py-0.5 pr-3">{toCiscoMac(i.mac)}</td>
+                  <td className="py-0.5">{i.id}</td>
+                </tr>
+              ))}
+            {state.arp.map((e) => {
+              const c = arpChange(e.ip);
+              return (
+                <tr key={e.ip} className={cn(c && c.op !== 'refresh' && 'bg-changed')}>
+                  <td className="py-0.5 pr-3">{e.ip}</td>
+                  <td className="py-0.5 pr-3">0</td>
+                  <td className="py-0.5 pr-3">{toCiscoMac(e.mac)}</td>
+                  <td className="py-0.5">
+                    {e.iface}
+                    {c && <ChangeTag op={c.op} />}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p className="mt-1 text-faint">Age “-” marks the router’s own interface addresses.</p>
+      </Section>
+    </>
+  );
 }

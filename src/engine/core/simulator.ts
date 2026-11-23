@@ -9,6 +9,7 @@
  */
 import type { Ipv4 } from '../addressing/ipv4';
 import type { EthernetFrame } from '../pdu/types';
+import { buildRoutes } from '../behaviours/routing';
 import { createRng, type Rng } from './rng';
 import type {
   ArpEntry,
@@ -31,7 +32,8 @@ export type Action = { type: 'ping'; to: Ipv4; count?: number };
 
 export type Timer =
   | { type: 'arp-timeout'; target: Ipv4; attempt: number }
-  | { type: 'ping-next'; to: Ipv4; seq: number; count: number };
+  | { type: 'ping-next'; to: Ipv4; seq: number; count: number }
+  | { type: 'ping-timeout'; to: Ipv4; seq: number };
 
 export interface ScheduledAction {
   /** Simulation time in ms. */
@@ -95,14 +97,17 @@ export function buildInitialState(topology: Topology, overrides: InitialStateOve
         macTable: (overrides.mac?.[d.id] ?? []).map((e) => ({ ...e, updatedAt: 0 })),
       };
     } else {
-      world[d.id] = {
-        kind: 'host',
+      const ipNode = {
         arp: (overrides.arp?.[d.id] ?? []).map((e) => ({ ...e, updatedAt: 0 })),
         pending: [],
         arpAttempts: {},
         ipId: 0,
         console: [],
       };
+      world[d.id] =
+        d.kind === 'router'
+          ? { kind: 'router', ...ipNode, routes: buildRoutes(d) }
+          : { kind: 'host', ...ipNode, awaiting: [] };
     }
   }
   return world;
@@ -113,10 +118,10 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
   const rng = createRng(opts.seed ?? 1);
   const maxSteps = opts.maxSteps ?? 500;
   const initial = buildInitialState(topology, opts.initial);
-  // Per-host IP identification counters start from a seeded value (they are effectively random in practice).
+  // IP identification counters start from a seeded value (they are effectively random in practice).
   for (const d of topology.devices) {
     const s = initial[d.id]!;
-    if (s.kind === 'host') s.ipId = rng.int(0x1000, 0xefff);
+    if (s.kind !== 'switch') s.ipId = rng.int(0x1000, 0xefff);
   }
 
   let world: WorldState = initial;
