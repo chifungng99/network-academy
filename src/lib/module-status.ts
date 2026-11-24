@@ -38,7 +38,15 @@ export function computeModuleStatus(
     rows.filter((r) => r.available).map((r) => r.status),
     attempts ?? [],
   );
-  return status === 'complete' && rows.some((r) => !r.available) ? 'passed-so-far' : status;
+  return withUnpublished(
+    status,
+    rows.some((r) => !r.available),
+  );
+}
+
+/** A module with lessons still to come can't be complete: passing its assessment counts as "passed so far". */
+export function withUnpublished(status: CoreStatus, hasUnpublished: boolean): ModuleStatus {
+  return status === 'complete' && hasUnpublished ? 'passed-so-far' : status;
 }
 
 export const moduleStatusLabel: Record<ModuleStatus, string> = {

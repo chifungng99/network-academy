@@ -4,7 +4,35 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Added — Phase 3, milestone 3.6: assessments, labs, sandbox, accessibility
+### Added — Phase 4a, milestone 4.1: Module 04 (physical layer) and the rest of Module 05
+
+- **Module 04 — Physical layer, media and interfaces (6 lessons):** copper cabling, fibre optics, connectors and transceivers, Power over Ethernet, speed/duplex/auto-negotiation, and reading interface errors.
+- **Three new explainers** (`explainers/physical.ts`, with unit tests):
+  - **duplex-mismatch simulator:** auto-negotiation and parallel detection on each end, then traffic with collision, late-collision, CRC and runt counters;
+  - **cable and transceiver picker:** distance, speed and environment → media options;
+  - **interface counter reader:** six illustrative `show interfaces` cases to diagnose: duplex mismatch from either side, damaged fibre, congestion, MTU mismatch, and a healthy port.
+- **Module 05 completed (4 lessons):** the Ethernet frame (including 802.1Q), MAC addresses (OUI, I/G and U/L bits, multicast mapping), broadcast and collision domains, and MTU and jumbo frames (PMTUD and its black holes, tunnel overhead).
+- **Question banks:** 48 questions for Module 04 and 32 more for Module 05. Both modules now have complete assessments.
+- **7 glossary terms:** twisted pair, fibre-optic cable, transceiver, PoE, auto-negotiation, duplex, CRC error.
+
+### Fixed
+
+- **Wrong module cross-references in earlier lessons**, written before the curriculum was renumbered:
+  - TLS → Module 13;
+  - QoS and campus design → 19;
+  - monitoring baselines → 20;
+  - cloud → 21;
+  - 802.1X → 16;
+  - wireless → 18;
+  - IPv6 → 06;
+  - VLANs → 07.
+- **Code blocks in lessons** are keyboard-focusable when they scroll (WCAG 2.1.1).
+
+## [0.2.0] — 2026-11-24 — Phase 3: First complete experience
+
+Milestones 3.1–3.6 (PRs #1–#6). The sections below are this release's notes.
+
+### Phase 3, milestone 3.6 — Added: assessments, labs, sandbox, accessibility
 
 - **Module assessments** (`state/assessment.ts`, `/practice/assessment/:moduleId`).
   - Questions are drawn from every published topic's bank, about 20 per assessment and at least 2 per topic. The draw is seeded, so each attempt differs.

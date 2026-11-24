@@ -3,7 +3,7 @@ import { getModule } from '@/content/curriculum';
 import { lessonIndex } from '@/content/lessons';
 import type { AssessmentAttempt } from '@/state/assessment';
 import type { TopicProgress } from '@/state/mastery';
-import { computeModuleStatus, hasAssessment, moduleBanks } from './module-status';
+import { computeModuleStatus, hasAssessment, moduleBanks, withUnpublished } from './module-status';
 
 const now = Date.UTC(2026, 10, 24);
 const practised = (key: string): TopicProgress => ({
@@ -35,8 +35,8 @@ describe('module status', () => {
   });
 
   it('a module with lessons still to come can only reach “passed so far”', () => {
-    const mod = getModule('05-ethernet-arp')!;
-    expect(Object.keys(moduleBanks(mod.id)).length).toBeLessThan(mod.topics.length);
-    expect(computeModuleStatus(mod.id, allPractised(mod.id), [passed], now)).toBe('passed-so-far');
+    expect(withUnpublished('complete', true)).toBe('passed-so-far');
+    expect(withUnpublished('complete', false)).toBe('complete');
+    expect(withUnpublished('ready', true)).toBe('ready');
   });
 });

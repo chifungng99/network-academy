@@ -1,0 +1,92 @@
+---
+title: Copper cabling
+summary: Twisted-pair categories, shielding, wiring standards and the 100-metre rule — what's actually inside the cable that connects almost every desk.
+estMinutes: 25
+objectives: [np009:1.5, np009:2.4, ccna2:1.1]
+simulations: []
+glossary: [twisted-pair, nic, poe]
+sources:
+  - title: 'IEEE 802.3 — Ethernet working group (BASE-T physical layers)'
+    url: 'https://www.ieee802.org/3/'
+  - title: 'TIA — ANSI/TIA-568 Commercial Building Telecommunications Cabling Standard (overview)'
+    url: 'https://tiaonline.org/products-and-services/standards/'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-24'
+---
+
+# Copper cabling
+
+Almost every wired desk, phone, camera and access point connects with <Term id="twisted-pair">twisted-pair</Term> copper: four pairs of thin copper wires, each pair twisted together, in one jacket, ending in an **RJ45** (8P8C) connector.
+
+## Why twist the pairs?
+
+Each pair carries a signal as a **difference** between its two wires. Interference from outside — motors, power cables, the neighbouring pair — hits both wires of a twisted pair almost equally, so it cancels out when the receiver takes the difference. Each pair in the cable has a different twist rate so the pairs don't interfere with each other (crosstalk).
+
+## Categories
+
+| Category | Bandwidth (MHz) | Typical Ethernet                         | Notes                                          |
+| -------- | --------------- | ---------------------------------------- | ---------------------------------------------- |
+| Cat5e    | 100             | 1000BASE-T (and 2.5GBASE-T) to 100 m     | Minimum for new installs, rarely chosen now    |
+| Cat6     | 250             | 1 Gb/s to 100 m; 10GBASE-T to about 55 m | Common in offices                              |
+| Cat6a    | 500             | 10GBASE-T to 100 m                       | The usual choice for new builds, Wi-Fi 6/7 APs |
+| Cat8     | 2000            | 25/40GBASE-T to 30 m                     | Data-centre rows only                          |
+
+The higher the category, the higher the frequencies the cable is tested for, and the faster the Ethernet it supports at full length. **The 100-metre limit** (90 m of fixed "permanent link" plus up to 10 m of patch leads) applies to every BASE-T standard: beyond it, signals weaken and timing fails.
+
+<Callout type="info" title="Mb/s is not MHz">
+  A cable's MHz rating is the signalling bandwidth it is tested to; the data rate depends on the encoding.
+  1000BASE-T pushes 1 Gb/s over 100 MHz Cat5e by using **all four pairs at once, in both directions**, with
+  multi-level signalling.
+</Callout>
+
+## Shielding
+
+Unshielded twisted pair (**UTP**) is the default. In noisy environments — factories, near lift motors — shielded cable helps. ISO/IEC 11801 names describe it as _overall shield / pair shield_:
+
+- **U/UTP** — no shielding;
+- **F/UTP** — a foil around all four pairs;
+- **S/FTP** — a braid around everything plus foil around each pair.
+
+Shielding only works if it is **grounded properly at both ends** with shielded connectors; badly terminated shielded cable can be worse than UTP.
+
+## Wiring standards: T568A and T568B
+
+The eight wires go into the RJ45 in one of two standard orders. Both are equally good; what matters is consistency.
+
+| Pin | T568B        | T568A        |
+| --- | ------------ | ------------ |
+| 1   | white/orange | white/green  |
+| 2   | orange       | green        |
+| 3   | white/green  | white/orange |
+| 4   | blue         | blue         |
+| 5   | white/blue   | white/blue   |
+| 6   | green        | orange       |
+| 7   | white/brown  | white/brown  |
+| 8   | brown        | brown        |
+
+- **Straight-through** cable: the same standard at both ends — the normal patch lead.
+- **Crossover** cable: T568A at one end, T568B at the other. It was needed to connect two devices of the same type (switch to switch, PC to PC) on 10/100 Ethernet, which sends on pins 1–2 and receives on 3–6.
+- **Auto-MDIX**, on almost every modern port, detects the wiring and swaps transmit and receive itself, so crossovers are rarely needed now. Gigabit uses all four pairs anyway.
+
+## Jackets and fire safety
+
+Cable running through air-handling spaces (above suspended ceilings used as air returns) must be **plenum-rated** (CMP): it gives off less smoke when burning. **Riser** (CMR) is for vertical runs between floors. Ordinary PVC (CM) is for elsewhere. Building codes decide which — a detail that matters on real installations and on the Network+ exam.
+
+<ProductionNote>
+  Most "network problems" in offices are still physical: a crushed cable under a desk leg, a patch lead pulled
+  too tight, a cheap lead that isn't really the category it claims. A **cable certifier** tests a link against
+  its category; a simple **continuity tester** only checks the wiring map. When CRC errors appear on one port
+  and nowhere else, swap the patch lead first.
+</ProductionNote>
+
+<ConsultantLens>
+  Physical access is network access. An unused, still-patched wall port in a meeting room is a way onto the
+  network for anyone who walks in with a laptop — unless ports are shut down, assigned to a quarantine VLAN,
+  or protected by 802.1X. Checking a sample of "dead" ports is a quick, revealing test in an on-site
+  assessment.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="04-physical/copper" />

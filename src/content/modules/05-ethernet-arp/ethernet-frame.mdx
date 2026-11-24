@@ -1,0 +1,82 @@
+---
+title: The Ethernet frame
+summary: Every field of an Ethernet II frame, byte by byte — preamble, addresses, EtherType, payload, padding and FCS — and the 802.1Q tag that VLANs add.
+estMinutes: 25
+objectives: [np009:1.1, ccna2:2.1]
+simulations: []
+glossary: [ethertype, fcs, mac-address, vlan, mtu]
+sources:
+  - title: 'IEEE 802.3 — Ethernet working group'
+    url: 'https://www.ieee802.org/3/'
+  - title: 'RFC 894 — Transmission of IP Datagrams over Ethernet Networks'
+    url: 'https://www.rfc-editor.org/rfc/rfc894'
+  - title: 'IANA — IEEE 802 Numbers (EtherTypes)'
+    url: 'https://www.iana.org/assignments/ieee-802-numbers/ieee-802-numbers.xhtml'
+  - title: 'IEEE 802.1Q — Bridges and Bridged Networks'
+    url: 'https://www.ieee802.org/1/'
+lastReviewed: '2026-11-24'
+---
+
+# The Ethernet frame
+
+Every packet on a wired LAN — and, in slightly different form, on Wi-Fi — travels inside an **Ethernet frame**. Knowing its fields by heart pays off every time you read a capture.
+
+## Ethernet II, field by field
+
+```
+| Preamble | SFD | Destination MAC | Source MAC | EtherType | Payload        | FCS |
+|  7 bytes | 1   | 6               | 6          | 2         | 46–1500 bytes  | 4   |
+```
+
+| Field               | Size          | What it does                                                                                         |
+| ------------------- | ------------- | ---------------------------------------------------------------------------------------------------- |
+| **Preamble**        | 7 bytes       | Alternating 1s and 0s that let the receiver synchronise its clock                                    |
+| **SFD**             | 1 byte        | Start Frame Delimiter (`10101011`): "the frame starts now"                                           |
+| **Destination MAC** | 6 bytes       | Who the frame is for: one interface, a group (multicast) or everyone (broadcast)                     |
+| **Source MAC**      | 6 bytes       | Who sent it — what switches learn from                                                               |
+| **EtherType**       | 2 bytes       | What's inside: `0x0800` IPv4, `0x0806` ARP, `0x86DD` IPv6                                            |
+| **Payload**         | 46–1500 bytes | The packet from Layer 3; padded with zeros to 46 bytes if shorter                                    |
+| **FCS**             | 4 bytes       | Frame Check Sequence: a CRC-32 over the frame. A mismatch means the frame was damaged — it's dropped |
+
+Preamble and SFD belong to the physical layer: they're not part of the "frame" a capture tool shows. So the frame proper runs from destination MAC to FCS: **64 bytes minimum** and **1518 bytes maximum**.
+
+<Callout type="key" title="Why is the destination first?">
+  So a switch can start deciding where the frame goes as soon as the first six bytes arrive. Some switches
+  (**cut-through**) start forwarding at that point; most (**store-and-forward**) wait for the whole frame so
+  they can check the FCS and drop damaged frames.
+</Callout>
+
+## Type or length?
+
+The original IEEE 802.3 format put a **length** in the two bytes after the source address; Ethernet II (the DIX format) put a **type**. Both coexist using one rule:
+
+- value **≤ 1500** (0x05DC): it's a **length** (IEEE 802.3, followed by an LLC header — used by STP BPDUs and a few others);
+- value **≥ 1536** (0x0600): it's an **EtherType** (Ethernet II — almost everything, including IP).
+
+## The 802.1Q VLAN tag
+
+On trunk links between switches, frames carry a 4-byte **802.1Q tag** inserted after the source MAC (Module 07):
+
+```
+| Dest MAC | Src MAC | TPID 0x8100 | PCP 3 bits | DEI 1 | VLAN ID 12 bits | EtherType | Payload | FCS |
+```
+
+- **TPID** `0x8100` sits where the EtherType would be, telling the receiver a tag follows.
+- **PCP** (priority, 0–7) is used by QoS; **VLAN ID** is 12 bits, so VLANs 1–4094 (0 and 4095 are reserved).
+- A tagged frame can be up to **1522 bytes**. The payload limit stays 1500.
+
+## See real frames
+
+Open any frame in the ARP simulation and look at the inspector: the Ethernet header is the first coloured block, the FCS the last. Note the **Padding** field on the short ARP frames — their 28-byte payload is padded to 46 bytes.
+
+<Simulation id="arp-local" />
+
+<ConsultantLens>
+  The FCS protects against accidents, not attackers: anyone who changes a frame simply recalculates it.
+  Integrity and authenticity on a LAN come from higher layers (TLS, IPsec) or from 802.1AE MACsec, which
+  encrypts and authenticates frames hop by hop between switches.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="05-ethernet-arp/ethernet-frame" />

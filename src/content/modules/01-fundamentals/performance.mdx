@@ -64,12 +64,12 @@ More bandwidth makes a pipe wider, **not shorter**. For small transfers — most
 | Video streaming   | High      | Low     | Low    | Low (big buffers)        |
 | Online gaming     | Low       | High    | High   | High                     |
 
-For voice, common design targets are one-way latency under about **150 ms** (ITU-T G.114), jitter under about **30 ms** and loss under about **1%**. Quality of service (QoS, Module 21) gives such traffic priority.
+For voice, common design targets are one-way latency under about **150 ms** (ITU-T G.114), jitter under about **30 ms** and loss under about **1%**. Quality of service (QoS, Module 19) gives such traffic priority.
 
 <ConsultantLens>
   Performance and security meet in denial-of-service attacks: flooding a link uses up bandwidth; filling a
   firewall's connection table or a server's queues adds latency until nothing works. Baselines matter — you
-  can only spot an anomaly if you know what normal throughput and latency look like (Module 21).
+  can only spot an anomaly if you know what normal throughput and latency look like (Module 20).
 </ConsultantLens>
 
 ## Check your understanding

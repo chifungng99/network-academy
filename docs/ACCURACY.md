@@ -149,3 +149,14 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | Commands and sample output were written for macOS 14 (Sonoma) on Apple silicon | Flags and output vary slightly between macOS versions | L00, L01     |
 | Packet Tracer menus are described as of the 8.x releases                       | Menu names may change between versions                | L03          |
 | Sample outputs use documentation and private addresses and fictional MACs      | Learners see their own values                         | Each lab     |
+
+## Module 04 explainers (`components/explainers/physical.ts`)
+
+| Simplification                                                                                                               | Real behaviour                                                             | Disclosed in       |
+| ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------ |
+| Duplex-mismatch traffic uses fixed time slots; collisions only when both send in the same slot; no retransmission or backoff | Real CSMA/CD timing, backoff and retransmission; error rates vary widely   | Explainer footnote |
+| 80% of mismatch collisions are counted as late collisions                                                                    | Depends on frame sizes and timing                                          | Code comment       |
+| A port forced to 1000 Mb/s against an auto partner is shown as "won't link"                                                  | Vendor behaviour varies; many keep negotiation on when 1000 is configured  | Explainer text     |
+| Media catalogue lists representative standards and maximum reaches                                                           | Real reach depends on optical budget, fibre grade and installation quality | Lesson text        |
+| PoE budget uses full class allocation                                                                                        | Switches can allocate by LLDP-negotiated or measured power                 | Lesson text        |
+| `show interfaces` outputs are illustrative composites                                                                        | Exact fields vary by platform and IOS version                              | Counter reader     |

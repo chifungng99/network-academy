@@ -1,0 +1,72 @@
+---
+title: Fibre optics
+summary: Single-mode and multimode fibre, the OM and OS grades, wavelengths and reach — and why fibre wins for distance, speed and between buildings.
+estMinutes: 25
+objectives: [np009:1.5, np009:2.4]
+simulations: []
+glossary: [fibre-optic, transceiver, twisted-pair]
+sources:
+  - title: 'IEEE 802.3 — Ethernet working group (optical PHYs)'
+    url: 'https://www.ieee802.org/3/'
+  - title: 'ITU-T G.652 — Characteristics of a single-mode optical fibre and cable'
+    url: 'https://www.itu.int/rec/T-REC-G.652'
+  - title: 'ISO/IEC 11801 — Information technology: Generic cabling for customer premises (overview)'
+    url: 'https://www.iso.org/standard/66182.html'
+lastReviewed: '2026-11-24'
+---
+
+# Fibre optics
+
+<Term id="fibre-optic">Fibre-optic</Term> cable carries data as pulses of light in a strand of glass thinner
+than a hair. The light stays inside the **core** because the surrounding **cladding** has a slightly lower
+refractive index, so light hitting the boundary at a shallow angle reflects back in.
+
+Fibre has three big advantages over copper:
+
+- **Distance:** kilometres instead of 100 metres.
+- **Speed:** 100 Gb/s and beyond on a single link is routine.
+- **No electricity:** it is immune to electromagnetic interference, can't carry a lightning surge or a ground-potential difference between buildings, and is very hard to tap without detection.
+
+## Multimode and single-mode
+
+| Type            | Core       | Light source           | Typical wavelength | Reach (10 Gb/s)        | Jacket colour (usual) |
+| --------------- | ---------- | ---------------------- | ------------------ | ---------------------- | --------------------- |
+| Multimode OM3   | 50 µm      | VCSEL laser            | 850 nm             | 300 m                  | Aqua                  |
+| Multimode OM4   | 50 µm      | VCSEL laser            | 850 nm             | 400 m                  | Aqua or violet        |
+| Multimode OM5   | 50 µm      | VCSEL, several colours | 850–950 nm         | 400 m (more with SWDM) | Lime green            |
+| Single-mode OS2 | about 9 µm | Laser                  | 1310 / 1550 nm     | 10 km (LR), 40 km (ER) | Yellow                |
+
+- **Multimode** has a wider core, so light travels in many paths ("modes") that arrive at slightly different times (**modal dispersion**). That limits distance, but the optics are cheaper. It is used inside buildings and data centres.
+- **Single-mode** has a core so narrow that light takes essentially one path. It reaches tens of kilometres and is used between buildings, across campuses, and by every carrier. The optics cost more, though the gap has narrowed.
+
+Older **OM1** (62.5 µm, orange jacket) and **OM2** still exist in old buildings; check before ordering optics, because a 50 µm transceiver on 62.5 µm fibre will perform badly or not at all.
+
+## Simplex, duplex and BiDi
+
+Most fibre links use **two strands**: one to send, one to receive (a duplex pair). **BiDi** transceivers send and receive on one strand using two different wavelengths, which halves fibre use; the two ends must be complementary (e.g. 1270/1330 nm).
+
+## Handling fibre
+
+- **Never look into a fibre or a transceiver.** The light is often invisible infrared and can damage your eyes.
+- **Keep connectors clean.** A speck of dust on a 9 µm core blocks a large part of the light. Inspect and clean before connecting — it fixes a surprising share of fibre faults.
+- **Respect the bend radius.** Bending fibre too tightly lets light escape (and can crack the glass).
+- **Don't mix polish types:** UPC connectors (usually blue) and APC connectors (green, angled at 8°) must not be mated.
+
+<Callout type="key" title="Choosing between copper and fibre">
+  Copper for desks and short in-rack runs (cheap, carries PoE). Fibre for uplinks over about 90 m, between
+  buildings, in electrically noisy places, and for speeds above 10 Gb/s.
+</Callout>
+
+## Try it
+
+<CablePicker />
+
+<ConsultantLens>
+  Fibre is hard to tap, but not impossible: bending it slightly leaks enough light for a clip-on tap. More
+  often the weak point is the patch panel — unlocked comms rooms and cabinets let someone add a tap or a rogue
+  device at a connector. Physical security of wiring closets belongs in a network assessment.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="04-physical/fibre" />

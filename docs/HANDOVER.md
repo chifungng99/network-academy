@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 24 Nov 2026, Phase 3 milestone 3.6 (assessments, labs, sandbox, accessibility) — end of Phase 3._
+_Last updated: 24 Nov 2026, Phase 4a milestone 4.1 (Module 04 and the rest of Module 05)._
 
 ## Where things stand
 
@@ -11,14 +11,12 @@ _Last updated: 24 Nov 2026, Phase 3 milestone 3.6 (assessments, labs, sandbox, a
 - **Milestone 3.3 (transport and services)** is merged (PR #3): TCP, UDP, DNS, HTTP and NAT/PAT, plus the `tcp-handshake`, `dns-resolution` and `nat-pat` simulations.
 - **Milestone 3.4 (web request journey)** is merged (PR #4): TLS 1.3, HTTP/3 over QUIC, key-moments playback, the journey simulation, and the Module 00 lessons.
 - **Milestone 3.5 (Modules 01–02)** is merged (PR #5).
-- **Milestone 3.6** is built on branch `phase-3/assessments-labs-sandbox`, not yet committed:
-  - module assessments and module status;
-  - labs L00–L03;
-  - sandbox v1 (hosts and switches);
-  - an axe accessibility audit, now clean on every main page on desktop and mobile;
-  - diagram zoom.
+- **Milestone 3.6** is merged (PR #6). **Phase 3 is complete (v0.2.0).** The project lead chose to start Phase 4 directly; the review agenda below is still open.
+- **Phase 4a, milestone 4.1** is built on branch `phase-4/physical-ethernet`, not yet committed:
+  - Module 04 (6 lessons, 3 explainers);
+  - the 4 remaining Module 05 lessons.
 
-  275 unit tests and 108 end-to-end runs pass. **This completes Phase 3.**
+  Modules 00–05 are now fully published, every one with an assessment.
 
 - **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds Phase 2. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
@@ -49,7 +47,9 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-**Phase 3 is complete, and the spec calls for a review point with the project lead before Phase 4.** Suggested agenda:
+Milestone **4.2: Module 06 (IPv6)**. It needs engine work: IPv6 packets, ICMPv6 (NDP: NS/NA, RS/RA) and SLAAC on hosts and routers. It also needs the `slaac-ndp` flagship simulation, an address-anatomy explainer and a compression drill.
+
+**Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
 1. Try the app end to end:
    - Module 00 → 03;
@@ -59,6 +59,12 @@ npx playwright install chromium && npm run test:e2e
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.1 — notes
+
+- **Physical layer:** it isn't part of the simulation engine. Module 04's interactives are explainers backed by `explainers/physical.ts` (pure and tested), with their simplifications stated on screen and in ACCURACY.md.
+- **Cross-references:** lessons reference other modules by number in prose ("Module 16"). Check them against `content/curriculum.ts` when the curriculum changes; there is no automated check.
+- **Version:** `package.json` is now 0.2.0 and the CHANGELOG has a 0.2.0 section. No git tag or GitHub release has been created yet.
 
 ## Milestone 3.6 — notes
 

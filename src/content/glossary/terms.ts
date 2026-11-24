@@ -458,4 +458,54 @@ export const terms: Term[] = [
       'The shape of a network. The physical topology is how devices are cabled; the logical topology is how data actually flows between them.',
     seeAlso: ['lan'],
   },
+  {
+    id: 'twisted-pair',
+    term: 'Twisted pair',
+    definition:
+      'Copper cable of four twisted wire pairs (Cat5e, Cat6, Cat6a…). Twisting cancels interference. Unshielded (UTP) is standard; shielded variants (F/UTP, S/FTP) resist interference better. 100 m maximum channel for BASE-T Ethernet.',
+    seeAlso: ['fibre-optic'],
+  },
+  {
+    id: 'fibre-optic',
+    term: 'Fibre-optic cable',
+    definition:
+      'Glass fibre that carries light. Multimode (50 µm core, OM3/OM4) is cheaper and for shorter runs inside buildings; single-mode (9 µm core, OS2) reaches kilometres. Immune to electrical interference.',
+    seeAlso: ['twisted-pair', 'transceiver'],
+  },
+  {
+    id: 'transceiver',
+    term: 'Transceiver (SFP)',
+    definition:
+      'A plug-in module that turns a switch port into a specific medium and reach: SFP (1G), SFP+ (10G), SFP28 (25G), QSFP+ (40G), QSFP28 (100G). The optics at both ends of a fibre must match.',
+    seeAlso: ['fibre-optic'],
+  },
+  {
+    id: 'poe',
+    term: 'PoE',
+    expansion: 'Power over Ethernet',
+    definition:
+      'Delivering DC power to devices such as phones, access points and cameras over the same twisted-pair cable as data: 802.3af (15.4 W), 802.3at PoE+ (30 W), 802.3bt (60 W and 90 W at the switch).',
+    seeAlso: ['twisted-pair'],
+  },
+  {
+    id: 'auto-negotiation',
+    term: 'Auto-negotiation',
+    definition:
+      'How two Ethernet ports agree on the best common speed and duplex. If one side is forced and the other negotiates, the negotiating side can detect the speed but must assume half duplex — the usual cause of duplex mismatches.',
+    seeAlso: ['duplex'],
+  },
+  {
+    id: 'duplex',
+    term: 'Duplex',
+    definition:
+      'Whether a link can send and receive at the same time (full duplex) or must take turns, detecting collisions (half duplex). Switched Ethernet is full duplex; half duplex survives in mismatches and legacy hubs.',
+    seeAlso: ['auto-negotiation'],
+  },
+  {
+    id: 'crc',
+    term: 'CRC error',
+    definition:
+      'A frame whose Frame Check Sequence doesn’t match its contents — it was damaged in transit. Climbing CRC errors point to a bad cable, connector, transceiver or interference, or to a duplex mismatch (on the full-duplex side).',
+    seeAlso: ['fcs'],
+  },
 ];

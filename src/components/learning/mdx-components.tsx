@@ -2,7 +2,10 @@ import { isValidElement, lazy, Suspense, type ComponentProps, type ReactNode } f
 import { Link } from 'react-router';
 import { KnowledgeCheck } from '@/components/assessment/KnowledgeCheck';
 import { BandwidthPipe } from '@/components/explainers/BandwidthPipe';
+import { CablePicker } from '@/components/explainers/CablePicker';
 import { CastTypeExplorer } from '@/components/explainers/CastTypeExplorer';
+import { DuplexMismatch } from '@/components/explainers/DuplexMismatch';
+import { InterfaceCounterReader } from '@/components/explainers/InterfaceCounterReader';
 import { OctetBits } from '@/components/explainers/OctetBits';
 import { PacketVsCircuit } from '@/components/explainers/PacketVsCircuit';
 import { SubnetDrill } from '@/components/explainers/SubnetDrill';
@@ -72,8 +75,12 @@ export const mdxComponents = {
   CastTypeExplorer,
   PacketVsCircuit,
   BandwidthPipe,
-  // Tables scroll sideways on small screens, so they must be keyboard-focusable (WCAG 2.1.1).
+  DuplexMismatch,
+  CablePicker,
+  InterfaceCounterReader,
+  // Tables and code blocks scroll sideways on small screens, so they must be keyboard-focusable (WCAG 2.1.1).
   table: (props: ComponentProps<'table'>) => <table tabIndex={0} {...props} />,
+  pre: (props: ComponentProps<'pre'>) => <pre tabIndex={0} {...props} />,
   // GFM task-list boxes ("- [ ]") are display-only: show a glyph instead of an unlabelled, disabled checkbox.
   input: ({ type, checked, ...props }: ComponentProps<'input'>) =>
     type === 'checkbox' ? (

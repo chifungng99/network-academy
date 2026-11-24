@@ -1,0 +1,78 @@
+---
+title: Reading interface errors
+summary: Interface status lines and error counters — CRC, runts, giants, collisions, drops, resets — what each one means and the problem it points to.
+estMinutes: 30
+objectives: [ccna2:1.1, np009:5.2, np009:5.4]
+simulations: []
+glossary: [crc, duplex, mtu, fcs]
+sources:
+  - title: 'Cisco — Troubleshooting Ethernet (interface counters and error types)'
+    url: 'https://www.cisco.com/c/en/us/support/docs/interfaces-modules/port-adapters/12768-eth-collisions.html'
+  - title: 'IEEE 802.3 — Ethernet working group'
+    url: 'https://www.ieee802.org/3/'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-24'
+---
+
+# Reading interface errors
+
+When a link "works but is slow", the interface counters usually tell you why. CCNA objective 1.1 expects you to diagnose interface and cable issues from exactly this output.
+
+## First: the status line
+
+```
+GigabitEthernet1/0/5 is up, line protocol is up (connected)
+```
+
+| Interface             | Line protocol | Meaning                                                                                                                  |
+| --------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| up                    | up            | Working at Layers 1 and 2                                                                                                |
+| down                  | down          | **Layer 1:** no cable, a dead device at the other end, a broken cable, a wrong optic                                     |
+| administratively down | down          | Someone configured `shutdown` on it                                                                                      |
+| up                    | down          | **Layer 2:** the physical link is fine but the data-link layer isn't (e.g. a serial encapsulation or keepalive mismatch) |
+| down (err-disabled)   | down          | The switch disabled it for a policy violation (port security, BPDU guard) — Module 07                                    |
+
+## Then: the counters
+
+| Counter              | What it counts                                      | Usual causes                                                                     |
+| -------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **CRC**              | Frames whose FCS doesn't match — damaged in transit | Bad cable or connector, interference, failing optic; duplex mismatch (full side) |
+| **Runts**            | Frames shorter than 64 bytes                        | Duplex mismatch (full side), collisions, faulty NIC                              |
+| **Giants**           | Frames longer than the maximum the port accepts     | MTU mismatch (jumbo frames sent to a 1500-byte port)                             |
+| **Input errors**     | Total of the receive errors above, and some others  | Look at which one makes it up                                                    |
+| **Collisions**       | Frames that collided (half duplex only)             | Half-duplex operation; normal on a hub, abnormal on a switch                     |
+| **Late collisions**  | Collisions after the first 64 bytes                 | **Duplex mismatch** (half side), or a cable longer than the standard             |
+| **Output drops**     | Frames discarded because the output queue was full  | **Congestion** — more traffic than the link can send                             |
+| **Interface resets** | Times the interface was reset                       | Cable unplugged, flapping link, keepalive failures                               |
+
+<Callout type="key" title="Counters are cumulative">
+  Counters count since the interface was last cleared (or the device booted). A big number may be months old.
+  Read them twice, a few minutes apart, or use `clear counters` and watch — only **growing** counters describe
+  a current problem.
+</Callout>
+
+## Practise
+
+Each case shows output from a different interface. Read the counters and choose the most likely cause.
+
+<InterfaceCounterReader />
+
+## A method
+
+1. **Status line first:** is it a Layer 1 problem (down/down) or not?
+2. **Speed and duplex:** half duplex or 100 Mb/s on a modern link is a clue in itself.
+3. **Which counter is growing?** CRC alone → physical. CRC + runts with collisions on the other side → duplex. Giants → MTU. Output drops → congestion.
+4. **Check the other end.** A link has two interfaces; a mismatch looks different from each side.
+5. **Change one thing, clear the counters, watch again.**
+
+<ConsultantLens>
+  Interface counters are also evidence. A port with huge input errors on a "quiet" desk might host an
+  unmanaged hub or a failing device; a sudden burst of drops on an uplink may coincide with data exfiltration
+  or a scan. Monitoring tools that graph these counters (SNMP, streaming telemetry — Module 20) turn them into
+  an early warning system.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="04-physical/interface-errors" />
