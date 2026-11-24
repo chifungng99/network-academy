@@ -5,7 +5,7 @@
 import type { Ipv4 } from '../addressing/ipv4';
 import type { MacAddr } from '../addressing/mac';
 import type { OsiLayer } from '../pdu/dissect';
-import type { EthernetFrame } from '../pdu/types';
+import type { DnsRecord, DnsType, EthernetFrame } from '../pdu/types';
 
 export type DeviceId = string;
 export type InterfaceId = string;
@@ -35,6 +35,12 @@ export interface DeviceSpec {
   gateway?: Ipv4;
   /** Static routes for routers. */
   routes?: StaticRouteSpec[];
+  /** DNS server a host's stub resolver asks. */
+  dns?: Ipv4;
+  /** Network services the device runs (servers). */
+  services?: ServiceSpec[];
+  /** NAT/PAT configuration (routers). */
+  nat?: NatConfig;
   /** Diagram position (ignored by the engine). */
   position: { x: number; y: number };
 }
@@ -45,6 +51,19 @@ export interface StaticRouteSpec {
   via: Ipv4;
   /** Administrative distance (default 1; set higher for a floating static route). */
   ad?: number;
+}
+
+export type ServiceSpec =
+  | { type: 'http'; port: number; site?: string }
+  | { type: 'tcp-listener'; port: number; name: string }
+  | { type: 'dns-recursive'; rootHints: Ipv4[] }
+  | { type: 'dns-authoritative'; zone: string; records: DnsRecord[] };
+
+export interface NatConfig {
+  inside: InterfaceId[];
+  outside: InterfaceId;
+  /** Static port forwards: outside TCP port → inside host and port. */
+  staticTcp?: { globalPort: number; insideIp: Ipv4; insidePort: number }[];
 }
 
 export interface PortRef {
@@ -107,10 +126,72 @@ export interface IpNodeState {
   console: string[];
 }
 
+export type TcpState =
+  | 'SYN-SENT'
+  | 'SYN-RECEIVED'
+  | 'ESTABLISHED'
+  | 'FIN-WAIT-1'
+  | 'FIN-WAIT-2'
+  | 'CLOSE-WAIT'
+  | 'LAST-ACK'
+  | 'TIME-WAIT';
+
+export interface TcpConn {
+  localPort: number;
+  remoteIp: Ipv4;
+  remotePort: number;
+  state: TcpState;
+  role: 'client' | 'server';
+  /** Initial sequence numbers (ours, and the peer's once known). */
+  iss: number;
+  irs?: number;
+  /** Next sequence number we will send / we expect to receive. */
+  sndNxt: number;
+  rcvNxt: number;
+  taskId?: number;
+}
+
+export interface DnsCacheEntry {
+  name: string;
+  type: DnsType;
+  data: string;
+  ttl: number;
+  cachedAt: number;
+}
+
+/** A user-level job a host is working on (e.g. fetching a web page). */
+export interface AppTask {
+  id: number;
+  kind: 'http-get' | 'dns-lookup' | 'tcp-connect';
+  name?: string;
+  ip?: Ipv4;
+  port: number;
+  path?: string;
+  srcPort?: number;
+  state: 'resolving' | 'connecting' | 'requesting' | 'done' | 'failed';
+  /** Outstanding DNS query (id and source port). */
+  dnsQuery?: { id: number; port: number };
+}
+
+/** A recursive resolver's in-progress lookup on behalf of a client. */
+export interface Resolution {
+  qname: string;
+  qtype: DnsType;
+  client: { ip: Ipv4; port: number; id: number };
+  /** The query currently outstanding to an upstream server. */
+  upstream: { id: number; port: number; server: Ipv4; zone: string };
+  hops: number;
+}
+
 export interface HostState extends IpNodeState {
   kind: 'host';
   /** Echo requests sent and not yet answered (by a reply or an ICMP error). */
   awaiting: { seq: number; to: Ipv4 }[];
+  tcp: TcpConn[];
+  dnsCache: DnsCacheEntry[];
+  tasks: AppTask[];
+  resolutions: Resolution[];
+  nextPort: number;
 }
 
 export type RouteSource = 'connected' | 'local' | 'static';
@@ -127,9 +208,19 @@ export interface Route {
   iface: InterfaceId;
 }
 
+export interface NatEntry {
+  proto: 'tcp' | 'udp' | 'icmp';
+  /** "ip:port" strings, as in `show ip nat translations`. */
+  insideLocal: string;
+  insideGlobal: string;
+  outside: string;
+  type: 'dynamic' | 'static';
+}
+
 export interface RouterState extends IpNodeState {
   kind: 'router';
   routes: Route[];
+  nat: NatEntry[];
 }
 
 export interface SwitchState {
@@ -166,7 +257,11 @@ export type StepKind =
   | 'route-lookup' // router consults its routing table (longest prefix match)
   | 'ttl-expired' // router discards a packet whose TTL reached zero
   | 'icmp-error' // router generates an ICMP error back to the source
-  | 'ping-timeout'; // no reply within the ping timeout
+  | 'ping-timeout' // no reply within the ping timeout
+  | 'tcp' // a TCP state-machine event (connection opened, accepted, closed, refused)
+  | 'app-data' // an application handles a message (HTTP request/response, DNS query/answer)
+  | 'dns-cache' // a resolver or stub checks its cache
+  | 'nat-translate'; // a router rewrites addresses/ports (NAT/PAT)
 
 export interface Transmission {
   link: LinkId;
@@ -177,7 +272,7 @@ export interface Transmission {
 
 export interface StateChange {
   device: DeviceId;
-  table: 'arp' | 'mac' | 'pending';
+  table: 'arp' | 'mac' | 'pending' | 'tcp' | 'dns' | 'nat' | 'task';
   op: 'add' | 'update' | 'refresh' | 'remove';
   key: string;
   before?: unknown;

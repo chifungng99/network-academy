@@ -4,6 +4,49 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 3, milestone 3.3: transport and services engine
+
+- **TCP** (`engine/devices/host-apps.ts`), RFC 9293 behaviour:
+  - the three-way handshake with random ISNs and an MSS option;
+  - data with exact sequence and acknowledgement arithmetic (SYN and FIN each consume one number);
+  - the four-way close, with TIME-WAIT on the side that closes first;
+  - RST when nothing listens on the port.
+- **UDP** demultiplexing by port.
+- **DNS:**
+  - a stub resolver with a cache, used by `nslookup` and the browser;
+  - a recursive resolver that walks root → TLD → authoritative, caches answers and referrals (NS plus glue), and uses a random transaction ID and source port per query;
+  - authoritative servers (answer, referral with glue, NXDOMAIN).
+- **HTTP/1.1:** the client fetches one page (by name or IP); the server returns it.
+- **NAT/PAT** (`engine/behaviours/nat.ts`), IOS order:
+  - inside → outside is routed, then translated; outside → inside is translated, then routed;
+  - the original port is kept when free, otherwise allocated from 1024;
+  - ICMP is translated by its identifier;
+  - static TCP port forwards are supported;
+  - unsolicited inbound connections reach only the router (RST);
+  - `show ip nat translations` view.
+- **PDUs and dissection:**
+  - TCP (header, flags, MSS option, real checksum with the pseudo-header);
+  - DNS (RFC 1035 wire format, with sections and flags explained);
+  - HTTP (request and status lines, headers, body).
+- **Packet list:** Wireshark-style info strings, with TCP sequence and acknowledgement numbers relative to the ISN.
+- **Device tables:**
+  - hosts: TCP connections (`netstat -an`), DNS cache (`ipconfig /displaydns`), services, configured DNS server;
+  - routers: NAT translations.
+- **New actions:** `http-get`, `dns-lookup`, `tcp-connect`.
+- **Three simulations, each with checkpoints, what-ifs and variant-specific narration:**
+  - `tcp-handshake`: a TCP connection from start to finish; what-ifs for ARP already done and a stopped service (RST);
+  - `dns-resolution`: from the root down; what-ifs for a resolver that already has the answer, one that already knows .com, and NXDOMAIN;
+  - `nat-pat`: two PCs behind one public IP with a port clash; what-ifs for normal ephemeral ports, unsolicited inbound, and a static port forward that exposes RDP.
+- **Checkpoints can be scoped to variants** (`variants` / `exceptVariants`), like narration.
+- **Integrity test across every scenario and variant** (`tests/unit/scenarios.test.ts`).
+
+### Changed
+
+- **Folded routine lookups into transmit steps.** After the first packet of a conversation, hosts no longer show a separate route-decision step and ARP-cache-hit step; they appear in the transmit step's explanation. Routers do the same for ARP hits on TCP/UDP traffic. ARP that actually has to be resolved is still shown in full.
+- **Switch MAC "refresh" events** (MAC already known on the ingress port) are folded into the forward or flood step. The ARP scenario is 20 steps instead of 22.
+- **Host IP output** moved to `devices/host-ip.ts`; transport and applications live in `devices/host-apps.ts`.
+- **TLS** moved from milestone 3.3 to 3.4, where it belongs inside the web request journey.
+
 ### Added — Phase 3, milestone 3.2: IPv4 addressing and subnetting
 
 - **Address planning in the engine** (`engine/addressing/plan.ts`):

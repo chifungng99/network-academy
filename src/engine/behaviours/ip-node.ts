@@ -88,6 +88,24 @@ export function describeFrame(frame: EthernetFrame): string {
               : 'message';
     return `an ICMP ${name} for ${inner.dst}`;
   }
+  if (l4.kind === 'tcp') {
+    const f = l4.flags;
+    const what =
+      l4.app?.kind === 'http'
+        ? `an HTTP ${l4.app.startLine.startsWith('HTTP/') ? 'response' : 'request'} (TCP)`
+        : f.rst
+          ? 'a TCP RST'
+          : f.syn
+            ? f.ack
+              ? 'a TCP SYN-ACK'
+              : 'a TCP SYN'
+            : f.fin
+              ? 'a TCP FIN'
+              : 'a TCP ACK';
+    return `${what} for ${inner.dst}:${l4.dstPort}`;
+  }
+  if (l4.app?.kind === 'dns')
+    return `a DNS ${l4.app.qr ? 'response' : 'query'} for ${inner.dst}:${l4.dstPort}`;
   return `an IPv4 packet for ${inner.dst}`;
 }
 
@@ -126,6 +144,8 @@ export function resolveAndSend(
   nextHop: Ipv4,
   packet: Ipv4Packet,
   note?: string,
+  /** Skip the separate ARP-lookup step when the cache already has the answer. */
+  quiet = false,
 ) {
   const frame: EthernetFrame = {
     kind: 'ethernet',
@@ -136,6 +156,16 @@ export function resolveAndSend(
   };
   const s = nodeState(ctx, device);
   const entry = s.arp.find((e) => e.ip === nextHop);
+  if (entry && quiet) {
+    transmit(
+      ctx,
+      device,
+      ifc,
+      { ...frame, dst: entry.mac },
+      `${note ? `${note} ` : ''}Next hop ${nextHop} → ${entry.mac} (from the ARP cache).`,
+    );
+    return;
+  }
   if (entry) {
     ctx.step({
       device: device.id,

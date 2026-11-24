@@ -8,8 +8,11 @@
  *      decrement TTL, then re-frame the packet for the next hop: NEW source MAC (the exit
  *      interface) and NEW destination MAC (the next hop, via ARP). IP addresses do not change.
  *
+ *   4. NAT/PAT (behaviours/nat.ts): outside → inside packets are translated before routing;
+ *      inside → outside packets are translated after routing.
+ *
  * Simplifications (scenario assumptions): no ICMP rate limiting; ARP failure on the exit
- * interface drops the packet silently (IOS behaviour for incomplete ARP); no ACLs or NAT yet.
+ * interface drops the packet silently (IOS behaviour for incomplete ARP); no ACLs yet.
  */
 import type { Ipv4 } from '../addressing/ipv4';
 import {
@@ -20,11 +23,19 @@ import {
   nicAccepts,
   resolveAndSend,
 } from '../behaviours/ip-node';
+import { natInbound, natOutbound } from '../behaviours/nat';
 import { describeRoute, lookupRoute } from '../behaviours/routing';
 import type { DeviceBehaviour, SimContext } from '../core/simulator';
 import type { DeviceSpec, InterfaceSpec, RouterState } from '../core/types';
 import { ipv4Bytes, isIcmpError } from '../pdu/dissect';
-import { IP_PROTO_ICMP, type EthernetFrame, type IcmpMessage, type Ipv4Packet } from '../pdu/types';
+import {
+  IP_PROTO_ICMP,
+  IP_PROTO_TCP,
+  type EthernetFrame,
+  type IcmpMessage,
+  type Ipv4Packet,
+  type TcpSegment,
+} from '../pdu/types';
 
 /** Cisco IOS originates packets (pings, ICMP errors) with TTL 255. */
 export const ROUTER_TTL = 255;
@@ -47,9 +58,11 @@ export const routerBehaviour: DeviceBehaviour = {
       handleArp(ctx, device, ifc, frame, p);
       return;
     }
-    const mine = device.interfaces.find((i) => ipOf(i) === p.dst);
-    if (mine) receiveForMe(ctx, device, ifc, frame, p);
-    else forward(ctx, device, ifc, frame, p);
+    // NAT: traffic arriving on the outside interface is translated back before anything else.
+    const pkt = natInbound(ctx, device, ifc.id, p) ?? p;
+    const mine = device.interfaces.find((i) => ipOf(i) === pkt.dst);
+    if (mine) receiveForMe(ctx, device, ifc, frame, pkt);
+    else forward(ctx, device, ifc, frame, pkt);
   },
 };
 
@@ -75,6 +88,34 @@ function receiveForMe(
       },
     });
     originate(ctx, device, ip.dst, ip.src, { ...icmp, type: 0 });
+    return;
+  }
+  if (icmp.kind === 'tcp' && icmp.flags.syn && !icmp.flags.ack) {
+    ctx.step({
+      device: device.id,
+      kind: 'tcp',
+      layer: 4,
+      ingress: ifc.id,
+      frame,
+      summary: `Nothing on ${device.label} listens on TCP ${icmp.dstPort}${device.nat?.outside === ifc.id ? ', and no NAT translation matches' : ''}: it answers with RST`,
+      decision: {
+        rule: 'router-tcp-refused',
+        detail:
+          device.nat?.outside === ifc.id
+            ? `This connection attempt came from outside to ${ip.dst}:${icmp.dstPort}. No inside host started a conversation that would have created a translation, and there is no static port forward for this port, so NAT has nowhere to send it — the packet is the router’s own, and the router has no such service. Unsolicited inbound connections therefore fail. NAT hides inside hosts as a side effect; it is not a firewall policy.`
+            : `The router has no service on port ${icmp.dstPort}.`,
+      },
+    });
+    const rst: TcpSegment = {
+      kind: 'tcp',
+      srcPort: icmp.dstPort,
+      dstPort: icmp.srcPort,
+      seq: 0,
+      ack: (icmp.seq + 1) >>> 0,
+      flags: { rst: true, ack: true },
+      window: 0,
+    };
+    originate(ctx, device, ip.dst, ip.src, rst);
     return;
   }
   ctx.step({
@@ -162,18 +203,31 @@ function forward(
       },
     },
   });
+  // NAT happens after routing for inside → outside traffic.
+  const out = natOutbound(ctx, device, ingress.id, exit.id, forwarded);
+  const translated = out !== forwarded;
   resolveAndSend(
     ctx,
     device,
     exit,
     nextHop,
-    forwarded,
-    `Re-framed for the next link: source MAC is now ${device.label}'s ${exit.id} (${exit.mac}) and destination MAC is the next hop ${nextHop}. The source and destination IP addresses are unchanged (${ip.src} → ${ip.dst}); only the TTL went down by one.`,
+    out,
+    translated
+      ? `Re-framed for the next link with ${device.label}'s ${exit.id} MAC as the source. After NAT the packet now comes from ${out.src}; the destination ${out.dst} is unchanged.`
+      : `Re-framed for the next link: source MAC is now ${device.label}'s ${exit.id} (${exit.mac}) and destination MAC is the next hop ${nextHop}. The source and destination IP addresses are unchanged (${ip.src} → ${ip.dst}); only the TTL went down by one.`,
+    // For TCP/UDP flows, fold ARP-cache hits into the transmit step to keep traces readable.
+    out.payload.kind !== 'icmp',
   );
 }
 
-/** Sends a packet that the router itself creates (ping reply, ICMP error). */
-function originate(ctx: SimContext, device: DeviceSpec, src: Ipv4, dst: Ipv4, icmp: IcmpMessage) {
+/** Sends a packet that the router itself creates (ping reply, ICMP error, TCP reset). */
+function originate(
+  ctx: SimContext,
+  device: DeviceSpec,
+  src: Ipv4,
+  dst: Ipv4,
+  payload: IcmpMessage | TcpSegment,
+) {
   const { routes } = routerState(ctx, device);
   const { best } = lookupRoute(routes, dst);
   if (!best) return; // nowhere to send it: silently dropped (as IOS would)
@@ -187,10 +241,10 @@ function originate(ctx: SimContext, device: DeviceSpec, src: Ipv4, dst: Ipv4, ic
     moreFragments: false,
     fragmentOffset: 0,
     ttl: ROUTER_TTL,
-    protocol: IP_PROTO_ICMP,
+    protocol: payload.kind === 'icmp' ? IP_PROTO_ICMP : IP_PROTO_TCP,
     src,
     dst,
-    payload: icmp,
+    payload,
   };
   resolveAndSend(ctx, device, exit, best.source === 'static' ? best.nextHop! : dst, packet);
 }

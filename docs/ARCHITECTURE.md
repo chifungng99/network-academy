@@ -55,6 +55,21 @@ Each **trace step** records:
 
 Values that are random in real life come from a seeded generator, so the same scenario always produces the same trace. This applies to IP IDs today, and will apply to ephemeral ports and TCP initial sequence numbers. The inspector marks such values with an _e.g._ badge.
 
+### Behaviour modules (as of 3.3)
+
+| File                    | Role                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------ |
+| `behaviours/ip-node.ts` | Shared by hosts and routers: the NIC filter, ARP (RFC 826), queueing and retries, framing and transmit |
+| `behaviours/routing.ts` | Routing table construction and longest-prefix lookup                                                   |
+| `behaviours/nat.ts`     | NAT/PAT translation (inbound before routing, outbound after)                                           |
+| `devices/host-ip.ts`    | Host IP output: the local-vs-remote decision                                                           |
+| `devices/host-apps.ts`  | TCP state machine, UDP, DNS (stub, recursive, authoritative), HTTP                                     |
+| `devices/host.ts`       | Host entry point: actions, ping, ICMP, dispatch to TCP/UDP                                             |
+| `devices/router.ts`     | Forwarding, TTL, ICMP errors, NAT hooks, the router's own traffic                                      |
+| `devices/switch.ts`     | Learning, flooding, forwarding, filtering                                                              |
+
+**Readability rule for traces.** The first packet of a conversation shows every step: route decision, ARP lookup, transmit. Later packets fold routine cache hits into the transmit step's explanation (`quiet` mode in `sendIp`/`resolveAndSend`). Switch MAC refreshes are folded into the forward step. ARP that actually has to be resolved is always shown.
+
 ### Adding a device type
 
 1. Add its runtime state to `core/types.ts`.
@@ -70,7 +85,7 @@ Each `defineScenario({...})` declares:
 - the topology, user actions and starting state;
 - **assumptions**, shown in the UI;
 - **narration** bound by `StepMatcher` (`{ kind, device, pdu, rule, nth }`);
-- **checkpoints**, whose correct answer is a function of the actual step;
+- **checkpoints**, whose correct answer is a function of the actual step (they can be scoped with `variants`/`exceptVariants` when a question's premise only holds in some runs);
 - **variants**, which patch the starting state or the topology.
 
 The integrity tests require every narration entry and every checkpoint to match a step, so a change in engine behaviour cannot silently leave the teaching text describing something that no longer happens.

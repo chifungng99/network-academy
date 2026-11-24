@@ -54,7 +54,7 @@ export interface Ipv4Packet {
   protocol: number;
   src: Ipv4;
   dst: Ipv4;
-  payload: IcmpMessage | UdpDatagram;
+  payload: IcmpMessage | UdpDatagram | TcpSegment;
 }
 
 export interface IcmpMessage {
@@ -71,10 +71,75 @@ export interface UdpDatagram {
   kind: 'udp';
   srcPort: number;
   dstPort: number;
+  /** Raw payload bytes, used when there is no structured application message. */
   data: number[];
+  app?: AppMessage;
 }
 
-export type Pdu = EthernetFrame | ArpPacket | Ipv4Packet | IcmpMessage | UdpDatagram;
+export interface TcpFlags {
+  syn?: boolean;
+  ack?: boolean;
+  fin?: boolean;
+  rst?: boolean;
+  psh?: boolean;
+}
+
+export interface TcpSegment {
+  kind: 'tcp';
+  srcPort: number;
+  dstPort: number;
+  /** Absolute 32-bit sequence number (Wireshark shows these relative to the first SYN). */
+  seq: number;
+  ack: number;
+  flags: TcpFlags;
+  window: number;
+  /** Maximum Segment Size option, sent only on SYN segments. */
+  mss?: number;
+  app?: AppMessage;
+}
+
+// ── Application messages ─────────────────────────────────────────────────
+
+export type DnsType = 'A' | 'NS' | 'CNAME' | 'AAAA';
+
+export interface DnsRecord {
+  name: string;
+  type: DnsType;
+  ttl: number;
+  /** IPv4 address for A, a host name for NS/CNAME. */
+  data: string;
+}
+
+export interface DnsMessage {
+  kind: 'dns';
+  id: number;
+  /** false = query, true = response. */
+  qr: boolean;
+  /** Authoritative Answer. */
+  aa: boolean;
+  /** Recursion Desired (set by clients asking a resolver to do the work). */
+  rd: boolean;
+  /** Recursion Available (set by resolvers in responses). */
+  ra: boolean;
+  /** 0 = NOERROR, 2 = SERVFAIL, 3 = NXDOMAIN. */
+  rcode: 0 | 2 | 3;
+  questions: { name: string; type: DnsType }[];
+  answers: DnsRecord[];
+  authority: DnsRecord[];
+  additional: DnsRecord[];
+}
+
+export interface HttpMessage {
+  kind: 'http';
+  /** "GET / HTTP/1.1" or "HTTP/1.1 200 OK". */
+  startLine: string;
+  headers: [string, string][];
+  body: string;
+}
+
+export type AppMessage = DnsMessage | HttpMessage;
+
+export type Pdu = EthernetFrame | ArpPacket | Ipv4Packet | IcmpMessage | UdpDatagram | TcpSegment;
 
 /** Short machine label used by narration matchers and the packet list. */
 export type PduLabel =
@@ -86,6 +151,16 @@ export type PduLabel =
   | 'icmp-time-exceeded'
   | 'icmp-other'
   | 'udp'
+  | 'dns-query'
+  | 'dns-response'
+  | 'tcp-syn'
+  | 'tcp-syn-ack'
+  | 'tcp-ack'
+  | 'tcp-fin'
+  | 'tcp-rst'
+  | 'http-request'
+  | 'http-response'
+  | 'tcp-data'
   | 'ipv4-other';
 
 export function pduLabel(frame: EthernetFrame): PduLabel {
@@ -99,8 +174,76 @@ export function pduLabel(frame: EthernetFrame): PduLabel {
     if (l4.type === 11) return 'icmp-time-exceeded';
     return 'icmp-other';
   }
-  if (l4.kind === 'udp') return 'udp';
+  if (l4.kind === 'udp') {
+    if (l4.app?.kind === 'dns') return l4.app.qr ? 'dns-response' : 'dns-query';
+    return 'udp';
+  }
+  if (l4.kind === 'tcp') {
+    const f = l4.flags;
+    if (f.rst) return 'tcp-rst';
+    if (f.syn) return f.ack ? 'tcp-syn-ack' : 'tcp-syn';
+    if (l4.app?.kind === 'http')
+      return l4.app.startLine.startsWith('HTTP/') ? 'http-response' : 'http-request';
+    if (f.fin) return 'tcp-fin';
+    return 'tcp-ack';
+  }
   return 'ipv4-other';
+}
+
+/** Bytes an application message occupies (TCP sequence numbers advance by this). */
+export function appLength(app: AppMessage | undefined): number {
+  if (!app) return 0;
+  return app.kind === 'http' ? httpText(app).length : dnsBytes(app).length;
+}
+
+export function httpText(m: HttpMessage): string {
+  return `${m.startLine}\r\n${m.headers.map(([k, v]) => `${k}: ${v}`).join('\r\n')}\r\n\r\n${m.body}`;
+}
+
+const DNS_TYPE_CODES: Record<DnsType, number> = { A: 1, NS: 2, CNAME: 5, AAAA: 28 };
+
+export function dnsTypeCode(t: DnsType): number {
+  return DNS_TYPE_CODES[t];
+}
+
+export function encodeName(name: string): number[] {
+  const out: number[] = [];
+  for (const label of name.replace(/\.$/, '').split('.').filter(Boolean)) {
+    out.push(label.length, ...Array.from(label, (c) => c.charCodeAt(0)));
+  }
+  out.push(0);
+  return out;
+}
+
+/** DNS wire format (RFC 1035), without name compression (valid, just slightly larger). */
+export function dnsBytes(m: DnsMessage): number[] {
+  const u16 = (n: number) => [(n >>> 8) & 0xff, n & 0xff];
+  const flags =
+    (m.qr ? 0x8000 : 0) | (m.aa ? 0x0400 : 0) | (m.rd ? 0x0100 : 0) | (m.ra ? 0x0080 : 0) | m.rcode;
+  const out = [
+    ...u16(m.id),
+    ...u16(flags),
+    ...u16(m.questions.length),
+    ...u16(m.answers.length),
+    ...u16(m.authority.length),
+    ...u16(m.additional.length),
+  ];
+  for (const q of m.questions) out.push(...encodeName(q.name), ...u16(dnsTypeCode(q.type)), ...u16(1));
+  for (const r of [...m.answers, ...m.authority, ...m.additional]) {
+    const rdata = r.type === 'A' ? r.data.split('.').map(Number) : encodeName(r.data);
+    out.push(
+      ...encodeName(r.name),
+      ...u16(dnsTypeCode(r.type)),
+      ...u16(1),
+      (r.ttl >>> 24) & 0xff,
+      (r.ttl >>> 16) & 0xff,
+      (r.ttl >>> 8) & 0xff,
+      r.ttl & 0xff,
+      ...u16(rdata.length),
+      ...rdata,
+    );
+  }
+  return out;
 }
 
 /** Windows ping payload: 32 bytes of the alphabet "abcdefghijklmnopqrstuvwabcdefghi". */

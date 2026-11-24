@@ -23,14 +23,12 @@ describe('ARP on a local network — cold caches', () => {
       'SW1:forward',
       'PC-A:arp-learn',
       'PC-A:transmit', // queued echo request released
-      'SW1:mac-learn',
       'SW1:forward',
       'PC-B:icmp-reply',
       'PC-B:route-decision',
       'PC-B:arp-lookup',
       'PC-B:transmit',
-      'SW1:mac-learn',
-      'SW1:forward',
+      'SW1:forward', // MAC refresh folded into the forward step
       'PC-A:complete',
     ]);
   });
