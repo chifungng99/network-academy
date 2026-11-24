@@ -24,6 +24,22 @@ export const lessonFrontmatter = z.object({
 });
 export type LessonFrontmatter = z.infer<typeof lessonFrontmatter>;
 
+/** Practical labs (docs/PROJECT_SPECIFICATION.md §10): real tools, step by step. */
+export const labFrontmatter = z.object({
+  number: z.number().int().nonnegative(),
+  title: z.string().min(3),
+  summary: z.string().min(10),
+  tools: z.array(z.string()).min(1),
+  level: z.enum(['Setup', 'Beginner', 'Intermediate', 'Advanced']),
+  estMinutes: z.number().int().positive(),
+  /** Lessons this lab practises (module/topic keys). */
+  topics: z.array(z.string()).default([]),
+  objectives: z.array(objectiveId).default([]),
+  sources: z.array(z.object({ title: z.string(), url: z.string().url() })).min(1),
+  lastReviewed: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+export type LabFrontmatter = z.infer<typeof labFrontmatter>;
+
 const base = {
   id: z.string(),
   prompt: z.string(),

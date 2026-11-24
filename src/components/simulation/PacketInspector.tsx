@@ -48,7 +48,10 @@ export function PacketInspector({ frame, caption }: { frame: EthernetFrame | nul
         ))}
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto] @3xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] @3xl:grid-rows-1">
-        <div className="min-h-0 overflow-auto border-b border-border @3xl:border-r @3xl:border-b-0">
+        <div
+          className="min-h-0 overflow-auto border-b border-border @3xl:border-r @3xl:border-b-0"
+          tabIndex={0}
+        >
           {d.layers.map((l) => {
             const isCollapsed = collapsed[l.id] ?? (l.id === 'pad' || l.id === 'fcs');
             return (
@@ -153,6 +156,7 @@ function HexDump({
   return (
     <div
       className="max-h-40 min-h-0 overflow-auto p-2 font-mono text-[11px] leading-[1.6] @3xl:max-h-none"
+      tabIndex={0}
       aria-label="Hex dump"
     >
       {rows.map((o) => (

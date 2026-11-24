@@ -23,7 +23,10 @@ export function SimulationPage() {
           <>
             {' '}
             Part of the lesson{' '}
-            <Link className="text-accent hover:underline" to={`/learn/${lesson.moduleId}/${lesson.topicId}`}>
+            <Link
+              className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+              to={`/learn/${lesson.moduleId}/${lesson.topicId}`}
+            >
               {lesson.title}
             </Link>
             .

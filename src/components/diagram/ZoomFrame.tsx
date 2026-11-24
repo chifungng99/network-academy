@@ -1,0 +1,85 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Minus, Plus, Scan } from 'lucide-react';
+
+export const ZOOM_LEVELS = [1, 1.5, 2, 3];
+
+/**
+ * Lets a fixed-aspect diagram be zoomed and panned (by scrolling) — mainly for phones, where an
+ * 800-unit-wide diagram is too small to read. While zoomed, `focus` (a point in diagram units)
+ * is kept in view, so the device acting in the current step doesn't drift off-screen.
+ */
+export function ZoomFrame({
+  children,
+  width,
+  height,
+  focus,
+  reducedMotion,
+  label,
+}: {
+  children: ReactNode;
+  width: number;
+  height: number;
+  focus?: { x: number; y: number } | null;
+  reducedMotion?: boolean;
+  label: string;
+}) {
+  const [zoom, setZoom] = useState(1);
+  const scroller = useRef<HTMLDivElement>(null);
+
+  // Follow the focus point when zoomed in.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || zoom === 1 || !focus) return;
+    const left = (focus.x / width) * el.scrollWidth - el.clientWidth / 2;
+    const top = (focus.y / height) * el.scrollHeight - el.clientHeight / 2;
+    el.scrollTo({ left, top, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }, [focus?.x, focus?.y, zoom, width, height, reducedMotion, focus]);
+
+  const idx = ZOOM_LEVELS.indexOf(zoom);
+  const set = (i: number) => setZoom(ZOOM_LEVELS[Math.max(0, Math.min(ZOOM_LEVELS.length - 1, i))]!);
+
+  return (
+    <div className="absolute inset-0">
+      <div
+        ref={scroller}
+        className="h-full w-full overflow-auto"
+        tabIndex={zoom > 1 ? 0 : undefined}
+        aria-label={zoom > 1 ? `${label} (zoomed ${zoom}×, scroll to pan)` : undefined}
+        role={zoom > 1 ? 'region' : undefined}
+      >
+        <div style={{ width: `${zoom * 100}%`, aspectRatio: `${width} / ${height}` }}>{children}</div>
+      </div>
+      <div className="absolute top-2 right-2 flex overflow-hidden rounded-md border border-border bg-surface/90 shadow-sm">
+        <button
+          type="button"
+          className="grid size-8 place-items-center text-muted hover:text-text disabled:opacity-40"
+          onClick={() => set(idx - 1)}
+          disabled={idx === 0}
+          aria-label="Zoom out"
+          title="Zoom out"
+        >
+          <Minus size={14} />
+        </button>
+        <button
+          type="button"
+          className="grid h-8 min-w-10 place-items-center border-x border-border px-1 font-mono text-[11px] text-muted hover:text-text"
+          onClick={() => setZoom(1)}
+          aria-label="Reset zoom"
+          title="Reset zoom"
+        >
+          {zoom === 1 ? <Scan size={14} /> : `${zoom}×`}
+        </button>
+        <button
+          type="button"
+          className="grid size-8 place-items-center text-muted hover:text-text disabled:opacity-40"
+          onClick={() => set(idx + 1)}
+          disabled={idx === ZOOM_LEVELS.length - 1}
+          aria-label="Zoom in"
+          title="Zoom in"
+        >
+          <Plus size={14} />
+        </button>
+      </div>
+    </div>
+  );
+}

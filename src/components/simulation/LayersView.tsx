@@ -160,6 +160,7 @@ export function LayersView({
   return (
     <div
       className="@container flex h-full min-h-0 flex-col gap-3 overflow-auto p-3 text-sm"
+      tabIndex={0}
       data-testid="layers-view"
     >
       <div className="flex flex-wrap items-center gap-2">

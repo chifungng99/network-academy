@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { ListChecks } from 'lucide-react';
-import { packetRows, runScenario, type EthernetFrame, type PacketRow } from '@/engine';
+import { packetRows, runScenario, type EthernetFrame, type PacketRow, type ScenarioDef } from '@/engine';
 import { TopologyCanvas } from '@/components/diagram/TopologyCanvas';
+import { ZoomFrame } from '@/components/diagram/ZoomFrame';
 import { Button, Panel, Tabs } from '@/components/ui/primitives';
 import { getScenario } from '@/scenarios';
 import { useProgress } from '@/state/progress';
@@ -28,15 +29,18 @@ export function SimulationWorkspace({
   topicKey,
   keyMoments: keyMomentsDefault = false,
   view: initialView = 'topology',
+  scenario: scenarioDef,
 }: {
   scenarioId: string;
+  /** Run this scenario instead of looking `scenarioId` up in the registry (used by the sandbox). */
+  scenario?: ScenarioDef;
   topicKey?: string;
   /** Start in "key moments" mode (only narrated steps are played). */
   keyMoments?: boolean;
   /** Which diagram view to open with. */
   view?: DiagramView;
 }) {
-  const scenario = getScenario(scenarioId);
+  const scenario = scenarioDef ?? getScenario(scenarioId);
   const [variantId, setVariantId] = useState<string | null>(null);
   const run = useMemo(() => runScenario(scenario, variantId), [scenario, variantId]);
   const rows = useMemo(() => packetRows(run.trace), [run]);
@@ -142,22 +146,26 @@ export function SimulationWorkspace({
           ]}
         />
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <label htmlFor={`variant-${scenarioId}`} className="text-xs text-muted">
-            What if…
-          </label>
-          <select
-            id={`variant-${scenarioId}`}
-            value={variantId ?? ''}
-            onChange={(e) => setVariantId(e.target.value || null)}
-            className="max-w-[16rem] rounded border border-border bg-surface-2 px-2 py-1 text-xs"
-          >
-            <option value="">{scenario.defaultLabel ?? 'Default: everything starts empty'}</option>
-            {scenario.variants?.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.label}
-              </option>
-            ))}
-          </select>
+          {(scenario.variants?.length ?? 0) > 0 && (
+            <>
+              <label htmlFor={`variant-${scenarioId}`} className="text-xs text-muted">
+                What if…
+              </label>
+              <select
+                id={`variant-${scenarioId}`}
+                value={variantId ?? ''}
+                onChange={(e) => setVariantId(e.target.value || null)}
+                className="max-w-[16rem] rounded border border-border bg-surface-2 px-2 py-1 text-xs"
+              >
+                <option value="">{scenario.defaultLabel ?? 'Default: everything starts empty'}</option>
+                {scenario.variants?.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.label}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
           <label
             className="flex items-center gap-1.5 text-xs text-muted"
             title="Play only the narrated moments. Everything in between still happens and appears in the packet list."
@@ -205,19 +213,27 @@ export function SimulationWorkspace({
             }
           >
             {view === 'topology' ? (
-              <TopologyCanvas
-                topology={run.trace.topology}
-                step={step}
-                progress={progress}
+              <ZoomFrame
+                width={800}
+                height={460}
+                label="Network diagram"
                 reducedMotion={reducedMotion}
-                selectedDevice={pinnedDevice}
-                onSelectDevice={(id) => {
-                  setPinnedDevice(id);
-                  setBottom('device');
-                }}
-              />
+                focus={step ? run.trace.topology.devices.find((d) => d.id === step.device)?.position : null}
+              >
+                <TopologyCanvas
+                  topology={run.trace.topology}
+                  step={step}
+                  progress={progress}
+                  reducedMotion={reducedMotion}
+                  selectedDevice={pinnedDevice}
+                  onSelectDevice={(id) => {
+                    setPinnedDevice(id);
+                    setBottom('device');
+                  }}
+                />
+              </ZoomFrame>
             ) : view === 'layers' ? (
-              <div className="absolute inset-0">
+              <div className="lg:absolute lg:inset-0">
                 <LayersView
                   topology={run.trace.topology}
                   step={step}

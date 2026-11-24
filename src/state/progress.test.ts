@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DAY_MS } from './mastery';
-import { PROGRESS_SCHEMA_VERSION, useProgress } from './progress';
+import { migrateProgress, PROGRESS_SCHEMA_VERSION, useProgress } from './progress';
 
 const key = '05-ethernet-arp/arp';
 const t0 = Date.UTC(2026, 10, 23);
@@ -53,5 +53,31 @@ describe('progress store', () => {
     const stored = JSON.parse(localStorage.getItem('network-academy:progress')!);
     expect(stored.version).toBe(PROGRESS_SCHEMA_VERSION);
     expect(stored.state.topics[key].simsCompleted).toEqual(['arp-local']);
+  });
+
+  it('records module assessment attempts and exports them', () => {
+    const attempt = {
+      at: t0,
+      score: 0.85,
+      topicScores: {},
+      passed: true,
+      belowFloor: [],
+      questionIds: ['a'],
+    };
+    useProgress.getState().submitAssessment('02-models', attempt);
+    useProgress.getState().submitAssessment('02-models', { ...attempt, at: t0 + 1 });
+    expect(useProgress.getState().assessments['02-models']).toHaveLength(2);
+    const json = useProgress.getState().exportData();
+    useProgress.getState().reset();
+    expect(useProgress.getState().importData(json)).toEqual({ ok: true });
+    expect(useProgress.getState().assessments['02-models']![0]!.score).toBe(0.85);
+  });
+
+  it('migrates schema 1 data (no assessments) to schema 2', () => {
+    const v1 = { topics: { [key]: { simsCompleted: [], attempts: [], reviewStage: 0 } }, checkpoints: {} };
+    const migrated = migrateProgress(v1, 1);
+    expect(migrated.assessments).toEqual({});
+    expect(migrated.topics[key]).toBeDefined();
+    expect(PROGRESS_SCHEMA_VERSION).toBe(2);
   });
 });

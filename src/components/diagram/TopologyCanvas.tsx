@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { Fragment, memo } from 'react';
 import type { DeviceSpec, StepKind, Topology, TraceStep, Transmission } from '@/engine';
 import { DeviceIcon } from './DeviceIcon';
 import { layerColour, pduVisual } from './pdu-visual';
@@ -60,7 +60,7 @@ export const TopologyCanvas = memo(function TopologyCanvas({
     <svg
       viewBox={`0 0 ${width} ${height}`}
       className="h-full w-full select-none"
-      role="img"
+      role="group"
       aria-label={`Network diagram: ${topology.name}`}
     >
       {/* Links */}
@@ -123,86 +123,104 @@ export const TopologyCanvas = memo(function TopologyCanvas({
         const labelBelow = d.position.y > height / 2 || d.kind !== 'switch';
         const ly = labelBelow ? 48 : -40;
         return (
-          <g
-            key={d.id}
-            transform={`translate(${d.position.x} ${d.position.y})`}
-            role="button"
-            tabIndex={0}
-            aria-label={`${d.label}${d.model ? `, ${d.model}` : ''}${addrLines.length ? `, ${addrLines.join(', ')}` : ''}. Show device tables.`}
-            aria-pressed={selected}
-            onClick={() => onSelectDevice(d.id)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onSelectDevice(d.id);
-              }
-            }}
-            className="cursor-pointer outline-none [&:focus-visible>.focus-ring]:opacity-100"
-          >
-            <circle
-              className="focus-ring"
-              r={50}
-              fill="none"
-              stroke="var(--accent)"
-              strokeWidth={2}
-              strokeDasharray="4 4"
-              opacity={0}
-            />
-            {selected && (
-              <circle r={47} fill="none" stroke="var(--text-faint)" strokeWidth={1.5} strokeDasharray="3 5" />
-            )}
-            {ring && (
+          <Fragment key={d.id}>
+            <g
+              transform={`translate(${d.position.x} ${d.position.y})`}
+              role="button"
+              tabIndex={0}
+              // The name starts with the visible device label (WCAG 2.5.3); the address and MAC lines are
+              // aria-hidden because their values are already in the name.
+              aria-label={`${d.label}${d.model ? `, ${d.model}` : ''}${addrLines.length ? `, ${addrLines.join(', ')}` : ''}. Show device tables.`}
+              aria-pressed={selected}
+              onClick={() => onSelectDevice(d.id)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectDevice(d.id);
+                }
+              }}
+              className="cursor-pointer outline-none [&:focus-visible>.focus-ring]:opacity-100"
+            >
               <circle
-                r={44}
-                fill={`color-mix(in srgb, ${ring} 12%, transparent)`}
-                stroke={ring}
-                strokeWidth={2.5}
+                className="focus-ring"
+                r={50}
+                fill="none"
+                stroke="var(--accent)"
+                strokeWidth={2}
+                strokeDasharray="4 4"
+                opacity={0}
               />
-            )}
-            <DeviceIcon kind={d.kind} />
-            <text y={ly} textAnchor="middle" className="fill-text text-[14px] font-semibold">
-              {d.label}
-            </text>
-            {addrLines.map((line, i) => (
-              <text
-                key={line}
-                y={ly + 16 + i * 14}
-                textAnchor="middle"
-                className="fill-muted font-mono text-[11.5px] whitespace-pre"
-              >
-                {line}
-              </text>
-            ))}
-            {(d.kind === 'host' || d.kind === 'server') && (
-              <text y={ly + 30} textAnchor="middle" className="fill-faint font-mono text-[10px]">
-                {d.interfaces[0]?.mac}
-              </text>
-            )}
-            {dropped && (
-              <g transform="translate(30 -30)">
-                <circle r={11} fill="var(--surface)" stroke="var(--bad)" strokeWidth={2} />
-                <path
-                  d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5"
-                  stroke="var(--bad)"
-                  strokeWidth={2.2}
-                  strokeLinecap="round"
-                />
-              </g>
-            )}
-            {done && (
-              <g transform="translate(30 -30)">
-                <circle r={11} fill="var(--ok)" />
-                <path
-                  d="M-5 0 L-1.5 4 L5 -4"
-                  stroke="var(--surface)"
-                  strokeWidth={2.4}
+              {selected && (
+                <circle
+                  r={47}
                   fill="none"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                  stroke="var(--text-faint)"
+                  strokeWidth={1.5}
+                  strokeDasharray="3 5"
                 />
-              </g>
-            )}
-          </g>
+              )}
+              {ring && (
+                <circle
+                  r={44}
+                  fill={`color-mix(in srgb, ${ring} 12%, transparent)`}
+                  stroke={ring}
+                  strokeWidth={2.5}
+                />
+              )}
+              <DeviceIcon kind={d.kind} />
+              <text y={ly} textAnchor="middle" className="fill-text text-[14px] font-semibold">
+                {d.label}
+              </text>
+              {dropped && (
+                <g transform="translate(30 -30)">
+                  <circle r={11} fill="var(--surface)" stroke="var(--bad)" strokeWidth={2} />
+                  <path
+                    d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5"
+                    stroke="var(--bad)"
+                    strokeWidth={2.2}
+                    strokeLinecap="round"
+                  />
+                </g>
+              )}
+              {done && (
+                <g transform="translate(30 -30)">
+                  <circle r={11} fill="var(--ok)" />
+                  <path
+                    d="M-5 0 L-1.5 4 L5 -4"
+                    stroke="var(--surface)"
+                    strokeWidth={2.4}
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </g>
+              )}
+            </g>
+            {/* Address details sit outside the button so its accessible name matches its visible label
+              (WCAG 2.5.3); their values are in the button's aria-label. */}
+            <g
+              transform={`translate(${d.position.x} ${d.position.y})`}
+              aria-hidden
+              className="pointer-events-none"
+            >
+              {addrLines.map((line, i) => (
+                <text
+                  key={line}
+
+                  y={ly + 16 + i * 14}
+                  textAnchor="middle"
+                  className="fill-muted font-mono text-[11.5px] whitespace-pre"
+                >
+                  {line}
+                </text>
+              ))}
+              {(d.kind === 'host' || d.kind === 'server') && (
+                <text y={ly + 30} textAnchor="middle" className="fill-faint font-mono text-[10px]">
+                  {d.interfaces[0]?.mac}
+                </text>
+              )}
+            </g>
+          </Fragment>
         );
       })}
 

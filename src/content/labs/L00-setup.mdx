@@ -1,0 +1,112 @@
+---
+number: 0
+title: Set up your lab environment
+summary: Install Wireshark, Cisco Packet Tracer and OrbStack on your Mac, check each one works, and learn the safety rules every later lab assumes.
+tools: [Wireshark, Cisco Packet Tracer, OrbStack]
+level: Setup
+estMinutes: 45
+topics: [00-orientation/how-to-use]
+objectives: []
+sources:
+  - title: 'Wireshark — Download'
+    url: 'https://www.wireshark.org/download.html'
+  - title: "Wireshark User's Guide — Installing Wireshark on macOS"
+    url: 'https://www.wireshark.org/docs/wsug_html_chunked/ChBuildInstallOSXInstall.html'
+  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+    url: 'https://www.netacad.com/cisco-packet-tracer'
+  - title: 'OrbStack documentation'
+    url: 'https://docs.orbstack.dev/'
+lastReviewed: '2026-11-24'
+---
+
+# L00 · Set up your lab environment
+
+## Objectives
+
+By the end of this lab you will have:
+
+1. **Wireshark** installed and able to capture traffic without running as root;
+2. **Cisco Packet Tracer** installed and signed in;
+3. **OrbStack** installed, able to run Linux containers for later labs;
+4. a folder for your lab notes and captures.
+
+## What you need
+
+- Your Mac (these steps were written for macOS 14 on Apple silicon; other recent versions are similar).
+- About 3 GB of free disk space.
+- An email address for a free Cisco Networking Academy account.
+
+<Callout type="warning" title="Lab safety rules — read these first">
+
+- **Download tools only from their official sites** (linked in this lab). Never from mirrors, forums or "free
+  download" sites.
+- **Capture only networks you own or have permission to capture.** Your home network is fine. A café, your
+  employer's network or a client's network is not, unless you have written permission.
+- **Captures can contain secrets** — cookies, passwords on old protocols, personal data. Don't share capture
+  files publicly; delete the ones you don't need.
+
+</Callout>
+
+## Step 1 — Wireshark
+
+1. Go to **wireshark.org → Download** and choose the **macOS Arm Disk Image** (for Apple silicon).
+2. Open the `.dmg`, drag Wireshark into Applications.
+3. Capturing needs access to the packet-capture devices (`/dev/bpf*`). The installer offers to install **ChmodBPF**, which gives members of the `access_bpf` group that access. Accept it; you'll be asked for your password once.
+4. Open Wireshark. The welcome screen lists your interfaces with a small live traffic graph next to each. On a MacBook, **Wi-Fi: en0** is usually the busy one.
+
+**Check:** double-click **en0**. Packets should start scrolling within a few seconds. Press the red square to stop.
+
+<Deeper title="Troubleshooting: no interfaces, or “permission denied”">
+
+- If the interface list is empty or capturing fails with a permissions error, ChmodBPF isn't active. Re-run the installer and choose **Install ChmodBPF**, then **log out and back in** (group changes apply at login).
+- Check membership with `id` in Terminal — the output should include `access_bpf`.
+- Don't fix it by running Wireshark with `sudo`. Running a large parser as root is a needless risk.
+
+</Deeper>
+
+## Step 2 — Cisco Packet Tracer
+
+Packet Tracer is Cisco's free network simulator. It's the main tool for the Cisco configuration labs in this course.
+
+1. Go to the **Cisco Networking Academy Packet Tracer page** and sign up for the free **Getting Started with Cisco Packet Tracer** course (that's how Cisco distributes it).
+2. From the course resources, download the **macOS** installer and run it.
+3. Start Packet Tracer and sign in with your Networking Academy account.
+
+**Check:** drag one **PC** and one **2960 switch** from the bottom toolbar onto the workspace. If both appear, you're ready.
+
+## Step 3 — OrbStack (containers)
+
+Later labs build small Linux networks in containers. **OrbStack** is a lightweight way to run Docker containers on a Mac, and it's free for personal use.
+
+1. Download it from **orbstack.dev** and drag it to Applications.
+2. Open it once; it installs the `docker` command-line tool.
+3. In Terminal, run:
+
+```bash
+docker run --rm hello-world
+```
+
+**Check:** you should see "Hello from Docker!". Then try a container with networking tools:
+
+```bash
+docker run --rm alpine ip addr
+```
+
+You'll see a loopback interface (`lo`, 127.0.0.1) and an `eth0` with a private address — the container's own little network. Containers are removed when they exit (`--rm`), so nothing is left behind.
+
+## Step 4 — A place for your notes
+
+Create a folder such as `~/network-labs` with a subfolder per lab. Save captures as `L02-arp.pcapng` and so on. Writing down **what you expected** and **what actually happened** at each step is the habit that makes troubleshooting fast later.
+
+## Expected results
+
+- [ ] Wireshark captures live traffic on en0 without `sudo`.
+- [ ] Packet Tracer opens and you're signed in.
+- [ ] `docker run --rm hello-world` prints its greeting.
+- [ ] You have a notes folder.
+
+<Deeper title="Why these tools, and not GNS3 or EVE-NG?">
+
+GNS3 and EVE-NG run real router images in virtual machines. EVE-NG needs x86 virtualisation, which Apple silicon doesn't provide, and both need far more than 8 GB of memory for anything but tiny topologies. Packet Tracer covers the Cisco CLI the CCNA needs, Wireshark shows real traffic, and containers give real Linux networking — all comfortably within an 8 GB Mac.
+
+</Deeper>

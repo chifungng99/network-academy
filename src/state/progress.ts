@@ -4,9 +4,10 @@
  */
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import type { AssessmentAttempt } from './assessment';
 import { emptyTopicProgress, recordAttempt, type QuestionResult, type TopicProgress } from './mastery';
 
-export const PROGRESS_SCHEMA_VERSION = 1;
+export const PROGRESS_SCHEMA_VERSION = 2;
 const STORAGE_KEY = 'network-academy:progress';
 
 export interface CheckpointAnswer {
@@ -18,6 +19,10 @@ export interface ProgressData {
   topics: Record<string, TopicProgress>;
   /** `${scenarioId}:${checkpointId}` → first answer. */
   checkpoints: Record<string, CheckpointAnswer>;
+  /** Module id → assessment attempts, oldest first. (Added in schema 2.) */
+  assessments: Record<string, AssessmentAttempt[]>;
+  /** Lab id → when the learner marked it done. (Added in schema 2.) */
+  labs: Record<string, { completedAt: number }>;
   lastVisited?: { moduleId: string; topicId: string; at: number };
 }
 
@@ -26,12 +31,14 @@ interface ProgressActions {
   completeSimulation(topicKey: string, scenarioId: string): void;
   answerCheckpoint(scenarioId: string, checkpointId: string, correct: boolean, now?: number): void;
   submitCheck(topicKey: string, score: number, results: QuestionResult[], now?: number): void;
+  submitAssessment(moduleId: string, attempt: AssessmentAttempt): void;
+  setLabDone(labId: string, done: boolean, now?: number): void;
   reset(): void;
   importData(json: string): { ok: true } | { ok: false; error: string };
   exportData(): string;
 }
 
-const initial = (): ProgressData => ({ topics: {}, checkpoints: {} });
+const initial = (): ProgressData => ({ topics: {}, checkpoints: {}, assessments: {}, labs: {} });
 
 export const topicKey = (moduleId: string, topicId: string) => `${moduleId}/${topicId}`;
 
@@ -62,17 +69,30 @@ export const useProgress = create<ProgressData & ProgressActions>()(
         submitCheck(key, score, results, now = Date.now()) {
           updateTopic(key, (p) => recordAttempt(p, score, results, now));
         },
+        setLabDone(labId, done, now = Date.now()) {
+          set((s) => {
+            const labs = { ...s.labs };
+            if (done) labs[labId] = { completedAt: now };
+            else delete labs[labId];
+            return { labs };
+          });
+        },
+        submitAssessment(moduleId, attempt) {
+          set((s) => ({
+            assessments: { ...s.assessments, [moduleId]: [...(s.assessments[moduleId] ?? []), attempt] },
+          }));
+        },
         reset() {
           set(initial());
         },
         exportData() {
-          const { topics, checkpoints, lastVisited } = get();
+          const { topics, checkpoints, assessments, labs, lastVisited } = get();
           return JSON.stringify(
             {
               app: 'network-academy',
               schemaVersion: PROGRESS_SCHEMA_VERSION,
               exportedAt: new Date().toISOString(),
-              data: { topics, checkpoints, lastVisited },
+              data: { topics, checkpoints, assessments, labs, lastVisited },
             },
             null,
             2,
@@ -94,6 +114,8 @@ export const useProgress = create<ProgressData & ProgressActions>()(
             set({
               topics: parsed.data.topics,
               checkpoints: parsed.data.checkpoints ?? {},
+              assessments: parsed.data.assessments ?? {},
+              labs: parsed.data.labs ?? {},
               lastVisited: parsed.data.lastVisited,
             });
             return { ok: true };
@@ -107,8 +129,28 @@ export const useProgress = create<ProgressData & ProgressActions>()(
       name: STORAGE_KEY,
       version: PROGRESS_SCHEMA_VERSION,
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ topics: s.topics, checkpoints: s.checkpoints, lastVisited: s.lastVisited }),
-      // migrate: (persisted, version) => { … } — add when PROGRESS_SCHEMA_VERSION increases.
+      partialize: (s) => ({
+        topics: s.topics,
+        checkpoints: s.checkpoints,
+        assessments: s.assessments,
+        labs: s.labs,
+        lastVisited: s.lastVisited,
+      }),
+      migrate: (persisted, version) => migrateProgress(persisted, version),
     },
   ),
 );
+
+/** Upgrades stored progress from older schema versions. Exported for tests. */
+export function migrateProgress(persisted: unknown, version: number): ProgressData {
+  const old = (persisted ?? {}) as Partial<ProgressData>;
+  // v1 → v2: module assessments and lab completion were added.
+  const data: ProgressData = {
+    topics: old.topics ?? {},
+    checkpoints: old.checkpoints ?? {},
+    assessments: version >= 2 ? (old.assessments ?? {}) : {},
+    labs: version >= 2 ? (old.labs ?? {}) : {},
+    lastVisited: old.lastVisited,
+  };
+  return data;
+}

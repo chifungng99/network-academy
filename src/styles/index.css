@@ -22,7 +22,7 @@
   --border-strong: #3a4a68;
   --text: #e6ebf5;
   --text-muted: #9aa7bf;
-  --text-faint: #6b7896;
+  --text-faint: #8794ae; /* ≥ 4.5:1 on every dark surface (WCAG AA) */
   --accent: #38bdf8;
   --accent-strong: #0ea5e9;
   --accent-contrast: #04121c;
@@ -53,7 +53,7 @@
   --border-strong: #b4bfd4;
   --text: #0f172a;
   --text-muted: #475569;
-  --text-faint: #64748b;
+  --text-faint: #566377; /* ≥ 4.5:1 on every light surface (WCAG AA) */
   --accent: #0284c7;
   --accent-strong: #0369a1;
   --accent-contrast: #ffffff;
@@ -229,4 +229,14 @@
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* GFM task lists ("- [ ]") in lessons and labs: the checkbox replaces the bullet. */
+.prose-lesson .contains-task-list {
+  list-style: none;
+  padding-left: 0.25rem;
+}
+.prose-lesson .task-list-item input[type='checkbox'] {
+  margin-right: 0.5rem;
+  accent-color: var(--accent);
 }

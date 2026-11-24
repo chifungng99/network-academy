@@ -79,7 +79,7 @@ export function SubnetSplitter({
             {result.subnets[0]!.usable === 1 ? '' : 's'} (block size{' '}
             {result.subnets[0]!.size.toLocaleString()}).
           </p>
-          <div className="mt-3 max-h-72 overflow-auto rounded-md border border-border">
+          <div className="mt-3 max-h-72 overflow-auto rounded-md border border-border" tabIndex={0}>
             <table className="w-full font-mono text-xs">
               <thead className="sticky top-0 bg-surface-2 text-left text-faint">
                 <tr>

@@ -65,6 +65,13 @@ export const router = createBrowserRouter(
           ),
         },
         {
+          path: 'practice/assessment/:moduleId',
+          lazy: page(
+            () => import('./features/practice/AssessmentPage'),
+            (m) => m.AssessmentPage,
+          ),
+        },
+        {
           path: 'glossary',
           lazy: page(
             () => import('./features/glossary/GlossaryPage'),
@@ -78,7 +85,28 @@ export const router = createBrowserRouter(
             (m) => m.ProgressPage,
           ),
         },
-        ...(['sandbox', 'labs', 'casebook', 'certification'] as const).map((section) => ({
+        {
+          path: 'labs',
+          lazy: page(
+            () => import('./features/labs/LabsPage'),
+            (m) => m.LabsPage,
+          ),
+        },
+        {
+          path: 'labs/:labId',
+          lazy: page(
+            () => import('./features/labs/LabPage'),
+            (m) => m.LabPage,
+          ),
+        },
+        {
+          path: 'sandbox',
+          lazy: page(
+            () => import('./features/sandbox/SandboxPage'),
+            (m) => m.SandboxPage,
+          ),
+        },
+        ...(['casebook', 'certification'] as const).map((section) => ({
           path: section,
           lazy: async () => {
             const { PlannedPage } = await import('./features/planned/PlannedPage');

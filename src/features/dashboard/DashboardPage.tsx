@@ -112,7 +112,10 @@ export function DashboardPage() {
             <ul className="space-y-2">
               {due.map((r) => (
                 <li key={r.key} className="flex items-center justify-between gap-2 text-sm">
-                  <Link className="text-accent hover:underline" to={`/learn/${r.moduleId}/${r.topicId}`}>
+                  <Link
+                    className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+                    to={`/learn/${r.moduleId}/${r.topicId}`}
+                  >
                     {r.title}
                   </Link>
                   <StatusPill status={r.status} />

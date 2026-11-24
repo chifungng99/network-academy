@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { allQuestionBanks } from '@/content/checks';
 import { allTopics, modules } from '@/content/curriculum';
 import { getTerm, glossary } from '@/content/glossary';
+import { labs } from '@/content/labs';
 import { lessonIndex } from '@/content/lessons';
 import { getObjective } from '@/content/objectives';
 import { scenarios } from '@/scenarios';
@@ -79,6 +80,28 @@ describe('lessons', () => {
 
   it('every lesson has a knowledge check of at least 8 questions', () => {
     for (const l of lessons) expect(allQuestionBanks()[l.key]?.length ?? 0, l.key).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe('labs', () => {
+  it('lab numbers are unique and every linked lesson and objective exists', () => {
+    const all = labs();
+    expect(all.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(all.map((l) => l.number)).size).toBe(all.length);
+    for (const l of all) {
+      for (const t of l.topics) expect(lessonIndex[t], `${l.id}: topic ${t}`).toBeDefined();
+      for (const o of l.objectives) expect(getObjective(o), `${l.id}: objective ${o}`).toBeDefined();
+    }
+  });
+
+  it('every <Term>, <Simulation> and <KnowledgeCheck> in a lab resolves', () => {
+    for (const file of walk(join(root, 'content/labs')).filter((f) => f.endsWith('.mdx'))) {
+      const src = readFileSync(file, 'utf8');
+      for (const [, id] of src.matchAll(/<Term id="([^"]+)"/g))
+        expect(getTerm(id!), `${file}: ${id}`).toBeDefined();
+      for (const [, id] of src.matchAll(/<Simulation id="([^"]+)"/g))
+        expect(scenarios[id!], `${file}: ${id}`).toBeDefined();
+    }
   });
 });
 

@@ -1,14 +1,4 @@
 const sections = {
-  sandbox: {
-    title: 'Sandbox',
-    phase: 'Phase 3',
-    body: 'Build your own network: place hosts, switches and routers, cable them to ports, configure VLANs and addresses through forms, send traffic and inspect every device with simulated show commands. It runs on the same engine as the guided simulations.',
-  },
-  labs: {
-    title: 'Practical labs',
-    phase: 'Phases 3–5',
-    body: 'Step-by-step labs with real tools — Cisco Packet Tracer, Wireshark, your own terminal and Docker-based Linux/FRRouting networks — from “know your own machine” to building and troubleshooting a segmented enterprise network. Every lab has objectives, a topology, expected results, hints and full solutions.',
-  },
   casebook: {
     title: 'Consulting casebook',
     phase: 'Phase 5',
