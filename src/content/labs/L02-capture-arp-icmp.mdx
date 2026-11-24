@@ -1,0 +1,118 @@
+---
+number: 2
+title: Capture ARP and ICMP; read every header
+summary: Capture your own ARP exchange and ping in Wireshark, then read every field — and compare it with the simulator's packet inspector.
+tools: [Wireshark, macOS Terminal]
+level: Beginner
+estMinutes: 45
+topics: [05-ethernet-arp/arp, 02-models/encapsulation, 02-models/pdus]
+objectives: [np009:5.5, np009:1.1]
+sources:
+  - title: "Wireshark User's Guide"
+    url: 'https://www.wireshark.org/docs/wsug_html_chunked/'
+  - title: 'Wireshark — Display filter reference: ARP'
+    url: 'https://www.wireshark.org/docs/dfref/a/arp.html'
+  - title: 'RFC 826 — An Ethernet Address Resolution Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc826'
+  - title: 'RFC 792 — Internet Control Message Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc792'
+lastReviewed: '2026-11-24'
+---
+
+# L02 · Capture ARP and ICMP; read every header
+
+## Objectives
+
+1. Capture an ARP request and reply, and a ping, on your own network.
+2. Identify every field of the Ethernet, ARP, IPv4 and ICMP headers.
+3. Use capture filters and display filters.
+4. Match what you capture to the ARP simulation from Module 05.
+
+**Before you start:** complete L00 (Wireshark installed) and L01 (you know your interface and gateway). Capture **only your own network**.
+
+## Step 1 — Start a focused capture
+
+1. Open Wireshark. In the **capture filter** box at the top of the welcome screen, type:
+
+```
+arp or icmp
+```
+
+A capture filter decides what is recorded at all, so the capture stays small and contains nothing else from your machine.
+
+2. Double-click **en0** to start capturing.
+
+## Step 2 — Make the traffic happen
+
+In Terminal, clear your ARP cache so your Mac has to ask again, then ping your gateway:
+
+```bash
+sudo arp -a -d
+ping -c 3 192.168.1.1
+```
+
+(Use your gateway from L01. `sudo` asks for your password because changing the ARP cache needs administrator rights.)
+
+Return to Wireshark and press **stop**. You should see something like:
+
+| No. | Source            | Destination       | Protocol | Info                                      |
+| --- | ----------------- | ----------------- | -------- | ----------------------------------------- |
+| 1   | a4:83:e7:12:34:56 | Broadcast         | ARP      | Who has 192.168.1.1? Tell 192.168.1.23    |
+| 2   | 00:1e:7a:a1:00:00 | a4:83:e7:12:34:56 | ARP      | 192.168.1.1 is at 00:1e:7a:a1:00:00       |
+| 3   | 192.168.1.23      | 192.168.1.1       | ICMP     | Echo (ping) request id=…, seq=0/0, ttl=64 |
+| 4   | 192.168.1.1       | 192.168.1.23      | ICMP     | Echo (ping) reply id=…, seq=0/0, ttl=64   |
+
+Save the capture as `L02-arp.pcapng` in your notes folder.
+
+## Step 3 — Read the ARP request
+
+Click packet 1 and expand each layer in the middle pane:
+
+- **Ethernet II:** destination `ff:ff:ff:ff:ff:ff` (broadcast), your MAC as source, **Type: ARP (0x0806)**.
+- **Address Resolution Protocol (request):** hardware type Ethernet (1), protocol type IPv4 (0x0800), sizes 6 and 4, **opcode request (1)**, sender MAC and IP (yours), target MAC all zeros (unknown — that's the question), target IP (the gateway).
+
+Click any field and watch the matching bytes highlight in the bottom pane — exactly like the simulator's packet inspector.
+
+## Step 4 — Read the reply and the ping
+
+- Packet 2: **opcode reply (2)**, sent **unicast** straight to you.
+- Packet 3: Ethernet **Type: IPv4 (0x0800)**; in IPv4, **Protocol: ICMP (1)**, your TTL (64 on macOS), the header checksum; in ICMP, **Type 8** (echo request), an identifier and sequence number.
+- Packet 4: ICMP **Type 0** (echo reply) with the same identifier and sequence number.
+
+## Step 5 — Display filters
+
+Display filters hide packets without deleting them. Try each in the filter bar:
+
+```
+arp.opcode == 1
+eth.dst == ff:ff:ff:ff:ff:ff
+icmp.type == 8
+```
+
+## Expected results
+
+- [ ] An ARP request to the broadcast address and a unicast reply.
+- [ ] Echo requests and replies with matching identifiers and sequence numbers.
+- [ ] You can point to the EtherType, the IP protocol number and the ICMP type in the bytes.
+
+## Questions
+
+1. Why is the ARP request broadcast but the reply unicast?
+2. Why was there no ARP before the **second** and **third** pings?
+3. What is the frame length of the ARP request in Wireshark, and why isn't it 42 bytes (14 + 28)?
+4. Your Mac sent TTL 64. If you pinged a server across the internet, would the reply's TTL be 64? Why not?
+
+<Deeper title="Solutions and explanation">
+
+1. Your Mac doesn't know the gateway's MAC address, so it must ask everyone on the link. The gateway learned your MAC from the request (the sender fields), so it can answer you directly.
+2. The reply was cached. Every later packet to the gateway uses the ARP cache entry — you can see it with `arp -a`.
+3. Sent frames are often shown at 42 bytes, because your network card adds the padding (up to the 60-byte minimum) **after** the capture point. Received ARP frames usually show **60 bytes**, padded. Either way, the FCS isn't shown — the card strips it.
+4. Each router decrements the TTL, so the reply arrives with the server's starting TTL minus the number of hops. Starting values differ by OS (commonly 64 for Linux and macOS, 128 for Windows, 255 for many routers), which is how tools guess a remote OS from TTL.
+
+</Deeper>
+
+<ConsultantLens>
+  Notice that nothing authenticated the ARP reply: your Mac simply believed it. Any device on your Wi-Fi could
+  send its own "192.168.1.1 is at …" reply and redirect your traffic — ARP spoofing (Module 05). On client
+  engagements, an ARP capture on a user VLAN is also a quick inventory of who is on the network.
+</ConsultantLens>

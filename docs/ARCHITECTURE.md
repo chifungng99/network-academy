@@ -136,3 +136,29 @@ GitHub Pages serves `404.html` (a copy of `index.html`) for deep links.
 | Own `requestAnimationFrame` playback clock rather than an animation library | One time source makes scrubbing and stepping backwards trivial | Easing and other animation polish are hand-written                                                                                                               |
 | TypeScript 7                                                                | Current release; very fast type checking                       | Some tools that use the TS compiler API (e.g. typescript-eslint) may lag, so ESLint is deferred and Prettier, strict TypeScript and boundary tests cover for now |
 | Windows 11 host model                                                       | The most common client in enterprise environments              | Linux and macOS differences (TTL 64, 56-byte ping, cache timers) are noted in the content; per-OS variants can come later                                        |
+
+## Assessments and module status
+
+- `state/assessment.ts` (pure):
+  - `drawAssessment(banks, seed)`: equal questions per topic, about 20 in total and at least 2 per topic, shuffled with a seeded generator;
+  - `gradeAssessment`: overall score and per-topic scores; passes at 80% overall with no topic below 60%;
+  - `moduleStatus`: derives module status from topic statuses and attempts.
+- `lib/module-status.ts` connects this to the curriculum. A module with unpublished lessons is capped at "passed so far".
+- Attempts are stored in progress schema v2. `migrateProgress` upgrades v1.
+
+## Labs
+
+- `content/labs/*.mdx` with `labFrontmatter` (schema.ts), loaded like lessons: frontmatter eagerly, bodies code-split.
+- Lab pages reuse the lesson MDX components.
+- Completion is self-reported (`progress.labs`), because labs happen in external tools.
+
+## Sandbox
+
+- `features/sandbox/sandbox-model.ts` (pure):
+  - the learner's model (hosts, switches, links);
+  - validation and cabling rules;
+  - `toTopology`: assigns ports in cabling order, generates fictional MACs, and scales positions into the 800×460 diagram;
+  - `pingScenario`.
+- `SandboxPage.tsx` uses React Flow only as the editing frame. React Flow's node objects are the source of truth (they carry its measured sizes), and the model is derived from them.
+- Runs go through the normal `SimulationWorkspace`, via its `scenario` prop.
+- React Flow is pinned to 12.12.1. v13 was a week old at the time of writing.

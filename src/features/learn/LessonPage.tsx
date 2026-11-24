@@ -92,7 +92,7 @@ export function LessonPage() {
                 href={s.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-accent hover:underline"
+                className="inline-flex items-center gap-1 text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
               >
                 {s.title} <ExternalLink size={12} />
               </a>
@@ -104,18 +104,27 @@ export function LessonPage() {
         </p>
         <div className="mt-6 flex justify-between gap-4 text-sm">
           {prev ? (
-            <Link to={`/learn/${mod.id}/${prev.id}`} className="text-accent hover:underline">
+            <Link
+              to={`/learn/${mod.id}/${prev.id}`}
+              className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+            >
               ← {prev.title}
             </Link>
           ) : (
             <span />
           )}
           {next ? (
-            <Link to={`/learn/${mod.id}/${next.id}`} className="text-accent hover:underline">
+            <Link
+              to={`/learn/${mod.id}/${next.id}`}
+              className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+            >
               {next.title} →
             </Link>
           ) : (
-            <Link to={`/learn/${mod.id}`} className="text-accent hover:underline">
+            <Link
+              to={`/learn/${mod.id}`}
+              className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+            >
               Back to module →
             </Link>
           )}

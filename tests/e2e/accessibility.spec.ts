@@ -1,0 +1,61 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Automated accessibility audit (WCAG 2.1 A and AA rules in axe-core) on every main page.
+ * Automated checks catch roughly a third of issues; keyboard and screen-reader checks are manual
+ * (docs/HANDOVER.md).
+ */
+
+const PAGES = [
+  '/',
+  '/learn',
+  '/learn/02-models',
+  '/learn/01-fundamentals/cast-types',
+  '/learn/01-fundamentals/performance',
+  '/learn/02-models/encapsulation',
+  '/simulations',
+  '/simulations/web-request-journey',
+  '/practice',
+  '/practice/assessment/02-models',
+  '/practice/subnetting',
+  '/labs',
+  '/labs/L02-capture-arp-icmp',
+  '/sandbox',
+  '/glossary',
+  '/progress',
+];
+
+async function audit(page: Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  return results.violations.map((v) => ({
+    id: v.id,
+    impact: v.impact,
+    help: v.help,
+    nodes: v.nodes.slice(0, 3).map((n) => n.target.join(' ')),
+  }));
+}
+
+for (const path of PAGES) {
+  test(`no WCAG A/AA violations: ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('main')).toBeVisible();
+    expect(await audit(page)).toEqual([]);
+  });
+}
+
+test('no violations in the Layers view mid-simulation, or in an open assessment', async ({ page }) => {
+  await page.goto('/simulations/protocol-stack-elevator');
+  const sim = page.getByTestId('simulation');
+  await sim.getByRole('tab', { name: 'Layers' }).click();
+  await sim.focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+  expect(await audit(page)).toEqual([]);
+
+  await page.goto('/practice/assessment/01-fundamentals');
+  await page.getByRole('button', { name: 'Start the assessment' }).click();
+  expect(await audit(page)).toEqual([]);
+});

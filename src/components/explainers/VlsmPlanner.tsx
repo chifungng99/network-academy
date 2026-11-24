@@ -135,7 +135,7 @@ export function VlsmPlanner({
                 ({Math.round((plan.usedAddresses / plan.base.size) * 100)}%).
               </p>
 
-              <div className="mt-3 overflow-x-auto rounded-md border border-border">
+              <div className="mt-3 overflow-x-auto rounded-md border border-border" tabIndex={0}>
                 <table className="w-full font-mono text-xs">
                   <thead className="bg-surface-2 text-left text-faint">
                     <tr>

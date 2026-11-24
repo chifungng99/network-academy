@@ -1,15 +1,21 @@
 import { Link } from 'react-router';
 import { allQuestionBanks } from '@/content/checks';
+import { modules } from '@/content/curriculum';
+import { computeModuleStatus, hasAssessment, moduleStatusLabel } from '@/lib/module-status';
+import { useProgress } from '@/state/progress';
 import { lessonIndex } from '@/content/lessons';
 import { Tag } from '@/components/ui/primitives';
 
 export function PracticePage() {
   const banks = Object.entries(allQuestionBanks());
+  const topics = useProgress((s) => s.topics);
+  const assessments = useProgress((s) => s.assessments);
+  const assessable = modules.filter((m) => hasAssessment(m.id));
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="text-2xl font-semibold tracking-tight">Practice</h1>
       <p className="mt-1 text-muted">
-        Drills and knowledge checks. Module assessments and timed mock exams arrive in later phases.
+        Drills, module assessments and knowledge checks. Timed mock exams arrive in a later phase.
       </p>
       <h2 className="mt-6 mb-2 text-[0.75rem] font-semibold tracking-[0.1em] text-muted uppercase">Drills</h2>
       <Link
@@ -24,6 +30,25 @@ export function PracticePage() {
         </span>
         <Tag>∞ questions</Tag>
       </Link>
+      <h2 className="mt-6 mb-2 text-[0.75rem] font-semibold tracking-[0.1em] text-muted uppercase">
+        Module assessments
+      </h2>
+      <ul className="space-y-2">
+        {assessable.map((m) => (
+          <li key={m.id}>
+            <Link
+              to={`/practice/assessment/${m.id}`}
+              className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3 hover:border-border-strong"
+            >
+              <span className="font-medium">
+                <span className="mr-2 font-mono text-faint">{String(m.number).padStart(2, '0')}</span>
+                {m.title}
+              </span>
+              <Tag>{moduleStatusLabel[computeModuleStatus(m.id, topics, assessments[m.id], Date.now())]}</Tag>
+            </Link>
+          </li>
+        ))}
+      </ul>
       <h2 className="mt-6 mb-2 text-[0.75rem] font-semibold tracking-[0.1em] text-muted uppercase">
         Knowledge checks
       </h2>

@@ -1,0 +1,170 @@
+---
+number: 1
+title: 'Know your own machine: interfaces, IP, gateway, DNS, ARP, routes'
+summary: Use the macOS terminal to find every setting you learned about in Modules 00–03 on your own computer, and check each one by testing it.
+tools: [macOS Terminal]
+level: Beginner
+estMinutes: 40
+topics: [01-fundamentals/addresses-intro, 03-ipv4/addresses-masks-cidr, 05-ethernet-arp/local-vs-remote]
+objectives: [np009:5.5, ccna2:1.6]
+sources:
+  - title: 'RFC 1122 — Requirements for Internet Hosts'
+    url: 'https://www.rfc-editor.org/rfc/rfc1122'
+  - title: 'RFC 826 — An Ethernet Address Resolution Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc826'
+  - title: 'RFC 2606 — Reserved Top Level DNS Names (example.com)'
+    url: 'https://www.rfc-editor.org/rfc/rfc2606'
+lastReviewed: '2026-11-24'
+---
+
+# L01 · Know your own machine
+
+## Objectives
+
+Find, on your own Mac, the five settings every host needs — and prove each one works:
+
+1. your interface and its **MAC address**;
+2. your **IP address and subnet mask**;
+3. your **default gateway**;
+4. your **DNS servers**;
+5. your **ARP cache** and **routing table**.
+
+**Tools:** Terminal (Applications → Utilities). Nothing is changed on your machine in this lab; every command only reads.
+
+<Callout type="info" title="About the sample output">
+  The sample outputs below use example addresses (192.168.1.x, 192.0.2.x). Yours will differ — that's the
+  point. Write your real values in your notes.
+</Callout>
+
+## Step 1 — Which interface?
+
+```bash
+networksetup -listallhardwareports
+```
+
+```
+Hardware Port: Wi-Fi
+Device: en0
+Ethernet Address: a4:83:e7:12:34:56
+```
+
+On most MacBooks, **Wi-Fi is en0**. The "Ethernet Address" is the interface's MAC address.
+
+## Step 2 — IP address and mask
+
+```bash
+ifconfig en0
+```
+
+```
+en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	ether a4:83:e7:12:34:56
+	inet 192.168.1.23 netmask 0xffffff00 broadcast 192.168.1.255
+	status: active
+```
+
+Note three things: the **MTU is 1500** (Module 02), the **mask is in hex** — `0xffffff00` is 255.255.255.0, a /24 — and the broadcast address follows from the mask.
+
+**Quick check:** `ipconfig getifaddr en0` prints just the address.
+
+## Step 3 — Default gateway
+
+```bash
+route -n get default
+```
+
+```
+   route to: default
+destination: default
+       mask: default
+    gateway: 192.168.1.1
+  interface: en0
+```
+
+**Test it:** `ping -c 4 192.168.1.1` (use your gateway). Replies in a few milliseconds mean your link and the gateway are fine — Layers 1 to 3 on the first hop.
+
+## Step 4 — The whole routing table
+
+```bash
+netstat -rn -f inet
+```
+
+Look for the `default` line (your gateway) and a line for your own subnet (e.g. `192.168.1` with flags `UCS`, meaning directly connected). That is exactly the two-entry table from the _Local vs remote delivery_ lesson: "my subnet: deliver directly; everything else: the gateway".
+
+## Step 5 — DNS servers
+
+```bash
+scutil --dns | grep nameserver
+```
+
+```
+  nameserver[0] : 192.168.1.1
+```
+
+Often the home router itself — it forwards your queries to the ISP's resolver. **Test it:**
+
+```bash
+dig example.com
+```
+
+Find the **ANSWER SECTION** (the A record) and the **SERVER** line at the bottom, which shows which resolver answered. Run the command twice: the second answer usually arrives faster, with a lower TTL — it came from a cache.
+
+## Step 6 — ARP cache
+
+```bash
+arp -a
+```
+
+```
+? (192.168.1.1) at 0:1e:7a:a1:0:0 on en0 ifscope [ethernet]
+? (192.168.1.40) at 3c:22:fb:9a:bc:de on en0 ifscope [ethernet]
+```
+
+Your gateway is there, because you just pinged through it. Note that macOS drops leading zeros in each byte (`0:1e:…` is `00:1e:…`).
+
+## Step 7 — The path beyond
+
+```bash
+traceroute -n example.com
+```
+
+Each line is one router hop, found by sending packets with TTL 1, 2, 3… and listening for the ICMP _Time Exceeded_ messages (Module 05 and the remote-delivery simulation). Lines of `* * *` are routers that don't answer — normal, not a fault.
+
+## Expected results
+
+Fill in this table in your notes:
+
+| Setting             | Command                              | Your value |
+| ------------------- | ------------------------------------ | ---------- |
+| Interface           | `networksetup -listallhardwareports` |            |
+| MAC address         | `ifconfig en0` (ether)               |            |
+| IP / prefix         | `ifconfig en0` (inet, netmask)       |            |
+| Gateway             | `route -n get default`               |            |
+| DNS server(s)       | `scutil --dns`                       |            |
+| Hops to example.com | `traceroute -n example.com`          |            |
+
+## Questions
+
+1. Convert your netmask from hex to dotted decimal and to a prefix length.
+2. Is your DNS server inside your subnet? If so, which device is it?
+3. Which entry in your ARP cache is your gateway, and how do you know?
+
+<Deeper title="Solutions and explanation">
+
+1. Each pair of hex digits is one octet: `0xffffff00` → ff.ff.ff.00 → **255.255.255.0** → **/24**. A `0xfffffe00` mask would be 255.255.254.0, a /23.
+2. On a typical home network the DNS server is the router's LAN address (e.g. 192.168.1.1), so yes — it's the home router acting as a DNS forwarder. On a corporate network it's usually a separate server, and with some setups it's an ISP or public resolver outside your subnet.
+3. The entry whose IP matches the `gateway:` from step 3. Its MAC belongs to the router's LAN interface.
+
+</Deeper>
+
+<Deeper title="Same lab on Windows and Linux">
+
+| Task          | Windows                     | Linux                       |
+| ------------- | --------------------------- | --------------------------- |
+| Everything    | `ipconfig /all`             | `ip addr`, `ip route`       |
+| Routing table | `route print`               | `ip route`                  |
+| DNS           | `ipconfig /all`, `nslookup` | `resolvectl status`, `dig`  |
+| ARP cache     | `arp -a`                    | `ip neigh`                  |
+| Path          | `tracert -d example.com`    | `traceroute -n example.com` |
+
+</Deeper>

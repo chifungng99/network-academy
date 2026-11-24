@@ -55,7 +55,10 @@ export function GlossaryPage() {
                 {t.seeAlso.map((id, i) => (
                   <span key={id}>
                     {i > 0 && ', '}
-                    <a href={`#${id}`} className="text-accent hover:underline">
+                    <a
+                      href={`#${id}`}
+                      className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+                    >
                       {getTerm(id)?.term ?? id}
                     </a>
                   </span>

@@ -34,7 +34,7 @@ export const SequenceView = memo(function SequenceView({
   }, [rows.length]);
 
   return (
-    <div className="h-full overflow-auto">
+    <div className="h-full overflow-auto" tabIndex={0} aria-label="Sequence diagram (scrollable)">
       <svg
         viewBox={`0 0 ${width} ${height}`}
         width={width}

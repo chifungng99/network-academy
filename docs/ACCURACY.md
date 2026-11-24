@@ -132,3 +132,20 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | Circuit setup is a fixed 250 ms; a 10 Mb/s link is ten 1 Mb/s circuits                                  | Illustrative numbers                                                   | Explainer footnote |
 | Page load = 2 × RTT + size ÷ min(95% of bandwidth, window ÷ RTT); no slow start or loss                 | TCP slow start makes short transfers slower; loss reduces throughput   | Explainer footnote |
 | Jitter is a uniform pseudo-random variation of up to ±N ms; "measured jitter" is the mean gap deviation | RFC 3550 defines a smoothed interarrival jitter; RFC 3393 defines IPDV | —                  |
+
+## Sandbox v1 (`features/sandbox/sandbox-model.ts`)
+
+| Simplification                                                     | Real behaviour                                                      | Disclosed in         |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------- | -------------------- |
+| Hosts and Layer 2 switches only, one VLAN, no routers yet          | Routers, VLANs and trunks arrive in later sandbox versions          | Sandbox page text    |
+| Prefixes /1–/30 only; /31 point-to-point (RFC 3021) is not offered | /31 is valid on point-to-point links                                | Validation message   |
+| Switches have 8 ports; MACs are generated                          | Real switches have 8–52+ ports; MACs are burned in                  | Scenario assumptions |
+| Duplicate IPs are refused before running                           | Real hosts detect conflicts with gratuitous ARP; traffic misbehaves | Validation message   |
+
+## Labs (`content/labs/`)
+
+| Simplification                                                                 | Real behaviour                                        | Disclosed in |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------- | ------------ |
+| Commands and sample output were written for macOS 14 (Sonoma) on Apple silicon | Flags and output vary slightly between macOS versions | L00, L01     |
+| Packet Tracer menus are described as of the 8.x releases                       | Menu names may change between versions                | L03          |
+| Sample outputs use documentation and private addresses and fictional MACs      | Learners see their own values                         | Each lab     |

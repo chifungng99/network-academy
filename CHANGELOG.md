@@ -4,6 +4,47 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 3, milestone 3.6: assessments, labs, sandbox, accessibility
+
+- **Module assessments** (`state/assessment.ts`, `/practice/assessment/:moduleId`).
+  - Questions are drawn from every published topic's bank, about 20 per assessment and at least 2 per topic. The draw is seeded, so each attempt differs.
+  - **Pass rule:** 80% overall **and** at least 60% in every topic.
+  - Results show a per-topic breakdown with links back to the lessons.
+  - Linked from the module pages and from Practice.
+- **Module status:** not started → in progress → ready for assessment → complete.
+  - A module whose lessons aren't all published yet can only reach "passed (more lessons coming)".
+- **Labs:** a labs section with a loader, frontmatter schema, list and lab pages. Learners can mark a lab done.
+  - **L00 Set up your lab environment:** Wireshark with ChmodBPF, Packet Tracer, OrbStack, and lab safety rules.
+  - **L01 Know your own machine:** macOS commands for every host setting, with Windows and Linux equivalents.
+  - **L02 Capture ARP and ICMP; read every header:** Wireshark capture and display filters.
+  - **L03 Two PCs on one subnet; break it with a wrong mask:** Packet Tracer, with an asymmetric /24 vs /28 mask.
+  - Each lab has objectives, steps, sample output (documentation addresses), expected results, questions and solutions.
+- **Sandbox v1** (`/sandbox`), built on React Flow 12.12.1 (`@xyflow/react`, pinned):
+  - add hosts and switches, cable them by dragging, set IP, prefix and gateway;
+  - validation catches IP conflicts, uncabled hosts, bad addresses, port limits and duplicate names;
+  - ping between hosts runs on the same engine, in the full simulation workspace;
+  - the network is saved in the browser.
+- **Diagram zoom** (1×–3×) in the topology view. While zoomed, the view follows the device acting in the current step. This makes diagrams readable on phones.
+- **Automated accessibility audit:** axe-core, WCAG 2.1 A/AA, on 16 pages plus a mid-simulation and an open-assessment state, on desktop and mobile (`tests/e2e/accessibility.spec.ts`).
+- **The simulation workspace accepts a scenario object** (used by the sandbox).
+
+### Changed
+
+- **Progress schema v2:** adds assessments and lab completion. v1 data migrates automatically, and v1 exports still import.
+- **Practice page:** now lists module assessments.
+
+### Fixed (accessibility)
+
+- **Faint text contrast:** raised to at least 4.5:1 on every surface, in both themes (`--text-faint`).
+- **Links inside text:** now underlined, not distinguished by colour alone.
+- **Topology diagram:** is a `group`, not an `img` that contains buttons. Each device button's accessible name now matches its visible label (WCAG 2.5.3).
+- **Scrollable regions are keyboard-focusable:** packet list, sequence view, inspectors, lesson tables and explainer tables.
+- **Lab checklists:** use glyphs instead of unlabelled, disabled checkboxes.
+- **Workspace text:** no longer offers an empty what-if menu, or says "0 key moments", when a scenario has neither.
+- **Layers view:** gets its own height on small screens.
+
+## Phase 3, milestone 3.5 (merged, PR #5)
+
 ### Added — Phase 3, milestone 3.5: Modules 01–02 and the Layers view
 
 - **The Layers view**, a third diagram tab in the simulation workspace, available in every simulation. For the current step it shows:

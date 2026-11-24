@@ -47,7 +47,13 @@ export function Panel({
           {actions && <div className="flex items-center gap-1">{actions}</div>}
         </header>
       )}
-      <div className={cn('min-h-0 flex-1', bodyClassName)}>{children}</div>
+      {/* Focusable so keyboard users can scroll it (WCAG 2.1.1). */}
+      <div
+        className={cn('min-h-0 flex-1', bodyClassName)}
+        tabIndex={bodyClassName?.includes('overflow') ? 0 : undefined}
+      >
+        {children}
+      </div>
     </section>
   );
 }

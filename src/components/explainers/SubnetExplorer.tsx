@@ -128,7 +128,7 @@ export function SubnetExplorer({ initial = '192.168.10.77/26' }: { initial?: str
       )}
 
       {/* Bit view */}
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-4 overflow-x-auto" tabIndex={0}>
         <div className="inline-grid min-w-full grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1.5 font-mono text-xs">
           <BitRow label="Address" bits={ipBits} prefix={prefix} onToggle={toggleBit} dotted={ip} />
           <BitRow label="Mask" bits={maskBits} prefix={prefix} dotted={prefixToMask(prefix)} faint />

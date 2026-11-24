@@ -56,8 +56,9 @@ export function StepPanel({
           <kbd className="rounded border border-border bg-surface-2 px-1 font-mono text-[11px]">Space</kbd> to
           play, or use{' '}
           <kbd className="rounded border border-border bg-surface-2 px-1 font-mono text-[11px]">→</kbd> to go
-          one step at a time. The simulation will stop and ask you to predict what happens at{' '}
-          {run.checkpoints.length} key moments.
+          one step at a time.
+          {run.checkpoints.length > 0 &&
+            ` The simulation will stop and ask you to predict what happens at ${run.checkpoints.length} key moment${run.checkpoints.length === 1 ? '' : 's'}.`}
         </p>
       </div>
     );

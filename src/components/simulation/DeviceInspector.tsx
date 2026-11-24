@@ -66,7 +66,7 @@ export function DeviceInspector({
           </button>
         ))}
       </div>
-      <div className="min-h-0 flex-1 overflow-auto p-3 text-xs">
+      <div className="min-h-0 flex-1 overflow-auto p-3 text-xs" tabIndex={0}>
         {state.kind === 'switch' ? (
           <SwitchView topology={topology} device={device} state={state} changes={mine} />
         ) : state.kind === 'router' ? (

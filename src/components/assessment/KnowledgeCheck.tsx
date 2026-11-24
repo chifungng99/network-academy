@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 import { PASS_MARK, topicStatus } from '@/state/mastery';
 import { useProgress } from '@/state/progress';
 
-type Answer = string | string[] | undefined;
+export type Answer = string | string[] | undefined;
 
 /** Deterministic shuffle (so the starting order of an ordering question is never the answer). */
 function shuffled<T>(items: T[], seed: string): T[] {
@@ -36,10 +36,7 @@ export function KnowledgeCheck({ topic }: { topic: string }) {
 
   if (questions.length === 0) return <p className="text-muted">No questions for this topic yet.</p>;
 
-  const allAnswered = questions.every((q) => {
-    const a = answers[q.id];
-    return Array.isArray(a) ? a.length > 0 : typeof a === 'string' && a.trim() !== '';
-  });
+  const allAnswered = questions.every((q) => isAnswered(answers[q.id]));
 
   const submit = () => {
     const correct = Object.fromEntries(questions.map((q) => [q.id, isCorrect(q, answers[q.id])]));
@@ -111,7 +108,11 @@ export function KnowledgeCheck({ topic }: { topic: string }) {
   );
 }
 
-function initialAnswers(questions: Question[]): Record<string, Answer> {
+export function isAnswered(a: Answer): boolean {
+  return Array.isArray(a) ? a.length > 0 : typeof a === 'string' && a.trim() !== '';
+}
+
+export function initialAnswers(questions: Question[]): Record<string, Answer> {
   return Object.fromEntries(
     questions.map((q) => [
       q.id,
@@ -120,7 +121,7 @@ function initialAnswers(questions: Question[]): Record<string, Answer> {
   );
 }
 
-function QuestionCard({
+export function QuestionCard({
   n,
   q,
   value,

@@ -72,6 +72,17 @@ export const mdxComponents = {
   CastTypeExplorer,
   PacketVsCircuit,
   BandwidthPipe,
+  // Tables scroll sideways on small screens, so they must be keyboard-focusable (WCAG 2.1.1).
+  table: (props: ComponentProps<'table'>) => <table tabIndex={0} {...props} />,
+  // GFM task-list boxes ("- [ ]") are display-only: show a glyph instead of an unlabelled, disabled checkbox.
+  input: ({ type, checked, ...props }: ComponentProps<'input'>) =>
+    type === 'checkbox' ? (
+      <span aria-hidden className="mr-2 inline-block font-mono text-faint">
+        {checked ? '☑' : '☐'}
+      </span>
+    ) : (
+      <input type={type} checked={checked} {...props} />
+    ),
   // Internal links go through the router, so they respect the deployment base path.
   a: ({ href = '', ...props }: ComponentProps<'a'>) =>
     href.startsWith('/') ? (
