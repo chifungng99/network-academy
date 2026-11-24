@@ -1,0 +1,121 @@
+---
+title: Binary for networking
+summary: Just enough binary to make subnet masks, prefixes and subnetting obvious instead of magical.
+estMinutes: 25
+objectives: [ccna2:1.3, np009:1.7]
+simulations: []
+glossary: [octet, ip-address, subnet-mask]
+sources:
+  - title: 'RFC 791 — Internet Protocol (address format)'
+    url: 'https://www.rfc-editor.org/rfc/rfc791'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-24'
+---
+
+# Binary for networking
+
+You will not need to convert whole IP addresses into binary in your head. But every subnetting question becomes easy once you can see **one** octet in binary, because subnet masks, prefixes and the network/host split are bit patterns, not decimal numbers. This lesson gives you exactly that skill.
+
+## Bits, octets and addresses
+
+A **bit** is a single 0 or 1. Eight bits make an <Term id="octet">octet</Term> (a byte). An IPv4 address is **32 bits**, written as four octets in decimal separated by dots:
+
+```
+192      .168      .10       .77
+11000000 .10101000 .00001010 .01001101
+```
+
+Each octet can hold 2⁸ = **256 different values**: 0 to 255. That is why you will never see `192.168.10.300`.
+
+## Place values
+
+Each bit in an octet has a place value, doubling from right to left:
+
+| Bit   | 1st | 2nd | 3rd | 4th | 5th | 6th | 7th | 8th |
+| ----- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Value | 128 | 64  | 32  | 16  | 8   | 4   | 2   | 1   |
+
+An octet's value is the sum of the place values whose bits are 1. For example, `10101000` = 128 + 32 + 8 = **168**.
+
+Try it: click the bits, or type a number.
+
+<OctetBits initial={168} />
+
+## Decimal to binary: the subtraction method
+
+Work left to right. If the place value fits in what remains, write 1 and subtract it; otherwise write 0. For example, **172**:
+
+| Place value      | 128   | 64  | 32    | 16  | 8     | 4     | 2   | 1   |
+| ---------------- | ----- | --- | ----- | --- | ----- | ----- | --- | --- |
+| Remaining before | 172   | 44  | 44    | 12  | 12    | 4     | 0   | 0   |
+| Fits?            | yes   | no  | yes   | no  | yes   | yes   | no  | no  |
+| Bit              | **1** | 0   | **1** | 0   | **1** | **1** | 0   | 0   |
+
+172 = `10101100`. Check: 128 + 32 + 8 + 4 = 172.
+
+## Binary to decimal
+
+Add up the place values of the 1 bits. For example, `11100000` = 128 + 64 + 32 = **224**.
+
+## Numbers worth memorising
+
+**Powers of two.** These give block sizes and host counts:
+
+| 2¹  | 2²  | 2³  | 2⁴  | 2⁵  | 2⁶  | 2⁷  | 2⁸  | 2⁹  | 2¹⁰   | 2¹¹   | 2¹²   | 2¹⁶    |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | ----- | ----- | ----- | ------ |
+| 2   | 4   | 8   | 16  | 32  | 64  | 128 | 256 | 512 | 1,024 | 2,048 | 4,096 | 65,536 |
+
+**The only values a subnet mask octet can take.** A mask is a run of 1s followed by 0s, so an octet of a mask can only be one of nine values:
+
+| 1-bits in the octet      | 0        | 1        | 2        | 3        | 4        | 5        | 6        | 7        | 8        |
+| ------------------------ | -------- | -------- | -------- | -------- | -------- | -------- | -------- | -------- | -------- |
+| Binary                   | 00000000 | 10000000 | 11000000 | 11100000 | 11110000 | 11111000 | 11111100 | 11111110 | 11111111 |
+| Decimal                  | 0        | 128      | 192      | 224      | 240      | 248      | 252      | 254      | 255      |
+| 256 − value (block size) | 256      | 128      | 64       | 32       | 16       | 8        | 4        | 2        | 1        |
+
+<Callout type="key" title="The one row to learn by heart">
+  128, 192, 224, 240, 248, 252, 254, 255. Each is the previous value plus the next place value. The last row
+  of the table — **256 minus the mask value** — is the block size at the heart of the subnetting method in the
+  next lessons.
+</Callout>
+
+## Why binary matters: the AND operation
+
+To find which network an address belongs to, a device ANDs the address with the mask, bit by bit:
+
+- `1 AND 1 = 1`
+- anything with a 0 = `0`
+
+So the mask's 1s **keep** the network bits, and its 0s **clear** the host bits. Only the octet where the mask is neither 255 nor 0 needs any thought. Here is the last octet of 192.168.10.77 with mask 255.255.255.192:
+
+```
+  77  = 01001101
+ 192  = 11000000
+ AND  = 01000000 = 64      → network 192.168.10.64
+```
+
+In a mask octet of 255 (`11111111`) the address octet passes through unchanged; in a mask octet of 0 the result is 0. That is why you only ever convert **one** octet: the "interesting" one.
+
+<Deeper title="A note on hexadecimal">
+
+MAC addresses and IPv6 are written in **hexadecimal** (base 16): digits 0–9 then a–f for 10–15. Each hex digit is exactly 4 bits (a _nibble_):
+
+- `a` = 1010
+- `f` = 1111
+- `0x1e` = 0001 1110 = 30
+
+So a MAC address such as `00:1a:a0:10:00:0a` is six octets written as hex pairs. You will use this in Module 06 (IPv6). For IPv4, decimal and binary are all you need.
+
+</Deeper>
+
+## Check your understanding
+
+<KnowledgeCheck topic="03-ipv4/binary" />
+
+## Key takeaways
+
+- An IPv4 address is 32 bits in four octets; each octet is 0–255.
+- Place values are 128, 64, 32, 16, 8, 4, 2, 1. Convert decimal to binary by subtracting from the left.
+- Mask octets can only be 0, 128, 192, 224, 240, 248, 252, 254 or 255.
+- ANDing with the mask keeps the network bits and zeroes the host bits. You only need binary for the one "interesting" octet.

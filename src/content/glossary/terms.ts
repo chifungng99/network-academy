@@ -195,4 +195,91 @@ export const terms: Term[] = [
       'A router’s (or host’s) list of known destination networks, each with how to reach it: directly connected, or via a next-hop router, plus administrative distance and metric.',
     seeAlso: ['longest-prefix-match', 'default-route'],
   },
+  {
+    id: 'apipa',
+    term: 'APIPA',
+    expansion: 'Automatic Private IP Addressing',
+    definition:
+      'An address in 169.254.0.0/16 that a device gives itself when it cannot reach a DHCP server (RFC 3927 “link-local”). Seeing one almost always means DHCP failed.',
+    seeAlso: ['private-address'],
+  },
+  {
+    id: 'broadcast-address',
+    term: 'Broadcast address',
+    definition:
+      'The last address in a subnet (all host bits set to 1), used to reach every host on that subnet. It cannot be assigned to a host. Example: 192.168.10.127 in 192.168.10.64/26.',
+    seeAlso: ['network-address'],
+  },
+  {
+    id: 'cgnat',
+    term: 'CGNAT',
+    expansion: 'Carrier-Grade NAT',
+    definition:
+      'NAT performed by an ISP so many customers share public addresses. Uses the shared range 100.64.0.0/10 (RFC 6598) between the customer and the ISP.',
+    seeAlso: ['nat', 'private-address'],
+  },
+  {
+    id: 'cidr',
+    term: 'CIDR',
+    expansion: 'Classless Inter-Domain Routing',
+    definition:
+      'Writing a mask as a prefix length (/24) and allocating addresses in blocks of any power-of-two size, instead of the old fixed Class A/B/C sizes. Introduced in 1993; current specification RFC 4632.',
+    seeAlso: ['subnet-mask'],
+  },
+  {
+    id: 'loopback',
+    term: 'Loopback address',
+    definition:
+      'An address that refers to the device itself. 127.0.0.1 (in 127.0.0.0/8) in IPv4 and ::1 in IPv6. Traffic to it never leaves the host. On routers, a “loopback interface” is a virtual interface that is always up.',
+  },
+  {
+    id: 'nat',
+    term: 'NAT',
+    expansion: 'Network Address Translation',
+    definition:
+      'Rewriting IP addresses (and usually ports) as packets pass through a router or firewall — typically so many devices with private addresses can share one public address. Covered in Module 14.',
+    seeAlso: ['private-address'],
+  },
+  {
+    id: 'network-address',
+    term: 'Network address',
+    definition:
+      'The first address in a subnet (all host bits set to 0). It identifies the subnet itself — it appears in routing tables — and cannot be assigned to a host. Example: 192.168.10.64 in 192.168.10.64/26.',
+    seeAlso: ['broadcast-address', 'subnet-mask'],
+  },
+  {
+    id: 'octet',
+    term: 'Octet',
+    definition:
+      'A group of 8 bits (one byte), holding values 0–255. An IPv4 address is four octets written in decimal and separated by dots.',
+  },
+  {
+    id: 'private-address',
+    term: 'Private address',
+    definition:
+      'An address from the RFC 1918 ranges — 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16 — which anyone may use internally but which are not routed on the public internet.',
+    seeAlso: ['nat'],
+  },
+  {
+    id: 'route-summarisation',
+    term: 'Route summarisation',
+    definition:
+      'Advertising one shorter prefix that covers several longer ones (e.g. 172.16.4.0/22 instead of four /24s), to shrink routing tables and hide changes. Also called route aggregation or supernetting.',
+    seeAlso: ['longest-prefix-match'],
+  },
+  {
+    id: 'vlsm',
+    term: 'VLSM',
+    expansion: 'Variable-Length Subnet Masking',
+    definition:
+      'Dividing an address block into subnets of different sizes, each sized to its need, instead of equal subnets. Requires routing protocols that carry the mask with each route.',
+    seeAlso: ['cidr'],
+  },
+  {
+    id: 'wildcard-mask',
+    term: 'Wildcard mask',
+    definition:
+      'The inverse of a subnet mask (0 = must match, 1 = ignore), e.g. 0.0.0.63 for /26. Used in Cisco ACLs and OSPF network statements.',
+    seeAlso: ['subnet-mask'],
+  },
 ];

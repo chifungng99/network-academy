@@ -1,0 +1,119 @@
+---
+title: VLSM design
+summary: Sizing each subnet to its need with variable-length masks — the method, the reason for "largest first", point-to-point links, and how addressing plans show up in assessments.
+estMinutes: 35
+objectives: [ccna2:1.3, np009:1.7]
+simulations: []
+glossary: [vlsm, cidr, subnet-mask]
+sources:
+  - title: 'RFC 4632 — Classless Inter-domain Routing (CIDR)'
+    url: 'https://www.rfc-editor.org/rfc/rfc4632'
+  - title: 'RFC 1878 — Variable Length Subnet Table for IPv4'
+    url: 'https://www.rfc-editor.org/rfc/rfc1878'
+  - title: 'RFC 3021 — Using 31-Bit Prefixes on IPv4 Point-to-Point Links'
+    url: 'https://www.rfc-editor.org/rfc/rfc3021'
+lastReviewed: '2026-11-24'
+---
+
+# VLSM design
+
+Equal-sized subnets are easy to calculate, but real networks are not equal. A staff floor needs 100 addresses; a router-to-router link needs 2. Giving both a /25 wastes 124 addresses on the link. <Term id="vlsm">VLSM</Term> (Variable-Length Subnet Masking) means choosing a different prefix for each subnet, all carved from the same block.
+
+## The method
+
+1. **List the requirements**, with the number of hosts each subnet needs (include growth).
+2. **Size each one:** pick the smallest block where 2ʰ − 2 ≥ hosts. For example, 100 hosts → /25 (126), 50 → /26 (62), 20 → /27 (30), 2 → /30 (2).
+3. **Sort them from largest to smallest.**
+4. **Allocate sequentially** from the start of the block: each subnet begins where the previous one ended.
+5. **Record what is left** for future use.
+
+### Worked example: 192.168.1.0/24
+
+| Requirement | Hosts | Prefix | Subnet           | Usable range | Broadcast |
+| ----------- | ----- | ------ | ---------------- | ------------ | --------- |
+| Engineering | 100   | /25    | 192.168.1.0/25   | .1 – .126    | .127      |
+| Sales       | 50    | /26    | 192.168.1.128/26 | .129 – .190  | .191      |
+| Admin       | 20    | /27    | 192.168.1.192/27 | .193 – .222  | .223      |
+| WAN link    | 2     | /30    | 192.168.1.224/30 | .225 – .226  | .227      |
+
+What remains free is 192.168.1.228 – .255, which is one /30, one /29 and one /28.
+
+## Why largest first?
+
+Every subnet must start on a multiple of its own block size. A /25 can only start at .0 or .128; a /26 only at .0, .64, .128 or .192. Allocating in decreasing size from the start guarantees that every subnet lands on a valid boundary with no gaps between them.
+
+If you place the small subnets first — a /30 at .0, then a /27 — the next /25 can no longer start at .0. It must jump to .128, leaving a hole you may never be able to fill.
+
+<Callout type="info" title="VLSM needs classless routing">
+  With different masks inside one block, the mask must travel with every route. OSPF, EIGRP, BGP and RIPv2
+  carry masks; the obsolete RIPv1 did not, which is one reason it disappeared.
+</Callout>
+
+## Point-to-point links: /30 or /31
+
+A link between two routers needs exactly two addresses. A **/30** provides two usable addresses, plus a network and a broadcast address you will never use. A **/31** (RFC 3021) uses both of its addresses and halves the waste. It is widely supported (including on Cisco IOS) and common in data centres and service-provider networks. Many enterprises still use /30 out of habit or for compatibility with older devices.
+
+## Try it
+
+Change the block, add requirements, and watch the map. Then try putting in more than fits, and an awkward set such as four requirements of 70 hosts in a /24.
+
+<VlsmPlanner />
+
+## Planning like a professional
+
+- **Plan for growth.** Size for what a subnet will need, not what it has today. Renumbering later is painful.
+- **Make it hierarchical.** Give each site or zone a contiguous, aligned block (e.g. 10.20.0.0/16 for Sydney), then use VLSM inside it. That keeps routes summarisable (next lesson) and rules readable.
+- **Reserve and document.** Keep ranges for infrastructure and future zones, and record every allocation in an IP address management (IPAM) tool, not in a spreadsheet nobody owns.
+- **Avoid common ranges** such as 192.168.0.0/24 and 192.168.1.0/24 for corporate networks. They clash with home routers, which breaks remote-access VPNs.
+
+<ConsultantLens>
+
+### What you need to understand
+
+An addressing plan is architecture documentation. When it is coherent (zones mapped to blocks), access rules can be precise and monitoring can tell zones apart. When it has grown ad hoc, the same address range can mean different things in different places, and every control built on top inherits the confusion.
+
+### Evidence to request
+
+- The IPAM export or addressing plan: subnet, purpose, zone, owner, VLAN, gateway.
+- Network diagrams that show the same subnets, so you can check them against the plan.
+- Records of address ranges used for VPN pools, partners and cloud environments.
+
+### Questions to ask
+
+- "Where is the authoritative record of which subnets exist and what they are for?"
+- "How do you allocate a new subnet, and who approves it?"
+- "Do any of your ranges overlap with cloud VPCs or VNets, partners or acquired companies? How is that handled?"
+
+### Risks and misconfigurations
+
+- No authoritative IP plan; diagrams and reality disagree.
+- Overlapping ranges, forcing NAT workarounds and confusing logs (the same IP means two different devices).
+- Zones scattered across non-contiguous ranges, which makes firewall rules long, broad and error-prone.
+
+### Relevant controls and frameworks
+
+- **ISO/IEC 27001:2022** Annex A 5.9 _Inventory of assets_, 8.20 _Networks security_.
+- **CIS Controls v8.1** 12.4 _Establish and maintain architecture diagram(s)_.
+- **NIST CSF 2.0** ID.AM-03 (network data flows are maintained).
+
+### What good looks like
+
+- IPAM is the source of truth, reconciled with what is actually on the network.
+- A hierarchical, zone-aligned plan with growth headroom, and allocations made through change management.
+
+### Typical finding
+
+> **Network documentation and IP address plan not maintained (Low–Medium).** The provided addressing spreadsheet was last updated in 2021 and omits at least six subnets observed in routing tables. Without an accurate plan, access rules and monitoring cannot be validated. Establish an IPAM system as the authoritative source and reconcile it with the network quarterly.
+
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="03-ipv4/vlsm" />
+
+## Key takeaways
+
+- VLSM gives each subnet its own prefix, sized to its need.
+- Size with 2ʰ − 2 ≥ hosts, sort **largest first**, and allocate sequentially so every subnet is aligned.
+- Use /30 (or /31, RFC 3021) for point-to-point links.
+- Plan hierarchically with room to grow, and keep the plan in IPAM. It is evidence that the network is under control.

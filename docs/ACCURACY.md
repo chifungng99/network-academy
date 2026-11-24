@@ -47,3 +47,11 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | ---------------------------------------------------- | ------------------------------------------- | -------------------- |
 | A 4 s timeout per echo; output strings match Windows | Linux and macOS formats and timeouts differ | Scenario assumptions |
 | Replies are matched by sequence number only          | The identifier is matched too               | —                    |
+
+## Subnetting tools (`engine/addressing/plan.ts`, `drill.ts`)
+
+| Simplification                                                                     | Real behaviour                                                      | Disclosed in                                |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------- |
+| "Prefix for N hosts" and VLSM sizing use the classic 2ʰ − 2 rule, so 2 hosts → /30 | /31 is also valid on point-to-point links (RFC 3021)                | VLSM lesson; addresses lesson               |
+| Drill addresses are drawn from private-looking ranges                              | Real subnetting applies equally to public space                     | —                                           |
+| VLSM allocates strictly largest-first from the start of the block                  | Real plans often leave deliberate gaps for growth and summarisation | VLSM lesson, "Planning like a professional" |

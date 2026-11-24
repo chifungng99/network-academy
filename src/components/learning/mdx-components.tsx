@@ -1,5 +1,12 @@
 import { isValidElement, lazy, Suspense, type ComponentProps, type ReactNode } from 'react';
+import { Link } from 'react-router';
 import { KnowledgeCheck } from '@/components/assessment/KnowledgeCheck';
+import { OctetBits } from '@/components/explainers/OctetBits';
+import { SubnetDrill } from '@/components/explainers/SubnetDrill';
+import { SubnetExplorer } from '@/components/explainers/SubnetExplorer';
+import { SubnetSplitter } from '@/components/explainers/SubnetSplitter';
+import { SupernetFinder } from '@/components/explainers/SupernetFinder';
+import { VlsmPlanner } from '@/components/explainers/VlsmPlanner';
 import { Callout, ConsultantLens, Deeper, ProductionNote, Term } from './LessonBlocks';
 
 // The simulation bundle (engine + diagram) is only loaded when a lesson actually embeds one.
@@ -43,6 +50,19 @@ export const mdxComponents = {
   Term,
   Simulation,
   KnowledgeCheck,
+  OctetBits,
+  SubnetExplorer,
+  SubnetSplitter,
+  VlsmPlanner,
+  SupernetFinder,
+  SubnetDrill,
+  // Internal links go through the router, so they respect the deployment base path.
+  a: ({ href = '', ...props }: ComponentProps<'a'>) =>
+    href.startsWith('/') ? (
+      <Link to={href} {...props} />
+    ) : (
+      <a href={href} target="_blank" rel="noreferrer" {...props} />
+    ),
   h2: (props: ComponentProps<'h2'>) => <h2 id={slug(props.children)} className="scroll-mt-20" {...props} />,
   h3: (props: ComponentProps<'h3'>) => <h3 id={slug(props.children)} className="scroll-mt-20" {...props} />,
 };

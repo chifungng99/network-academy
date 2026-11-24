@@ -1,0 +1,93 @@
+---
+title: Route summarisation
+summary: Advertising one route in place of many — how to find a summary, when it is exact, and how over-summarising (and its opposite) goes wrong.
+estMinutes: 30
+objectives: [ccna2:3.1, np009:2.1]
+simulations: []
+glossary: [route-summarisation, longest-prefix-match, routing-table, cidr]
+sources:
+  - title: 'RFC 4632 — Classless Inter-domain Routing (CIDR), §5 Address Assignment and Aggregation'
+    url: 'https://www.rfc-editor.org/rfc/rfc4632'
+  - title: 'RFC 6480 — An Infrastructure to Support Secure Internet Routing (RPKI)'
+    url: 'https://www.rfc-editor.org/rfc/rfc6480'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-24'
+---
+
+# Route summarisation
+
+A branch office with sixteen /24 subnets could advertise sixteen routes to head office. Or, if the addressing was planned well, it could advertise **one** route covering all of them. That is <Term id="route-summarisation">route summarisation</Term> (also called aggregation or supernetting). It is the reason careful VLSM planning pays off, and the internet's routing table would be unmanageable without it.
+
+## Why summarise?
+
+- **Smaller routing tables.** Less memory, faster lookups, and simpler troubleshooting.
+- **Stability.** If one subnet at the branch flaps up and down, the summary stays the same, so the rest of the network never notices.
+- **Cleaner policy.** "10.20.0.0/16 is Sydney" is easier to filter, monitor and reason about than a list of /24s.
+
+## Finding a summary
+
+The summary is the longest prefix that all the networks share:
+
+1. Write the networks in binary. You only need the octets where they differ.
+2. Count the leading bits they all have in common. That count is the summary's prefix length.
+3. Keep the common bits and set the rest to 0. That is the summary's network address.
+
+**Example: 172.16.4.0/24, 172.16.5.0/24, 172.16.6.0/24, 172.16.7.0/24.** The third octets are:
+
+```
+4 = 000001 00
+5 = 000001 01
+6 = 000001 10
+7 = 000001 11
+    └common┘
+```
+
+The first two octets (16 bits) plus 6 bits of the third are common: 22 bits. The summary is **172.16.4.0/22**, and it covers exactly those four networks.
+
+<SupernetFinder />
+
+## When is a summary exact?
+
+A summary covers **exactly** the given networks only when they are:
+
+- **contiguous**: no gaps between them;
+- a **power-of-two number** of equal blocks: 2, 4, 8, and so on;
+- **aligned**: the first one starts on a boundary of the summary's size.
+
+**Counter-example: 192.168.1.0/24 and 192.168.2.0/24.** They are adjacent but straddle a /23 boundary, so the smallest single summary is 192.168.0.0/22. That also covers 192.168.0.0/24 and 192.168.3.0/24. Try it in the finder: it flags the summary as not exact.
+
+<Callout type="key" title="Plan for summarisation">
+  You can only summarise cleanly if the addressing was planned hierarchically, with a contiguous, aligned
+  block per site or zone. This is the payoff of the VLSM planning in the previous lesson.
+</Callout>
+
+## When summaries go wrong
+
+**Over-summarising** advertises address space you do not actually have behind you. Traffic for those addresses is attracted to your router and then has nowhere to go, or it loops. Routing protocols guard against the loop: when IOS creates a summary in OSPF or EIGRP, it installs a matching discard route pointing to **Null0**, so unmatched traffic is dropped rather than bounced back.
+
+**Longest prefix match still applies.** Because routers prefer the most specific route, a summary and a more specific route can coexist. For example, 10.20.0.0/16 can be summarised towards Sydney while 10.20.99.0/24 is advertised from Melbourne: traffic for 10.20.99.x follows the /24. This is useful, but it is also exactly how attackers hijack traffic on the internet.
+
+<Callout type="warning" title="Security angle: BGP hijacks exploit longest prefix match">
+On the internet, if someone announces a **more specific** prefix than the legitimate owner (say a /24 inside your /22), routers everywhere prefer it, and your traffic goes to them. Several well-publicised incidents happened this way, some accidental and some malicious.
+
+The defences:
+
+- **RPKI** (Resource Public Key Infrastructure): cryptographically signed records of who may originate which prefixes, with route-origin validation by ISPs.
+- **Prefix filtering** between providers.
+- **Announcing your own prefixes at the most specific length you can.**
+
+Module 10 returns to BGP.
+
+</Callout>
+
+## Check your understanding
+
+<KnowledgeCheck topic="03-ipv4/summarisation" />
+
+## Key takeaways
+
+- A summary is the longest prefix shared by all the networks: count the common leading bits.
+- It is exact only for a contiguous, power-of-two, aligned set; otherwise it also covers extra space.
+- Summaries shrink routing tables and hide instability, but only hierarchical addressing makes them clean.
+- More specific routes always win (longest prefix match), which enables useful exceptions and also BGP hijacks.

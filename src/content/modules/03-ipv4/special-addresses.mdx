@@ -1,0 +1,142 @@
+---
+title: Private, public and special addresses
+summary: Which IPv4 ranges are private, which are reserved for special jobs, how addresses are allocated — and what an unexpected address tells you during troubleshooting or an assessment.
+estMinutes: 30
+objectives: [ccna2:1.3, ccna2:1.6, np009:1.7]
+simulations: []
+glossary: [private-address, nat, apipa, cgnat, loopback]
+sources:
+  - title: 'RFC 1918 — Address Allocation for Private Internets'
+    url: 'https://www.rfc-editor.org/rfc/rfc1918'
+  - title: 'IANA IPv4 Special-Purpose Address Registry (RFC 6890)'
+    url: 'https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml'
+  - title: 'RFC 3927 — Dynamic Configuration of IPv4 Link-Local Addresses'
+    url: 'https://www.rfc-editor.org/rfc/rfc3927'
+  - title: 'RFC 6598 — IANA-Reserved IPv4 Prefix for Shared Address Space'
+    url: 'https://www.rfc-editor.org/rfc/rfc6598'
+  - title: 'RFC 5737 — IPv4 Address Blocks Reserved for Documentation'
+    url: 'https://www.rfc-editor.org/rfc/rfc5737'
+  - title: 'RFC 2827 (BCP 38) — Network Ingress Filtering'
+    url: 'https://www.rfc-editor.org/rfc/rfc2827'
+lastReviewed: '2026-11-24'
+---
+
+# Private, public and special addresses
+
+Not every IPv4 address is equal. Some are routable across the internet, some are free for anyone to use internally, and some are reserved for jobs such as "this host", "every host" or "examples in books". Recognising them at a glance is a basic troubleshooting skill, and in a security assessment the wrong address in the wrong place is often a finding.
+
+## Public addresses and how they are allocated
+
+**Public** addresses are globally unique and routable on the internet. They are handed out in a hierarchy:
+
+1. **IANA** (the Internet Assigned Numbers Authority) allocates large blocks to five Regional Internet Registries (RIRs).
+2. The **RIRs** allocate to ISPs and large organisations. APNIC serves Australia and the Asia-Pacific region.
+3. **ISPs** assign addresses to customers.
+
+IANA handed out its last free blocks in 2011, and the RIRs have since run out of general free pools. IPv4 addresses are now scarce: organisations buy and sell them on a transfer market. The two industry answers are **<Term id="nat">NAT</Term>** (Module 14) and **IPv6** (Module 06).
+
+## Private addresses (RFC 1918)
+
+Three ranges are reserved for private use. Anyone can use them inside their own network, and internet routers do not route them:
+
+| Range                         | CIDR           | Addresses    | Typical use                            |
+| ----------------------------- | -------------- | ------------ | -------------------------------------- |
+| 10.0.0.0 – 10.255.255.255     | 10.0.0.0/8     | 16.7 million | Large enterprises, cloud VPCs          |
+| 172.16.0.0 – 172.31.255.255   | 172.16.0.0/12  | 1 million    | Enterprises, Docker's default networks |
+| 192.168.0.0 – 192.168.255.255 | 192.168.0.0/16 | 65,536       | Home routers, small offices            |
+
+A device with a <Term id="private-address">private address</Term> reaches the internet through NAT: a router or firewall swaps its private source address for a public one. 172.16.0.0/12 runs to **172.31**.255.255, not 172.16.255.255. That boundary is a favourite exam trap.
+
+## Special-purpose ranges
+
+| Range                                         | Name                                                     | What it means when you see it                                                                                                                        |
+| --------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 127.0.0.0/8                                   | **<Term id="loopback">Loopback</Term>**                  | The host itself. 127.0.0.1 never reaches the network. `ping 127.0.0.1` tests only the local TCP/IP stack.                                            |
+| 169.254.0.0/16                                | **Link-local** (<Term id="apipa">APIPA</Term>)           | The device **failed to get an address from DHCP** and gave itself one. It can talk only to its local segment. In troubleshooting this is a red flag. |
+| 100.64.0.0/10                                 | **Shared address space** (<Term id="cgnat">CGNAT</Term>) | Your ISP is doing NAT for you. If your router's WAN address is in this range, inbound port forwarding from the internet will not work.               |
+| 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 | **Documentation**                                        | Safe for examples (this course uses them). They should never appear in production configs.                                                           |
+| 224.0.0.0/4                                   | **Multicast**                                            | Group addresses (e.g. OSPF uses 224.0.0.5). Never a host's own address.                                                                              |
+| 240.0.0.0/4                                   | **Reserved** (former Class E)                            | Not usable on today's networks.                                                                                                                      |
+| 0.0.0.0/8                                     | **"This network"**                                       | `0.0.0.0` means "no address yet" (a DHCP client's source address) or "any". As a route, 0.0.0.0/0 is the default route.                              |
+| 255.255.255.255/32                            | **Limited broadcast**                                    | Every host on the local link; never forwarded by routers.                                                                                            |
+
+Paste any of them into the explorer. The **Address type** field classifies it. This one starts with an APIPA address:
+
+<SubnetExplorer initial="169.254.33.7/16" />
+
+## Static and dynamic assignment
+
+- **Dynamic (DHCP):** a server leases addresses to clients automatically. This is the default for user devices, phones and most endpoints. You will follow the four-step DHCP exchange in Module 12.
+- **Static:** configured by hand on the device. Used for things others must find at a known address: routers, switches' management interfaces, firewalls, DNS and DHCP servers themselves.
+- **DHCP reservations:** the DHCP server always gives one device (identified by its MAC address) the same address. This suits printers and other devices that need a stable address while still being managed centrally.
+
+A common practice is to carve each subnet into ranges: for example, .1–.9 for gateways and infrastructure, .10–.49 for static servers, and the rest for the DHCP pool. Overlapping static addresses and DHCP pools cause duplicate-address conflicts.
+
+<ProductionNote>
+  - **IPv4 conflict detection.** Windows and many other systems probe with ARP before using an address (RFC
+  5227). They warn about a conflict rather than silently breaking the other device. - **Link-local addresses**
+  are assigned only when DHCP fails. Unlike in IPv6, an IPv4 link-local address is never the normal case.
+</ProductionNote>
+
+<ConsultantLens>
+
+### What you need to understand
+
+Address types tell you where a system sits and how exposed it is. A **public** address on an internal server means it may be directly reachable from the internet. **RFC 1918** addresses leaking outward reveal internal structure. **APIPA** addresses in an asset inventory point to devices with broken DHCP, which are often unmanaged. And whether inbound packets with impossible source addresses get through tells you whether the perimeter filters spoofed traffic.
+
+### Evidence to request
+
+- An inventory of the organisation's **public IP ranges** (from the RIR/ISP and cloud providers), mapped to the services exposed on them.
+- The internal IP address plan (IPAM export), showing which ranges belong to which zones.
+- Perimeter firewall or router configuration showing **ingress filtering** of bogon, martian and RFC 1918 source addresses.
+- DHCP scope configuration, and a sample of endpoints with 169.254.x.x addresses from endpoint management.
+
+### Questions to ask
+
+- "How do you know every public IP you own — including cloud and SaaS-hosted ones — and what is exposed on each?"
+- "Do you drop inbound traffic from the internet whose _source_ is a private, loopback or your own internal range?"
+- "Do any of your private ranges overlap with partners', VPN users' home networks, or cloud VPCs you connect to?"
+- "How are static addresses and DHCP pools kept from overlapping?"
+
+### Risks and misconfigurations
+
+- Unknown or forgotten public IPs hosting services (shadow IT, legacy test systems).
+- No anti-spoofing filters at the perimeter (BCP 38), so spoofed internal-source packets are accepted.
+- Internal addresses exposed in public DNS records, HTTP headers, error pages or email headers: usually a low-severity information disclosure.
+- Overlapping RFC 1918 ranges that break site-to-site VPNs or cloud peering, leading to risky workarounds such as broad NAT rules.
+
+### Relevant controls and frameworks
+
+- **ISO/IEC 27001:2022** Annex A 8.20 _Networks security_, 5.9 _Inventory of information and other associated assets_.
+- **NIST CSF 2.0** ID.AM (asset management), PR.IR-01.
+- **CIS Controls v8.1** Control 1 (enterprise asset inventory), Control 12 (network infrastructure management).
+- **ACSC ISM** _Guidelines for Gateways_ (traffic filtering at gateways).
+
+### What good looks like
+
+- A complete, owned inventory of public IP ranges, matched against regular external scans.
+- Ingress and egress filtering of bogon and spoofed source addresses at every internet edge.
+- An IPAM system as the source of truth, with non-overlapping ranges planned for growth, VPNs and cloud.
+
+### Typical finding
+
+> **Inbound anti-spoofing filtering not implemented (Medium).**
+>
+> **Observation:** The internet-facing firewall accepts inbound packets with source addresses in RFC 1918 ranges and in the organisation's own internal ranges.
+>
+> **Risk:** Attackers can spoof internal source addresses to bypass address-based rules, or to make attacks appear to come from trusted systems.
+>
+> **Recommendation:** Implement ingress filtering per BCP 38 (RFC 2827): drop inbound traffic sourced from bogon, private, loopback and internal ranges at the perimeter, and log the drops.
+
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="03-ipv4/special-addresses" />
+
+## Key takeaways
+
+- **Private (RFC 1918):** 10.0.0.0/8, 172.16.0.0/12 (up to 172.31.255.255), 192.168.0.0/16. Not routed on the internet; NAT is needed to reach it.
+- **169.254.x.x** means DHCP failed. **127.x** is the host itself. **100.64.0.0/10** is ISP CGNAT. The documentation ranges are for examples only.
+- Public addresses flow from IANA to the RIRs to ISPs, and IPv4 has run out — hence NAT and IPv6.
+- Use DHCP for endpoints, static addresses for infrastructure, and reservations for devices that need a fixed address while staying managed centrally.

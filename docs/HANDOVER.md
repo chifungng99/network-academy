@@ -1,12 +1,13 @@
 # Handover notes
 
-_Last updated: 23 Nov 2026, Phase 3 milestone 3.1 (routing)._
+_Last updated: 24 Nov 2026, Phase 3 milestone 3.2 (subnetting)._
 
 ## Where things stand
 
 - **Phase 2 (Foundation) is complete.** v0.1.0 is a working vertical slice: the dashboard, the ARP lesson with its simulation, the knowledge check, mastery tracking and progress.
 - **Tests:** 91 unit tests (96% line coverage; engine at least 93% per folder) and 16 end-to-end runs (8 scenarios × desktop and mobile) pass. The production build is clean (main bundle about 94 kB gzipped).
-- **Phase 3, milestone 3.1 (routing) is built** on branch `phase-3/router-engine`: router engine, remote-delivery simulation, lesson _Local vs remote delivery_. 117 unit tests and 22 end-to-end runs pass.
+- **Phase 3, milestone 3.1 (routing)** is merged into `main` (PR #1).
+- **Milestone 3.2 (subnetting)** is built on branch `phase-3/subnetting`: Module 03 (six lessons), five interactive tools and the subnetting drill. 145 unit tests and 36 end-to-end runs pass.
 - **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds Phase 2. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
@@ -37,4 +38,4 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-Milestone **3.2 (subnetting)** is next: the subnet calculator and IP explorer, the VLSM planner, the subnetting drill and the Module 03 lessons. The addressing maths already exists and is tested in `engine/addressing/ipv4.ts`.
+Milestone **3.3** is next: the transport and services engine — UDP sockets, DNS (stub resolver, recursive resolver, authoritative server), TCP (handshake, data, teardown), NAT/PAT and the structure of TLS. It underpins the web request journey (3.4).

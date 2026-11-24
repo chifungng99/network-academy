@@ -99,15 +99,14 @@ export const modules: ModuleDef[] = [
     title: 'IPv4 addressing & subnetting',
     summary: 'Binary, masks, CIDR, subnetting and VLSM — until you can do it in your head.',
     topics: [
-      t('binary', 'Binary and dotted decimal'),
-      t('network-host', 'Network and host portions; subnet masks'),
-      t('cidr', 'CIDR notation'),
+      t('binary', 'Binary for networking'),
+      t('addresses-masks-cidr', 'IPv4 addresses, subnet masks and CIDR'),
       t('special-addresses', 'Private, public and special addresses'),
-      t('default-gateway', 'The default gateway'),
       t('subnetting', 'Subnetting step by step'),
       t('vlsm', 'VLSM design'),
       t('summarisation', 'Route summarisation'),
     ],
+    // The default gateway is taught in 05-ethernet-arp/local-vs-remote, alongside the router.
     flagships: ['subnet-explorer', 'vlsm-planner'],
     prerequisites: ['02-models'],
   },

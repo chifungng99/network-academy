@@ -23,14 +23,14 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 
 ## Phase 3 — milestones
 
-| Milestone                                                                                                | Status                                    |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| **3.1 Routing:** router engine, remote-delivery simulation, lesson _Local vs remote delivery_            | ✅ Built (branch `phase-3/router-engine`) |
-| **3.2 Subnetting:** subnet calculator and IP explorer, VLSM planner, subnetting drill, Module 03 lessons | Next                                      |
-| 3.3 Transport and services engine: UDP, DNS, TCP, NAT, TLS structure                                     | Planned                                   |
-| 3.4 Web request journey and Module 00                                                                    | Planned                                   |
-| 3.5 Modules 01–02, plus the Layers (encapsulation) view                                                  | Planned                                   |
-| 3.6 Module assessments, sandbox v1, labs L00–L03, accessibility audit, mobile diagram zoom               | Planned                                   |
+| Milestone                                                                                                | Status            |
+| -------------------------------------------------------------------------------------------------------- | ----------------- |
+| **3.1 Routing:** router engine, remote-delivery simulation, lesson _Local vs remote delivery_            | ✅ Merged (PR #1) |
+| **3.2 Subnetting:** subnet calculator and IP explorer, VLSM planner, subnetting drill, Module 03 lessons | Next              |
+| 3.3 Transport and services engine: UDP, DNS, TCP, NAT, TLS structure                                     | Planned           |
+| 3.4 Web request journey and Module 00                                                                    | Planned           |
+| 3.5 Modules 01–02, plus the Layers (encapsulation) view                                                  | Planned           |
+| 3.6 Module assessments, sandbox v1, labs L00–L03, accessibility audit, mobile diagram zoom               | Planned           |
 
 ## Phase 3 — plan (detail)
 

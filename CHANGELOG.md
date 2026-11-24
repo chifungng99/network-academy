@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 3, milestone 3.2: IPv4 addressing and subnetting
+
+- **Address planning in the engine** (`engine/addressing/plan.ts`):
+  - splitting a network into equal subnets;
+  - the smallest prefix that fits a host count;
+  - VLSM allocation (largest first, aligned, with leftover free blocks);
+  - free-space decomposition into aligned CIDR blocks;
+  - route summarisation, reporting whether the summary is exact and how many extra addresses it covers.
+- **Subnetting drill generator** (`engine/addressing/drill.ts`): eight question types at three difficulty levels. Every question has a worked block-size ("magic number") solution, and answers are checked by the engine.
+- **Interactive tools for lessons:** subnet explorer (bit-level view with clickable address bits, derived values, address type), binary octet, subnet splitter, VLSM planner (with an address-space map), and summary route finder (shows the shared leading bits).
+- **Subnetting drill page** at `/practice/subnetting`, linked from Practice.
+- **Module 03, six lessons**, each with a knowledge check: _Binary for networking_; _IPv4 addresses, subnet masks and CIDR_; _Private, public and special addresses_ (with consultant lens); _Subnetting step by step_ (with consultant lens); _VLSM design_ (with consultant lens); _Route summarisation_ (with a BGP-hijack security note).
+- **Glossary:** 12 new terms (APIPA, broadcast address, CGNAT, CIDR, loopback, NAT, network address, octet, private address, route summarisation, VLSM, wildcard mask).
+- **Internal links in lessons** go through the router, so they work under the GitHub Pages base path.
+
+### Changed
+
+- **Module 03 topics** are now six lessons instead of eight. "Network and host portions" and "CIDR notation" are merged into one lesson, and "The default gateway" is covered in Module 05 (_Local vs remote delivery_).
+
 ### Added — Phase 3, milestone 3.1: routing
 
 - **Router behaviour** (`engine/devices/router.ts`), modelled on Cisco IOS:
