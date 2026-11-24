@@ -1,0 +1,66 @@
+---
+title: Connectors and transceivers
+summary: RJ45, LC, SC and MPO connectors; SFP, SFP+, SFP28 and QSFP modules; DAC and AOC cables — and how to read what a port and an optic can do.
+estMinutes: 20
+objectives: [np009:1.5, ccna2:1.1]
+simulations: []
+glossary: [transceiver, fibre-optic, twisted-pair]
+sources:
+  - title: 'SNIA SFF Technology Affiliate — SFF specifications (SFP, QSFP)'
+    url: 'https://www.snia.org/technology-communities/sff/specifications'
+  - title: 'IEEE 802.3 — Ethernet working group'
+    url: 'https://www.ieee802.org/3/'
+lastReviewed: '2026-11-24'
+---
+
+# Connectors and transceivers
+
+## Connectors you'll meet
+
+| Connector   | Medium       | Description                              | Where                                  |
+| ----------- | ------------ | ---------------------------------------- | -------------------------------------- |
+| **RJ45**    | Twisted pair | 8-pin modular plug with a latch          | Desks, phones, APs, switches           |
+| **LC**      | Fibre        | Small, latching; usually in duplex pairs | Almost all SFP/SFP+ optics             |
+| **SC**      | Fibre        | Larger, square, push-pull                | Older kit, carrier/FTTH                |
+| **ST**      | Fibre        | Round bayonet (twist to lock)            | Legacy installations                   |
+| **MPO/MTP** | Fibre        | One ferrule with 8, 12 or more fibres    | 40G/100G parallel optics, trunk cables |
+| **F-type**  | Coax         | Screw-on                                 | Cable modems                           |
+
+## Transceivers: one port, many media
+
+Switches use **pluggable transceivers** so one port can serve copper, multimode or single-mode at different reaches. The module's form factor sets its speed class:
+
+| Form factor | Speed    | Typical use                 |
+| ----------- | -------- | --------------------------- |
+| SFP         | 1 Gb/s   | Access-switch uplinks       |
+| SFP+        | 10 Gb/s  | Uplinks, servers            |
+| SFP28       | 25 Gb/s  | Servers, data-centre access |
+| QSFP+       | 40 Gb/s  | Older data-centre fabric    |
+| QSFP28      | 100 Gb/s | Data-centre spine and core  |
+| QSFP-DD     | 400 Gb/s | Large data-centre fabrics   |
+
+Within a form factor, the optic type sets medium and reach: e.g. **SFP+ 10GBASE-SR** (multimode, ~300–400 m) or **SFP+ 10GBASE-LR** (single-mode, 10 km). **Both ends of a link must use matching optics** — SR to SR, LR to LR — on the right fibre.
+
+Many SFP+ ports also accept 1 Gb/s SFPs, and many QSFP28 ports can be split into four 25 Gb/s links with a **breakout** cable.
+
+## DAC and AOC
+
+For short runs inside a rack, you don't need separate optics and fibre:
+
+- **DAC** (direct-attach copper): twinax cable with a transceiver shell fused on each end. Cheap, very low power, up to a few metres.
+- **AOC** (active optical cable): the same idea with fibre and optics built in, for longer runs (tens of metres).
+
+## Reading a transceiver
+
+Most switches can report a module's type and its **digital optical monitoring (DOM)** values: temperature, voltage, transmit and receive light levels in dBm. On Cisco IOS, `show interfaces transceiver` shows the levels and the alarm thresholds; a received power near the low threshold points to a dirty connector, a damaged fibre or a run that is too long.
+
+<ProductionNote>
+  Vendors often only support their own (coded) optics and may warn about, or disable, third-party modules.
+  Third-party optics coded for the platform are widely used to save money; know your support contract before
+  you buy. Keep a few spares of each type — a failed optic on a core uplink is a common Saturday-morning
+  outage.
+</ProductionNote>
+
+## Check your understanding
+
+<KnowledgeCheck topic="04-physical/transceivers" />

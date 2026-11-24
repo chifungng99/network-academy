@@ -34,7 +34,7 @@ The destination address of a packet doesn't only say **where** it goes — it sa
 
 ## Broadcasts stop at routers
 
-A broadcast reaches everything in the <Term id="broadcast-domain">broadcast domain</Term> — and **routers don't forward broadcasts**. That limit is deliberate: if they did, a single ARP request would flood the whole internet. Each router interface is the edge of a broadcast domain; VLANs (Module 06) split switched networks into several broadcast domains too.
+A broadcast reaches everything in the <Term id="broadcast-domain">broadcast domain</Term> — and **routers don't forward broadcasts**. That limit is deliberate: if they did, a single ARP request would flood the whole internet. Each router interface is the edge of a broadcast domain; VLANs (Module 07) split switched networks into several broadcast domains too.
 
 Watch a broadcast in action: PC-A's ARP request goes to every device on the switch, and only PC-B answers — by unicast.
 
@@ -50,7 +50,7 @@ Anycast isn't a special address type in IPv4: it is an ordinary unicast address 
 
 <Callout type="info" title="IPv6 changes the mix">
   IPv6 has **no broadcast**. Jobs that IPv4 does with broadcast — like finding a neighbour's MAC address — use
-  multicast instead. IPv6 also defines anycast formally (Module 15).
+  multicast instead. IPv6 also defines anycast formally (Module 06).
 </Callout>
 
 <ConsultantLens>
