@@ -34,7 +34,7 @@ function echoSeq(p: PendingPacket): number | null {
 export const hostBehaviour: DeviceBehaviour = {
   onAction(ctx, device, action) {
     if (action.type === 'ping') startPing(ctx, device, action.to, 1, action.count ?? 1);
-    else if (action.type === 'http-get') startHttpGet(ctx, device, action.url, action.srcPort);
+    else if (action.type === 'http-get') startHttpGet(ctx, device, action.url, action.srcPort, action.http3);
     else if (action.type === 'dns-lookup') startDnsLookup(ctx, device, action.name);
     else if (action.type === 'tcp-connect')
       startTcpConnect(ctx, device, action.to, action.port, action.srcPort);

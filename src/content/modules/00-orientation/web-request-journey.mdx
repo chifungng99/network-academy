@@ -1,0 +1,177 @@
+---
+title: The journey of a web request
+summary: What really happens between pressing Enter and seeing a page — DNS, ARP, switching, NAT, routing, TCP, TLS and HTTP — as a map of the whole course.
+estMinutes: 40
+objectives: [np009:1.1, np009:1.4, ccna2:3.1, ccna2:4.3, ccna2:4.4]
+simulations: [web-request-journey]
+glossary:
+  [
+    dns,
+    dns-resolver,
+    arp,
+    default-gateway,
+    switch,
+    nat,
+    router,
+    routing-table,
+    tcp,
+    udp,
+    port,
+    tls,
+    sni,
+    certificate,
+    https,
+    quic,
+    ttl,
+  ]
+sources:
+  - title: 'RFC 1034 — Domain Names: Concepts and Facilities'
+    url: 'https://www.rfc-editor.org/rfc/rfc1034'
+  - title: 'RFC 9293 — Transmission Control Protocol (TCP)'
+    url: 'https://www.rfc-editor.org/rfc/rfc9293'
+  - title: 'RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3'
+    url: 'https://www.rfc-editor.org/rfc/rfc8446'
+  - title: 'RFC 9000 — QUIC: A UDP-Based Multiplexed and Secure Transport'
+    url: 'https://www.rfc-editor.org/rfc/rfc9000'
+  - title: 'RFC 9114 — HTTP/3'
+    url: 'https://www.rfc-editor.org/rfc/rfc9114'
+  - title: 'RFC 3022 — Traditional IP Network Address Translator (Traditional NAT)'
+    url: 'https://www.rfc-editor.org/rfc/rfc3022'
+  - title: 'RFC 5737 — IPv4 Address Blocks Reserved for Documentation'
+    url: 'https://www.rfc-editor.org/rfc/rfc5737'
+lastReviewed: '2026-11-24'
+---
+
+# The journey of a web request
+
+You type `https://www.example.com` and press Enter. A moment later the page appears. In that moment your laptop, a switch, four routers, a DNS resolver, two name servers and a web server have each made several decisions. Every one of those decisions is a topic in this course.
+
+This lesson walks the whole journey once, at an overview level. Don't try to memorise it yet. The aim is a **map**: when you meet ARP, subnetting, routing tables or TCP later, you will know where they fit.
+
+## The network you'll follow
+
+Your laptop is on a home network behind a home router. The website is hosted in a data centre, several networks away:
+
+| Device          | Role                                                                              | Address                    |
+| --------------- | --------------------------------------------------------------------------------- | -------------------------- |
+| Laptop          | Runs the browser                                                                  | 192.168.1.10/24 (private)  |
+| Home switch     | Connects devices in the home (built into most home routers)                       | —                          |
+| Home router     | <Term id="default-gateway">Default gateway</Term>; does <Term id="nat">NAT</Term> | 192.168.1.1 · 203.0.113.2  |
+| ISP             | Your internet provider's router; runs your DNS resolver                           | 203.0.113.1, 198.51.100.53 |
+| Transit         | Carries traffic between networks                                                  | 203.0.113.6                |
+| Hosting         | The data centre's router                                                          | 192.0.2.1                  |
+| WEB             | The web server for www.example.com                                                | 192.0.2.80                 |
+| ROOT, .COM, NS1 | The DNS hierarchy                                                                 | 198.51.100.130–150         |
+
+All public addresses here are from ranges reserved for documentation (RFC 5737), so they will never point at a real organisation.
+
+## Watch it first
+
+Start with **Key moments only** ticked: the simulation plays just the narrated steps, about 20 of them. Then untick it and replay at a slower speed to see every frame. There are five prediction checkpoints along the way.
+
+<Simulation id="web-request-journey" topic="00-orientation/web-request-journey" keyMoments />
+
+## The journey in eight stages
+
+### 1. Find the address: DNS
+
+Packets are addressed by IP address, not by name, so the browser first needs the address of www.example.com. It asks its configured <Term id="dns-resolver">DNS resolver</Term> in a single small <Term id="udp">UDP</Term> datagram to port 53.
+
+The resolver does the hard work. It follows referrals down the <Term id="dns">DNS</Term> tree: root, then .com, then example.com's own authoritative server. Then it returns one answer: **192.0.2.80**. Every server along the way caches what it learned for the record's <Term id="ttl">TTL</Term>, which is why most lookups are answered instantly. Try the _cold caches_ and _warm caches_ what-ifs to see the difference. _(Modules 12 and 13.)_
+
+### 2. Reach the first hop: ARP and switching
+
+The resolver is not on the home subnet, so the laptop sends the packet to its **default gateway**. Working that out is the subnet calculation in Module 03. To build an Ethernet frame for the gateway it needs the gateway's MAC address, so it broadcasts an <Term id="arp">ARP</Term> request.
+
+The <Term id="switch">switch</Term> floods that broadcast and learns which port each device is on. From then on it forwards frames only where they need to go. _(Modules 04–06.)_
+
+<Callout type="key" title="Two addresses, two jobs">
+  The **IP** destination is the far end (the DNS server, later the web server). The **Ethernet (MAC)**
+  destination is only the next hop. Routers rewrite the Ethernet header at every hop; the IP addresses stay
+  the same end to end — except where NAT deliberately changes them.
+</Callout>
+
+### 3. Leave home: NAT
+
+The laptop's address, 192.168.1.10, is a private address that the internet will not route. The home router rewrites the source to its single public address, **203.0.113.2**, and remembers the mapping so replies can come back. Every device in your home shares that one address, which is why websites can't tell your phone from your laptop by IP alone. _(Module 14.)_
+
+### 4. Cross the internet: routing
+
+Each <Term id="router">router</Term> looks up the destination in its own <Term id="routing-table">routing table</Term>, picks the most specific matching route, decrements the TTL and forwards the packet. No router knows the whole path; each one only knows the next hop. On the real internet these tables are built by BGP between thousands of networks. _(Modules 07–10.)_
+
+### 5. Open a connection: TCP
+
+With the address known, the browser opens a <Term id="tcp">TCP</Term> connection to 192.0.2.80 on <Term id="port">port</Term> **443**, using the three-way handshake: SYN, SYN-ACK, ACK. TCP gives the browser a reliable, ordered stream. Lost data is resent, and data arriving out of order is put back in order. _(Module 11.)_
+
+### 6. Secure it: TLS
+
+Inside the connection, <Term id="tls">TLS</Term> 1.3 agrees encryption keys:
+
+- The **ClientHello** names the site (the <Term id="sni">SNI</Term>, in clear text) and offers key material.
+- The server replies with its own key material and, already encrypted, its <Term id="certificate">certificate</Term>.
+- The browser checks that the certificate is for www.example.com, is in date, and is signed by an authority it trusts.
+
+One round trip, and everything after it is encrypted. _(Module 18.)_
+
+### 7. Ask for the page: HTTP
+
+The browser sends `GET /` as an HTTP/2 request, inside TLS. The server answers `200 OK` with the page. On the wire, both are just TLS records of a certain size. _(Module 13.)_
+
+### 8. Render, and tidy up
+
+The browser decrypts the response, checks it wasn't tampered with, and renders it. Here the connection is then closed with FIN and ACK, so you can see TCP's teardown. Real browsers usually keep connections open and fetch dozens more resources over them.
+
+## What-ifs to try
+
+- **Cold caches.** The resolver starts at the root. Count the extra round trips.
+- **Warm caches.** There is no DNS at all. The first packet the laptop sends is a TCP SYN, after an ARP.
+- **HTTP/3 over QUIC.** There is no TCP. <Term id="quic">QUIC</Term> runs over UDP and combines the transport and TLS handshakes, so the request leaves after one round trip instead of two.
+- **Plain HTTP.** There is no TLS. Open the HTTP frames and read the whole page in the hex dump.
+
+<Deeper title="How many round trips before the first byte of the page?">
+
+Count the round trips across the internet, from the laptop's point of view:
+
+| Step                  | HTTPS over TCP (HTTP/2) | HTTP/3 over QUIC |
+| --------------------- | ----------------------- | ---------------- |
+| DNS (if not cached)   | 1, to the resolver      | 1                |
+| TCP handshake         | 1                       | —                |
+| TLS 1.3 handshake     | 1                       | 1 (combined)     |
+| HTTP request/response | 1                       | 1                |
+| **Total**             | **4**                   | **3**            |
+
+The resolver's own lookups add more round trips when its cache is cold. With 50 ms between you and the server, each round trip saved is 50 ms off every new connection. That is why content delivery networks (CDNs) put servers close to users, why TLS 1.3 cut the handshake to one round trip, and why QUIC exists. TLS session resumption and QUIC's 0-RTT can save one more on repeat visits.
+
+</Deeper>
+
+<ProductionNote>
+
+A real page load is busier than this simulation:
+
+- IPv6 is often tried first (an AAAA lookup, and "Happy Eyeballs" racing IPv4 against IPv6).
+- A DNS answer may be a CNAME chain pointing to a CDN.
+- There may be a corporate proxy or a TLS-inspecting firewall in the path.
+- The browser fetches dozens of resources over a handful of long-lived connections.
+- Many home routers forward DNS themselves instead of handing out the ISP's resolver.
+
+The structure stays the same: name, next hop, NAT, routing, transport, encryption, application.
+
+</ProductionNote>
+
+<ConsultantLens>
+
+Every stage of this journey is something to attack or defend, and a place where evidence is left:
+
+- **DNS:** resolver logs show which sites every user visits, even with HTTPS. Poisoned caches or hijacked domains send users to the wrong server.
+- **ARP:** ARP replies are not authenticated. That is what makes on-LAN man-in-the-middle attacks possible (Module 05).
+- **NAT:** NAT is not a firewall, but it does stop unsolicited inbound connections. Port forwards punch deliberate holes through it.
+- **TLS:** the SNI and the certificate are visible to anyone on the path. Certificate validation failures are what stop interception. Organisations that inspect TLS do it by installing their own root certificate on managed devices.
+- **QUIC:** QUIC traffic is UDP 443. Some firewalls handle it differently from TCP 443, so check how a client's controls treat it.
+
+"Walk me through what happens when you open a website" is a classic interview question for network and security roles, because a good answer touches every layer.
+
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="00-orientation/web-request-journey" />

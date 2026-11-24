@@ -282,4 +282,78 @@ export const terms: Term[] = [
       'The inverse of a subnet mask (0 = must match, 1 = ignore), e.g. 0.0.0.63 for /26. Used in Cisco ACLs and OSPF network statements.',
     seeAlso: ['subnet-mask'],
   },
+  {
+    id: 'dns',
+    term: 'DNS',
+    expansion: 'Domain Name System',
+    definition:
+      'The distributed directory that translates names such as www.example.com into IP addresses. Clients ask a recursive resolver, which follows referrals from the root, through the top-level domain, to the domain’s authoritative servers. Mostly UDP port 53.',
+    seeAlso: ['dns-resolver', 'ttl'],
+  },
+  {
+    id: 'dns-resolver',
+    term: 'Recursive resolver',
+    definition:
+      'A DNS server that answers clients’ questions by doing the whole lookup on their behalf, and caches the answers for their TTL. Run by ISPs, organisations, or public services.',
+    seeAlso: ['dns'],
+  },
+  {
+    id: 'port',
+    term: 'Port (TCP/UDP)',
+    definition:
+      'A 16-bit number that identifies an application on a host. Servers listen on well-known ports (HTTPS 443, DNS 53); clients use a random ephemeral port. Source IP, source port, destination IP and destination port identify a conversation.',
+    seeAlso: ['tcp', 'udp'],
+  },
+  {
+    id: 'tcp',
+    term: 'TCP',
+    expansion: 'Transmission Control Protocol',
+    definition:
+      'The connection-oriented transport protocol: a three-way handshake (SYN, SYN-ACK, ACK), sequence numbers and acknowledgements, retransmission and flow control give applications a reliable, ordered byte stream.',
+    seeAlso: ['udp', 'port'],
+  },
+  {
+    id: 'udp',
+    term: 'UDP',
+    expansion: 'User Datagram Protocol',
+    definition:
+      'The connectionless transport protocol: just ports, a length and a checksum. No handshake and no delivery guarantee, so it is fast and simple. Used by DNS, DHCP, VoIP and QUIC.',
+    seeAlso: ['tcp', 'quic'],
+  },
+  {
+    id: 'tls',
+    term: 'TLS',
+    expansion: 'Transport Layer Security',
+    definition:
+      'The protocol that encrypts and authenticates application traffic, most visibly HTTPS. TLS 1.3 agrees keys in one round trip; the server proves its identity with a certificate that chains to a trusted certificate authority.',
+    seeAlso: ['https', 'sni', 'certificate'],
+  },
+  {
+    id: 'https',
+    term: 'HTTPS',
+    definition: 'HTTP carried inside TLS, normally on TCP port 443 (or over QUIC for HTTP/3).',
+    seeAlso: ['tls'],
+  },
+  {
+    id: 'sni',
+    term: 'SNI',
+    expansion: 'Server Name Indication',
+    definition:
+      'The site name a client puts in the TLS ClientHello so a server hosting many sites can choose the right certificate. Sent in clear text unless Encrypted Client Hello (ECH) is used, so it reveals which site is being visited.',
+    seeAlso: ['tls'],
+  },
+  {
+    id: 'certificate',
+    term: 'Certificate (X.509)',
+    definition:
+      'A signed document binding a public key to names such as www.example.com. Browsers accept it only if it is in date, matches the name, and chains to a root certificate authority they trust.',
+    seeAlso: ['tls'],
+  },
+  {
+    id: 'quic',
+    term: 'QUIC',
+    definition:
+      'A transport protocol over UDP with TLS 1.3 built in. It sets up transport and encryption in one round trip, encrypts almost all of its headers, and carries independent streams. HTTP/3 runs over QUIC.',
+    seeAlso: ['udp', 'tls'],
+  },
 ];

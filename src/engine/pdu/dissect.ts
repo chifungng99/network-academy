@@ -29,6 +29,11 @@ import {
   type DnsRecord,
   type HttpMessage,
   type IcmpMessage,
+  type QuicDatagram,
+  type QuicPacket,
+  type TlsContentType,
+  type TlsMessage,
+  type TlsRecord,
   type Ipv4Packet,
   type TcpFlags,
   type TcpSegment,
@@ -52,7 +57,20 @@ export interface DissectedField {
 }
 
 export type LayerId =
-  'eth' | 'dot1q' | 'arp' | 'ipv4' | 'icmp' | 'udp' | 'tcp' | 'dns' | 'http' | 'data' | 'pad' | 'fcs';
+  | 'eth'
+  | 'dot1q'
+  | 'arp'
+  | 'ipv4'
+  | 'icmp'
+  | 'udp'
+  | 'tcp'
+  | 'dns'
+  | 'http'
+  | 'tls'
+  | 'quic'
+  | 'data'
+  | 'pad'
+  | 'fcs';
 
 export interface DissectedLayer {
   id: LayerId;
@@ -666,8 +684,72 @@ export function ipv4Bytes(ip: Ipv4Packet): number[] {
   return [...header, ...l4];
 }
 
+/** Deterministic stand-in bytes for content that is random or encrypted on a real wire. */
+function opaqueBytes(seed: string, length: number): number[] {
+  let h = 2166136261;
+  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  const out: number[] = [];
+  for (let i = 0; i < length; i++) {
+    h = (Math.imul(h, 1103515245) + 12345) >>> 0;
+    out.push((h >>> 16) & 0xff);
+  }
+  return out;
+}
+
+/** Writes `text` as ASCII into `bytes` at `offset` (used to make clear-text SNI visible in the hex dump). */
+function embed(bytes: number[], offset: number, text: string) {
+  for (let i = 0; i < text.length && offset + i < bytes.length; i++)
+    bytes[offset + i] = text.charCodeAt(i) & 0xff;
+}
+
+const TLS_TYPE: Record<TlsContentType, number> = {
+  change_cipher_spec: 20,
+  alert: 21,
+  handshake: 22,
+  application_data: 23,
+};
+
+function tlsRecordBytes(r: TlsRecord, i: number): number[] {
+  const payload = r.encrypted
+    ? opaqueBytes(`${r.label}${i}${r.inner?.startLine ?? ''}`, r.length)
+    : opaqueBytes(r.label, r.length);
+  if (!r.encrypted && r.contentType === 'handshake') {
+    payload[0] = r.label === 'ClientHello' ? 1 : 2; // handshake type
+    payload[1] = 0;
+    payload[2] = ((r.length - 4) >>> 8) & 0xff;
+    payload[3] = (r.length - 4) & 0xff;
+    payload[4] = 3; // legacy_version 0x0303 ("TLS 1.2" for compatibility)
+    payload[5] = 3;
+    if (r.sni) embed(payload, Math.min(120, r.length - r.sni.length - 1), r.sni);
+  }
+  if (r.contentType === 'change_cipher_spec') payload.fill(1);
+  return [TLS_TYPE[r.contentType], 3, 3, (r.length >>> 8) & 0xff, r.length & 0xff, ...payload];
+}
+
+function quicPacketBytes(p: QuicPacket, dcid: string, i: number): number[] {
+  const b = opaqueBytes(`${p.type}${i}${p.frames.join()}${p.inner?.startLine ?? ''}`, p.length);
+  const dcidBytes = dcid.match(/../g)!.map((h) => parseInt(h, 16));
+  if (p.type === '1-RTT') {
+    b[0] = 0x40 | (b[0]! & 0x1f); // short header: form 0, fixed bit 1
+    dcidBytes.forEach((x, j) => (b[1 + j] = x));
+  } else {
+    b[0] = 0xc0 | ((p.type === 'Initial' ? 0 : 2) << 4) | (b[0]! & 0x0f); // long header + type
+    b[1] = 0;
+    b[2] = 0;
+    b[3] = 0;
+    b[4] = 1; // version 1
+    b[5] = dcidBytes.length;
+    dcidBytes.forEach((x, j) => (b[6 + j] = x));
+    if (p.sni) embed(b, Math.min(200, p.length - p.sni.length - 1), p.sni);
+  }
+  return b;
+}
+
 function appBytes(app: AppMessage): number[] {
-  return app.kind === 'dns' ? dnsBytes(app) : Array.from(httpText(app), (c) => c.charCodeAt(0) & 0xff);
+  if (app.kind === 'dns') return dnsBytes(app);
+  if (app.kind === 'http') return Array.from(httpText(app), (c) => c.charCodeAt(0) & 0xff);
+  if (app.kind === 'tls') return app.records.flatMap((r, i) => tlsRecordBytes(r, i));
+  return app.packets.flatMap((p, i) => quicPacketBytes(p, app.dcid, i));
 }
 
 function pseudoHeader(ip: Ipv4Packet, proto: number, len: number): number[] {
@@ -921,7 +1003,140 @@ function writeTcp(w: Writer, t: TcpSegment, bytes: number[]) {
 
 function writeApp(w: Writer, app: AppMessage, bytes: number[]) {
   if (app.kind === 'http') writeHttp(w, app, bytes);
-  else writeDns(w, app, bytes);
+  else if (app.kind === 'dns') writeDns(w, app, bytes);
+  else if (app.kind === 'tls') writeTls(w, app, bytes);
+  else writeQuic(w, app, bytes);
+}
+
+const TLS_TYPE_NAME: Record<TlsContentType, string> = {
+  handshake: 'Handshake (22)',
+  change_cipher_spec: 'Change Cipher Spec (20)',
+  application_data: 'Application Data (23)',
+  alert: 'Alert (21)',
+};
+
+function writeTls(w: Writer, m: TlsMessage, bytes: number[]) {
+  w.begin(
+    'tls',
+    7,
+    'Transport Layer Security',
+    m.records.map((r) => (r.encrypted ? 'Encrypted' : r.label)).join(', '),
+  );
+  let pos = 0;
+  m.records.forEach((r, i) => {
+    const total = 5 + r.length;
+    const recBytes = bytes.slice(pos, pos + total);
+    w.field(
+      {
+        id: `tls.${i}.header`,
+        name: `Record ${i + 1}: ${TLS_TYPE_NAME[r.contentType]}`,
+        value: `${r.length} bytes, version 0x0303`,
+        meaning:
+          r.contentType === 'change_cipher_spec'
+            ? 'A meaningless one-byte record kept only so that old middleboxes that expect TLS 1.2 do not break the connection (“middlebox compatibility mode”).'
+            : 'Every TLS record starts with a 5-byte header: content type, legacy version (always 0x0303, even for TLS 1.3, for compatibility), and length. These headers are never encrypted.',
+      },
+      recBytes.slice(0, 5),
+    );
+    const body = recBytes.slice(5);
+    if (!r.encrypted && r.label === 'ClientHello') {
+      w.field(
+        {
+          id: `tls.${i}.hello`,
+          name: 'ClientHello',
+          value: `SNI ${r.sni ?? '—'} · ALPN ${(r.alpn ?? []).join(', ')} · TLS 1.3 · key share x25519`,
+          meaning: `The client's opening message, in clear text. It offers TLS versions and cipher suites, a key share for the Diffie–Hellman exchange, and — importantly — the Server Name Indication (${r.sni}): the site name, visible to anyone on the path. Look for it in the hex dump. (Encrypted Client Hello, ECH, hides it, but is not yet universal.)`,
+        },
+        body,
+      );
+    } else if (!r.encrypted && r.label === 'ServerHello') {
+      w.field(
+        {
+          id: `tls.${i}.hello`,
+          name: 'ServerHello',
+          value: `TLS 1.3 · TLS_AES_128_GCM_SHA256 · key share x25519`,
+          meaning:
+            'The server picks the cipher suite and sends its own key share. From these two key shares both sides derive the same secret keys — the keys themselves never cross the network. Everything after this record is encrypted.',
+        },
+        body,
+      );
+    } else if (r.contentType === 'change_cipher_spec') {
+      w.field(
+        {
+          id: `tls.${i}.ccs`,
+          name: 'Change Cipher Spec',
+          value: '1',
+          meaning: 'Compatibility filler (see above).',
+        },
+        body,
+      );
+    } else {
+      const encOffset = w.bytes.length;
+      w.field(
+        {
+          id: `tls.${i}.enc`,
+          name: 'Encrypted payload',
+          value: `${r.length} bytes of ciphertext`,
+          meaning:
+            'Only the two endpoints hold the keys. An eavesdropper — or a firewall without TLS inspection — sees the IP addresses, ports, SNI, record sizes and timing, but not this content.',
+          illustrative: true,
+        },
+        body,
+      );
+      w.bitField(
+        {
+          id: `tls.${i}.inner`,
+          offset: encOffset,
+          name: 'Decrypted (endpoints only)',
+          value: r.inner ? r.inner.startLine : r.label,
+          meaning: r.inner
+            ? 'Shown here for learning: this is what the browser and server see after decryption. It is not visible on the wire.'
+            : r.label.includes('Certificate')
+              ? 'The rest of the server’s handshake, encrypted in TLS 1.3: its certificate chain (proving it owns the name), a signature over the handshake, and Finished (a MAC proving nothing was tampered with). The browser checks the certificate against its trusted root CAs.'
+              : 'Shown here for learning: what this encrypted record contains.',
+        },
+        body.length,
+      );
+    }
+    pos += total;
+  });
+  w.end();
+}
+
+function writeQuic(w: Writer, m: QuicDatagram, bytes: number[]) {
+  w.begin('quic', 7, 'QUIC (HTTP/3)', m.packets.map((p) => p.type).join(' + '));
+  let pos = 0;
+  m.packets.forEach((p, i) => {
+    const pb = bytes.slice(pos, pos + p.length);
+    const long = p.type !== '1-RTT';
+    w.field(
+      {
+        id: `quic.${i}.header`,
+        name: `Packet ${i + 1}: ${p.type} (${long ? 'long' : 'short'} header)`,
+        value: `${p.length} bytes, DCID ${m.dcid}`,
+        meaning: long
+          ? `Long-header packets are used during the handshake. ${p.type === 'Initial' ? 'Initial packets are encrypted with keys anyone can derive from the connection ID, so they protect against tampering but not observation: the ClientHello (and its SNI) can still be read. QUIC requires the client’s first datagram to be at least 1200 bytes (padding) to prevent amplification attacks.' : 'Handshake packets use keys from the TLS key exchange.'}`
+          : 'Short-header (1-RTT) packets carry application data, fully encrypted. Even most of the header is protected.',
+      },
+      pb.slice(0, long ? 6 + m.dcid.length / 2 : 1 + m.dcid.length / 2),
+    );
+    w.field(
+      {
+        id: `quic.${i}.frames`,
+        name: 'Frames (protected)',
+        value: p.frames.join(', '),
+        meaning: p.inner
+          ? `Decrypted for learning: ${p.inner.startLine}. QUIC builds TLS 1.3 in: the handshake travels in CRYPTO frames and HTTP/3 data in STREAM frames.`
+          : p.sni
+            ? `CRYPTO frame with the TLS ClientHello (SNI ${p.sni}, ALPN ${(p.alpn ?? []).join(', ')}). QUIC has no separate TCP or TLS handshake: transport and encryption are set up together, in one round trip.`
+            : 'QUIC frames: CRYPTO carries TLS handshake messages, ACK acknowledges packets, STREAM carries application data, PADDING fills the datagram.',
+        illustrative: true,
+      },
+      pb.slice(long ? 6 + m.dcid.length / 2 : 1 + m.dcid.length / 2),
+    );
+    pos += p.length;
+  });
+  w.end();
 }
 
 function writeHttp(w: Writer, m: HttpMessage, bytes: number[]) {

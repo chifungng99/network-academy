@@ -80,8 +80,8 @@ test('dashboard recommends the earliest published lesson', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   await expect(page.getByText('topics mastered')).toBeVisible();
   await page.getByRole('link', { name: /Start lesson/ }).click();
-  await expect(page).toHaveURL(/\/learn\/03-ipv4\/binary$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Binary for networking' })).toBeVisible();
+  await expect(page).toHaveURL(/\/learn\/00-orientation\/how-to-use$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'How to use Network Academy' })).toBeVisible();
 });
 
 test('full vertical slice: simulation + knowledge check → practised', async ({ page }) => {

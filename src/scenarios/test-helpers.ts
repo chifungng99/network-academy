@@ -2,3 +2,4 @@
 export * from '@/engine';
 export { authoritativeLookup as authoritativeLookupForTest } from '@/engine/devices/host-apps';
 export { internetChecksum as internetChecksumForTest } from '@/engine/pdu/checksum';
+export { appLength as appLengthForTest } from '@/engine/pdu/types';

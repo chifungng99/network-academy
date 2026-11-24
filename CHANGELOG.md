@@ -4,6 +4,34 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 3, milestone 3.4: the web request journey and Module 00
+
+- **HTTPS: TLS 1.3 over TCP**, modelled structurally (RFC 8446):
+  - an `https` service on TCP 443;
+  - the flow is ClientHello (SNI, ALPN h2) → ServerHello + Change Cipher Spec + encrypted EncryptedExtensions/Certificate/CertificateVerify/Finished → client Change Cipher Spec + Finished + HTTP/2 request → encrypted response;
+  - records carry their real 5-byte headers and realistic sizes. Encrypted records are opaque bytes on the wire, and the inspector shows a "decrypted (endpoints only)" view;
+  - the SNI is embedded in the ClientHello bytes, so it can be found in the hex dump.
+- **HTTP/3 over QUIC on UDP 443** (RFC 9000, RFC 9114), also structural:
+  - client Initial padded to 1200 bytes → server Initial + Handshake → client Initial ACK + Handshake + 1-RTT GET → server 1-RTT response → client ACK;
+  - long and short headers with a connection ID.
+- **Dissection and packet list:** TLS records and QUIC packets, labelled the way Wireshark labels them (`TLSv1.3 Client Hello (SNI=…)`, `QUIC Initial, DCID=…`).
+- **"Key moments only" playback:** plays only the narrated steps, checkpoints and the last step. The packet list and device tables stay complete. Lessons can turn it on by default (`<Simulation keyMoments />`).
+- **`web-request-journey` simulation** on a new topology:
+  - path: home laptop → home switch → home router (NAT) → ISP (with its DNS resolver) → transit → hosting → web server, with a root/.com/example.com DNS segment;
+  - documentation addresses only;
+  - 20 narrated moments in the default run (33 narration entries across the what-ifs) and 6 checkpoints;
+  - what-ifs for cold caches, warm caches, HTTP/3 over QUIC, and plain HTTP.
+- **Module 00 lessons:**
+  - _How to use Network Academy_, with 9 questions;
+  - _The journey of a web request_, with 10 questions.
+- **Glossary terms:** DNS, recursive resolver, port, TCP, UDP, TLS, HTTPS, SNI, certificate, QUIC.
+- **Scenarios can rename the default run** in the what-if menu (`defaultLabel`).
+
+### Changed
+
+- **The dashboard's first recommended lesson** is now Module 00, _How to use Network Academy_.
+- **Transmit step summaries** name TLS and QUIC payloads, e.g. "sends TLS ClientHello (TCP)".
+
 ### Added — Phase 3, milestone 3.3: transport and services engine
 
 - **TCP** (`engine/devices/host-apps.ts`), RFC 9293 behaviour:

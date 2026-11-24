@@ -33,7 +33,7 @@ import type {
 export type Action =
   | { type: 'ping'; to: Ipv4; count?: number }
   /** Fetch a web page, e.g. "http://www.example.com/" or "http://192.168.10.80/". */
-  | { type: 'http-get'; url: string; srcPort?: number }
+  | { type: 'http-get'; url: string; srcPort?: number; http3?: boolean }
   | { type: 'dns-lookup'; name: string }
   /** Open a TCP connection and close it again (like a port check). */
   | { type: 'tcp-connect'; to: Ipv4; port: number; srcPort?: number };
@@ -121,6 +121,7 @@ export function buildInitialState(topology: Topology, overrides: InitialStateOve
               ...ipNode,
               awaiting: [],
               tcp: [],
+              quic: [],
               dnsCache: (overrides.dns?.[d.id] ?? []).map((e) => ({ ...e, cachedAt: 0 })),
               tasks: [],
               resolutions: [],

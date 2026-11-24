@@ -196,11 +196,13 @@ function HostView({
               <li key={i}>
                 {sv.type === 'http'
                   ? `HTTP server — listening on TCP ${sv.port}`
-                  : sv.type === 'tcp-listener'
-                    ? `${sv.name} — listening on TCP ${sv.port}`
-                    : sv.type === 'dns-recursive'
-                      ? 'Recursive DNS resolver — UDP 53'
-                      : `Authoritative DNS for “${sv.zone || '.'}” — UDP 53 (${sv.records.length} records)`}
+                  : sv.type === 'https'
+                    ? `HTTPS server for ${sv.site} — TCP ${sv.port} (TLS 1.3, HTTP/2)${sv.http3 ? ` and UDP ${sv.port} (QUIC, HTTP/3)` : ''}`
+                    : sv.type === 'tcp-listener'
+                      ? `${sv.name} — listening on TCP ${sv.port}`
+                      : sv.type === 'dns-recursive'
+                        ? 'Recursive DNS resolver — UDP 53'
+                        : `Authoritative DNS for “${sv.zone || '.'}” — UDP 53 (${sv.records.length} records)`}
               </li>
             ))}
           </ul>

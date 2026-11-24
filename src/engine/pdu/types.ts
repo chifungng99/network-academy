@@ -137,7 +137,53 @@ export interface HttpMessage {
   body: string;
 }
 
-export type AppMessage = DnsMessage | HttpMessage;
+export type TlsContentType = 'handshake' | 'change_cipher_spec' | 'application_data' | 'alert';
+
+/**
+ * One TLS record. TLS 1.3 is modelled structurally: record types, lengths and what is (and is not)
+ * visible on the wire. Encrypted records carry their real content in `inner`/`label` so the
+ * inspector can show "what the endpoints see"; the bytes on the wire are opaque.
+ */
+export interface TlsRecord {
+  contentType: TlsContentType;
+  /** What the record carries, e.g. "ClientHello" or "EncryptedExtensions, Certificate, CertificateVerify, Finished". */
+  label: string;
+  /** Payload length in bytes (illustrative for encrypted records). */
+  length: number;
+  encrypted: boolean;
+  /** Server Name Indication — sent in clear text in the ClientHello. */
+  sni?: string;
+  /** Application-Layer Protocol Negotiation: offered (client) or chosen (server). */
+  alpn?: string[];
+  /** Decrypted application data (endpoints only). */
+  inner?: HttpMessage;
+}
+
+export interface TlsMessage {
+  kind: 'tls';
+  records: TlsRecord[];
+}
+
+export interface QuicPacket {
+  type: 'Initial' | 'Handshake' | '1-RTT';
+  /** Frames inside the (protected) payload, e.g. "CRYPTO (ClientHello)", "ACK", "STREAM 0 (HTTP/3 HEADERS)". */
+  frames: string[];
+  /** Total packet length in bytes (illustrative). */
+  length: number;
+  sni?: string;
+  alpn?: string[];
+  inner?: HttpMessage;
+}
+
+/** One UDP datagram of QUIC (RFC 9000), possibly carrying several coalesced packets. */
+export interface QuicDatagram {
+  kind: 'quic';
+  /** Destination Connection ID (hex). */
+  dcid: string;
+  packets: QuicPacket[];
+}
+
+export type AppMessage = DnsMessage | HttpMessage | TlsMessage | QuicDatagram;
 
 export type Pdu = EthernetFrame | ArpPacket | Ipv4Packet | IcmpMessage | UdpDatagram | TcpSegment;
 
@@ -161,6 +207,10 @@ export type PduLabel =
   | 'http-request'
   | 'http-response'
   | 'tcp-data'
+  | 'tls-client-hello'
+  | 'tls-server-hello'
+  | 'tls-data'
+  | 'quic'
   | 'ipv4-other';
 
 export function pduLabel(frame: EthernetFrame): PduLabel {
@@ -176,6 +226,7 @@ export function pduLabel(frame: EthernetFrame): PduLabel {
   }
   if (l4.kind === 'udp') {
     if (l4.app?.kind === 'dns') return l4.app.qr ? 'dns-response' : 'dns-query';
+    if (l4.app?.kind === 'quic') return 'quic';
     return 'udp';
   }
   if (l4.kind === 'tcp') {
@@ -184,6 +235,12 @@ export function pduLabel(frame: EthernetFrame): PduLabel {
     if (f.syn) return f.ack ? 'tcp-syn-ack' : 'tcp-syn';
     if (l4.app?.kind === 'http')
       return l4.app.startLine.startsWith('HTTP/') ? 'http-response' : 'http-request';
+    if (l4.app?.kind === 'tls') {
+      const labels = l4.app.records.map((r) => r.label);
+      if (labels.includes('ClientHello')) return 'tls-client-hello';
+      if (labels.includes('ServerHello')) return 'tls-server-hello';
+      return 'tls-data';
+    }
     if (f.fin) return 'tcp-fin';
     return 'tcp-ack';
   }
@@ -193,7 +250,10 @@ export function pduLabel(frame: EthernetFrame): PduLabel {
 /** Bytes an application message occupies (TCP sequence numbers advance by this). */
 export function appLength(app: AppMessage | undefined): number {
   if (!app) return 0;
-  return app.kind === 'http' ? httpText(app).length : dnsBytes(app).length;
+  if (app.kind === 'http') return httpText(app).length;
+  if (app.kind === 'dns') return dnsBytes(app).length;
+  if (app.kind === 'tls') return app.records.reduce((n, r) => n + 5 + r.length, 0);
+  return app.packets.reduce((n, p) => n + p.length, 0);
 }
 
 export function httpText(m: HttpMessage): string {

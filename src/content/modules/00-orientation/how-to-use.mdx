@@ -1,0 +1,106 @@
+---
+title: How to use Network Academy
+summary: How the lessons, simulations, prediction checkpoints, knowledge checks and mastery tracking fit together — and how to get the most from them.
+estMinutes: 15
+objectives: []
+simulations: [arp-local]
+glossary: [arp, mac-address, switch]
+sources:
+  - title: 'Roediger & Karpicke (2006) — Test-Enhanced Learning: Taking Memory Tests Improves Long-Term Retention'
+    url: 'https://doi.org/10.1111/j.1467-9280.2006.01693.x'
+  - title: 'Dunlosky et al. (2013) — Improving Students’ Learning With Effective Learning Techniques'
+    url: 'https://doi.org/10.1177/1529100612453266'
+lastReviewed: '2026-11-24'
+---
+
+# How to use Network Academy
+
+Network Academy teaches networking the way networks actually behave: you watch real protocol decisions happen, step by step, in a simulator that follows the standards. Reading about a protocol is a good start. You remember it once you have predicted what it will do and seen whether you were right.
+
+This short lesson shows you the parts of the course and how to use them.
+
+## The shape of the course
+
+The course has 24 modules, from first principles up to CCNA 200-301 and CompTIA Network+ N10-009 depth. Each module has several **topics**, and each topic has one lesson. A lesson usually contains:
+
+- **Explanation**: the idea, with diagrams and real examples.
+- **A simulation** you can play, pause, step through and question.
+- **Boxes** that go further:
+  - _Going deeper_ boxes for detail you can skip on a first read.
+  - _In production_ notes about how real networks differ from the tidy model.
+  - _Consultant lens_ notes about what the topic means for security assessments and audits.
+- **A knowledge check** at the end.
+
+You can take the modules in order, or jump to what you need. Each module lists its prerequisites.
+
+## The simulation workspace
+
+Below is a small simulation: one PC finds another PC's MAC address with <Term id="arp">ARP</Term> before it can send it anything. Use it to try each control.
+
+<Simulation id="arp-local" />
+
+**Controls**
+
+- **Play / Pause** (Space), **Previous / Next step** (← / →) and **Reset** (R). Click inside the simulation first so the keys reach it.
+- **Speed** slows the animation down or speeds it up.
+- **The timeline** lets you jump to any step. Dots mark the prediction checkpoints.
+
+**Views**
+
+- **Topology** shows the devices and links, with each frame moving across the wire. **Sequence** shows the same traffic as a ladder diagram over time.
+- **The step panel** on the right explains each decision: which device acted, and the rule it followed.
+- **The packet list** shows every frame on every link, like a capture in Wireshark. Click a row to inspect it.
+- **The packet inspector** breaks a frame into its layers, field by field. Hover over a field to see its bytes highlighted in the hex dump. Fields marked _illustrative_ are realistic but simplified.
+- **Device tables** show each device's state at that moment: the ARP cache, the MAC address table, the routing table, NAT translations, DNS cache, TCP connections and console output. Click a device in the diagram to open its tables.
+
+**Options**
+
+- **What if…** re-runs the same scenario with one thing changed: a device switched off, a cache already full, a different protocol. Comparing runs is one of the fastest ways to understand why a protocol works the way it does.
+- **Assumptions** lists what the simulation simplifies. Real networks always have more going on. The assumptions tell you exactly what was left out, so you never mistake the model for the whole truth.
+- **Key moments only** plays just the narrated steps. Everything in between still happens, and every frame still appears in the packet list. Use it for an overview, then turn it off to see every detail.
+
+## Prediction checkpoints
+
+At important moments the simulation stops and asks what you think will happen next. **Commit to an answer before you see it.** Getting a prediction wrong and then seeing why is one of the most effective ways to learn. It works far better than reading the right answer.
+
+The correct answer is worked out from what the simulator actually does at that step, not typed in separately. If the scenario changes, the question still checks against the real behaviour.
+
+<Callout type="info" title="Use the packet inspector">
+  When a step surprises you, click its frame in the packet list and look at the actual fields. Most networking
+  “mysteries” are answered by one header field: a destination MAC, a TTL, a flag, a port.
+</Callout>
+
+## Knowledge checks and mastery
+
+Each lesson ends with a knowledge check. Every question is original, and every answer comes with an explanation. A topic moves through these stages:
+
+| Status           | What it means                                                                    |
+| ---------------- | -------------------------------------------------------------------------------- |
+| **In progress**  | You have opened the lesson.                                                      |
+| **Practised**    | You completed its simulation and scored **at least 80%** on the knowledge check. |
+| **Mastered**     | You passed the check again **at least 3 days later**.                            |
+| **Needs review** | A scheduled re-check is overdue, or a later attempt failed.                      |
+
+Re-checks come round after **3, 7, 21 and 60 days**. Spacing them out like this is what makes knowledge stick. Re-taking a check early records your score, but it does not move you along the schedule, because cramming is not the same as remembering. The dashboard shows what is due.
+
+## Your progress stays on your device
+
+There are no accounts. Progress is stored in your browser's local storage on this device. Use **Progress → Export progress** to save a backup file, or to move your progress to another browser.
+
+## The glossary
+
+Underlined terms such as <Term id="mac-address">MAC address</Term> show a short definition when you hover or tap. The **Glossary** page lists every term, with links between related terms.
+
+<ConsultantLens>
+  Throughout the course, the consultant lens connects each topic to security work: what an attacker can abuse,
+  what an assessor should check, and which evidence to ask for. You do not need any security background, but
+  if you are heading for a security role, these are the parts to read twice.
+</ConsultantLens>
+
+## Next
+
+Start with [the journey of a web request](/learn/00-orientation/web-request-journey). It is a first look at everything the rest of the course zooms into.
+
+## Check your understanding
+
+<KnowledgeCheck topic="00-orientation/how-to-use" />

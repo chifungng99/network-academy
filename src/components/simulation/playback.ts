@@ -3,6 +3,10 @@
  * step at a time; each step has an animation phase (progress 0 → 1). It also enforces prediction
  * checkpoints: moving forward into a checkpointed step pauses until the learner answers.
  *
+ * "Key moments" mode walks only through the steps that have narration (plus checkpoints and the
+ * last step); the steps in between still happen — the world state and packet list jump forward —
+ * they just aren't animated one by one.
+ *
  * Framework-agnostic (subscribe/getState), wrapped for React by usePlayback().
  */
 import { useSyncExternalStore } from 'react';
@@ -19,6 +23,8 @@ export interface PlaybackState {
   checkpoint: { cp: ResolvedCheckpoint; chosen?: string } | null;
   answered: Record<string, string>;
   completed: boolean;
+  /** Only stop at narrated steps. */
+  keyMoments: boolean;
 }
 
 export interface PlaybackOptions {
@@ -27,6 +33,9 @@ export interface PlaybackOptions {
   speed: number;
   onCheckpointAnswered?(cp: ResolvedCheckpoint, chosen: string, correct: boolean): void;
   onComplete?(): void;
+  /** Step indices that have narration: the stops in key-moments mode. */
+  keySteps?: number[];
+  keyMoments?: boolean;
 }
 
 /** Base durations at 1× (ms). Steps that move frames across links take longer. */
@@ -51,7 +60,30 @@ export class PlaybackController {
       checkpoint: null,
       answered: {},
       completed: false,
+      keyMoments: Boolean(opts.keyMoments && opts.keySteps?.length),
     };
+    const last = opts.steps.length - 1;
+    this.stops = [...new Set([...(opts.keySteps ?? []), ...opts.checkpoints.map((c) => c.stepIndex), last])]
+      .filter((i) => i >= 0 && i <= last)
+      .sort((a, b) => a - b);
+  }
+
+  /** Sorted stop indices for key-moments mode. */
+  readonly stops: number[];
+
+  setKeyMoments(on: boolean) {
+    this.set({ keyMoments: on && this.stops.length > 1 });
+  }
+
+  /** The step after `i` that playback moves to. */
+  private nextIndex(i: number): number {
+    if (!this.state.keyMoments) return i + 1;
+    return this.stops.find((s) => s > i) ?? this.steps.length - 1;
+  }
+
+  private prevIndex(i: number): number {
+    if (!this.state.keyMoments) return i - 1;
+    return [...this.stops].reverse().find((s) => s < i) ?? -1;
   }
 
   get steps() {
@@ -110,7 +142,7 @@ export class PlaybackController {
       this.reset();
     }
     this.set({ playing: true });
-    if (this.state.index === -1) this.enter(0);
+    if (this.state.index === -1) this.enter(this.state.keyMoments ? this.stops[0]! : 0);
     this.ensureLoop();
   }
 
@@ -130,7 +162,7 @@ export class PlaybackController {
       this.maybeComplete();
       return;
     }
-    if (this.state.index < this.steps.length - 1) this.enter(this.state.index + 1);
+    if (this.state.index < this.steps.length - 1) this.enter(this.nextIndex(this.state.index));
   }
 
   stepBack() {
@@ -139,7 +171,12 @@ export class PlaybackController {
       this.set({ checkpoint: null, playing: false });
       return;
     }
-    this.set({ index: Math.max(-1, this.state.index - 1), progress: 1, playing: false, checkpoint: null });
+    this.set({
+      index: Math.max(-1, this.prevIndex(this.state.index)),
+      progress: 1,
+      playing: false,
+      checkpoint: null,
+    });
   }
 
   /** Jump to a step. Moving forward stops at the first unanswered checkpoint on the way. */
@@ -210,7 +247,7 @@ export class PlaybackController {
       return;
     }
     if (s.playing) {
-      if (s.index < this.steps.length - 1) this.enter(s.index + 1);
+      if (s.index < this.steps.length - 1) this.enter(this.nextIndex(s.index));
       else this.maybeComplete();
       if (this.state.playing || this.state.progress < 1) this.raf ??= requestAnimationFrame(this.tick);
       return;

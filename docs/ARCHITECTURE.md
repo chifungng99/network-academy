@@ -55,7 +55,7 @@ Each **trace step** records:
 
 Values that are random in real life come from a seeded generator, so the same scenario always produces the same trace. This applies to IP IDs today, and will apply to ephemeral ports and TCP initial sequence numbers. The inspector marks such values with an _e.g._ badge.
 
-### Behaviour modules (as of 3.3)
+### Behaviour modules (as of 3.4)
 
 | File                    | Role                                                                                                   |
 | ----------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -63,7 +63,7 @@ Values that are random in real life come from a seeded generator, so the same sc
 | `behaviours/routing.ts` | Routing table construction and longest-prefix lookup                                                   |
 | `behaviours/nat.ts`     | NAT/PAT translation (inbound before routing, outbound after)                                           |
 | `devices/host-ip.ts`    | Host IP output: the local-vs-remote decision                                                           |
-| `devices/host-apps.ts`  | TCP state machine, UDP, DNS (stub, recursive, authoritative), HTTP                                     |
+| `devices/host-apps.ts`  | TCP state machine, UDP, DNS (stub, recursive, authoritative), HTTP, TLS 1.3 and QUIC (structural)      |
 | `devices/host.ts`       | Host entry point: actions, ping, ICMP, dispatch to TCP/UDP                                             |
 | `devices/router.ts`     | Forwarding, TTL, ICMP errors, NAT hooks, the router's own traffic                                      |
 | `devices/switch.ts`     | Learning, flooding, forwarding, filtering                                                              |
@@ -96,6 +96,7 @@ The integrity tests require every narration entry and every checkpoint to match 
 
 - **State:** `index` (−1 is the intro), `progress` (0 → 1, the animation of the current step), `playing`, `speed`, `checkpoint`, `answered` and `completed`.
 - **Checkpoint gating:** stepping or seeking into a step that has an unanswered checkpoint pauses on the question instead.
+- **Key moments:** with `keyMoments` on, stepping and playing move between the "stops" (narrated steps, checkpoint steps and the last step) instead of every step. Skipped steps still happened: the snapshot at a stop already contains their effects, and the packet list shows their frames.
 - **Stepping backwards** just moves the index. The snapshot is already stored, so nothing needs reversing.
 
 ## Content pipeline

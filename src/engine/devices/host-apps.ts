@@ -19,6 +19,7 @@ import type {
   DnsCacheEntry,
   HostState,
   InterfaceSpec,
+  QuicConn,
   Resolution,
   ServiceSpec,
   StateChange,
@@ -34,8 +35,11 @@ import {
   type EthernetFrame,
   type HttpMessage,
   type Ipv4Packet,
+  type QuicDatagram,
+  type QuicPacket,
   type TcpFlags,
   type TcpSegment,
+  type TlsMessage,
   type UdpDatagram,
 } from '../pdu/types';
 import { buildIp, hostState, myAddress, printLine, sendIp, setHost } from './host-ip';
@@ -73,7 +77,9 @@ function service<T extends ServiceSpec['type']>(
 }
 
 function tcpListener(device: DeviceSpec, port: number): ServiceSpec | undefined {
-  return device.services?.find((s) => (s.type === 'http' || s.type === 'tcp-listener') && s.port === port);
+  return device.services?.find(
+    (s) => (s.type === 'http' || s.type === 'https' || s.type === 'tcp-listener') && s.port === port,
+  );
 }
 
 function connKey(c: TcpConn) {
@@ -129,12 +135,19 @@ function rel(n: number, base: number | undefined) {
 
 // ── Actions ──────────────────────────────────────────────────────────────
 
-export function startHttpGet(ctx: SimContext, device: DeviceSpec, url: string, srcPort?: number) {
-  const m = /^http:\/\/([^/:]+)(?::(\d+))?(\/.*)?$/.exec(url);
+export function startHttpGet(
+  ctx: SimContext,
+  device: DeviceSpec,
+  url: string,
+  srcPort?: number,
+  http3 = false,
+) {
+  const m = /^(https?):\/\/([^/:]+)(?::(\d+))?(\/.*)?$/.exec(url);
   if (!m) throw new Error(`Unsupported URL ${url}`);
-  const host = m[1]!;
-  const port = Number(m[2] ?? 80);
-  const path = m[3] ?? '/';
+  const tls = m[1] === 'https';
+  const host = m[2]!;
+  const port = Number(m[3] ?? (tls ? 443 : 80));
+  const path = m[4] ?? '/';
   const s = hostState(ctx, device);
   const id = nextTaskId(s);
   const byName = !isValidIpv4(host);
@@ -146,6 +159,8 @@ export function startHttpGet(ctx: SimContext, device: DeviceSpec, url: string, s
     port,
     path,
     srcPort,
+    tls,
+    http3: tls && http3,
     state: byName ? 'resolving' : 'connecting',
   };
   setHost(ctx, device, { tasks: [...s.tasks, task] });
@@ -159,6 +174,7 @@ export function startHttpGet(ctx: SimContext, device: DeviceSpec, url: string, s
       detail: byName
         ? `The URL contains a name, ${host}, but packets need an IP address. Before anything can be sent to the web server, the name must be resolved with DNS.`
         : `The URL contains an IP address, so no DNS lookup is needed. The browser asks the operating system to open a TCP connection to ${host} port ${port} (HTTP).`,
+      data: { tls, http3: tls && http3 },
     },
     changes: [{ device: device.id, table: 'task', op: 'add', key: String(id), after: task }],
   });
@@ -644,6 +660,7 @@ export function handleUdp(
   ip: Ipv4Packet,
   udp: UdpDatagram,
 ) {
+  if (handleQuic(ctx, device, ifc.id, frame, ip, udp)) return;
   const m = udp.app?.kind === 'dns' ? udp.app : null;
   if (m && m.qr) {
     if (handleDnsResponse(ctx, device, frame, ip, udp, m, ifc.id)) return;
@@ -676,6 +693,10 @@ export function handleUdp(
 
 function openConnection(ctx: SimContext, device: DeviceSpec, taskId: number) {
   const task = hostState(ctx, device).tasks.find((t) => t.id === taskId)!;
+  if (task.http3) {
+    startQuic(ctx, device, task);
+    return;
+  }
   const localPort = allocPort(ctx, device, task.srcPort);
   const iss = ctx.rng.int(0, 0xffffffff) >>> 0;
   const conn: TcpConn = {
@@ -1001,6 +1022,34 @@ function clientAfterConnect(ctx: SimContext, device: DeviceSpec, conn: TcpConn, 
     return;
   }
   const host = task.name ?? task.ip!;
+  if (task.tls) {
+    const hello: TlsMessage = {
+      kind: 'tls',
+      records: [
+        {
+          contentType: 'handshake',
+          label: 'ClientHello',
+          length: 512,
+          encrypted: false,
+          sni: host,
+          alpn: ['h2', 'http/1.1'],
+        },
+      ],
+    };
+    const { conn: c2 } = stateChange(ctx, device, conn, conn.state, { tls: 'hello-sent' });
+    ctx.step({
+      device: device.id,
+      kind: 'app-data',
+      layer: 7,
+      summary: `${device.label}'s browser starts TLS: ClientHello for ${host}`,
+      decision: {
+        rule: 'tls-client-hello',
+        detail: `HTTPS = HTTP inside TLS. Before any HTTP can be sent, the two sides agree keys. The ClientHello offers TLS 1.3, cipher suites and a Diffie–Hellman key share — and names the site it wants (SNI: ${host}) and the protocols it speaks (ALPN: h2, http/1.1). It is sent in clear text.`,
+      },
+    });
+    sendTcp(ctx, device, c2, { psh: true, ack: true }, hello);
+    return;
+  }
   const req: HttpMessage = {
     kind: 'http',
     startLine: `GET ${task.path ?? '/'} HTTP/1.1`,
@@ -1036,6 +1085,10 @@ function serverReceiveData(
   const len = appLength(seg.app);
   const updated = { ...conn, rcvNxt: (conn.rcvNxt + len) >>> 0 };
   setConn(ctx, device, updated, conn);
+  if (seg.app?.kind === 'tls') {
+    serverTls(ctx, device, updated, seg.app, base, len);
+    return;
+  }
   const req = seg.app?.kind === 'http' ? seg.app : null;
   const http = service(device, 'http');
   if (!req || !http) {
@@ -1085,12 +1138,17 @@ function clientReceiveData(
   const len = appLength(seg.app);
   const updated = { ...conn, rcvNxt: (conn.rcvNxt + len) >>> 0 };
   setConn(ctx, device, updated, conn);
-  const res = seg.app?.kind === 'http' ? seg.app : null;
+  if (seg.app?.kind === 'tls' && updated.tls === 'hello-sent') {
+    clientTlsHandshake(ctx, device, updated, base, task);
+    return;
+  }
+  const tlsInner = seg.app?.kind === 'tls' ? seg.app.records.find((r) => r.inner)?.inner : undefined;
+  const res = seg.app?.kind === 'http' ? seg.app : (tlsInner ?? null);
   if (res && task) {
     printLine(
       ctx,
       device,
-      `${res.startLine} — ${res.body.length} bytes of text/html from ${task.name ?? task.ip}`,
+      `${responseStatus(res)} — ${res.body.length} bytes of text/html from ${task.tls ? 'https://' : ''}${task.name ?? task.ip}${task.tls ? ' (TLS 1.3, HTTP/2)' : ''}`,
     );
     updateTask(ctx, device, task.id, { state: 'done' });
   }
@@ -1098,10 +1156,12 @@ function clientReceiveData(
     ...base,
     layer: 7,
     kind: 'complete',
-    summary: `${device.label}'s browser receives “${res?.startLine ?? `${len} bytes`}” and renders the page`,
+    summary: `${device.label}'s browser receives “${res ? responseStatus(res) : `${len} bytes`}” and renders the page`,
     decision: {
       rule: 'http-received',
-      detail: `The response arrived in one segment (${len} bytes; a large page would be split into many MSS-sized segments). The browser renders it. It asked for “Connection: close”, so it now closes its side of the connection.`,
+      detail: task?.tls
+        ? `The encrypted response is decrypted and checked (any tampering would make decryption fail), then the browser renders the page. Real browsers keep the connection open for more requests; here it is closed so you can see the end of the TCP conversation (a TLS close_notify alert is omitted for brevity).`
+        : `The response arrived in one segment (${len} bytes; a large page would be split into many MSS-sized segments). The browser renders it. It asked for “Connection: close”, so it now closes its side of the connection.`,
     },
   });
   const { conn: fw, change } = stateChange(ctx, device, updated, 'FIN-WAIT-1');
@@ -1117,4 +1177,352 @@ function clientReceiveData(
     changes: [change],
   });
   sendTcp(ctx, device, fw, { fin: true, ack: true });
+}
+
+// ── HTTPS: TLS 1.3 over TCP ──────────────────────────────────────────────
+
+function responseStatus(m: HttpMessage): string {
+  return m.startLine.startsWith(':status')
+    ? `HTTP/2 ${m.startLine.split(' ')[1]} OK`
+    : m.startLine.replace(/^HTTP\/3 /, 'HTTP/3 ');
+}
+
+function h2Request(host: string, path: string, version: 'HTTP/2' | 'HTTP/3'): HttpMessage {
+  return {
+    kind: 'http',
+    startLine: `GET ${path} (${version} HEADERS frame)`,
+    headers: [
+      [':method', 'GET'],
+      [':scheme', 'https'],
+      [':authority', host],
+      [':path', path],
+      ['user-agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'],
+    ],
+    body: '',
+  };
+}
+
+function h2Response(host: string, version: 'HTTP/2' | 'HTTP/3'): HttpMessage {
+  const body = `<!doctype html><html><head><title>${host}</title></head><body><h1>Hello from ${host}</h1></body></html>`;
+  return {
+    kind: 'http',
+    startLine:
+      version === 'HTTP/2' ? ':status 200 (HTTP/2 HEADERS + DATA)' : 'HTTP/3 200 (HEADERS + DATA frames)',
+    headers: [
+      [':status', '200'],
+      ['content-type', 'text/html; charset=utf-8'],
+      ['content-length', String(body.length)],
+      ['server', 'nginx'],
+    ],
+    body,
+  };
+}
+
+/** AEAD overhead: 1 byte inner content type + 16-byte authentication tag. */
+const AEAD = 17;
+
+function serverTls(
+  ctx: SimContext,
+  device: DeviceSpec,
+  conn: TcpConn,
+  m: TlsMessage,
+  base: { device: string; ingress: string; frame: EthernetFrame },
+  len: number,
+) {
+  const https = service(device, 'https');
+  const hello = m.records.find((r) => r.label === 'ClientHello');
+  if (hello) {
+    const site = hello.sni ?? https?.site ?? 'unknown';
+    ctx.step({
+      ...base,
+      layer: 7,
+      kind: 'app-data',
+      summary: `${device.label} answers with ServerHello and its encrypted certificate for ${site}`,
+      decision: {
+        rule: 'tls-server-hello',
+        detail: `The server reads the SNI (${site}) to choose which certificate to present, accepts TLS 1.3 and h2 (HTTP/2) from the ALPN list, and sends its own key share in the ServerHello. Both sides can now compute the same secret keys, so the rest of the server's flight — its certificate chain, a signature proving it holds the private key, and Finished — is already encrypted. One round trip completes the TLS 1.3 handshake.`,
+      },
+    });
+    const flight: TlsMessage = {
+      kind: 'tls',
+      records: [
+        { contentType: 'handshake', label: 'ServerHello', length: 122, encrypted: false, alpn: ['h2'] },
+        { contentType: 'change_cipher_spec', label: 'ChangeCipherSpec', length: 1, encrypted: false },
+        {
+          contentType: 'application_data',
+          label: 'EncryptedExtensions, Certificate, CertificateVerify, Finished',
+          length: 1080,
+          encrypted: true,
+        },
+      ],
+    };
+    sendTcp(ctx, device, { ...conn, tls: 'established' }, { psh: true, ack: true }, flight);
+    return;
+  }
+  const req = m.records.find((r) => r.inner)?.inner;
+  if (!req) {
+    ctx.step({
+      ...base,
+      layer: 4,
+      kind: 'tcp',
+      summary: `${device.label} receives ${len} bytes of TLS`,
+      decision: { rule: 'tls-data', detail: 'Encrypted TLS records.' },
+    });
+    return;
+  }
+  const host = req.headers.find(([k]) => k === ':authority')?.[1] ?? https?.site ?? 'localhost';
+  const res = h2Response(host, 'HTTP/2');
+  ctx.step({
+    ...base,
+    layer: 7,
+    kind: 'app-data',
+    summary: `${device.label} decrypts the request (GET ${req.headers.find(([k]) => k === ':path')?.[1] ?? '/'} for ${host}) and returns 200 — encrypted`,
+    decision: {
+      rule: 'http-response',
+      detail: `The client's Finished message proves it derived the same keys; the next record holds the HTTP/2 request. The server decrypts it, builds the response and encrypts it. Anyone in between saw only TLS “Application Data” records of a certain size — not the path, the headers, cookies or the page.`,
+    },
+  });
+  sendTcp(
+    ctx,
+    device,
+    conn,
+    { psh: true, ack: true },
+    {
+      kind: 'tls',
+      records: [
+        {
+          contentType: 'application_data',
+          label: 'HTTP/2 response',
+          length: appLength(res) + AEAD,
+          encrypted: true,
+          inner: res,
+        },
+      ],
+    },
+  );
+}
+
+function clientTlsHandshake(
+  ctx: SimContext,
+  device: DeviceSpec,
+  conn: TcpConn,
+  base: { device: string; ingress: string; frame: EthernetFrame },
+  task: AppTask | undefined,
+) {
+  const host = task?.name ?? task?.ip ?? conn.remoteIp;
+  const { conn: c2, change } = stateChange(ctx, device, conn, conn.state, { tls: 'established' });
+  ctx.step({
+    ...base,
+    layer: 7,
+    kind: 'app-data',
+    summary: `${device.label} verifies the certificate for ${host} — TLS established; it sends Finished and the encrypted request`,
+    decision: {
+      rule: 'tls-established-client',
+      detail: `The browser derives the keys from the two key shares, decrypts the server's flight, and checks that the certificate is valid for ${host}, unexpired, and chains up to a root CA it trusts, and that the signature and Finished MAC verify. Then it sends its own Finished and — in the same flight — the HTTP/2 request, encrypted. TLS 1.3 needs just one round trip before application data flows.`,
+    },
+    changes: [change],
+  });
+  const req = h2Request(host, task?.path ?? '/', 'HTTP/2');
+  const flight: TlsMessage = {
+    kind: 'tls',
+    records: [
+      { contentType: 'change_cipher_spec', label: 'ChangeCipherSpec', length: 1, encrypted: false },
+      { contentType: 'application_data', label: 'Finished', length: 53, encrypted: true },
+      {
+        contentType: 'application_data',
+        label: 'HTTP/2 request',
+        length: appLength(req) + AEAD,
+        encrypted: true,
+        inner: req,
+      },
+    ],
+  };
+  if (task) updateTask(ctx, device, task.id, { state: 'requesting' });
+  sendTcp(ctx, device, c2, { psh: true, ack: true }, flight);
+}
+
+// ── HTTP/3 over QUIC (UDP 443) ───────────────────────────────────────────
+
+const quicState = (ctx: SimContext, device: DeviceSpec) => hostState(ctx, device).quic;
+
+function setQuic(ctx: SimContext, device: DeviceSpec, conn: QuicConn, old?: QuicConn) {
+  const others = quicState(ctx, device).filter((q) => q !== old);
+  setHost(ctx, device, { quic: [...others, conn] });
+}
+
+function sendQuic(ctx: SimContext, device: DeviceSpec, conn: QuicConn, packets: QuicPacket[], quiet = true) {
+  const app: QuicDatagram = { kind: 'quic', dcid: conn.dcid, packets };
+  const udp: UdpDatagram = { kind: 'udp', srcPort: conn.localPort, dstPort: conn.remotePort, data: [], app };
+  sendIp(ctx, device, buildIp(ctx, device, myAddress(device), conn.remoteIp, udp), quiet);
+}
+
+function startQuic(ctx: SimContext, device: DeviceSpec, task: AppTask) {
+  const localPort = allocPort(ctx, device, task.srcPort);
+  const dcid =
+    ctx.rng.int(0, 0xffffffff).toString(16).padStart(8, '0') +
+    ctx.rng.int(0, 0xffffffff).toString(16).padStart(8, '0');
+  const conn: QuicConn = {
+    localPort,
+    remoteIp: task.ip!,
+    remotePort: task.port,
+    role: 'client',
+    stage: 'initial-sent',
+    dcid,
+    taskId: task.id,
+  };
+  setQuic(ctx, device, conn);
+  updateTask(ctx, device, task.id, { state: 'connecting', srcPort: localPort });
+  const host = task.name ?? task.ip!;
+  ctx.step({
+    device: device.id,
+    kind: 'app-data',
+    layer: 7,
+    summary: `${device.label}'s browser opens a QUIC connection to ${task.ip}:443 — one Initial packet carries the TLS ClientHello`,
+    decision: {
+      rule: 'quic-initial',
+      detail: `HTTP/3 runs over QUIC, which runs over UDP. There is no TCP handshake: the very first datagram already carries the TLS 1.3 ClientHello (SNI ${host}, ALPN h3), so transport and encryption are set up together. The datagram is padded to 1200 bytes, as QUIC requires, so a spoofed small request cannot trigger a large reply (an amplification attack).`,
+    },
+  });
+  sendQuic(
+    ctx,
+    device,
+    conn,
+    [{ type: 'Initial', frames: ['CRYPTO (ClientHello)', 'PADDING'], length: 1200, sni: host, alpn: ['h3'] }],
+    false,
+  );
+}
+
+/** Returns true if the datagram was QUIC and has been handled. */
+export function handleQuic(
+  ctx: SimContext,
+  device: DeviceSpec,
+  ifcId: string,
+  frame: EthernetFrame,
+  ip: Ipv4Packet,
+  udp: UdpDatagram,
+): boolean {
+  const q = udp.app?.kind === 'quic' ? udp.app : null;
+  if (!q) return false;
+  const base = { device: device.id, ingress: ifcId, frame };
+  const existing = quicState(ctx, device).find(
+    (c) => c.remoteIp === ip.src && c.remotePort === udp.srcPort && c.localPort === udp.dstPort,
+  );
+  const https = service(device, 'https');
+
+  if (!existing) {
+    const hello = q.packets.find((p) => p.type === 'Initial' && p.sni);
+    if (!hello || !https?.http3 || udp.dstPort !== 443) return false;
+    const conn: QuicConn = {
+      localPort: udp.dstPort,
+      remoteIp: ip.src,
+      remotePort: udp.srcPort,
+      role: 'server',
+      stage: 'handshake',
+      dcid: q.dcid,
+    };
+    setQuic(ctx, device, conn);
+    ctx.step({
+      ...base,
+      layer: 7,
+      kind: 'app-data',
+      summary: `${device.label} accepts the QUIC connection and replies with its handshake in one datagram`,
+      decision: {
+        rule: 'quic-server-hello',
+        detail: `The server's reply coalesces two QUIC packets: an Initial packet with the ServerHello, and a Handshake packet with its encrypted certificate, CertificateVerify and Finished — the same TLS 1.3 messages as over TCP, carried in QUIC CRYPTO frames.`,
+      },
+    });
+    sendQuic(
+      ctx,
+      device,
+      conn,
+      [
+        { type: 'Initial', frames: ['ACK', 'CRYPTO (ServerHello)'], length: 140, alpn: ['h3'] },
+        {
+          type: 'Handshake',
+          frames: ['CRYPTO (EncryptedExtensions, Certificate, CertificateVerify, Finished)'],
+          length: 1060,
+        },
+      ],
+      false,
+    );
+    return true;
+  }
+
+  const conn = existing;
+  if (conn.role === 'client' && conn.stage === 'initial-sent') {
+    const task = hostState(ctx, device).tasks.find((t) => t.id === conn.taskId);
+    const host = task?.name ?? task?.ip ?? ip.src;
+    setQuic(ctx, device, { ...conn, stage: 'established' }, conn);
+    ctx.step({
+      ...base,
+      layer: 7,
+      kind: 'app-data',
+      summary: `${device.label} verifies the certificate — QUIC established after one round trip; the HTTP/3 request goes in the same datagram`,
+      decision: {
+        rule: 'quic-established',
+        detail: `Compare HTTPS over TCP: there, one round trip for the TCP handshake was followed by one for TLS before the request could leave. QUIC combines them, so the request is sent after a single round trip (and with 0-RTT resumption on a repeat visit, immediately). The browser acknowledges the server's packets, sends its Finished, and the GET in a 1-RTT packet — all coalesced in one datagram.`,
+      },
+    });
+    const req = h2Request(host, task?.path ?? '/', 'HTTP/3');
+    if (task) updateTask(ctx, device, task.id, { state: 'requesting' });
+    sendQuic(ctx, device, { ...conn, stage: 'established' }, [
+      { type: 'Initial', frames: ['ACK'], length: 60 },
+      { type: 'Handshake', frames: ['ACK', 'CRYPTO (Finished)'], length: 90 },
+      { type: '1-RTT', frames: ['STREAM 0 (HTTP/3 HEADERS: GET)'], length: appLength(req) + 30, inner: req },
+    ]);
+    return true;
+  }
+
+  if (conn.role === 'server') {
+    const req = q.packets.find((p) => p.inner)?.inner;
+    if (!req) return true; // acknowledgements only
+    const host = req.headers.find(([k]) => k === ':authority')?.[1] ?? https?.site ?? 'localhost';
+    const res = h2Response(host, 'HTTP/3');
+    setQuic(ctx, device, { ...conn, stage: 'established' }, conn);
+    ctx.step({
+      ...base,
+      layer: 7,
+      kind: 'app-data',
+      summary: `${device.label} decrypts the HTTP/3 request and sends the page in a 1-RTT packet`,
+      decision: {
+        rule: 'http-response',
+        detail:
+          'The handshake is confirmed (HANDSHAKE_DONE), and the response travels in a STREAM frame. Each HTTP/3 request uses its own QUIC stream, so one lost packet only delays that stream — unlike TCP, where a loss stalls everything behind it (head-of-line blocking).',
+      },
+    });
+    sendQuic(ctx, device, conn, [
+      {
+        type: '1-RTT',
+        frames: ['ACK', 'HANDSHAKE_DONE', 'STREAM 0 (HTTP/3 HEADERS + DATA: 200)'],
+        length: appLength(res) + 30,
+        inner: res,
+      },
+    ]);
+    return true;
+  }
+
+  // Client receives the response.
+  const res = q.packets.find((p) => p.inner)?.inner;
+  const task = hostState(ctx, device).tasks.find((t) => t.id === conn.taskId);
+  if (res && task && task.state !== 'done') {
+    printLine(
+      ctx,
+      device,
+      `HTTP/3 200 — ${res.body.length} bytes of text/html from https://${task.name ?? task.ip} (QUIC, TLS 1.3)`,
+    );
+    updateTask(ctx, device, task.id, { state: 'done' });
+    ctx.step({
+      ...base,
+      layer: 7,
+      kind: 'complete',
+      summary: `${device.label}'s browser receives HTTP/3 200 and renders the page`,
+      decision: {
+        rule: 'http-received',
+        detail:
+          'The page arrived over QUIC. The browser acknowledges it; the connection stays open for further requests and closes itself after an idle timeout — there is no FIN/TIME-WAIT dance in QUIC.',
+      },
+    });
+    sendQuic(ctx, device, conn, [{ type: '1-RTT', frames: ['ACK'], length: 40 }]);
+  }
+  return true;
 }
