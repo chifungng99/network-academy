@@ -109,6 +109,16 @@ function ChangeList({ changes, topology }: { changes: StateChange[]; topology: T
       return `${label(c.device)} MAC table ${c.op === 'refresh' ? 'refresh' : c.op === 'add' ? '+' : 'update'}: ${c.key} → ${after?.port}`;
     if (c.table === 'arp')
       return `${label(c.device)} ARP cache ${c.op === 'add' ? '+' : c.op}: ${c.key} → ${after?.mac}`;
+    if (c.table === 'tcp') {
+      const conn = (c.after ?? c.before) as
+        { state?: string; localPort?: number; remoteIp?: string; remotePort?: number } | undefined;
+      return `${label(c.device)} TCP ${c.op === 'remove' ? 'connection closed' : conn?.state}: :${conn?.localPort} ↔ ${conn?.remoteIp}:${conn?.remotePort}`;
+    }
+    if (c.table === 'dns')
+      return `${label(c.device)} DNS cache ${c.op === 'refresh' ? 'refresh' : '+'}: ${c.key} → ${after?.data}`;
+    if (c.table === 'nat')
+      return `${label(c.device)} NAT table +: ${after?.insideLocal} ⇄ ${after?.insideGlobal}`;
+    if (c.table === 'task') return `${label(c.device)} starts a new task`;
     return `${label(c.device)} ${c.op === 'add' ? 'queues a packet' : 'releases a queued packet'} for next hop ${c.key}`;
   };
   return (

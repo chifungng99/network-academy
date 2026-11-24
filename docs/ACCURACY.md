@@ -55,3 +55,32 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | "Prefix for N hosts" and VLSM sizing use the classic 2ʰ − 2 rule, so 2 hosts → /30 | /31 is also valid on point-to-point links (RFC 3021)                | VLSM lesson; addresses lesson               |
 | Drill addresses are drawn from private-looking ranges                              | Real subnetting applies equally to public space                     | —                                           |
 | VLSM allocates strictly largest-first from the start of the block                  | Real plans often leave deliberate gaps for growth and summarisation | VLSM lesson, "Planning like a professional" |
+
+## TCP (`devices/host-apps.ts`)
+
+| Simplification                                                                       | Real behaviour                                               | Disclosed in                    |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------- |
+| No packet loss, so no retransmission timers; no congestion control or window changes | Lost segments are re-sent; cwnd/ssthresh govern sending rate | Scenario assumptions            |
+| The server ACKs the request together with its response (delayed ACK)                 | It may ACK separately first                                  | Scenario assumptions, narration |
+| The client's ACK of the response is carried on its FIN                               | Often a separate ACK first                                   | Narration ("both are normal")   |
+| TIME-WAIT is entered but its 2×MSL timer is not run                                  | The entry lasts 30 s–4 min                                   | Narration                       |
+| Every segment fits in one MSS (small pages)                                          | Large responses are segmented                                | Narration                       |
+| Window is a constant 64240                                                           | Advertised windows change and use window scaling             | —                               |
+
+## DNS (`devices/host-apps.ts`)
+
+| Simplification                                                               | Real behaviour                                          | Disclosed in              |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------- |
+| No name compression in the wire format                                       | Responses use compression pointers                      | —                         |
+| A records only; no AAAA query in parallel; no CNAME chasing; no EDNS/DNSSEC  | Modern stubs ask for A and AAAA; resolvers chase CNAMEs | Scenario assumptions      |
+| No negative caching                                                          | NXDOMAIN is cached (RFC 2308)                           | Resolver step explanation |
+| Root and TLD servers on one documentation subnet with illustrative addresses | Anycast, worldwide, many hops                           | Scenario assumptions      |
+| Cache TTLs do not count down within a scenario                               | They expire                                             | —                         |
+
+## NAT (`behaviours/nat.ts`)
+
+| Simplification                                              | Real behaviour                                                             | Disclosed in         |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------- |
+| Clashing ports are reallocated from 1024 upwards            | IOS allocates from the same port range class (0–511, 512–1023, 1024–65535) | Scenario assumptions |
+| Translations never time out                                 | TCP ~24 h, UDP ~5 min (IOS defaults), and are removed after a FIN/RST      | Scenario assumptions |
+| ICMP errors are not translated (embedded headers unchanged) | NAT rewrites the embedded packet too                                       | —                    |

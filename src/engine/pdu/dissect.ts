@@ -21,8 +21,17 @@ import {
   IP_PROTO_UDP,
   type ArpPacket,
   type EthernetFrame,
+  dnsBytes,
+  encodeName,
+  httpText,
+  type AppMessage,
+  type DnsMessage,
+  type DnsRecord,
+  type HttpMessage,
   type IcmpMessage,
   type Ipv4Packet,
+  type TcpFlags,
+  type TcpSegment,
   type UdpDatagram,
 } from './types';
 
@@ -42,7 +51,8 @@ export interface DissectedField {
   illustrative?: boolean;
 }
 
-export type LayerId = 'eth' | 'dot1q' | 'arp' | 'ipv4' | 'icmp' | 'udp' | 'data' | 'pad' | 'fcs';
+export type LayerId =
+  'eth' | 'dot1q' | 'arp' | 'ipv4' | 'icmp' | 'udp' | 'tcp' | 'dns' | 'http' | 'data' | 'pad' | 'fcs';
 
 export interface DissectedLayer {
   id: LayerId;
@@ -316,7 +326,7 @@ function writeArp(w: Writer, a: ArpPacket) {
 
 function writeIpv4(w: Writer, ip: Ipv4Packet) {
   const l4 = ip.payload;
-  const l4Bytes = l4.kind === 'icmp' ? icmpBytes(l4) : udpBytes(l4, ip);
+  const l4Bytes = l4BytesOf(ip);
   const totalLength = 20 + l4Bytes.length;
   const flagsFrag =
     (ip.dontFragment ? 0x4000 : 0) | (ip.moreFragments ? 0x2000 : 0) | (ip.fragmentOffset & 0x1fff);
@@ -459,7 +469,15 @@ function writeIpv4(w: Writer, ip: Ipv4Packet) {
   w.end();
 
   if (l4.kind === 'icmp') writeIcmp(w, l4, l4Bytes);
-  else writeUdp(w, l4, l4Bytes);
+  else if (l4.kind === 'udp') writeUdp(w, l4, l4Bytes);
+  else writeTcp(w, l4, l4Bytes);
+}
+
+function l4BytesOf(ip: Ipv4Packet): number[] {
+  const l4 = ip.payload;
+  if (l4.kind === 'icmp') return icmpBytes(l4);
+  if (l4.kind === 'udp') return udpBytes(l4, ip);
+  return tcpBytes(l4, ip);
 }
 
 function protoName(p: number): string {
@@ -622,7 +640,7 @@ function writeIcmp(w: Writer, m: IcmpMessage, bytes: number[]) {
 
 /** The complete IPv4 packet as bytes (header with checksum + payload). */
 export function ipv4Bytes(ip: Ipv4Packet): number[] {
-  const l4 = ip.payload.kind === 'icmp' ? icmpBytes(ip.payload) : udpBytes(ip.payload, ip);
+  const l4 = l4BytesOf(ip);
   const flagsFrag =
     (ip.dontFragment ? 0x4000 : 0) | (ip.moreFragments ? 0x2000 : 0) | (ip.fragmentOffset & 0x1fff);
   const total = 20 + l4.length;
@@ -648,8 +666,17 @@ export function ipv4Bytes(ip: Ipv4Packet): number[] {
   return [...header, ...l4];
 }
 
+function appBytes(app: AppMessage): number[] {
+  return app.kind === 'dns' ? dnsBytes(app) : Array.from(httpText(app), (c) => c.charCodeAt(0) & 0xff);
+}
+
+function pseudoHeader(ip: Ipv4Packet, proto: number, len: number): number[] {
+  return [...ipToBytes(ip.src), ...ipToBytes(ip.dst), 0, proto, (len >>> 8) & 0xff, len & 0xff];
+}
+
 function udpBytes(u: UdpDatagram, ip: Ipv4Packet): number[] {
-  const len = 8 + u.data.length;
+  const data = u.app ? appBytes(u.app) : u.data;
+  const len = 8 + data.length;
   const b = [
     (u.srcPort >>> 8) & 0xff,
     u.srcPort & 0xff,
@@ -659,20 +686,33 @@ function udpBytes(u: UdpDatagram, ip: Ipv4Packet): number[] {
     len & 0xff,
     0,
     0,
-    ...u.data,
+    ...data,
   ];
-  const pseudo = [
-    ...ipToBytes(ip.src),
-    ...ipToBytes(ip.dst),
-    0,
-    IP_PROTO_UDP,
-    (len >>> 8) & 0xff,
-    len & 0xff,
-  ];
-  const c = internetChecksum([...pseudo, ...b]) || 0xffff;
+  const c = internetChecksum([...pseudoHeader(ip, IP_PROTO_UDP, len), ...b]) || 0xffff;
   b[6] = (c >>> 8) & 0xff;
   b[7] = c & 0xff;
   return b;
+}
+
+const PORT_NAMES: Record<number, string> = {
+  53: 'DNS',
+  80: 'HTTP',
+  443: 'HTTPS',
+  22: 'SSH',
+  3389: 'RDP',
+  25: 'SMTP',
+  123: 'NTP',
+  67: 'DHCP server',
+  68: 'DHCP client',
+};
+
+function portMeaning(port: number, side: 'source' | 'destination'): string {
+  const known = PORT_NAMES[port];
+  if (known)
+    return `${port} is the well-known port for ${known}: it identifies the ${side === 'destination' ? 'service being contacted' : 'service replying'}.`;
+  if (port >= 49152)
+    return `An ephemeral (temporary) port chosen by the client's operating system for this conversation (49152–65535 on Windows).`;
+  return `Identifies the ${side === 'source' ? 'sending' : 'receiving'} application's socket.`;
 }
 
 function writeUdp(w: Writer, u: UdpDatagram, bytes: number[]) {
@@ -682,7 +722,7 @@ function writeUdp(w: Writer, u: UdpDatagram, bytes: number[]) {
       id: 'udp.srcport',
       name: 'Source port',
       value: String(u.srcPort),
-      meaning: "Identifies the sending application's socket.",
+      meaning: portMeaning(u.srcPort, 'source'),
     },
     bytes.slice(0, 2),
   );
@@ -691,12 +731,18 @@ function writeUdp(w: Writer, u: UdpDatagram, bytes: number[]) {
       id: 'udp.dstport',
       name: 'Destination port',
       value: String(u.dstPort),
-      meaning: 'Identifies the receiving application (e.g. 53 = DNS).',
+      meaning: portMeaning(u.dstPort, 'destination'),
     },
     bytes.slice(2, 4),
   );
   w.field(
-    { id: 'udp.length', name: 'Length', value: `${bytes.length} bytes`, meaning: 'UDP header plus data.' },
+    {
+      id: 'udp.length',
+      name: 'Length',
+      value: `${bytes.length} bytes`,
+      meaning:
+        'UDP header (8 bytes) plus data. That is all of UDP: no handshake, no sequence numbers, no acknowledgements.',
+    },
     bytes.slice(4, 6),
   );
   w.field(
@@ -710,7 +756,8 @@ function writeUdp(w: Writer, u: UdpDatagram, bytes: number[]) {
     bytes.slice(6, 8),
   );
   w.end();
-  if (u.data.length) {
+  if (u.app) writeApp(w, u.app, bytes.slice(8));
+  else if (u.data.length) {
     w.begin('data', 7, 'Data', `${u.data.length} bytes`);
     w.field(
       { id: 'udp.data', name: 'Payload', value: `${u.data.length} bytes`, meaning: 'Application data.' },
@@ -718,4 +765,292 @@ function writeUdp(w: Writer, u: UdpDatagram, bytes: number[]) {
     );
     w.end();
   }
+}
+
+function tcpHeaderLength(t: TcpSegment): number {
+  return t.mss ? 24 : 20;
+}
+
+function tcpBytes(t: TcpSegment, ip: Ipv4Packet): number[] {
+  const data = t.app ? appBytes(t.app) : [];
+  const hl = tcpHeaderLength(t);
+  const f = t.flags;
+  const flags =
+    (f.fin ? 0x01 : 0) | (f.syn ? 0x02 : 0) | (f.rst ? 0x04 : 0) | (f.psh ? 0x08 : 0) | (f.ack ? 0x10 : 0);
+  const u32 = (n: number) => [(n >>> 24) & 0xff, (n >>> 16) & 0xff, (n >>> 8) & 0xff, n & 0xff];
+  const b = [
+    (t.srcPort >>> 8) & 0xff,
+    t.srcPort & 0xff,
+    (t.dstPort >>> 8) & 0xff,
+    t.dstPort & 0xff,
+    ...u32(t.seq >>> 0),
+    ...u32(t.ack >>> 0),
+    (hl / 4) << 4,
+    flags,
+    (t.window >>> 8) & 0xff,
+    t.window & 0xff,
+    0,
+    0,
+    0,
+    0,
+    ...(t.mss ? [2, 4, (t.mss >>> 8) & 0xff, t.mss & 0xff] : []),
+    ...data,
+  ];
+  const c = internetChecksum([...pseudoHeader(ip, 6, b.length), ...b]);
+  b[16] = (c >>> 8) & 0xff;
+  b[17] = c & 0xff;
+  return b;
+}
+
+export function tcpFlagString(f: TcpFlags): string {
+  return [f.syn && 'SYN', f.fin && 'FIN', f.rst && 'RST', f.psh && 'PSH', f.ack && 'ACK']
+    .filter(Boolean)
+    .join(', ');
+}
+
+function writeTcp(w: Writer, t: TcpSegment, bytes: number[]) {
+  const hl = tcpHeaderLength(t);
+  const dataLen = bytes.length - hl;
+  w.begin(
+    'tcp',
+    4,
+    'Transmission Control Protocol',
+    `${t.srcPort} → ${t.dstPort} [${tcpFlagString(t.flags)}] Len=${dataLen}`,
+  );
+  w.field(
+    {
+      id: 'tcp.srcport',
+      name: 'Source port',
+      value: String(t.srcPort),
+      meaning: portMeaning(t.srcPort, 'source'),
+    },
+    bytes.slice(0, 2),
+  );
+  w.field(
+    {
+      id: 'tcp.dstport',
+      name: 'Destination port',
+      value: String(t.dstPort),
+      meaning: portMeaning(t.dstPort, 'destination'),
+    },
+    bytes.slice(2, 4),
+  );
+  w.field(
+    {
+      id: 'tcp.seq',
+      name: 'Sequence number',
+      value: String(t.seq >>> 0),
+      meaning:
+        'The position of this segment’s first byte in the sender’s byte stream. It starts at a random initial value (ISN) for security; Wireshark shows it relative to the ISN by default, which is why captures show Seq=0 and Seq=1.',
+      illustrative: true,
+    },
+    bytes.slice(4, 8),
+  );
+  w.field(
+    {
+      id: 'tcp.ack',
+      name: 'Acknowledgement number',
+      value: t.flags.ack ? String(t.ack >>> 0) : '0 (not used)',
+      meaning: t.flags.ack
+        ? 'The next byte the sender expects to receive from the other side — i.e. “I have everything before this”. Valid because the ACK flag is set.'
+        : 'Ignored: the ACK flag is not set (only the very first SYN has no ACK).',
+      illustrative: t.flags.ack,
+    },
+    bytes.slice(8, 12),
+  );
+  w.bitField(
+    {
+      id: 'tcp.hdrlen',
+      name: 'Header length',
+      value: `${hl} bytes (${hl / 4})`,
+      offset: w.bytes.length,
+      bits: `${(hl / 4).toString(2).padStart(4, '0')} ....`,
+      meaning: 'In 32-bit words. 20 bytes without options; the SYN carries a 4-byte MSS option here.',
+    },
+    1,
+  );
+  w.field(
+    {
+      id: 'tcp.flags',
+      name: 'Flags',
+      value: tcpFlagString(t.flags) || 'none',
+      meaning:
+        'SYN = start a connection (synchronise sequence numbers). ACK = the acknowledgement number is valid. PSH = deliver to the application now. FIN = I have finished sending. RST = abort / refuse the connection.',
+    },
+    bytes.slice(12, 14),
+  );
+  w.field(
+    {
+      id: 'tcp.window',
+      name: 'Window',
+      value: String(t.window),
+      meaning:
+        'How many more bytes the sender can accept before the other side must wait for an acknowledgement (flow control).',
+    },
+    bytes.slice(14, 16),
+  );
+  w.field(
+    {
+      id: 'tcp.checksum',
+      name: 'Checksum',
+      value: hex((bytes[16]! << 8) | bytes[17]!, 4),
+      meaning: 'Covers the TCP header, data and an IP pseudo-header.',
+      illustrative: true,
+    },
+    bytes.slice(16, 18),
+  );
+  w.field(
+    { id: 'tcp.urgent', name: 'Urgent pointer', value: '0', meaning: 'Legacy; almost never used.' },
+    bytes.slice(18, 20),
+  );
+  if (t.mss) {
+    w.field(
+      {
+        id: 'tcp.mss',
+        name: 'Option: MSS',
+        value: `${t.mss} bytes`,
+        meaning:
+          'Maximum Segment Size: the largest TCP payload this side wants to receive. 1460 = Ethernet MTU 1500 − 20 (IP) − 20 (TCP).',
+      },
+      bytes.slice(20, 24),
+    );
+  }
+  w.end();
+  if (t.app) writeApp(w, t.app, bytes.slice(hl));
+}
+
+function writeApp(w: Writer, app: AppMessage, bytes: number[]) {
+  if (app.kind === 'http') writeHttp(w, app, bytes);
+  else writeDns(w, app, bytes);
+}
+
+function writeHttp(w: Writer, m: HttpMessage, bytes: number[]) {
+  w.begin('http', 7, 'Hypertext Transfer Protocol', m.startLine);
+  const text = httpText(m);
+  let pos = 0;
+  const line = (id: string, name: string, value: string, meaning: string, len: number) => {
+    w.field({ id, name, value, meaning }, bytes.slice(pos, pos + len));
+    pos += len;
+  };
+  const isResponse = m.startLine.startsWith('HTTP/');
+  line(
+    'http.start',
+    isResponse ? 'Status line' : 'Request line',
+    m.startLine,
+    isResponse
+      ? 'Protocol version, status code and reason. 200 = OK; 3xx redirect; 4xx client error; 5xx server error.'
+      : 'Method (GET = fetch), the path being requested, and the protocol version.',
+    m.startLine.length + 2,
+  );
+  m.headers.forEach(([k, v], i) => {
+    const meanings: Record<string, string> = {
+      Host: 'Which website is being requested. One IP address can host many sites; this header tells the server which one.',
+      'User-Agent': 'Identifies the client software.',
+      Connection: '“close” asks for the TCP connection to be closed after this exchange.',
+      'Content-Type': 'What kind of data the body contains.',
+      'Content-Length': 'The size of the body in bytes.',
+      Server: 'Identifies the server software (often hidden or generic for security).',
+      Accept: 'Which content types the client can handle.',
+    };
+    line(`http.h${i}`, `Header: ${k}`, v, meanings[k] ?? 'An HTTP header.', `${k}: ${v}`.length + 2);
+  });
+  line('http.blank', 'End of headers', '\\r\\n', 'An empty line separates the headers from the body.', 2);
+  if (m.body)
+    line(
+      'http.body',
+      'Body',
+      m.body.length > 60 ? `${m.body.slice(0, 60)}…` : m.body,
+      'The content itself: here, a small HTML page.',
+      text.length - pos,
+    );
+  w.end();
+}
+
+function writeDns(w: Writer, m: DnsMessage, bytes: number[]) {
+  const q = m.questions[0];
+  w.begin(
+    'dns',
+    7,
+    'Domain Name System',
+    `${m.qr ? 'Response' : 'Query'} 0x${m.id.toString(16).padStart(4, '0')}${q ? ` ${q.type} ${q.name}` : ''}`,
+  );
+  w.field(
+    {
+      id: 'dns.id',
+      name: 'Transaction ID',
+      value: hex(m.id, 4),
+      meaning:
+        'Random number chosen by the asker; the response must carry the same ID. Unpredictable IDs (and source ports) defend against DNS spoofing.',
+      illustrative: true,
+    },
+    bytes.slice(0, 2),
+  );
+  const flagParts = [
+    m.qr ? 'response' : 'query',
+    m.aa && 'authoritative',
+    m.rd && 'recursion desired',
+    m.ra && 'recursion available',
+    m.rcode === 3 ? 'NXDOMAIN (no such name)' : m.rcode === 2 ? 'SERVFAIL' : m.qr ? 'no error' : null,
+  ].filter(Boolean);
+  w.field(
+    {
+      id: 'dns.flags',
+      name: 'Flags',
+      value: flagParts.join(', '),
+      meaning:
+        'RD (recursion desired): “please do the whole lookup for me” — set by clients asking a resolver. RA: the server offers recursion. AA: the answer comes from a server authoritative for the zone.',
+    },
+    bytes.slice(2, 4),
+  );
+  w.field(
+    {
+      id: 'dns.counts',
+      name: 'Counts',
+      value: `Q ${m.questions.length} · Ans ${m.answers.length} · Auth ${m.authority.length} · Add ${m.additional.length}`,
+      meaning: 'How many questions, answers, authority (referral) records and additional records follow.',
+    },
+    bytes.slice(4, 12),
+  );
+  let pos = 12;
+  for (const qq of m.questions) {
+    const len = encodeName(qq.name).length + 4;
+    w.field(
+      {
+        id: `dns.q.${qq.name}`,
+        name: 'Question',
+        value: `${qq.name}  type ${qq.type}, class IN`,
+        meaning: 'What is being asked: the name and the record type (A = IPv4 address).',
+      },
+      bytes.slice(pos, pos + len),
+    );
+    pos += len;
+  }
+  const rrLen = (r: DnsRecord) =>
+    encodeName(r.name).length + 10 + (r.type === 'A' ? 4 : encodeName(r.data).length);
+  const section = (records: DnsRecord[], label: string, meaning: string) =>
+    records.forEach((r, i) => {
+      const len = rrLen(r);
+      w.field(
+        {
+          id: `dns.${label}.${i}`,
+          name: label,
+          value: `${r.name}  ${r.type}  ${r.data}  (TTL ${r.ttl}s)`,
+          meaning,
+        },
+        bytes.slice(pos, pos + len),
+      );
+      pos += len;
+    });
+  section(m.answers, 'Answer', 'The answer to the question. TTL says how long it may be cached.');
+  section(
+    m.authority,
+    'Authority',
+    'A referral: “I don’t know, but these name servers are responsible for that part of the name.”',
+  );
+  section(
+    m.additional,
+    'Additional',
+    'Helpful extras — here the IP addresses of the referred name servers (“glue”), so the resolver doesn’t need another lookup to reach them.',
+  );
+  w.end();
 }

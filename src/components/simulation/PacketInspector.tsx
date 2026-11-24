@@ -12,6 +12,9 @@ const layerVar: Record<string, string> = {
   ipv4: 'var(--l3)',
   icmp: 'var(--l3)',
   udp: 'var(--l4)',
+  tcp: 'var(--l4)',
+  dns: 'var(--l7)',
+  http: 'var(--l7)',
   data: 'var(--l7)',
 };
 
@@ -136,6 +139,9 @@ function shortName(l: DissectedLayer) {
     ipv4: 'IPv4',
     icmp: 'ICMP',
     udp: 'UDP',
+    tcp: 'TCP',
+    dns: 'DNS',
+    http: 'HTTP',
     data: 'Data',
     pad: 'Pad',
     fcs: 'FCS',

@@ -56,19 +56,27 @@ export const switchBehaviour: DeviceBehaviour = {
       rule = 'learn-move';
     }
     ctx.setState(device.id, state);
-    ctx.step({
-      device: device.id,
-      kind: 'mac-learn',
-      layer: 2,
-      ingress,
-      frame,
-      summary,
-      decision: {
-        rule,
-        detail: `Source MAC ${toCiscoMac(frame.src)} arrived on ${ingress}, so frames for it should be sent out of ${ingress}.`,
-      },
-      changes: [change],
-    });
+    // A refresh (MAC already known on this port) changes nothing visible, so it is folded into the
+    // forwarding step rather than shown as a step of its own.
+    const refresh = rule === 'learn-refresh';
+    const carried = refresh ? [change] : [];
+    const learnNote = refresh
+      ? `Source ${frame.src} is already known on ${ingress} (its age timer is reset). `
+      : '';
+    if (!refresh)
+      ctx.step({
+        device: device.id,
+        kind: 'mac-learn',
+        layer: 2,
+        ingress,
+        frame,
+        summary,
+        decision: {
+          rule,
+          detail: `Source MAC ${toCiscoMac(frame.src)} arrived on ${ingress}, so frames for it should be sent out of ${ingress}.`,
+        },
+        changes: [change],
+      });
 
     // ── 2. Forwarding decision ────────────────────────────────────────────
     const floodPorts = device.interfaces.filter(
@@ -90,7 +98,12 @@ export const switchBehaviour: DeviceBehaviour = {
         frame,
         transmissions,
         summary: `${device.label} floods the frame out of ${transmissions.map((t) => t.from.iface).join(', ') || 'no other ports'}`,
-        decision: { rule, detail: why, data: { ports: transmissions.map((t) => t.from.iface), vlan } },
+        decision: {
+          rule,
+          detail: learnNote + why,
+          data: { ports: transmissions.map((t) => t.from.iface), vlan },
+        },
+        changes: carried,
       });
     };
 
@@ -126,8 +139,9 @@ export const switchBehaviour: DeviceBehaviour = {
         summary: `${device.label} filters (drops) the frame: ${frame.dst} is on the same port it arrived from`,
         decision: {
           rule: 'same-port-filter',
-          detail: `The destination is reachable via ${ingress}, the ingress port, so forwarding it would only send it back where it came from.`,
+          detail: `${learnNote}The destination is reachable via ${ingress}, the ingress port, so forwarding it would only send it back where it came from.`,
         },
+        changes: carried,
       });
       return;
     }
@@ -142,9 +156,10 @@ export const switchBehaviour: DeviceBehaviour = {
       summary: `${device.label} forwards the frame out of ${known.port} only`,
       decision: {
         rule: 'known-unicast',
-        detail: `MAC table lookup: ${frame.dst} (VLAN ${vlan}) → ${known.port}. Known unicast is sent out of exactly one port; no other device sees it.`,
+        detail: `${learnNote}MAC table lookup: ${frame.dst} (VLAN ${vlan}) → ${known.port}. Known unicast is sent out of exactly one port; no other device sees it.`,
         data: { port: known.port, vlan },
       },
+      changes: carried,
     });
   },
 };

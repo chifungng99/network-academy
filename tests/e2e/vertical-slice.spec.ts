@@ -118,13 +118,13 @@ test('keyboard controls drive the simulation', async ({ page }) => {
   const sim = page.getByTestId('simulation');
   await sim.focus();
   await page.keyboard.press('ArrowRight');
-  await expect(sim.getByText('Step 1 of 22')).toBeVisible();
+  await expect(sim.getByText(/^Step 1 of \d+$/)).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
-  await expect(sim.getByText(/Step [23] of 22/)).toBeVisible();
+  await expect(sim.getByText(/^Step [23] of \d+$/)).toBeVisible();
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('r');
-  await expect(sim.getByText('22 steps.')).toBeVisible();
+  await expect(sim.getByText(/^\d+ steps\.$/)).toBeVisible();
 });
 
 test('what-if variant: PC-B switched off ends in "Destination host unreachable"', async ({ page }) => {

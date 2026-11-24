@@ -3,8 +3,8 @@
  * Pure functions — the UI renders these.
  */
 import type { Trace, TraceStep, Transmission } from './core/types';
-import { dissectFrame } from './pdu/dissect';
-import type { EthernetFrame } from './pdu/types';
+import { dissectFrame, tcpFlagString } from './pdu/dissect';
+import { appLength, type DnsMessage, type EthernetFrame, type TcpSegment } from './pdu/types';
 
 export interface PacketRow {
   no: number;
@@ -24,11 +24,38 @@ export function protocolOf(frame: EthernetFrame): string {
   const p = frame.payload;
   if (p.kind === 'arp') return 'ARP';
   if (p.payload.kind === 'icmp') return 'ICMP';
-  if (p.payload.kind === 'udp') return 'UDP';
+  const l4 = p.payload;
+  if (l4.kind === 'udp') return l4.app?.kind === 'dns' ? 'DNS' : 'UDP';
+  if (l4.kind === 'tcp') return l4.app?.kind === 'http' ? 'HTTP' : 'TCP';
   return 'IPv4';
 }
 
-export function infoOf(frame: EthernetFrame): string {
+/** Relative sequence/acknowledgement numbers, as Wireshark displays them by default. */
+export interface RelativeTcp {
+  seq: number;
+  ack: number;
+}
+
+function dnsInfo(m: DnsMessage): string {
+  const q = m.questions[0];
+  const head = `Standard query${m.qr ? ' response' : ''} 0x${m.id.toString(16).padStart(4, '0')} ${q ? `${q.type} ${q.name}` : ''}`;
+  if (!m.qr) return head;
+  if (m.rcode === 3) return `${head} No such name`;
+  if (m.answers.length) return `${head} ${m.answers.map((a) => `${a.type} ${a.data}`).join(' ')}`;
+  if (m.authority.length) return `${head} NS ${m.authority[0]!.data} (referral)`;
+  return head;
+}
+
+function tcpInfo(t: TcpSegment, rel?: RelativeTcp): string {
+  const len = appLength(t.app);
+  if (t.app?.kind === 'http')
+    return t.app.startLine.startsWith('HTTP/') ? `${t.app.startLine} (text/html)` : t.app.startLine;
+  const seq = rel ? rel.seq : t.seq >>> 0;
+  const ack = rel ? rel.ack : t.ack >>> 0;
+  return `${t.srcPort} → ${t.dstPort} [${tcpFlagString(t.flags)}] Seq=${seq}${t.flags.ack ? ` Ack=${ack}` : ''} Win=${t.window} Len=${len}${t.mss ? ` MSS=${t.mss}` : ''}`;
+}
+
+export function infoOf(frame: EthernetFrame, rel?: RelativeTcp): string {
   const p = frame.payload;
   if (p.kind === 'arp')
     return p.op === 1 ? `Who has ${p.targetIp}? Tell ${p.senderIp}` : `${p.senderIp} is at ${p.senderMac}`;
@@ -38,6 +65,8 @@ export function infoOf(frame: EthernetFrame): string {
       l4.type === 8 ? 'Echo (ping) request' : l4.type === 0 ? 'Echo (ping) reply' : `Type ${l4.type}`;
     return `${name}  id=0x${l4.identifier.toString(16).padStart(4, '0')}, seq=${l4.sequence}, ttl=${p.ttl}`;
   }
+  if (l4.kind === 'tcp') return tcpInfo(l4, rel);
+  if (l4.app?.kind === 'dns') return dnsInfo(l4.app);
   return `${l4.srcPort} → ${l4.dstPort} Len=${l4.data.length}`;
 }
 
@@ -52,9 +81,26 @@ export function endpointsOf(frame: EthernetFrame): { source: string; destination
 export function packetRows(trace: Trace): PacketRow[] {
   const rows: PacketRow[] = [];
   const label = (id: string) => trace.topology.devices.find((d) => d.id === id)?.label ?? id;
+  // Initial sequence numbers per direction (src:port>dst:port), learned from the first segment seen.
+  const isn = new Map<string, number>();
+  const relFor = (frame: EthernetFrame): RelativeTcp | undefined => {
+    const ip = frame.payload;
+    if (ip.kind !== 'ipv4' || ip.payload.kind !== 'tcp') return undefined;
+    const t = ip.payload;
+    const fwd = `${ip.src}:${t.srcPort}>${ip.dst}:${t.dstPort}`;
+    const rev = `${ip.dst}:${t.dstPort}>${ip.src}:${t.srcPort}`;
+    if (!isn.has(fwd)) isn.set(fwd, t.seq >>> 0);
+    const base = isn.get(fwd)!;
+    const revBase = isn.get(rev);
+    return {
+      seq: ((t.seq >>> 0) - base) >>> 0,
+      ack: revBase === undefined ? t.ack >>> 0 : ((t.ack >>> 0) - revBase) >>> 0,
+    };
+  };
   for (const step of trace.steps) {
     for (const t of step.transmissions ?? []) {
       const { source, destination } = endpointsOf(t.frame);
+      const rel = relFor(t.frame);
       rows.push({
         no: rows.length + 1,
         stepIndex: step.index,
@@ -64,7 +110,7 @@ export function packetRows(trace: Trace): PacketRow[] {
         source,
         destination,
         protocol: protocolOf(t.frame),
-        info: infoOf(t.frame),
+        info: infoOf(t.frame, rel),
         length: dissectFrame(t.frame).captureLength,
       });
     }

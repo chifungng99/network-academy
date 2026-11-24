@@ -62,6 +62,10 @@ export interface Checkpoint {
   /** Derives the correct option from the actual trace step, so the answer can never drift from the engine. */
   answer: (step: TraceStep) => string;
   explanation: string;
+  /** Only ask in these runs ('default' = no variant). */
+  variants?: string[];
+  /** Never ask in these runs (when the question's premise would be false there). */
+  exceptVariants?: string[];
 }
 
 export interface Variant {
@@ -145,6 +149,7 @@ export function runScenario(def: ScenarioDef, variantId?: string | null): Scenar
   }
   const checkpoints: ResolvedCheckpoint[] = [];
   for (const c of def.checkpoints) {
+    if ((c.variants && !c.variants.includes(runId)) || c.exceptVariants?.includes(runId)) continue;
     const step = findStep(trace, c.match);
     if (step) checkpoints.push({ checkpoint: c, stepIndex: step.index, correct: c.answer(step) });
   }

@@ -136,6 +136,12 @@ function HostView({
           <dd>{cidr ? prefixToMask(cidr.prefix) : '—'}</dd>
           <dt className="font-sans text-muted">Default gateway</dt>
           <dd>{device.gateway ?? '—'}</dd>
+          {device.dns && (
+            <>
+              <dt className="font-sans text-muted">DNS server</dt>
+              <dd>{device.dns}</dd>
+            </>
+          )}
           <dt className="font-sans text-muted">Link</dt>
           <dd className={ifc.up === false ? 'text-bad' : 'text-ok'}>
             {ifc.up === false ? 'Media disconnected' : 'Up'}
@@ -181,6 +187,84 @@ function HostView({
               </li>
             ))}
           </ul>
+        </Section>
+      )}
+      {(device.services?.length ?? 0) > 0 && (
+        <Section title="Services">
+          <ul className="space-y-0.5 font-mono">
+            {device.services!.map((sv, i) => (
+              <li key={i}>
+                {sv.type === 'http'
+                  ? `HTTP server — listening on TCP ${sv.port}`
+                  : sv.type === 'tcp-listener'
+                    ? `${sv.name} — listening on TCP ${sv.port}`
+                    : sv.type === 'dns-recursive'
+                      ? 'Recursive DNS resolver — UDP 53'
+                      : `Authoritative DNS for “${sv.zone || '.'}” — UDP 53 (${sv.records.length} records)`}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+      {state.tcp.length > 0 && (
+        <Section title="TCP connections" hint="netstat -an">
+          <table className="w-full font-mono">
+            <thead className="text-left text-faint">
+              <tr>
+                <th className="py-0.5 pr-3 font-normal">Local</th>
+                <th className="py-0.5 pr-3 font-normal">Foreign</th>
+                <th className="py-0.5 font-normal">State</th>
+              </tr>
+            </thead>
+            <tbody>
+              {state.tcp.map((c) => {
+                const ch = changes.find(
+                  (x) => x.table === 'tcp' && x.key === `${c.localPort}↔${c.remoteIp}:${c.remotePort}`,
+                );
+                return (
+                  <tr key={`${c.localPort}-${c.remoteIp}-${c.remotePort}`} className={cn(ch && 'bg-changed')}>
+                    <td className="py-0.5 pr-3">
+                      {cidr?.address}:{c.localPort}
+                    </td>
+                    <td className="py-0.5 pr-3">
+                      {c.remoteIp}:{c.remotePort}
+                    </td>
+                    <td className="py-0.5">{c.state.replace('-', '_')}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Section>
+      )}
+      {state.dnsCache.length > 0 && (
+        <Section title="DNS cache" hint="ipconfig /displaydns">
+          <table className="w-full font-mono">
+            <thead className="text-left text-faint">
+              <tr>
+                <th className="py-0.5 pr-3 font-normal">Name</th>
+                <th className="py-0.5 pr-3 font-normal">Type</th>
+                <th className="py-0.5 pr-3 font-normal">Data</th>
+                <th className="py-0.5 font-normal">TTL</th>
+              </tr>
+            </thead>
+            <tbody>
+              {state.dnsCache.map((e) => {
+                const ch = changes.find((x) => x.table === 'dns' && x.key === `${e.name} ${e.type}`);
+                return (
+                  <tr
+                    key={`${e.name}-${e.type}-${e.data}`}
+                    className={cn(ch && ch.op !== 'refresh' && 'bg-changed')}
+                  >
+                    <td className="py-0.5 pr-3 break-all">{e.name || '.'}</td>
+                    <td className="py-0.5 pr-3">{e.type}</td>
+                    <td className="py-0.5 pr-3 break-all">{e.data}</td>
+                    <td className="py-0.5">{e.ttl}s</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </Section>
       )}
       <Section title="Console">
@@ -365,6 +449,39 @@ function RouterView({
           longest matching prefix first.
         </p>
       </Section>
+      {device.nat && (
+        <Section title="NAT translations" hint={`${device.label}# show ip nat translations`}>
+          {state.nat.length === 0 ? (
+            <p className="text-faint">
+              No translations yet. Inside {device.nat.inside.join(', ')} → outside {device.nat.outside} (PAT).
+            </p>
+          ) : (
+            <table className="w-full font-mono">
+              <thead className="text-left text-faint">
+                <tr>
+                  <th className="py-0.5 pr-2 font-normal">Pro</th>
+                  <th className="py-0.5 pr-2 font-normal">Inside global</th>
+                  <th className="py-0.5 pr-2 font-normal">Inside local</th>
+                  <th className="py-0.5 font-normal">Outside</th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.nat.map((e) => {
+                  const ch = changes.find((x) => x.table === 'nat' && x.key === e.insideGlobal);
+                  return (
+                    <tr key={`${e.proto}-${e.insideGlobal}`} className={cn(ch && 'bg-changed')}>
+                      <td className="py-0.5 pr-2">{e.proto}</td>
+                      <td className="py-0.5 pr-2">{e.insideGlobal}</td>
+                      <td className="py-0.5 pr-2">{e.insideLocal}</td>
+                      <td className="py-0.5">{e.outside}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </Section>
+      )}
       <Section title="ARP table" hint={`${device.label}# show ip arp`}>
         <table className="w-full font-mono">
           <thead className="text-left text-faint">

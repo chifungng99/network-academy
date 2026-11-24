@@ -11,8 +11,10 @@ import type { Ipv4 } from '../addressing/ipv4';
 import type { EthernetFrame } from '../pdu/types';
 import { buildRoutes } from '../behaviours/routing';
 import { createRng, type Rng } from './rng';
+import { staticNatEntries } from '../behaviours/nat';
 import type {
   ArpEntry,
+  DnsCacheEntry,
   DeviceId,
   DeviceSpec,
   DeviceState,
@@ -28,7 +30,13 @@ import type {
   WorldState,
 } from './types';
 
-export type Action = { type: 'ping'; to: Ipv4; count?: number };
+export type Action =
+  | { type: 'ping'; to: Ipv4; count?: number }
+  /** Fetch a web page, e.g. "http://www.example.com/" or "http://192.168.10.80/". */
+  | { type: 'http-get'; url: string; srcPort?: number }
+  | { type: 'dns-lookup'; name: string }
+  /** Open a TCP connection and close it again (like a port check). */
+  | { type: 'tcp-connect'; to: Ipv4; port: number; srcPort?: number };
 
 export type Timer =
   | { type: 'arp-timeout'; target: Ipv4; attempt: number }
@@ -75,6 +83,7 @@ export interface DeviceBehaviour {
 export interface InitialStateOverrides {
   arp?: Record<DeviceId, Omit<ArpEntry, 'updatedAt'>[]>;
   mac?: Record<DeviceId, Omit<MacEntry, 'updatedAt'>[]>;
+  dns?: Record<DeviceId, Omit<DnsCacheEntry, 'cachedAt'>[]>;
 }
 
 export interface SimulateOptions {
@@ -106,8 +115,17 @@ export function buildInitialState(topology: Topology, overrides: InitialStateOve
       };
       world[d.id] =
         d.kind === 'router'
-          ? { kind: 'router', ...ipNode, routes: buildRoutes(d) }
-          : { kind: 'host', ...ipNode, awaiting: [] };
+          ? { kind: 'router', ...ipNode, routes: buildRoutes(d), nat: staticNatEntries(d) }
+          : {
+              kind: 'host',
+              ...ipNode,
+              awaiting: [],
+              tcp: [],
+              dnsCache: (overrides.dns?.[d.id] ?? []).map((e) => ({ ...e, cachedAt: 0 })),
+              tasks: [],
+              resolutions: [],
+              nextPort: 49152,
+            };
     }
   }
   return world;
@@ -122,6 +140,8 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
   for (const d of topology.devices) {
     const s = initial[d.id]!;
     if (s.kind !== 'switch') s.ipId = rng.int(0x1000, 0xefff);
+    // Ephemeral ports: Windows uses 49152–65535; start each host somewhere random in that range.
+    if (s.kind === 'host') s.nextPort = rng.int(49152, 63000);
   }
 
   let world: WorldState = initial;

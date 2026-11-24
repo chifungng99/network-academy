@@ -20,18 +20,34 @@ const LABELS: Record<ReturnType<typeof pduLabel>, string> = {
   'icmp-time-exceeded': 'ICMP TTL',
   'icmp-other': 'ICMP',
   udp: 'UDP',
+  'dns-query': 'DNS query',
+  'dns-response': 'DNS reply',
+  'tcp-syn': 'TCP SYN',
+  'tcp-syn-ack': 'SYN-ACK',
+  'tcp-ack': 'TCP ACK',
+  'tcp-fin': 'TCP FIN',
+  'tcp-rst': 'TCP RST',
+  'http-request': 'HTTP GET',
+  'http-response': 'HTTP 200',
+  'tcp-data': 'TCP data',
   'ipv4-other': 'IPv4',
 };
 
 export function pduVisual(frame: EthernetFrame, flooded = false): PduVisual {
   const label = LABELS[pduLabel(frame)];
   // ARP lives at Layer 2 (no IP header) → amber; anything inside IP → blue (L3) or higher.
+  const p = frame.payload;
+  // Colour = the highest layer carried: L2 (ARP), L3 (ICMP), L4 (bare TCP/UDP), L7 (DNS, HTTP).
   const colour =
-    frame.payload.kind === 'arp'
+    p.kind === 'arp'
       ? 'var(--l2)'
-      : frame.payload.payload.kind === 'udp'
-        ? 'var(--l4)'
-        : 'var(--l3)';
+      : p.payload.kind === 'icmp'
+        ? 'var(--l3)'
+        : p.payload.app
+          ? 'var(--l7)'
+          : p.payload.kind === 'tcp' && p.payload.flags.rst
+            ? 'var(--bad)'
+            : 'var(--l4)';
   const delivery = isBroadcastMac(frame.dst) ? 'broadcast' : flooded ? 'flooded' : 'unicast';
   return { label, colour, delivery };
 }
