@@ -1,0 +1,53 @@
+---
+title: LAN, WAN, WLAN, MAN and PAN
+summary: Networks named by size and technology — what each type covers, who usually runs it, and the technologies you'll find in each.
+estMinutes: 15
+objectives: [np009:1.6]
+simulations: []
+glossary: [lan, wan, access-point]
+sources:
+  - title: 'IEEE 802 LAN/MAN Standards Committee'
+    url: 'https://www.ieee802.org/'
+  - title: 'IEEE 802.15 — Wireless Specialty Networks (WPAN)'
+    url: 'https://www.ieee802.org/15/'
+lastReviewed: '2026-11-24'
+---
+
+# LAN, WAN, WLAN, MAN and PAN
+
+Network types are usually named by how much ground they cover. The boundaries are fuzzy; what matters more is **who owns the links** and **which technologies** they use.
+
+| Type                                | Scope                                 | Typically owned by                    | Common technologies                       |
+| ----------------------------------- | ------------------------------------- | ------------------------------------- | ----------------------------------------- |
+| **PAN** — personal area network     | A few metres around one person        | You                                   | Bluetooth, USB, NFC                       |
+| **LAN** — local area network        | A room, floor, building or campus     | The organisation                      | Ethernet (802.3), Wi-Fi (802.11)          |
+| **WLAN** — wireless LAN             | The same, but over radio              | The organisation                      | Wi-Fi via access points                   |
+| **MAN** — metropolitan area network | A city or region                      | A provider, city or university        | Metro Ethernet, fibre rings               |
+| **WAN** — wide area network         | Between cities, countries, continents | Usually leased from service providers | MPLS, leased lines, internet VPNs, SD-WAN |
+
+## The ones you'll meet most
+
+- A <Term id="lan">LAN</Term> is the network you control: you choose the switches, the addressing and the security. Speeds are high (1–100 Gb/s) and cheap, because the links are yours.
+- A **WLAN** is a LAN reached over Wi-Fi. <Term id="access-point">Access points</Term> bridge wireless clients onto the wired LAN. Wireless is convenient but shared and broadcast through the air, which changes both performance and security (Module 16).
+- A <Term id="wan">WAN</Term> joins sites. Because you rarely own the fibre between cities, you rent capacity, so bandwidth is more expensive and latency is higher. A company with a head office and ten branches has one WAN connecting eleven LANs.
+
+<Callout type="info" title="Other names you'll see">
+  **SAN** — storage area network, a dedicated network for storage traffic (Fibre Channel or iSCSI) in data
+  centres. **CAN** — campus area network, several buildings of one organisation. **SD-WAN** — software-defined
+  WAN, steering traffic over several links (broadband, 5G, MPLS) by policy. Network+ expects you to recognise
+  these.
+</Callout>
+
+## Where does "the internet" fit?
+
+The internet is the biggest WAN — or, more precisely, a network of networks. Your home LAN connects to your ISP's network, which connects to others. Many companies now use the internet itself as their WAN, with encrypted VPN tunnels between sites, instead of private leased circuits.
+
+<ConsultantLens>
+  The type of network shapes the threat. A WLAN extends past your walls — anyone in the car park is "on the
+  medium". A WAN crosses networks you don't control, so traffic between sites should be encrypted. A PAN
+  feature like Bluetooth left on a laptop is an attack surface most inventories miss.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="01-fundamentals/network-types" />

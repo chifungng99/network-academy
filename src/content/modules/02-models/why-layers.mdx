@@ -1,0 +1,67 @@
+---
+title: Why networks are built in layers
+summary: Layering splits the impossible job of "get this web page to me" into small, independent jobs — and that is why the internet can change one piece without breaking the rest.
+estMinutes: 20
+objectives: [np009:1.1]
+simulations: []
+glossary: [osi-model, tcp-ip-model, encapsulation, pdu]
+sources:
+  - title: 'RFC 1122 — Requirements for Internet Hosts: Communication Layers (§1.1.3)'
+    url: 'https://www.rfc-editor.org/rfc/rfc1122'
+  - title: 'RFC 3439 — Some Internet Architectural Guidelines and Philosophy (§3 Layering considered harmful)'
+    url: 'https://www.rfc-editor.org/rfc/rfc3439'
+  - title: 'ITU-T X.200 — Open Systems Interconnection: Basic Reference Model'
+    url: 'https://www.itu.int/rec/T-REC-X.200'
+lastReviewed: '2026-11-24'
+---
+
+# Why networks are built in layers
+
+Think about what loading a web page actually needs. Someone has to turn voltages or light pulses into ones and zeros; decide which device on a cable a message is for; find a path across thousands of networks; put the pieces back in order and resend the lost ones; agree what "give me the home page" looks like. No single program could do all of that and still be changed, fixed or replaced.
+
+So networks split the work into **layers**. Each layer does one job and relies on the layer below it to do the rest.
+
+## Three rules that make layering work
+
+1. **Each layer offers a service to the layer above.** IP offers "I'll try to get this packet to that address". TCP builds on it and offers "I'll deliver this stream of bytes reliably and in order". HTTP builds on that.
+2. **Each layer talks to the same layer on the other side.** Your TCP talks to the server's TCP, using its own header — sequence numbers, ports, flags. It doesn't care whether the bits cross Wi-Fi, copper or fibre.
+3. **Layers only see their own header.** When TCP hands a segment down, IP treats the whole thing as payload. It adds its own header in front — <Term id="encapsulation">encapsulation</Term> — and never reads the TCP part.
+
+<Callout type="key" title="The payoff: change one layer, keep the rest">
+  Your laptop switches from Wi-Fi to Ethernet and your video call carries on: only the bottom layers changed.
+  The web moved from HTTP/1.1 to HTTP/2 without anyone rebuilding routers. IPv6 can replace IPv4 without
+  changing Ethernet. That independence is the whole point.
+</Callout>
+
+## An analogy — and where it stops
+
+Sending a letter through a company post room is a common picture. You write the letter (the application). Your assistant puts it in an envelope with a name on it (transport). The post room adds a building address (network). The courier adds a van route (data link). Each person only reads their own label, and the courier never opens the envelope.
+
+The analogy is useful but limited: real layers add **headers** of precise binary fields, they work at enormous speed, and most of them (IP especially) offer no guarantees at all. Keep the picture for the idea, then drop it.
+
+## Two models
+
+There are two layer models you will meet:
+
+- The **<Term id="osi-model">OSI model</Term>**: seven layers, from ISO and ITU-T in the 1980s. Its protocols mostly lost, but its **vocabulary won**: people say "a Layer 2 problem" or "a Layer 7 firewall" every day.
+- The **<Term id="tcp-ip-model">TCP/IP model</Term>**: four layers, describing how the internet is actually built (RFC 1122). Often taught as five.
+
+Both describe the same thing at different levels of detail. The next two lessons cover each one, and the one after shows how they map.
+
+## The cost of layers
+
+Layering isn't free:
+
+- **Overhead.** Every layer adds a header. A small web request carries 54 bytes of Ethernet, IP and TCP headers before any of its own data.
+- **Layers get crossed in practice.** NAT rewrites IP addresses _and_ TCP ports. Firewalls read layers they don't own. RFC 3439 has a section called "Layering considered harmful" about exactly this tension. Real devices bend the model when it is useful — and that is often where security and troubleshooting surprises hide.
+
+<ConsultantLens>
+  Attackers think in layers too. An attack that works at one layer is often invisible to controls at another:
+  a firewall that filters ports (Layer 4) doesn't see a malicious upload inside allowed HTTPS (Layer 7), and
+  an application firewall doesn't stop ARP spoofing on the LAN (Layer 2). When you assess a control, ask
+  **which layer it sees** — that defines what it can and cannot catch.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="02-models/why-layers" />

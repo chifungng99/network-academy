@@ -28,9 +28,9 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 | **3.1 Routing:** router engine, remote-delivery simulation, lesson _Local vs remote delivery_            | ✅ Merged (PR #1) |
 | **3.2 Subnetting:** subnet calculator and IP explorer, VLSM planner, subnetting drill, Module 03 lessons | ✅ Merged (PR #2) |
 | **3.3 Transport and services:** UDP, DNS, TCP, NAT/PAT                                                   | ✅ Merged (PR #3) |
-| **3.4 Web request journey and Module 00:** TLS 1.3, HTTP/3 over QUIC, key-moments playback               | Built (on branch) |
-| 3.5 Modules 01–02, plus the Layers (encapsulation) view                                                  | Next              |
-| 3.6 Module assessments, sandbox v1, labs L00–L03, accessibility audit, mobile diagram zoom               | Planned           |
+| **3.4 Web request journey and Module 00:** TLS 1.3, HTTP/3 over QUIC, key-moments playback               | ✅ Merged (PR #4) |
+| **3.5 Modules 01–02, plus the Layers (encapsulation) view**                                              | Built (on branch) |
+| 3.6 Module assessments, sandbox v1, labs L00–L03, accessibility audit, mobile diagram zoom               | Next              |
 
 ## Phase 3 — plan (detail)
 

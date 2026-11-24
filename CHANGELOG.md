@@ -4,6 +4,35 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 3, milestone 3.5: Modules 01–02 and the Layers view
+
+- **The Layers view**, a third diagram tab in the simulation workspace, available in every simulation. For the current step it shows:
+  - the acting device's OSI stack, with the TCP/IP layer and PDU name for each layer;
+  - how far up the stack that device goes: hosts to the top layer present, routers to Layer 3, switches to Layer 2;
+  - the frame's headers as blocks, with their real sizes.
+  - Its animation adds or strips one layer at a time. A legend explains the markings: dashed means not yet added, struck through means read and removed, hatched means carried but not read.
+- **Lessons can open in a chosen view** (`<Simulation view="layers" />`).
+- **`protocol-stack-elevator` simulation** (Module 02 flagship): a plain-HTTP request from PC-A to SRV1 through SW1, R1 and SW2, with caches warm.
+  - 4 checkpoints on how far up each device goes.
+  - A ping what-if shows that ICMP stops at Layer 3.
+- **Module 01 explainers:**
+  - **cast-type explorer:** unicast, broadcast, multicast and anycast on the same network;
+  - **packet vs circuit switching race:** includes the classic 35-users binomial example;
+  - **bandwidth / latency / throughput / jitter explainer:** the window ÷ RTT limit, the bandwidth-delay product, and a jitter strip.
+  - The maths behind them is in `explainers/network-math.ts`, with unit tests.
+- **Module 01 lessons (9):** what a network is, network types, topologies, client-server and peer-to-peer, devices, performance, packet vs circuit switching, cast types, and a first look at MAC and IP addresses.
+- **Module 02 lessons (6):** why layers, the OSI model, the TCP/IP model, PDUs, encapsulation, and layered troubleshooting.
+- Every lesson has a knowledge check of 8–9 original questions.
+- **14 glossary terms:** TCP/IP model, PDU, MTU, LAN, WAN, bandwidth, throughput, latency, jitter, multicast, anycast, firewall, access point, topology.
+
+### Fixed
+
+- **_How to use Network Academy_ (Module 00)** required the ARP simulation but embedded it without its topic, so the lesson could never become _practised_.
+  - Every lesson's required simulations are now embedded with the lesson as topic.
+  - A content test enforces this.
+
+## Phase 3, milestone 3.4 (merged, PR #4)
+
 ### Added — Phase 3, milestone 3.4: the web request journey and Module 00
 
 - **HTTPS: TLS 1.3 over TCP**, modelled structurally (RFC 8446):

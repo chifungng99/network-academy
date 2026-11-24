@@ -1,7 +1,10 @@
 import { isValidElement, lazy, Suspense, type ComponentProps, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { KnowledgeCheck } from '@/components/assessment/KnowledgeCheck';
+import { BandwidthPipe } from '@/components/explainers/BandwidthPipe';
+import { CastTypeExplorer } from '@/components/explainers/CastTypeExplorer';
 import { OctetBits } from '@/components/explainers/OctetBits';
+import { PacketVsCircuit } from '@/components/explainers/PacketVsCircuit';
 import { SubnetDrill } from '@/components/explainers/SubnetDrill';
 import { SubnetExplorer } from '@/components/explainers/SubnetExplorer';
 import { SubnetSplitter } from '@/components/explainers/SubnetSplitter';
@@ -14,7 +17,17 @@ const SimulationWorkspace = lazy(() =>
   import('@/components/simulation/SimulationWorkspace').then((m) => ({ default: m.SimulationWorkspace })),
 );
 
-export function Simulation({ id, topic, keyMoments }: { id: string; topic?: string; keyMoments?: boolean }) {
+export function Simulation({
+  id,
+  topic,
+  keyMoments,
+  view,
+}: {
+  id: string;
+  topic?: string;
+  keyMoments?: boolean;
+  view?: 'topology' | 'sequence' | 'layers';
+}) {
   return (
     <Suspense
       fallback={
@@ -23,7 +36,7 @@ export function Simulation({ id, topic, keyMoments }: { id: string; topic?: stri
         </div>
       }
     >
-      <SimulationWorkspace scenarioId={id} topicKey={topic} keyMoments={keyMoments} />
+      <SimulationWorkspace scenarioId={id} topicKey={topic} keyMoments={keyMoments} view={view} />
     </Suspense>
   );
 }
@@ -56,6 +69,9 @@ export const mdxComponents = {
   VlsmPlanner,
   SupernetFinder,
   SubnetDrill,
+  CastTypeExplorer,
+  PacketVsCircuit,
+  BandwidthPipe,
   // Internal links go through the router, so they respect the deployment base path.
   a: ({ href = '', ...props }: ComponentProps<'a'>) =>
     href.startsWith('/') ? (

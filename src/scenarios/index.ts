@@ -2,6 +2,7 @@ import type { ScenarioDef } from '@/engine';
 import { arpLocal } from './arp-local';
 import { dnsResolution } from './dns-resolution';
 import { natPat } from './nat-pat';
+import { protocolStackElevator } from './protocol-stack-elevator';
 import { remoteDelivery } from './remote-delivery';
 import { tcpWeb } from './tcp-web';
 import { webRequestJourney } from './web-journey';
@@ -14,6 +15,7 @@ export const scenarios: Record<string, ScenarioDef> = {
   [dnsResolution.id]: dnsResolution,
   [natPat.id]: natPat,
   [webRequestJourney.id]: webRequestJourney,
+  [protocolStackElevator.id]: protocolStackElevator,
 };
 
 export function getScenario(id: string): ScenarioDef {

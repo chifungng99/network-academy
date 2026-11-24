@@ -66,6 +66,17 @@ describe('lessons', () => {
     }
   });
 
+  it('every simulation a lesson requires is embedded with that lesson as its topic', () => {
+    // Otherwise completing it can never count, and the topic can never become practised.
+    for (const l of lessons) {
+      const src = readFileSync(join(root, `content/modules/${l.key}.mdx`), 'utf8');
+      for (const s of l.simulations)
+        expect(src, `${l.key}: <Simulation id="${s}" topic="${l.key}" />`).toMatch(
+          new RegExp(`<Simulation id="${s}" topic="${l.key}"`),
+        );
+    }
+  });
+
   it('every lesson has a knowledge check of at least 8 questions', () => {
     for (const l of lessons) expect(allQuestionBanks()[l.key]?.length ?? 0, l.key).toBeGreaterThanOrEqual(8);
   });

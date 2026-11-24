@@ -2,23 +2,7 @@ import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Info } from 'lucide-react';
 import { dissectFrame, type DissectedField, type DissectedLayer, type EthernetFrame } from '@/engine';
 import { cn } from '@/lib/cn';
-
-const layerVar: Record<string, string> = {
-  eth: 'var(--l2)',
-  dot1q: 'var(--l2)',
-  arp: 'var(--l2)',
-  pad: 'var(--l1)',
-  fcs: 'var(--l2)',
-  ipv4: 'var(--l3)',
-  icmp: 'var(--l3)',
-  udp: 'var(--l4)',
-  tcp: 'var(--l4)',
-  dns: 'var(--l7)',
-  http: 'var(--l7)',
-  tls: 'var(--sec)',
-  quic: 'var(--sec)',
-  data: 'var(--l7)',
-};
+import { layerVar } from './layer-colours';
 
 /**
  * Wireshark-style dissection: layered field tree with plain-English meanings, a proportional

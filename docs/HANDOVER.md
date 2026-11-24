@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 24 Nov 2026, Phase 3 milestone 3.4 (web request journey and Module 00)._
+_Last updated: 24 Nov 2026, Phase 3 milestone 3.5 (Modules 01–02 and the Layers view)._
 
 ## Where things stand
 
@@ -9,13 +9,14 @@ _Last updated: 24 Nov 2026, Phase 3 milestone 3.4 (web request journey and Modul
 - **Phase 3, milestone 3.1 (routing)** is merged into `main` (PR #1).
 - **Milestone 3.2 (subnetting)** is merged (PR #2).
 - **Milestone 3.3 (transport and services)** is merged (PR #3): TCP, UDP, DNS, HTTP and NAT/PAT, plus the `tcp-handshake`, `dns-resolution` and `nat-pat` simulations.
-- **Milestone 3.4 (web request journey)** is built on branch `phase-3/web-journey`, not yet committed:
-  - TLS 1.3 and HTTP/3 over QUIC, both structural;
-  - "key moments only" playback;
-  - the `web-request-journey` simulation, with what-ifs for cold caches, warm caches, HTTP/3 and plain HTTP;
-  - the Module 00 lessons _How to use Network Academy_ and _The journey of a web request_.
+- **Milestone 3.4 (web request journey)** is merged (PR #4): TLS 1.3, HTTP/3 over QUIC, key-moments playback, the journey simulation, and the Module 00 lessons.
+- **Milestone 3.5 (Modules 01–02)** is built on branch `phase-3/foundations-models`, not yet committed:
+  - the Layers view in every simulation;
+  - the `protocol-stack-elevator` simulation;
+  - the cast-type, packet-vs-circuit and bandwidth explainers;
+  - 15 lessons with knowledge checks.
 
-  232 unit tests and 52 end-to-end runs pass, and the production build is clean.
+  See the CHANGELOG for counts. Modules 00, 01, 02, 03 and part of 05 now have lessons.
 
 - **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds Phase 2. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
@@ -40,18 +41,19 @@ npx playwright install chromium && npm run test:e2e
 
 - **ESLint is not configured.** TypeScript 7 is very new and tooling compatibility is unverified. Prettier, strict TypeScript and the architecture-boundary test cover for now.
 - **No automated accessibility audit yet.** It is planned for Phase 3 (axe in Playwright). The manual work so far covers keyboard controls, ARIA labels on devices, controls and tabs, reduced motion, and the focus ring.
-- **No Layers (encapsulation) view** in the simulation workspace yet. It arrives with Module 02 in Phase 3.
 - **Diagram text is small on phones.** The topology scales to fit at 375 px, and its labels become hard to read. Phase 3 should add pinch-to-zoom or a larger-label mobile layout.
 - **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). Not yet modelled: DHCP, VLAN trunks, STP, OSPF, ACLs and firewalls.
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
 ## Where to start next
 
-Milestone **3.5** is next: Modules 01–02 and the Layers (encapsulation) view. The journey simulation is a natural host for the Layers view, so watch each step add and remove headers.
+Milestone **3.6** is next: module assessments, sandbox v1, labs L00–L03, an accessibility audit (axe in Playwright), and mobile diagram zoom.
 
-## Milestone 3.4 — notes
+Question banks now hold 72 questions for Module 01 and 50 for Module 02. Assessments need about 20 per module, so there is enough to draw from.
 
-- **Design:** TLS records and QUIC packets carry their real inner HTTP message so the inspector can show a "decrypted (endpoints only)" view. On the wire they are deterministic opaque bytes, so the HTTP text never appears in a capture. A unit test checks this.
-- **Default run:** the ISP resolver starts with the .com servers cached (`COM_CACHED` in `topologies/web-journey.ts`). Cold, warm, HTTP/3 and plain HTTP are what-ifs.
-- **Deferred:** DNS-over-HTTPS (Module 12), TLS failure paths such as a bad certificate (Module 18), and HTTP/2 binary framing.
-- **Diagram layout:** the journey topology is the densest so far (12 devices). Router address blocks need about 180 units of horizontal spacing at the current font size.
+## Milestone 3.5 — notes
+
+- **Layers view:** it needs no engine changes. It derives everything from the step's `layer`, `ingress`, `transmissions` and frame.
+  - If a future device type works at a different layer (for example a firewall at Layer 4), extend `stepDepth` in `LayersView.tsx`.
+- **Spec coverage:** all three Module 01 explainers in the spec (packet vs circuit race, cast-type explorer, bandwidth/latency pipe) and the Module 02 elevator are built.
+- **Not yet checked by a reviewer:** the Module 01 and 02 content was written against the cited RFCs and standards, but objective coverage still needs the Phase 6 check against the official CompTIA PDF.

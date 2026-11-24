@@ -1,0 +1,69 @@
+---
+title: 'PDUs: bits, frames, packets, segments'
+summary: What each layer calls its unit of data, how big the headers are, and why a 1500-byte MTU means 1460 bytes of data.
+estMinutes: 25
+objectives: [np009:1.1, np009:1.4]
+simulations: []
+glossary: [pdu, mtu, encapsulation, fcs, tcp, udp]
+sources:
+  - title: 'RFC 791 — Internet Protocol (header format)'
+    url: 'https://www.rfc-editor.org/rfc/rfc791'
+  - title: 'RFC 9293 — Transmission Control Protocol (header format)'
+    url: 'https://www.rfc-editor.org/rfc/rfc9293'
+  - title: 'RFC 768 — User Datagram Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc768'
+  - title: 'RFC 894 — Transmission of IP Datagrams over Ethernet Networks'
+    url: 'https://www.rfc-editor.org/rfc/rfc894'
+lastReviewed: '2026-11-24'
+---
+
+# PDUs: bits, frames, packets, segments
+
+Each layer has its own name for its unit of data — its <Term id="pdu">protocol data unit (PDU)</Term>. Using the right word tells people exactly which layer you mean: "the packet was dropped" points at routing; "the frame was dropped" points at switching or the link.
+
+| Layer           | PDU                                    | Header (typical size)                                                    | Addresses in it |
+| --------------- | -------------------------------------- | ------------------------------------------------------------------------ | --------------- |
+| 7–5 Application | **Data** (or "message")                | Depends on the protocol                                                  | Names, URLs     |
+| 4 Transport     | **Segment** (TCP) / **Datagram** (UDP) | TCP 20 bytes (up to 60 with options) · UDP 8 bytes                       | Port numbers    |
+| 3 Network       | **Packet**                             | IPv4 20 bytes (up to 60) · IPv6 40 bytes                                 | IP addresses    |
+| 2 Data link     | **Frame**                              | Ethernet 14-byte header + 4-byte FCS trailer (+4 for an 802.1Q VLAN tag) | MAC addresses   |
+| 1 Physical      | **Bits**                               | Preamble and start-of-frame delimiter (8 bytes, on Ethernet)             | —               |
+
+A PDU is always **its own header plus everything from the layer above** as payload. A TCP segment is a TCP header plus application data; a packet is an IP header plus a segment; a frame is an Ethernet header, a packet and the FCS.
+
+<Callout type="info" title="“Packet” in everyday speech">
+  People say "packet" for almost any unit of network data — "packet capture", "packet loss". That's fine in
+  conversation. In exams, and when the layer matters, use the precise name.
+</Callout>
+
+## Worked example: how much is actually data?
+
+Standard Ethernet has an <Term id="mtu">MTU</Term> of **1500 bytes**: the largest packet one frame can carry. For a full-size TCP segment over IPv4:
+
+| Piece              | Bytes    |
+| ------------------ | -------- |
+| IPv4 header        | 20       |
+| TCP header         | 20       |
+| **Data (the MSS)** | **1460** |
+| **Packet (= MTU)** | 1500     |
+| + Ethernet header  | 14       |
+| + FCS              | 4        |
+| **Frame**          | **1518** |
+
+That 1460 is TCP's **maximum segment size** (MSS) — the value you saw in every SYN in the earlier simulations. Packet-capture tools show 1514 for the same frame, because the network card strips the FCS before the capture sees it. On the wire, the physical layer adds an 8-byte preamble and a 12-byte gap between frames too.
+
+So a full frame carries 1460 bytes of your data out of 1538 byte-times on the wire: about 95% efficiency. Tiny packets are far worse — a TCP ACK with no data is 54 bytes of headers padded to a 64-byte minimum frame.
+
+<Deeper title="Why does a minimum frame size exist?">
+
+Classic shared Ethernet used CSMA/CD: a sender had to still be transmitting when a collision from the far end of the cable came back, or it would never notice. That set the minimum frame at 64 bytes (including FCS). Shorter frames are **padded** — you'll see a "Padding" field in the inspector on small frames like ARP. Full-duplex switched Ethernet has no collisions, but the minimum stays for compatibility.
+
+</Deeper>
+
+## Try it
+
+Open any simulation from the earlier modules, click a frame in the packet list, and look at the bar at the top of the packet inspector: each coloured block is one layer's header, sized by its bytes. Then compare an ARP frame (no IP header at all), a DNS query (UDP's 8-byte header) and a TCP segment (20 bytes plus options).
+
+## Check your understanding
+
+<KnowledgeCheck topic="02-models/pdus" />

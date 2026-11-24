@@ -97,6 +97,11 @@ The integrity tests require every narration entry and every checkpoint to match 
 - **State:** `index` (−1 is the intro), `progress` (0 → 1, the animation of the current step), `playing`, `speed`, `checkpoint`, `answered` and `completed`.
 - **Checkpoint gating:** stepping or seeking into a step that has an unanswered checkpoint pauses on the question instead.
 - **Key moments:** with `keyMoments` on, stepping and playing move between the "stops" (narrated steps, checkpoint steps and the last step) instead of every step. Skipped steps still happened: the snapshot at a stop already contains their effects, and the packet list shows their frames.
+- **Layers view** (`LayersView.tsx`) is derived from the current step only:
+  - `stepDirection`: down for a transmit, up for a receive, up-down for a switch forwarding;
+  - `stepDepth`: switch 2, router 3, host up to the highest header present, capped by the frame's own headers, so an ARP frame never goes above Layer 2;
+  - the step's animation progress walks through `layerSequence`.
+  - It needs no engine support beyond the step's `layer`, `ingress`, `transmissions` and frame.
 - **Stepping backwards** just moves the index. The snapshot is already stored, so nothing needs reversing.
 
 ## Content pipeline

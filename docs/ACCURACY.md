@@ -115,3 +115,20 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | The laptop uses the ISP resolver directly                    | Many home routers act as DNS forwarders                   | Lesson production note |
 | One page, then the connection is closed                      | Dozens of resources over long-lived connections           | Assumptions            |
 | No IPv6, Happy Eyeballs, CDN CNAMEs, HTTP caching or proxies | All common                                                | Assumptions; lesson    |
+
+## Layers view (`components/simulation/LayersView.tsx`)
+
+| Simplification                                                                           | Real behaviour                                                                  | Disclosed in                  |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------- |
+| Protocols are placed in conventional OSI positions (TLS at 6, QUIC at 4, ARP at 2)       | Placement of TLS, QUIC and ARP is debated; real stacks don't map cleanly to OSI | Lesson _The seven OSI layers_ |
+| A router is shown going up to Layer 3 and a switch to Layer 2                            | Firewalls, NAT and Layer 3 switches read further; NAT is shown in its own steps | Layers view text; lessons     |
+| Layer 1 is shown as "signal on the wire"; the preamble and inter-frame gap are not drawn | Ethernet adds an 8-byte preamble/SFD and a 12-byte gap                          | Lesson _PDUs_                 |
+
+## Module 01 explainers (`components/explainers/network-math.ts`)
+
+| Simplification                                                                                          | Real behaviour                                                         | Disclosed in       |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------ |
+| Packet switching shares capacity equally among active senders; no loss                                  | Shares vary with TCP dynamics, queue management and QoS                | Explainer footnote |
+| Circuit setup is a fixed 250 ms; a 10 Mb/s link is ten 1 Mb/s circuits                                  | Illustrative numbers                                                   | Explainer footnote |
+| Page load = 2 × RTT + size ÷ min(95% of bandwidth, window ÷ RTT); no slow start or loss                 | TCP slow start makes short transfers slower; loss reduces throughput   | Explainer footnote |
+| Jitter is a uniform pseudo-random variation of up to ±N ms; "measured jitter" is the mean gap deviation | RFC 3550 defines a smoothed interarrival jitter; RFC 3393 defines IPDV | —                  |

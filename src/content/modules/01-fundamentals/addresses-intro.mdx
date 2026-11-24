@@ -1,0 +1,75 @@
+---
+title: 'MAC addresses and IP addresses: a first look'
+summary: Why every networked device has two kinds of address, what each one looks like, and the one-sentence rule for which is used where.
+estMinutes: 20
+objectives: [np009:1.7, ccna2:1.3]
+simulations: [remote-delivery]
+glossary: [mac-address, ip-address, subnet-mask, default-gateway, arp, router]
+sources:
+  - title: 'IEEE — Guidelines for Use of Extended Unique Identifier (EUI), Organizationally Unique Identifier (OUI)'
+    url: 'https://standards.ieee.org/products-programs/regauth/'
+  - title: 'RFC 791 — Internet Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc791'
+  - title: 'RFC 826 — An Ethernet Address Resolution Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc826'
+lastReviewed: '2026-11-24'
+---
+
+# MAC addresses and IP addresses: a first look
+
+Every device on an Ethernet or Wi-Fi network has two addresses that do two different jobs. Getting this distinction clear now makes switching, routing, ARP and NAT much easier later.
+
+## MAC address — "which interface on this link?"
+
+A <Term id="mac-address">MAC address</Term> is **48 bits**, written as six pairs of hex digits: `00:1a:a0:10:00:0a` (Windows writes `00-1A-A0-10-00-0A`; Cisco writes `001a.a010.000a`).
+
+- It identifies a **network interface**, and is normally set by the manufacturer. The first 24 bits are the **OUI** — the manufacturer's ID, assigned by the IEEE.
+- It is **flat**: it says nothing about where the device is. Like a serial number.
+- It is used only on the **local link**: switches forward frames by MAC address.
+
+## IP address — "which host, on which network?"
+
+An <Term id="ip-address">IPv4 address</Term> is **32 bits**, written as four decimal numbers: `192.168.10.10`.
+
+- It is **assigned** to suit the network — by an administrator or by DHCP — and changes when the device moves.
+- It is **hierarchical**: together with the <Term id="subnet-mask">subnet mask</Term>, it splits into a **network** part and a **host** part, like a postcode and a house number. Routers only need to know where networks are, not every host.
+- It is used **end to end**: from the original sender to the final destination, across every router.
+
+| Property   | MAC address                   | IPv4 address                  |
+| ---------- | ----------------------------- | ----------------------------- |
+| Length     | 48 bits                       | 32 bits                       |
+| Written as | `00:1a:a0:10:00:0a`           | `192.168.10.10`               |
+| Set by     | Manufacturer (can be changed) | Administrator or DHCP         |
+| Structure  | Flat (manufacturer + serial)  | Hierarchical (network + host) |
+| Scope      | One link                      | End to end across networks    |
+| Used by    | Switches                      | Routers                       |
+| Layer      | 2 (data link)                 | 3 (network)                   |
+
+<Callout type="key" title="The rule">
+  **IP addresses say where the packet is going; MAC addresses say who gets the frame next.** To reach a remote
+  server, a PC puts the server's IP address in the packet, but its{' '}
+  <Term id="default-gateway">default gateway's</Term> MAC address on the frame. <Term id="arp">ARP</Term>{' '}
+  links the two by finding the MAC address for a local IP address.
+</Callout>
+
+## See both at work
+
+PC-A pings SRV1 on another subnet. Click each frame in the packet list and compare the addresses on the two links: the IP addresses stay the same; the MAC addresses change at R1.
+
+<Simulation id="remote-delivery" topic="01-fundamentals/addresses-intro" />
+
+<Deeper title="Aren't MAC addresses unique?">
+
+They're meant to be globally unique when set by the manufacturer — but they can be changed in software, and modern phones and laptops deliberately use **randomised MAC addresses** on Wi-Fi to stop shops and venues tracking them. A MAC address with the second-least-significant bit of the first byte set (e.g. `x2`, `x6`, `xA`, `xE` as the second hex digit) is **locally administered**, which is how randomised addresses are marked.
+
+</Deeper>
+
+<ConsultantLens>
+  Because MAC addresses can be changed, **MAC-based access control is weak**: a device can copy an allowed
+  device's MAC. Port security and MAC filtering on Wi-Fi slow casual misuse, but proper network access control
+  uses authentication (802.1X, Module 18).
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="01-fundamentals/addresses-intro" />
