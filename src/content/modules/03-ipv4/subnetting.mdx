@@ -1,0 +1,158 @@
+---
+title: Subnetting step by step
+summary: Why networks are divided into subnets, and a fast, reliable method for finding any subnet's network, broadcast and host range — then practising until it's automatic.
+estMinutes: 45
+objectives: [ccna2:1.3, np009:1.7]
+simulations: []
+glossary: [subnet-mask, network-address, broadcast-address, broadcast-domain, cidr]
+sources:
+  - title: 'RFC 950 — Internet Standard Subnetting Procedure'
+    url: 'https://www.rfc-editor.org/rfc/rfc950'
+  - title: 'RFC 4632 — Classless Inter-domain Routing (CIDR)'
+    url: 'https://www.rfc-editor.org/rfc/rfc4632'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-24'
+---
+
+# Subnetting step by step
+
+Subnetting means taking one block of addresses and dividing it into smaller networks. It sounds like arithmetic for its own sake, but it is how real networks are organised: every VLAN, every security zone, every cloud subnet and every firewall rule refers to a subnet. Both certifications test it, and so does everyday work. By the end of this lesson you should be able to find any subnet's boundaries in under 30 seconds.
+
+## Why divide a network?
+
+- **Smaller broadcast domains.** Every ARP request and other broadcast reaches every host in a subnet. Ten subnets of 100 hosts each carry far less broadcast noise per host than one network of 1,000.
+- **Security zones.** Traffic between subnets must pass through a router or firewall. That is the point where you can filter it, as the remote-delivery lesson showed.
+- **Organisation and summarisation.** Giving each site, floor or function its own block makes troubleshooting, documentation and routing (Lesson 6) cleaner.
+- **Efficient use of addresses.** You size subnets to need, not to one-size-fits-all classes.
+
+## Borrowing bits
+
+Take 192.168.10.0/24: 8 host bits, 254 usable hosts. Moving the mask boundary right "borrows" host bits to number subnets:
+
+| Prefix | Bits borrowed | Subnets (2ⁿ) | Host bits | Usable hosts (2ʰ − 2) | Block size |
+| ------ | ------------- | ------------ | --------- | --------------------- | ---------- |
+| /24    | 0             | 1            | 8         | 254                   | 256        |
+| /25    | 1             | 2            | 7         | 126                   | 128        |
+| /26    | 2             | 4            | 6         | 62                    | 64         |
+| /27    | 3             | 8            | 5         | 30                    | 32         |
+| /28    | 4             | 16           | 4         | 14                    | 16         |
+| /29    | 5             | 32           | 3         | 6                     | 8          |
+| /30    | 6             | 64           | 2         | 2                     | 4          |
+
+There are two formulas, and both are just powers of two:
+
+- **subnets = 2^(bits borrowed)**
+- **usable hosts = 2^(host bits) − 2**
+
+Each bit you borrow doubles the number of subnets and halves the size of each one.
+
+<SubnetSplitter base="192.168.10.0/24" newPrefix={26} />
+
+## The block-size method
+
+To find the subnet that any address belongs to:
+
+1. **Find the interesting octet:** the one where the mask is neither 255 nor 0.
+2. **Block size = 256 − the mask value in that octet.** Subnets start at multiples of the block size in that octet.
+3. **Network:** the largest multiple of the block size that is not above the address's value in that octet. Octets to the right become 0.
+4. **Broadcast:** the next block's start minus one in that octet, with 255 in every octet to the right. Usable hosts are everything in between.
+
+### Example 1 — 192.168.10.77/26 (last octet)
+
+- /26 = 255.255.255.**192**; interesting octet: the 4th.
+- Block size = 256 − 192 = **64** → subnets start at 0, 64, 128, 192.
+- 77 sits between 64 and 128, so the **network is 192.168.10.64**.
+- The next subnet starts at 128, so the **broadcast is 192.168.10.127**.
+- Usable: **.65 – .126** (62 hosts).
+
+### Example 2 — 172.16.45.200/20 (third octet)
+
+- /20 = 255.255.**240**.0; interesting octet: the 3rd.
+- Block size = 256 − 240 = **16** → 0, 16, 32, 48 … in the 3rd octet.
+- 45 sits between 32 and 48, so the **network is 172.16.32.0**. The 4th octet is 0 because it is entirely host bits.
+- The **broadcast is 172.16.47.255**: 48 − 1 = 47 in the 3rd octet, and 255 after it.
+- Usable: **172.16.32.1 – 172.16.47.254** (2¹² − 2 = 4,094 hosts).
+
+### Example 3 — 10.45.130.7/12 (second octet)
+
+- /12 = 255.**240**.0.0; interesting octet: the 2nd.
+- Block size 16 → 0, 16, 32, 48 … in the 2nd octet. 45 is in the block starting at **32**.
+- The **network is 10.32.0.0** and the **broadcast is 10.47.255.255**.
+
+<Callout type="key" title="Common mistakes">
+  - Applying the block size to the wrong octet. Always find the interesting octet first. - Forgetting that the
+  broadcast address has 255 in every later octet, not just one. - Assuming the network starts at .1, or that
+  .0 is always unusable. In 10.0.0.0/23, **10.0.1.0 is a valid host address**. - Off-by-one ranges: the first
+  host is network + 1, and the last host is broadcast − 1.
+</Callout>
+
+## Designing: working from requirements
+
+Real questions start from a need. There are two directions.
+
+**"I need _N_ subnets."** Borrow the fewest bits _n_ such that 2ⁿ ≥ _N_.
+
+_Example: 192.168.50.0/24 for 6 departments._ 2³ = 8 ≥ 6, so borrow 3 bits → **/27**: 8 subnets of 30 hosts.
+
+**"Each subnet needs _H_ hosts."** Choose the fewest host bits _h_ such that 2ʰ − 2 ≥ _H_.
+
+_Example: 50 hosts per subnet._ 2⁶ − 2 = 62 ≥ 50, so 6 host bits → **/26**.
+
+If both constraints apply, check that one prefix satisfies them both. If the requirements differ wildly in size, use VLSM (next lesson) instead of equal subnets.
+
+## Practise until it's automatic
+
+Use the drill below until "Last octet" questions are easy, then switch to "Any octet". It generates unlimited questions and shows a worked solution after every answer. There is also a standalone [Subnetting drill](/practice/subnetting) under Practice.
+
+<SubnetDrill />
+
+<ConsultantLens>
+
+### What you need to understand
+
+Subnets are the building blocks of segmentation. Firewall rules, ACLs and cloud security groups usually refer to subnets, so a sloppy plan becomes a sloppy rulebase: very large subnets (a /16 for "users") make it impossible to write narrow rules. On their own, however, subnets do not segment anything. Something must filter between them, as the routing lesson showed.
+
+### Evidence to request
+
+- The IP addressing plan, showing each subnet's purpose and zone.
+- Firewall rules or ACLs that reference those subnets, to compare intent with reality.
+
+### Questions to ask
+
+- "Why is the user network a single /16? Who shares it?"
+- "Which subnets hold management interfaces, and what can reach them?"
+
+### Risks and misconfigurations
+
+- Oversized subnets mixing unrelated systems, so there is no boundary to enforce policy on.
+- Rules written as "any host in 10.0.0.0/8", which effectively means the whole internal network.
+- Masks mistyped on devices (e.g. /16 instead of /24), silently enlarging what a host treats as "local".
+
+### Relevant controls and frameworks
+
+- **ISO/IEC 27001:2022** Annex A 8.22 _Segregation of networks_.
+- **CIS Controls v8.1** Control 12 (secure network architecture).
+
+### What good looks like
+
+- Subnets sized to purpose and grouped into zones.
+- Policy written against specific subnets.
+- Plans documented in IPAM.
+
+### Typical finding
+
+> **Overly broad network ranges in firewall rules (Medium).** Several rules permit traffic from 10.0.0.0/8 to sensitive servers, effectively allowing every internal system. Replace them with the specific source subnets that need access.
+
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="03-ipv4/subnetting" />
+
+## Key takeaways
+
+- Borrowing _n_ bits gives 2ⁿ subnets; _h_ host bits give 2ʰ − 2 hosts.
+- Block size = 256 − the mask value in the interesting octet. The network is the largest multiple of the block size at or below the address; the broadcast is just below the next block, with 255s after it.
+- Size from requirements: 2ⁿ ≥ subnets needed, 2ʰ − 2 ≥ hosts needed.
+- Subnets make segmentation possible; filtering between them makes it real.

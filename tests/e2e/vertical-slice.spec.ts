@@ -75,13 +75,13 @@ async function answerKnowledgeCheck(page: Page) {
   await check.getByRole('button', { name: 'Submit answers' }).click();
 }
 
-test('dashboard shows the curriculum and links to the first lesson', async ({ page }) => {
+test('dashboard recommends the earliest published lesson', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   await expect(page.getByText('topics mastered')).toBeVisible();
   await page.getByRole('link', { name: /Start lesson/ }).click();
-  await expect(page).toHaveURL(/\/learn\/05-ethernet-arp\/arp$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'ARP on a local network' })).toBeVisible();
+  await expect(page).toHaveURL(/\/learn\/03-ipv4\/binary$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Binary for networking' })).toBeVisible();
 });
 
 test('full vertical slice: simulation + knowledge check → practised', async ({ page }) => {

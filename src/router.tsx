@@ -58,6 +58,13 @@ export const router = createBrowserRouter(
           ),
         },
         {
+          path: 'practice/subnetting',
+          lazy: page(
+            () => import('./features/practice/SubnettingDrillPage'),
+            (m) => m.SubnettingDrillPage,
+          ),
+        },
+        {
           path: 'glossary',
           lazy: page(
             () => import('./features/glossary/GlossaryPage'),

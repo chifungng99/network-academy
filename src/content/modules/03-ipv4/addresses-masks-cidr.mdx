@@ -1,0 +1,117 @@
+---
+title: IPv4 addresses, subnet masks and CIDR
+summary: How a 32-bit address splits into network and host parts, what the mask and the /prefix mean, and why the first and last addresses are special.
+estMinutes: 30
+objectives: [ccna2:1.3, np009:1.7]
+simulations: []
+glossary: [ip-address, subnet-mask, cidr, network-address, broadcast-address, wildcard-mask]
+sources:
+  - title: 'RFC 791 — Internet Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc791'
+  - title: 'RFC 4632 — Classless Inter-domain Routing (CIDR)'
+    url: 'https://www.rfc-editor.org/rfc/rfc4632'
+  - title: 'RFC 3021 — Using 31-Bit Prefixes on IPv4 Point-to-Point Links'
+    url: 'https://www.rfc-editor.org/rfc/rfc3021'
+  - title: 'RFC 2644 — Changing the Default for Directed Broadcasts in Routers'
+    url: 'https://www.rfc-editor.org/rfc/rfc2644'
+lastReviewed: '2026-11-24'
+---
+
+# IPv4 addresses, subnet masks and CIDR
+
+An <Term id="ip-address">IP address</Term> has two jobs packed into 32 bits: it says **which network** an interface is on, and **which interface** on that network it is. The <Term id="subnet-mask">subnet mask</Term> says where one part ends and the other begins. Everything in routing and subnetting builds on this split.
+
+## Addresses belong to interfaces
+
+An IPv4 address identifies an **interface**, not a device. A laptop with Wi-Fi and Ethernet can have two addresses; a router has one per interface (R1 in the routing lesson had two). When people say "the server's IP", they mean the address of its network interface.
+
+## Network part and host part
+
+The leading bits of an address identify the **network**; the remaining bits identify the **host** on that network. The mask marks the boundary: its 1s cover the network bits and its 0s cover the host bits.
+
+```
+Address  192.168.10.77   11000000.10101000.00001010.01 001101
+Mask     255.255.255.192 11111111.11111111.11111111.11 000000
+                         └──────── network (26 bits) ───┘ └host┘
+```
+
+Devices on the **same network** (identical network bits) talk to each other directly. Anything else goes through a router. That is the local-or-remote decision you saw in Module 05.
+
+## CIDR notation
+
+Writing 255.255.255.192 is clumsy, so we count the 1s instead: **/26**. This is <Term id="cidr">CIDR</Term> (Classless Inter-Domain Routing) notation, also called the **prefix length**. `192.168.10.77/26` says everything at once.
+
+| Prefix | Mask            | Host bits | Addresses  | Usable hosts |
+| ------ | --------------- | --------- | ---------- | ------------ |
+| /8     | 255.0.0.0       | 24        | 16,777,216 | 16,777,214   |
+| /16    | 255.255.0.0     | 16        | 65,536     | 65,534       |
+| /24    | 255.255.255.0   | 8         | 256        | 254          |
+| /25    | 255.255.255.128 | 7         | 128        | 126          |
+| /26    | 255.255.255.192 | 6         | 64         | 62           |
+| /27    | 255.255.255.224 | 5         | 32         | 30           |
+| /28    | 255.255.255.240 | 4         | 16         | 14           |
+| /29    | 255.255.255.248 | 3         | 8          | 6            |
+| /30    | 255.255.255.252 | 2         | 4          | 2            |
+
+## Two addresses you can't give to a host
+
+In every ordinary subnet, two addresses are reserved:
+
+- The **<Term id="network-address">network address</Term>** has all host bits set to 0. It names the subnet itself, and is what appears in routing tables. For 192.168.10.77/26 it is **192.168.10.64**.
+- The **<Term id="broadcast-address">broadcast address</Term>** has all host bits set to 1. A packet sent to it reaches every host on the subnet. Here it is **192.168.10.127**.
+
+Everything in between is usable: **192.168.10.65 – 192.168.10.126**. That is 2⁶ − 2 = **62 hosts**. In general, with _h_ host bits you get **2ʰ − 2** usable addresses.
+
+**Two exceptions:**
+
+- **/31** has two addresses and no room for a network and broadcast address. On point-to-point links (one device at each end) both are usable, under RFC 3021, and Cisco supports this.
+- **/32** is exactly one address. It is used for host routes and loopback interfaces (you saw R1's "L" local routes).
+
+<Callout type="info" title="Directed broadcasts are not forwarded">
+  A packet sent to another subnet's broadcast address (a "directed broadcast") used to be forwarded by
+  routers, and attackers abused it to amplify traffic (the "Smurf" attack). Since RFC 2644 (1999), routers
+  drop them by default. The **limited broadcast**, 255.255.255.255, never leaves the local subnet at all.
+</Callout>
+
+## Explore it
+
+Change the prefix and watch the boundary move, or click individual bits of the address. Try:
+
+- **/24, then /25, then /26.** The network part grows, and the subnet halves each time.
+- **Flip host bits only.** The network address does not change: you are still on the same subnet.
+- **/30, /31 and /32.** Watch the special cases.
+
+<SubnetExplorer initial="192.168.10.77/26" />
+
+## Where CIDR came from: classful addressing
+
+Before 1993, the size of a network was fixed by its first octet ("classful" addressing):
+
+| Class | First octet | Default mask  | Hosts per network |
+| ----- | ----------- | ------------- | ----------------- |
+| A     | 1–126       | /8            | 16.7 million      |
+| B     | 128–191     | /16           | 65,534            |
+| C     | 192–223     | /24           | 254               |
+| D     | 224–239     | — (multicast) | —                 |
+| E     | 240–255     | — (reserved)  | —                 |
+
+An organisation needing 300 addresses was too big for a Class C, so it got a Class B and wasted about 65,000 addresses. CIDR (RFC 1518/1519 in 1993, now RFC 4632) removed the classes. Any prefix length can be allocated and routed, which slowed address exhaustion and shrank internet routing tables.
+
+You still meet the class names in older documentation, exam questions and some device defaults (e.g. classful network statements), so know them. But modern networks are **classless**: never assume a 10.x address uses /8.
+
+<Deeper title="Wildcard masks (preview)">
+
+Cisco ACLs and OSPF use a **<Term id="wildcard-mask">wildcard mask</Term>**: the inverse of the subnet mask, where 0 means "must match" and 1 means "don't care". For /26 (255.255.255.192), the wildcard is **0.0.0.63**, which is 255.255.255.255 minus the mask. You will use these in Modules 10 and 15. The explorer above shows the wildcard for any prefix.
+
+</Deeper>
+
+## Check your understanding
+
+<KnowledgeCheck topic="03-ipv4/addresses-masks-cidr" />
+
+## Key takeaways
+
+- An IPv4 address = network bits + host bits; the mask (or `/prefix`) marks the split.
+- AND the address with the mask to get the **network address**. Set all host bits to 1 to get the **broadcast address**.
+- Usable hosts = 2ʰ − 2. The exceptions are /31 (point-to-point, 2 usable) and /32 (one address).
+- CIDR replaced fixed classes in 1993; modern networks use any prefix length.
