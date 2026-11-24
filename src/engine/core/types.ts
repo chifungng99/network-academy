@@ -55,6 +55,8 @@ export interface StaticRouteSpec {
 
 export type ServiceSpec =
   | { type: 'http'; port: number; site?: string }
+  /** HTTPS (TLS 1.3 over TCP); with `http3`, also HTTP/3 over QUIC on UDP 443. */
+  | { type: 'https'; port: number; site: string; http3?: boolean }
   | { type: 'tcp-listener'; port: number; name: string }
   | { type: 'dns-recursive'; rootHints: Ipv4[] }
   | { type: 'dns-authoritative'; zone: string; records: DnsRecord[] };
@@ -149,6 +151,19 @@ export interface TcpConn {
   sndNxt: number;
   rcvNxt: number;
   taskId?: number;
+  /** TLS progress on this connection, if it carries HTTPS. */
+  tls?: 'hello-sent' | 'established';
+}
+
+/** A QUIC connection (HTTP/3), tracked per remote endpoint. */
+export interface QuicConn {
+  localPort: number;
+  remoteIp: Ipv4;
+  remotePort: number;
+  role: 'client' | 'server';
+  stage: 'initial-sent' | 'handshake' | 'established';
+  dcid: string;
+  taskId?: number;
 }
 
 export interface DnsCacheEntry {
@@ -168,6 +183,9 @@ export interface AppTask {
   port: number;
   path?: string;
   srcPort?: number;
+  /** https → TLS on top of TCP (or QUIC when `http3`). */
+  tls?: boolean;
+  http3?: boolean;
   state: 'resolving' | 'connecting' | 'requesting' | 'done' | 'failed';
   /** Outstanding DNS query (id and source port). */
   dnsQuery?: { id: number; port: number };
@@ -192,6 +210,7 @@ export interface HostState extends IpNodeState {
   tasks: AppTask[];
   resolutions: Resolution[];
   nextPort: number;
+  quic: QuicConn[];
 }
 
 export type RouteSource = 'connected' | 'local' | 'static';

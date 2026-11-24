@@ -84,3 +84,34 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | Clashing ports are reallocated from 1024 upwards            | IOS allocates from the same port range class (0–511, 512–1023, 1024–65535) | Scenario assumptions |
 | Translations never time out                                 | TCP ~24 h, UDP ~5 min (IOS defaults), and are removed after a FIN/RST      | Scenario assumptions |
 | ICMP errors are not translated (embedded headers unchanged) | NAT rewrites the embedded packet too                                       | —                    |
+
+## TLS 1.3 (`devices/host-apps.ts`)
+
+| Simplification                                                                                | Real behaviour                                                     | Disclosed in                       |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------- |
+| No real cryptography: encrypted records are deterministic filler bytes of a realistic size    | AEAD ciphertext                                                    | Assumptions; "illustrative" fields |
+| The certificate is always valid; there are no failure paths (expired, wrong name, unknown CA) | Validation can fail and the browser stops with a warning           | Narration                          |
+| Record and handshake sizes are typical values (ClientHello 512 bytes, server flight ~1200)    | They vary with extensions, key shares and certificate chain length | —                                  |
+| The server flight fits in one segment                                                         | Certificate chains often span two or three segments                | —                                  |
+| No close_notify alert before the TCP FIN                                                      | Implementations usually send close_notify                          | Response step explanation          |
+| The client sends ACK and ClientHello as two segments; the server ACKs with its flight         | Typical; some stacks combine differently                           | —                                  |
+| HTTP/2 is shown as its request/response headers, not binary HEADERS/DATA frames with HPACK    | HTTP/2 is binary-framed and header-compressed                      | —                                  |
+
+## QUIC / HTTP/3 (`devices/host-apps.ts`)
+
+| Simplification                                                                    | Real behaviour                                                                | Disclosed in        |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------- |
+| One connection ID for both directions; the server does not choose its own         | Each endpoint chooses the connection IDs its peer uses                        | —                   |
+| Packet numbers, header protection, version negotiation and retry are not modelled | All are part of QUIC v1                                                       | Assumptions         |
+| No loss recovery or congestion control                                            | QUIC has its own (RFC 9002)                                                   | Assumptions         |
+| The browser already knows the site supports HTTP/3                                | Learned from Alt-Svc or an HTTPS DNS record; the first visit usually uses TCP | Variant assumptions |
+| The connection is left open (idle timeout) and not closed explicitly              | Same in practice; CONNECTION_CLOSE when done                                  | Narration           |
+
+## Web request journey (`scenarios/web-journey.ts`)
+
+| Simplification                                               | Real behaviour                                            | Disclosed in           |
+| ------------------------------------------------------------ | --------------------------------------------------------- | ---------------------- |
+| Three provider routers with static routes                    | BGP between many autonomous systems; 10–20 hops is common | Assumptions            |
+| The laptop uses the ISP resolver directly                    | Many home routers act as DNS forwarders                   | Lesson production note |
+| One page, then the connection is closed                      | Dozens of resources over long-lived connections           | Assumptions            |
+| No IPv6, Happy Eyeballs, CDN CNAMEs, HTTP caching or proxies | All common                                                | Assumptions; lesson    |

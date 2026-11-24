@@ -90,6 +90,8 @@ export interface ScenarioDef {
   narration: Narration[];
   checkpoints: Checkpoint[];
   variants?: Variant[];
+  /** Label for the default run in the what-if menu (default: "Default: everything starts empty"). */
+  defaultLabel?: string;
   seed?: number;
 }
 

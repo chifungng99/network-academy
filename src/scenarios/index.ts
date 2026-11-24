@@ -4,6 +4,7 @@ import { dnsResolution } from './dns-resolution';
 import { natPat } from './nat-pat';
 import { remoteDelivery } from './remote-delivery';
 import { tcpWeb } from './tcp-web';
+import { webRequestJourney } from './web-journey';
 
 /** Registry of every simulation scenario, keyed by id. Lessons embed scenarios by id. */
 export const scenarios: Record<string, ScenarioDef> = {
@@ -12,6 +13,7 @@ export const scenarios: Record<string, ScenarioDef> = {
   [tcpWeb.id]: tcpWeb,
   [dnsResolution.id]: dnsResolution,
   [natPat.id]: natPat,
+  [webRequestJourney.id]: webRequestJourney,
 };
 
 export function getScenario(id: string): ScenarioDef {

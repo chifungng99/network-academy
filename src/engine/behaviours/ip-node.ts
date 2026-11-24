@@ -93,19 +93,26 @@ export function describeFrame(frame: EthernetFrame): string {
     const what =
       l4.app?.kind === 'http'
         ? `an HTTP ${l4.app.startLine.startsWith('HTTP/') ? 'response' : 'request'} (TCP)`
-        : f.rst
-          ? 'a TCP RST'
-          : f.syn
-            ? f.ack
-              ? 'a TCP SYN-ACK'
-              : 'a TCP SYN'
-            : f.fin
-              ? 'a TCP FIN'
-              : 'a TCP ACK';
+        : l4.app?.kind === 'tls'
+          ? `TLS ${l4.app.records
+              .map((r) => (r.encrypted ? 'encrypted data' : r.label))
+              .filter((x, i, a) => a.indexOf(x) === i && x !== 'ChangeCipherSpec')
+              .join(' + ')} (TCP)`
+          : f.rst
+            ? 'a TCP RST'
+            : f.syn
+              ? f.ack
+                ? 'a TCP SYN-ACK'
+                : 'a TCP SYN'
+              : f.fin
+                ? 'a TCP FIN'
+                : 'a TCP ACK';
     return `${what} for ${inner.dst}:${l4.dstPort}`;
   }
   if (l4.app?.kind === 'dns')
     return `a DNS ${l4.app.qr ? 'response' : 'query'} for ${inner.dst}:${l4.dstPort}`;
+  if (l4.app?.kind === 'quic')
+    return `a QUIC datagram (${l4.app.packets.map((p) => p.type).join(' + ')}) for ${inner.dst}:${l4.dstPort}`;
   return `an IPv4 packet for ${inner.dst}`;
 }
 

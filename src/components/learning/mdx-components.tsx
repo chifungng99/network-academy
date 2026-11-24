@@ -14,7 +14,7 @@ const SimulationWorkspace = lazy(() =>
   import('@/components/simulation/SimulationWorkspace').then((m) => ({ default: m.SimulationWorkspace })),
 );
 
-export function Simulation({ id, topic }: { id: string; topic?: string }) {
+export function Simulation({ id, topic, keyMoments }: { id: string; topic?: string; keyMoments?: boolean }) {
   return (
     <Suspense
       fallback={
@@ -23,7 +23,7 @@ export function Simulation({ id, topic }: { id: string; topic?: string }) {
         </div>
       }
     >
-      <SimulationWorkspace scenarioId={id} topicKey={topic} />
+      <SimulationWorkspace scenarioId={id} topicKey={topic} keyMoments={keyMoments} />
     </Suspense>
   );
 }

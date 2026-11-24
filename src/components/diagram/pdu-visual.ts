@@ -30,6 +30,10 @@ const LABELS: Record<ReturnType<typeof pduLabel>, string> = {
   'http-request': 'HTTP GET',
   'http-response': 'HTTP 200',
   'tcp-data': 'TCP data',
+  'tls-client-hello': 'TLS Hello',
+  'tls-server-hello': 'TLS Hello',
+  'tls-data': 'TLS data',
+  quic: 'QUIC',
   'ipv4-other': 'IPv4',
 };
 
@@ -43,11 +47,13 @@ export function pduVisual(frame: EthernetFrame, flooded = false): PduVisual {
       ? 'var(--l2)'
       : p.payload.kind === 'icmp'
         ? 'var(--l3)'
-        : p.payload.app
-          ? 'var(--l7)'
-          : p.payload.kind === 'tcp' && p.payload.flags.rst
-            ? 'var(--bad)'
-            : 'var(--l4)';
+        : p.payload.app?.kind === 'tls' || p.payload.app?.kind === 'quic'
+          ? 'var(--sec)'
+          : p.payload.app
+            ? 'var(--l7)'
+            : p.payload.kind === 'tcp' && p.payload.flags.rst
+              ? 'var(--bad)'
+              : 'var(--l4)';
   const delivery = isBroadcastMac(frame.dst) ? 'broadcast' : flooded ? 'flooded' : 'unicast';
   return { label, colour, delivery };
 }

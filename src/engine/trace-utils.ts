@@ -25,8 +25,8 @@ export function protocolOf(frame: EthernetFrame): string {
   if (p.kind === 'arp') return 'ARP';
   if (p.payload.kind === 'icmp') return 'ICMP';
   const l4 = p.payload;
-  if (l4.kind === 'udp') return l4.app?.kind === 'dns' ? 'DNS' : 'UDP';
-  if (l4.kind === 'tcp') return l4.app?.kind === 'http' ? 'HTTP' : 'TCP';
+  if (l4.kind === 'udp') return l4.app?.kind === 'dns' ? 'DNS' : l4.app?.kind === 'quic' ? 'QUIC' : 'UDP';
+  if (l4.kind === 'tcp') return l4.app?.kind === 'http' ? 'HTTP' : l4.app?.kind === 'tls' ? 'TLSv1.3' : 'TCP';
   return 'IPv4';
 }
 
@@ -50,6 +50,18 @@ function tcpInfo(t: TcpSegment, rel?: RelativeTcp): string {
   const len = appLength(t.app);
   if (t.app?.kind === 'http')
     return t.app.startLine.startsWith('HTTP/') ? `${t.app.startLine} (text/html)` : t.app.startLine;
+  if (t.app?.kind === 'tls')
+    return t.app.records
+      .map((r) =>
+        r.label === 'ClientHello'
+          ? `Client Hello (SNI=${r.sni})`
+          : r.label === 'ServerHello'
+            ? 'Server Hello'
+            : r.contentType === 'change_cipher_spec'
+              ? 'Change Cipher Spec'
+              : 'Application Data',
+      )
+      .join(', ');
   const seq = rel ? rel.seq : t.seq >>> 0;
   const ack = rel ? rel.ack : t.ack >>> 0;
   return `${t.srcPort} → ${t.dstPort} [${tcpFlagString(t.flags)}] Seq=${seq}${t.flags.ack ? ` Ack=${ack}` : ''} Win=${t.window} Len=${len}${t.mss ? ` MSS=${t.mss}` : ''}`;
@@ -67,6 +79,15 @@ export function infoOf(frame: EthernetFrame, rel?: RelativeTcp): string {
   }
   if (l4.kind === 'tcp') return tcpInfo(l4, rel);
   if (l4.app?.kind === 'dns') return dnsInfo(l4.app);
+  if (l4.app?.kind === 'quic') {
+    const q = l4.app;
+    return q.packets
+      .map(
+        (pk) =>
+          `${pk.type === '1-RTT' ? 'Protected Payload (KP0)' : pk.type}${pk.type === '1-RTT' ? '' : `, DCID=${q.dcid}`}${pk.sni ? `, CRYPTO (Client Hello, SNI=${pk.sni})` : ''}`,
+      )
+      .join(' · ');
+  }
   return `${l4.srcPort} → ${l4.dstPort} Len=${l4.data.length}`;
 }
 

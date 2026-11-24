@@ -15,6 +15,8 @@ const layerVar: Record<string, string> = {
   tcp: 'var(--l4)',
   dns: 'var(--l7)',
   http: 'var(--l7)',
+  tls: 'var(--sec)',
+  quic: 'var(--sec)',
   data: 'var(--l7)',
 };
 
@@ -142,6 +144,8 @@ function shortName(l: DissectedLayer) {
     tcp: 'TCP',
     dns: 'DNS',
     http: 'HTTP',
+    tls: 'TLS',
+    quic: 'QUIC',
     data: 'Data',
     pad: 'Pad',
     fcs: 'FCS',

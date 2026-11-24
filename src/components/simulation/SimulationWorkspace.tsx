@@ -20,7 +20,16 @@ import { StepPanel } from './StepPanel';
  * checkpoints, playback controls, packet list, packet inspector and device tables — all views of
  * one engine trace.
  */
-export function SimulationWorkspace({ scenarioId, topicKey }: { scenarioId: string; topicKey?: string }) {
+export function SimulationWorkspace({
+  scenarioId,
+  topicKey,
+  keyMoments: keyMomentsDefault = false,
+}: {
+  scenarioId: string;
+  topicKey?: string;
+  /** Start in "key moments" mode (only narrated steps are played). */
+  keyMoments?: boolean;
+}) {
   const scenario = getScenario(scenarioId);
   const [variantId, setVariantId] = useState<string | null>(null);
   const run = useMemo(() => runScenario(scenario, variantId), [scenario, variantId]);
@@ -31,6 +40,8 @@ export function SimulationWorkspace({ scenarioId, topicKey }: { scenarioId: stri
   const completeSimulation = useProgress((s) => s.completeSimulation);
   const answerCheckpoint = useProgress((s) => s.answerCheckpoint);
   const reducedMotion = useReducedMotion();
+  const [keyMoments, setKeyMoments] = useState(keyMomentsDefault);
+  const keySteps = useMemo(() => [...run.narration.keys()], [run]);
 
   const controller = useMemo(
     () =>
@@ -38,6 +49,8 @@ export function SimulationWorkspace({ scenarioId, topicKey }: { scenarioId: stri
         steps: run.trace.steps,
         checkpoints: run.checkpoints,
         speed,
+        keySteps,
+        keyMoments,
         onCheckpointAnswered: (cp, _chosen, correct) =>
           answerCheckpoint(`${scenarioId}${variantId ? `~${variantId}` : ''}`, cp.checkpoint.id, correct),
         // Completing the default scenario (with its checkpoints) counts towards the topic.
@@ -50,6 +63,7 @@ export function SimulationWorkspace({ scenarioId, topicKey }: { scenarioId: stri
   );
   useEffect(() => () => controller.destroy(), [controller]);
   useEffect(() => controller.setSpeed(speed), [controller, speed]);
+  useEffect(() => controller.setKeyMoments(keyMoments), [controller, keyMoments]);
 
   const index = usePlayback(controller, (s) => s.index);
   const progress = usePlayback(controller, (s) => s.progress);
@@ -130,13 +144,25 @@ export function SimulationWorkspace({ scenarioId, topicKey }: { scenarioId: stri
             onChange={(e) => setVariantId(e.target.value || null)}
             className="max-w-[16rem] rounded border border-border bg-surface-2 px-2 py-1 text-xs"
           >
-            <option value="">Default: everything starts empty</option>
+            <option value="">{scenario.defaultLabel ?? 'Default: everything starts empty'}</option>
             {scenario.variants?.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.label}
               </option>
             ))}
           </select>
+          <label
+            className="flex items-center gap-1.5 text-xs text-muted"
+            title="Play only the narrated moments. Everything in between still happens and appears in the packet list."
+          >
+            <input
+              type="checkbox"
+              checked={keyMoments}
+              onChange={(e) => setKeyMoments(e.target.checked)}
+              className="accent-[var(--accent)]"
+            />
+            Key moments only
+          </label>
           <Button
             variant="secondary"
             onClick={() => setShowAssumptions((s) => !s)}
