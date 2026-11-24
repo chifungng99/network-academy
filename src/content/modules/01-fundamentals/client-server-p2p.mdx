@@ -1,0 +1,58 @@
+---
+title: Client-server and peer-to-peer
+summary: Who provides the service and who uses it — the two basic models, where each one is used, and what they mean for management and security.
+estMinutes: 15
+objectives: [np009:1.6]
+simulations: [web-request-journey]
+glossary: [port, dns]
+sources:
+  - title: 'RFC 9110 — HTTP Semantics (client/server messaging)'
+    url: 'https://www.rfc-editor.org/rfc/rfc9110'
+  - title: 'RFC 5694 — Peer-to-Peer (P2P) Architecture: Definition, Taxonomies, Examples, and Applicability'
+    url: 'https://www.rfc-editor.org/rfc/rfc5694'
+lastReviewed: '2026-11-24'
+---
+
+# Client-server and peer-to-peer
+
+Every conversation on a network has a pattern: who offers something, and who asks for it.
+
+## Client-server
+
+A **server** runs a service and waits for requests — on a well-known <Term id="port">port</Term> such as 443 for HTTPS. A **client** starts the conversation, from a random port, and asks for something. The web is client-server: your browser is the client; the website runs on servers.
+
+- **Strengths:** central control. Data, backups, access control and updates happen in one place. Easy to secure and audit.
+- **Weaknesses:** the server is a bottleneck and a single point of failure, so real services use many servers behind load balancers.
+
+"Server" describes a **role**, not a kind of box. Your laptop is a server when it shares a folder; a huge machine in a data centre is a client when it downloads updates.
+
+## Peer-to-peer (P2P)
+
+In **peer-to-peer**, every device is both client and server: peers share resources directly with each other.
+
+- **Strengths:** no central server to buy or to fail; capacity grows as peers join.
+- **Weaknesses:** hard to manage, secure and back up; data is spread across many devices you may not control.
+
+Examples: file sharing between two PCs in a small office "workgroup", BitTorrent, some video-call and game traffic (peers send media directly to save the provider bandwidth), and blockchains.
+
+<Callout type="info" title="Mixed models are normal">
+  Many systems mix both. A video-call app uses servers to find and sign in users, then may send the audio and
+  video directly between peers. Microsoft's Delivery Optimisation lets PCs share Windows updates with each
+  other after first fetching them from Microsoft's servers.
+</Callout>
+
+## See it
+
+In the Module 00 journey, the laptop is the client — it opens the connection from a random port — and the web server is the server, listening on port 443. The DNS resolver is both: a server to the laptop, and a client to the root, .com and example.com name servers.
+
+<Simulation id="web-request-journey" topic="01-fundamentals/client-server-p2p" keyMoments />
+
+<ConsultantLens>
+  Unexpected peer-to-peer traffic on a corporate network — workstations accepting inbound connections from
+  each other — is a red flag. Ransomware and attackers spread "laterally" from PC to PC using exactly this.
+  Host firewalls that block inbound connections between ordinary workstations stop a lot of it.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="01-fundamentals/client-server-p2p" />

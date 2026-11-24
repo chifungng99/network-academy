@@ -9,11 +9,14 @@ import { useSettings } from '@/state/settings';
 import { useReducedMotion } from '@/lib/use-reduced-motion';
 import { AnimationControls } from './AnimationControls';
 import { DeviceInspector } from './DeviceInspector';
+import { LayersView } from './LayersView';
 import { PacketInspector } from './PacketInspector';
 import { PacketList } from './PacketList';
 import { PlaybackController, usePlayback } from './playback';
 import { SequenceView } from './SequenceView';
 import { StepPanel } from './StepPanel';
+
+export type DiagramView = 'topology' | 'sequence' | 'layers';
 
 /**
  * The simulation centrepiece: topology/sequence views, step explanation with prediction
@@ -24,11 +27,14 @@ export function SimulationWorkspace({
   scenarioId,
   topicKey,
   keyMoments: keyMomentsDefault = false,
+  view: initialView = 'topology',
 }: {
   scenarioId: string;
   topicKey?: string;
   /** Start in "key moments" mode (only narrated steps are played). */
   keyMoments?: boolean;
+  /** Which diagram view to open with. */
+  view?: DiagramView;
 }) {
   const scenario = getScenario(scenarioId);
   const [variantId, setVariantId] = useState<string | null>(null);
@@ -75,7 +81,7 @@ export function SimulationWorkspace({
   const world = step?.state ?? run.trace.initial;
   const visibleRows = useMemo(() => rows.filter((r) => r.stepIndex <= index), [rows, index]);
 
-  const [view, setView] = useState<'topology' | 'sequence'>('topology');
+  const [view, setView] = useState<DiagramView>(initialView);
   const [bottom, setBottom] = useState<'packet' | 'device'>('packet');
   const [pinnedRow, setPinnedRow] = useState<PacketRow | null>(null);
   const [pinnedDevice, setPinnedDevice] = useState<string | null>(null);
@@ -125,13 +131,14 @@ export function SimulationWorkspace({
     >
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2 px-1">
-        <Tabs<'topology' | 'sequence'>
+        <Tabs<DiagramView>
           label="Diagram view"
           value={view}
           onChange={setView}
           items={[
             { id: 'topology', label: 'Topology' },
             { id: 'sequence', label: 'Sequence' },
+            { id: 'layers', label: 'Layers' },
           ]}
         />
         <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -190,7 +197,13 @@ export function SimulationWorkspace({
       {/* Diagram + step panel */}
       <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface/40">
-          <div className="canvas-grid relative aspect-[800/460] min-h-56">
+          <div
+            className={
+              view === 'layers'
+                ? 'relative min-h-56 lg:aspect-[800/460]'
+                : 'canvas-grid relative aspect-[800/460] min-h-56'
+            }
+          >
             {view === 'topology' ? (
               <TopologyCanvas
                 topology={run.trace.topology}
@@ -203,6 +216,14 @@ export function SimulationWorkspace({
                   setBottom('device');
                 }}
               />
+            ) : view === 'layers' ? (
+              <div className="absolute inset-0">
+                <LayersView
+                  topology={run.trace.topology}
+                  step={step}
+                  progress={reducedMotion ? 1 : progress}
+                />
+              </div>
             ) : (
               <SequenceView
                 topology={run.trace.topology}
@@ -215,7 +236,7 @@ export function SimulationWorkspace({
               />
             )}
           </div>
-          <Legend />
+          {view !== 'layers' && <Legend />}
         </div>
         <Panel className="max-h-[32rem] lg:h-0 lg:max-h-none lg:min-h-full" bodyClassName="overflow-auto">
           <StepPanel

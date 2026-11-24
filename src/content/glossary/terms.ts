@@ -356,4 +356,106 @@ export const terms: Term[] = [
       'A transport protocol over UDP with TLS 1.3 built in. It sets up transport and encryption in one round trip, encrypts almost all of its headers, and carries independent streams. HTTP/3 runs over QUIC.',
     seeAlso: ['udp', 'tls'],
   },
+  {
+    id: 'tcp-ip-model',
+    term: 'TCP/IP model',
+    definition:
+      'The layer model the internet is actually built on (RFC 1122): Link, Internet, Transport and Application. Often taught as five layers, splitting Link into Physical and Data link.',
+    seeAlso: ['osi-model'],
+  },
+  {
+    id: 'pdu',
+    term: 'PDU',
+    expansion: 'Protocol Data Unit',
+    definition:
+      'The unit of data at a given layer, made of that layer’s header (and trailer) plus its payload: data at the application layer, a segment (TCP) or datagram (UDP) at transport, a packet at network, a frame at data link, bits at physical.',
+    seeAlso: ['encapsulation'],
+  },
+  {
+    id: 'mtu',
+    term: 'MTU',
+    expansion: 'Maximum Transmission Unit',
+    definition:
+      'The largest packet a link can carry in one frame, not counting the frame’s own header. 1500 bytes on standard Ethernet, so a full-size frame is 1518 bytes (1522 with an 802.1Q tag).',
+    seeAlso: ['pdu'],
+  },
+  {
+    id: 'lan',
+    term: 'LAN',
+    expansion: 'Local Area Network',
+    definition:
+      'A network covering one building or site, owned and run by the organisation that uses it — usually Ethernet and Wi-Fi.',
+    seeAlso: ['wan'],
+  },
+  {
+    id: 'wan',
+    term: 'WAN',
+    expansion: 'Wide Area Network',
+    definition:
+      'A network connecting sites over long distances, usually over links leased from a service provider. The internet is the largest WAN.',
+    seeAlso: ['lan'],
+  },
+  {
+    id: 'bandwidth',
+    term: 'Bandwidth',
+    definition:
+      'The maximum rate a link can carry, in bits per second (e.g. 1 Gb/s). It is capacity, not speed of travel.',
+    seeAlso: ['throughput', 'latency'],
+  },
+  {
+    id: 'throughput',
+    term: 'Throughput',
+    definition:
+      'The rate actually achieved for a transfer, after protocol overhead, congestion, loss and window limits. Always at most the bandwidth.',
+    seeAlso: ['bandwidth'],
+  },
+  {
+    id: 'latency',
+    term: 'Latency',
+    definition:
+      'How long data takes to get from one end to the other (one-way), or there and back (round-trip time, RTT). Set mostly by distance and queueing, not by bandwidth.',
+    seeAlso: ['jitter', 'bandwidth'],
+  },
+  {
+    id: 'jitter',
+    term: 'Jitter',
+    definition:
+      'Variation in delay from one packet to the next. Real-time voice and video suffer most; they use buffers to smooth it out.',
+    seeAlso: ['latency'],
+  },
+  {
+    id: 'multicast',
+    term: 'Multicast',
+    definition:
+      'Delivery from one sender to a group of interested receivers. IPv4 multicast addresses are 224.0.0.0/4; hosts join groups with IGMP.',
+    seeAlso: ['broadcast', 'anycast', 'unicast'],
+  },
+  {
+    id: 'anycast',
+    term: 'Anycast',
+    definition:
+      'One address configured on several servers in different places; routing delivers each packet to the nearest one. Used by DNS and CDNs.',
+    seeAlso: ['multicast', 'unicast'],
+  },
+  {
+    id: 'firewall',
+    term: 'Firewall',
+    definition:
+      'A device or software that allows or blocks traffic according to rules — by address and port, by connection state, or by application.',
+    seeAlso: ['router'],
+  },
+  {
+    id: 'access-point',
+    term: 'Access point (AP)',
+    definition:
+      'A device that connects Wi-Fi clients to the wired network, bridging 802.11 frames onto Ethernet.',
+    seeAlso: ['switch'],
+  },
+  {
+    id: 'topology',
+    term: 'Topology',
+    definition:
+      'The shape of a network. The physical topology is how devices are cabled; the logical topology is how data actually flows between them.',
+    seeAlso: ['lan'],
+  },
 ];

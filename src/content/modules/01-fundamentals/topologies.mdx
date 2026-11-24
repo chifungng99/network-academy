@@ -1,0 +1,61 @@
+---
+title: Physical and logical topologies
+summary: Star, mesh, bus, ring, hybrid and hub-and-spoke — how networks are shaped, why most modern LANs are stars, and why the cabling and the data flow can differ.
+estMinutes: 20
+objectives: [np009:1.6]
+simulations: []
+glossary: [topology, switch, wan]
+sources:
+  - title: 'IEEE 802.3 — Ethernet working group'
+    url: 'https://www.ieee802.org/3/'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-24'
+---
+
+# Physical and logical topologies
+
+A network's <Term id="topology">topology</Term> is its shape. There are two kinds, and they don't have to match:
+
+- **Physical topology** — how the devices are actually cabled.
+- **Logical topology** — how data actually flows.
+
+## The classic shapes
+
+| Topology           | Shape                                               | Strengths                                                          | Weaknesses                                   | Where you see it                           |
+| ------------------ | --------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------- | ------------------------------------------ |
+| **Star**           | Every device cabled to a central switch             | Easy to add, move and troubleshoot; a bad cable affects one device | The centre is a single point of failure      | Almost every modern LAN                    |
+| **Mesh (full)**    | Every node connected to every other                 | Maximum redundancy                                                 | Links grow as n(n−1)/2 — expensive           | Small sets of core routers                 |
+| **Mesh (partial)** | Some nodes have several links                       | Redundancy where it matters                                        | More complex to design                       | Data centres, the internet's core          |
+| **Bus**            | All devices on one shared cable                     | Cheap, little cable                                                | One break stops everything; collisions       | Old coaxial Ethernet (historical)          |
+| **Ring**           | Each device connected to two neighbours in a loop   | Predictable access                                                 | A break disrupts the ring (unless dual-ring) | Token Ring (historical), metro fibre rings |
+| **Hub-and-spoke**  | Branch sites each connect to one central site       | Simple, central control                                            | Branch-to-branch traffic goes via the hub    | Enterprise WANs, VPNs                      |
+| **Hybrid**         | A mix — e.g. stars connected by a partial-mesh core | Fits real needs                                                    | —                                            | Nearly every real network                  |
+
+<Callout type="key" title="How many links does a full mesh need?">
+  Each of n nodes connects to the other n − 1, and each link is shared by two nodes, so a full mesh needs
+  **n(n − 1)/2** links. Five routers need 10 links; twenty need 190. That's why full meshes stay small.
+</Callout>
+
+## Physical vs logical: an example
+
+Old hubs looked like a **physical star** — every PC cabled to one box — but a hub repeats every bit out of every port, so logically it behaved as a **bus**: one shared medium where everyone heard everything and collisions happened. Replacing the hub with a switch kept the same cabling (still a physical star) but made the logical topology a star too: each frame goes only where it needs to.
+
+Wi-Fi is similar: physically, every client talks to the access point (a star); logically, the radio is a shared medium.
+
+## Modern designs
+
+You'll meet these names later in the course:
+
+- **Two-tier and three-tier campus** (access, distribution, core): stars of stars, with redundant links between layers (Module 23).
+- **Spine-leaf** in data centres: every leaf switch connects to every spine switch — a partial mesh that gives every server the same number of hops to every other.
+
+<ConsultantLens>
+  Topology diagrams are evidence. Ask for both the physical and logical diagrams, and check them against
+  reality: undocumented links (a forgotten 4G router, a cable between "separate" networks) are some of the
+  most valuable findings in an assessment, because they bypass every control drawn on the diagram.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="01-fundamentals/topologies" />

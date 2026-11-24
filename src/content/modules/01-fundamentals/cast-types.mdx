@@ -1,0 +1,65 @@
+---
+title: Unicast, broadcast, multicast and anycast
+summary: Four ways to address traffic — to one, to all, to a group, or to the nearest of many — with the addresses, examples and limits of each.
+estMinutes: 20
+objectives: [np009:1.4]
+simulations: [arp-local]
+glossary: [unicast, broadcast, multicast, anycast, broadcast-domain, router]
+sources:
+  - title: 'RFC 1112 — Host Extensions for IP Multicasting'
+    url: 'https://www.rfc-editor.org/rfc/rfc1112'
+  - title: 'RFC 919 — Broadcasting Internet Datagrams'
+    url: 'https://www.rfc-editor.org/rfc/rfc919'
+  - title: 'RFC 4786 — Operation of Anycast Services'
+    url: 'https://www.rfc-editor.org/rfc/rfc4786'
+  - title: 'RFC 5771 — IANA Guidelines for IPv4 Multicast Address Assignments'
+    url: 'https://www.rfc-editor.org/rfc/rfc5771'
+lastReviewed: '2026-11-24'
+---
+
+# Unicast, broadcast, multicast and anycast
+
+The destination address of a packet doesn't only say **where** it goes — it says **how many** receivers it has. There are four delivery types.
+
+<CastTypeExplorer />
+
+## Summary
+
+| Type                                  | Receivers                      | IPv4 example                            | Ethernet destination | Used by                     |
+| ------------------------------------- | ------------------------------ | --------------------------------------- | -------------------- | --------------------------- |
+| <Term id="unicast">Unicast</Term>     | Exactly one                    | 192.168.1.20                            | That host's MAC      | Almost everything           |
+| <Term id="broadcast">Broadcast</Term> | Everyone on the local network  | 255.255.255.255, or 192.168.1.255       | ff:ff:ff:ff:ff:ff    | ARP, DHCP Discover          |
+| <Term id="multicast">Multicast</Term> | Members of a group             | 224.0.0.0/4, e.g. 224.0.0.5, 239.1.1.1  | 01:00:5e:…           | OSPF, IPTV, streaming feeds |
+| <Term id="anycast">Anycast</Term>     | The nearest of several servers | An ordinary address used in many places | (normal unicast)     | DNS, CDNs                   |
+
+## Broadcasts stop at routers
+
+A broadcast reaches everything in the <Term id="broadcast-domain">broadcast domain</Term> — and **routers don't forward broadcasts**. That limit is deliberate: if they did, a single ARP request would flood the whole internet. Each router interface is the edge of a broadcast domain; VLANs (Module 06) split switched networks into several broadcast domains too.
+
+Watch a broadcast in action: PC-A's ARP request goes to every device on the switch, and only PC-B answers — by unicast.
+
+<Simulation id="arp-local" topic="01-fundamentals/cast-types" />
+
+## Multicast in practice
+
+Multicast saves bandwidth when many receivers want the same stream: the sender sends once, and the network copies packets only where branches lead to members. Hosts join groups with **IGMP**; switches with **IGMP snooping** forward multicast only to ports with members. Addresses in **224.0.0.0/24** are local (link-local) — routing protocols use them to talk to neighbours, and routers never forward them.
+
+## Anycast in practice
+
+Anycast isn't a special address type in IPv4: it is an ordinary unicast address **advertised from several places**. Routing (BGP) sends each user to the nearest one. That gives speed (the closest server answers) and resilience (if one site fails, its route disappears and traffic flows to the next). The DNS root servers are 13 names but well over a thousand anycast sites.
+
+<Callout type="info" title="IPv6 changes the mix">
+  IPv6 has **no broadcast**. Jobs that IPv4 does with broadcast — like finding a neighbour's MAC address — use
+  multicast instead. IPv6 also defines anycast formally (Module 15).
+</Callout>
+
+<ConsultantLens>
+  Broadcast and multicast are noisy by design — and attackers listen. Tools like Responder answer the
+  broadcast/multicast name lookups Windows falls back on (LLMNR and NetBIOS-NS) and capture credentials.
+  Disabling those legacy protocols is a standard hardening recommendation. Large broadcast domains also make
+  one compromised host able to reach and spoof many others.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="01-fundamentals/cast-types" />

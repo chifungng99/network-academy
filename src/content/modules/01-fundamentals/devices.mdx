@@ -1,0 +1,60 @@
+---
+title: Network devices and their roles
+summary: NICs, switches, routers, firewalls, access points, controllers, load balancers and servers — what each one does, and the layer it works at.
+estMinutes: 25
+objectives: [np009:1.2]
+simulations: [protocol-stack-elevator]
+glossary: [nic, switch, router, firewall, access-point, mac-address, ip-address]
+sources:
+  - title: 'IEEE 802.1D — MAC Bridges (switch forwarding)'
+    url: 'https://www.ieee802.org/1/'
+  - title: 'RFC 1812 — Requirements for IP Version 4 Routers'
+    url: 'https://www.rfc-editor.org/rfc/rfc1812'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-24'
+---
+
+# Network devices and their roles
+
+Every network device does one main job. The best way to remember each one is to ask **what it reads to make its decision** — which is also the layer it works at.
+
+| Device                          | Main job                                                                | Decides using                         | Layer        |
+| ------------------------------- | ----------------------------------------------------------------------- | ------------------------------------- | ------------ |
+| **NIC** (network interface)     | Connects one device to a link; sends and receives frames                | Its own MAC address                   | 1–2          |
+| **Hub** (historical)            | Repeats every bit out of every port                                     | Nothing                               | 1            |
+| **Switch**                      | Forwards frames between devices on the same network                     | Destination MAC address               | 2            |
+| **Router**                      | Forwards packets between networks; the default gateway                  | Destination IP address                | 3            |
+| **Layer 3 (multilayer) switch** | Switches and routes, in hardware, inside a campus                       | MAC and IP                            | 2–3          |
+| **Access point (AP)**           | Connects Wi-Fi clients to the wired LAN                                 | Wireless and Ethernet MAC addresses   | 1–2          |
+| **Wireless LAN controller**     | Centrally manages many APs: configuration, roaming, security            | Policy                                | (management) |
+| **Firewall**                    | Allows or blocks traffic by rules; stateful firewalls track connections | Addresses, ports, state, applications | 3–7          |
+| **Load balancer**               | Spreads client connections across several servers; checks their health  | IP, port, sometimes HTTP              | 4–7          |
+| **Proxy**                       | Makes requests on behalf of clients (forward) or servers (reverse)      | Application data                      | 7            |
+| **IDS / IPS**                   | Detects (IDS) or blocks (IPS) malicious traffic                         | Signatures and behaviour              | 3–7          |
+
+## The three you must know cold
+
+- A <Term id="switch">switch</Term> connects devices **within** a network. It learns which MAC address is on which port and forwards each frame only where it needs to go.
+- A <Term id="router">router</Term> connects **different** networks. It reads the destination IP address, looks it up in its routing table and forwards the packet towards the next hop. Your home "router" is actually a router, a switch, an access point, a firewall and a DHCP server in one box.
+- A <Term id="firewall">firewall</Term> enforces **policy**: which traffic is allowed between zones. Modern next-generation firewalls (NGFW) also identify applications and users.
+
+Watch a switch and a router handle the same request — the switch stops at Layer 2, the router goes up to Layer 3:
+
+<Simulation id="protocol-stack-elevator" topic="01-fundamentals/devices" view="layers" />
+
+<Callout type="info" title="Physical and virtual">
+  All of these also exist as software: virtual switches inside hypervisors, cloud routers and firewalls, load
+  balancers as a service. Same jobs, same layers — just no box to plug in (Module 22).
+</Callout>
+
+<ConsultantLens>
+  Every one of these devices has a management interface, and each is a high-value target: control the switch
+  and you can mirror traffic; control the router and you can redirect it; control the firewall and the policy
+  is yours. Check that management access is restricted to an admin network, uses encrypted protocols (SSH,
+  HTTPS) and that default credentials are gone.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="01-fundamentals/devices" />

@@ -1,0 +1,76 @@
+---
+title: Encapsulation and decapsulation
+summary: Ride the protocol stack elevator — watch a web request get wrapped layer by layer, unwrapped only as far as each device needs, and rewrapped by the router.
+estMinutes: 30
+objectives: [np009:1.1, ccna2:3.1]
+simulations: [protocol-stack-elevator]
+glossary: [encapsulation, pdu, ethertype, switch, router, mac-address, ip-address, port]
+sources:
+  - title: 'RFC 1122 — Requirements for Internet Hosts: Communication Layers'
+    url: 'https://www.rfc-editor.org/rfc/rfc1122'
+  - title: 'RFC 894 — Transmission of IP Datagrams over Ethernet Networks'
+    url: 'https://www.rfc-editor.org/rfc/rfc894'
+  - title: 'IANA — IEEE 802 Numbers (EtherTypes)'
+    url: 'https://www.iana.org/assignments/ieee-802-numbers/ieee-802-numbers.xhtml'
+  - title: 'IANA — Assigned Internet Protocol Numbers'
+    url: 'https://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml'
+lastReviewed: '2026-11-24'
+---
+
+# Encapsulation and decapsulation
+
+<Term id="encapsulation">Encapsulation</Term> is what happens as data goes **down** the sender's stack: each
+layer wraps the data from above in its own header. **Decapsulation** is the reverse, going **up** the
+receiver's stack: each layer reads its header, acts on it, removes it and passes the rest up.
+
+The important part — the part that explains how switches and routers work — is that **devices in the middle only go as far up as they need to.**
+
+## Ride the elevator
+
+The simulation opens in the **Layers** view. On the left is the stack of the device acting in the current step; on the right, the frame's headers as blocks. Step through slowly and watch:
+
+- **PC-A** builds the frame from the top down;
+- **SW1** goes up to Layer 2 and back down;
+- **R1** goes up to Layer 3 and comes back down with a **new** Ethernet header;
+- **SRV1** unwraps everything up to Layer 7.
+
+<Simulation id="protocol-stack-elevator" topic="02-models/encapsulation" view="layers" />
+
+## How each layer knows who's next
+
+On the way up, each layer must know which protocol to hand the payload to. Every header has a field for exactly that:
+
+| Header    | Field                | Common values                                                      |
+| --------- | -------------------- | ------------------------------------------------------------------ |
+| Ethernet  | **EtherType**        | `0x0800` IPv4 · `0x0806` ARP · `0x86DD` IPv6 · `0x8100` 802.1Q tag |
+| IPv4      | **Protocol**         | `1` ICMP · `6` TCP · `17` UDP                                      |
+| TCP / UDP | **Destination port** | `80` HTTP · `443` HTTPS · `53` DNS · `22` SSH                      |
+
+This is called **demultiplexing**: one network card carries traffic for many protocols and many applications, and these three fields sort it out. Click any frame in the packet list and find all three in the inspector.
+
+<Callout type="key" title="What changes at a router — and what doesn't">
+  Crossing a router, the **Ethernet header and FCS are completely replaced** (new source and destination MAC).
+  In the IP header, only the **TTL** and the header **checksum** change. The IP addresses, TCP header and data
+  arrive exactly as sent — unless NAT is involved, which deliberately rewrites addresses and ports.
+</Callout>
+
+## Peer layers
+
+Although the data physically goes down one stack and up another, each layer behaves as if it talks directly to its **peer** on the other device:
+
+- PC-A's **TCP** talks to SRV1's TCP (sequence numbers, ports, acknowledgements);
+- PC-A's **IP** talks to SRV1's IP, but R1's IP also reads and updates the header along the way;
+- **Ethernet** talks only to the next device on the same link: PC-A to SW1 to R1, then a new conversation from R1 to SW2 to SRV1.
+
+That is why MAC addresses are "hop by hop" and IP addresses are "end to end".
+
+<ConsultantLens>
+  Encapsulation is also how attackers and defenders hide traffic. **Tunnels** wrap one protocol inside another
+  — VPNs put whole IP packets inside UDP or TLS; DNS tunnelling hides data inside DNS queries. A device that
+  only reads the outer headers sees ordinary-looking traffic. When a firewall policy "allows HTTPS", it has
+  also allowed anything that can be encapsulated in HTTPS.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="02-models/encapsulation" />

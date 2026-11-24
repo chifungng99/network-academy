@@ -1,0 +1,67 @@
+---
+title: The TCP/IP model
+summary: The four-layer model the internet is actually built on, the five-layer version most courses teach, and how both map onto OSI.
+estMinutes: 20
+objectives: [np009:1.1]
+simulations: []
+glossary: [tcp-ip-model, osi-model, tcp, udp, ip-address]
+sources:
+  - title: 'RFC 1122 — Requirements for Internet Hosts: Communication Layers (§1.1.3 Internet protocol suite)'
+    url: 'https://www.rfc-editor.org/rfc/rfc1122'
+  - title: 'RFC 1123 — Requirements for Internet Hosts: Application and Support'
+    url: 'https://www.rfc-editor.org/rfc/rfc1123'
+  - title: 'ITU-T X.200 — Open Systems Interconnection: Basic Reference Model'
+    url: 'https://www.itu.int/rec/T-REC-X.200'
+lastReviewed: '2026-11-24'
+---
+
+# The TCP/IP model
+
+The OSI model is the vocabulary; the **<Term id="tcp-ip-model">TCP/IP model</Term>** is the blueprint. It was written down to describe the protocols the internet already used, and RFC 1122 defines it with four layers.
+
+## Four layers (RFC 1122)
+
+| TCP/IP layer    | Job                                                          | Main protocols                  | OSI layers |
+| --------------- | ------------------------------------------------------------ | ------------------------------- | ---------- |
+| **Application** | Everything the application needs: formats, sessions, meaning | HTTP, DNS, TLS, SMTP, SSH, DHCP | 5, 6, 7    |
+| **Transport**   | Application-to-application delivery, using ports             | TCP, UDP (and QUIC, over UDP)   | 4          |
+| **Internet**    | Host-to-host delivery across networks                        | IPv4, IPv6, ICMP                | 3          |
+| **Link**        | Delivery across one link                                     | Ethernet, Wi-Fi (802.11), ARP   | 1, 2       |
+
+## The five-layer version
+
+Many courses, including most CCNA material, split Link back into **Physical** and **Data link**, giving five layers: Physical, Data link, Network, Transport, Application. It keeps the useful distinction between "the cable and signals" and "frames and MAC addresses" while dropping OSI's session and presentation layers. You will see all three versions; they describe the same stack.
+
+```
+ OSI                     TCP/IP (5)        TCP/IP (4, RFC 1122)
+ 7 Application  ┐
+ 6 Presentation ├──────  Application  ───  Application
+ 5 Session      ┘
+ 4 Transport    ───────  Transport    ───  Transport
+ 3 Network      ───────  Network      ───  Internet
+ 2 Data link    ───────  Data link    ┐
+ 1 Physical     ───────  Physical     ┴──  Link
+```
+
+<Callout type="key" title="The hourglass">
+  The TCP/IP stack is often drawn as an **hourglass**: many link technologies at the bottom (Ethernet, Wi-Fi,
+  5G, fibre), many applications at the top, and in the narrow waist **one** protocol everyone shares — IP.
+  Anything that can carry IP packets can join the internet, and any application that uses IP can run over any
+  of them.
+</Callout>
+
+## Which model should you use?
+
+- **For exams:** know both. Network+ is built around OSI layer numbers; CCNA expects you to map protocols to both models.
+- **At work:** people talk in OSI numbers ("Layer 2 loop", "Layer 7 proxy") about a TCP/IP network. Nobody minds the mixture.
+- **When a protocol doesn't fit:** use what it does, not a number. QUIC is a transport protocol that runs over UDP and includes TLS; asking "which single layer is QUIC?" has no clean answer.
+
+<Deeper title="Is the TCP/IP model older than OSI?">
+
+The TCP/IP protocols came first: TCP and IP were designed in the 1970s and standardised in 1981 (RFCs 791 and 793), and the ARPANET switched to them on 1 January 1983. The OSI reference model was published in 1984. RFC 1122, which describes the TCP/IP layers formally, dates from 1989. So the four-layer model was written to describe a system that already worked, while OSI was designed first and then implemented.
+
+</Deeper>
+
+## Check your understanding
+
+<KnowledgeCheck topic="02-models/tcpip" />

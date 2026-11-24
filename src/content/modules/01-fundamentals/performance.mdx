@@ -1,0 +1,77 @@
+---
+title: Bandwidth, throughput, latency and jitter
+summary: The four numbers that describe network performance — what each really means, why more bandwidth often doesn't make things faster, and which applications care about which.
+estMinutes: 25
+objectives: [np009:5.4, np009:1.4]
+simulations: []
+glossary: [bandwidth, throughput, latency, jitter, tcp]
+sources:
+  - title: 'RFC 7323 — TCP Extensions for High Performance (window scaling)'
+    url: 'https://www.rfc-editor.org/rfc/rfc7323'
+  - title: 'RFC 3393 — IP Packet Delay Variation Metric for IP Performance Metrics (IPPM)'
+    url: 'https://www.rfc-editor.org/rfc/rfc3393'
+  - title: 'ITU-T G.114 — One-way transmission time'
+    url: 'https://www.itu.int/rec/T-REC-G.114'
+lastReviewed: '2026-11-24'
+---
+
+# Bandwidth, throughput, latency and jitter
+
+"The network is slow" can mean four different things. Picture a water pipe: how wide it is, how long it is, how much water actually comes out, and how evenly it arrives.
+
+| Measure                                 | Pipe picture                | Unit   | Example                              |
+| --------------------------------------- | --------------------------- | ------ | ------------------------------------ |
+| <Term id="bandwidth">Bandwidth</Term>   | How wide the pipe is        | bits/s | "1 Gb/s fibre"                       |
+| <Term id="throughput">Throughput</Term> | How much actually comes out | bits/s | "the download ran at 380 Mb/s"       |
+| <Term id="latency">Latency</Term>       | How long the pipe is        | ms     | "40 ms round trip to the server"     |
+| <Term id="jitter">Jitter</Term>         | How unevenly it arrives     | ms     | "±15 ms variation on the voice call" |
+
+<Callout type="key" title="Bits and bytes">
+  Network speeds are in **bits** per second (b/s, Mb/s, Gb/s); file sizes are usually in **bytes**. Divide by
+  8: a 100 Mb/s link moves at most 12.5 MB per second. Networking uses decimal prefixes — 1 Mb/s is 1,000,000
+  b/s.
+</Callout>
+
+## Why throughput is lower than bandwidth
+
+- **Overhead:** every frame carries Ethernet, IP and TCP headers — about 5% for full-size frames, far more for small ones.
+- **Sharing and congestion:** others use the same links; queues build up at busy routers.
+- **Loss:** dropped packets have to be resent, and TCP slows down when it sees loss.
+- **The TCP window:** TCP can only have a window's worth of unacknowledged data in flight, so throughput ≤ window ÷ round-trip time. With the original 64 KB maximum window and a 100 ms round trip, that's about 5 Mb/s — no matter how fast the link. **Window scaling** (RFC 7323) lifts the limit, and every modern OS uses it.
+
+## Latency: why distance matters
+
+Light in fibre travels about 200,000 km/s, so every 1,000 km adds about **5 ms one way**. London to New York and back is at least 55 ms before any router has done anything. Latency adds up from:
+
+- **propagation** — distance;
+- **serialisation** — time to put the bits on the wire (small on fast links);
+- **queuing** — waiting behind other packets in busy routers (the part that varies, causing jitter);
+- **processing** — each device's own work.
+
+More bandwidth makes a pipe wider, **not shorter**. For small transfers — most web requests — the round trips dominate, so a faster link barely helps.
+
+## Try it
+
+<BandwidthPipe />
+
+## Who cares about what?
+
+| Application       | Bandwidth | Latency | Jitter | Loss                     |
+| ----------------- | --------- | ------- | ------ | ------------------------ |
+| File download     | High      | Low     | Low    | Medium (TCP resends)     |
+| Web browsing      | Medium    | High    | Low    | Medium                   |
+| Voice call (VoIP) | Low       | High    | High   | High (no time to resend) |
+| Video streaming   | High      | Low     | Low    | Low (big buffers)        |
+| Online gaming     | Low       | High    | High   | High                     |
+
+For voice, common design targets are one-way latency under about **150 ms** (ITU-T G.114), jitter under about **30 ms** and loss under about **1%**. Quality of service (QoS, Module 21) gives such traffic priority.
+
+<ConsultantLens>
+  Performance and security meet in denial-of-service attacks: flooding a link uses up bandwidth; filling a
+  firewall's connection table or a server's queues adds latency until nothing works. Baselines matter — you
+  can only spot an anomaly if you know what normal throughput and latency look like (Module 21).
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="01-fundamentals/performance" />
