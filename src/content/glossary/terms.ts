@@ -742,4 +742,49 @@ export const terms: Term[] = [
       'Routers forwarding a packet round in a circle because their routes point at each other — often two default routes. The IP TTL ends each looping packet, but the loop wastes bandwidth until it is fixed.',
     seeAlso: ['ttl', 'default-route'],
   },
+  {
+    id: 'ospf',
+    term: 'OSPF',
+    expansion: 'Open Shortest Path First',
+    definition:
+      'A link-state interior routing protocol (OSPFv2 for IPv4, OSPFv3 for IPv6). Routers flood descriptions of their links (LSAs), so each holds the same map of the area and runs SPF on it. Administrative distance 110; metric = cost.',
+    seeAlso: ['lsa', 'spf', 'designated-router', 'router-id'],
+  },
+  {
+    id: 'lsa',
+    term: 'LSA',
+    expansion: 'Link-State Advertisement',
+    definition:
+      'A piece of OSPF’s map: a Router-LSA describes one router’s links and their costs; a Network-LSA (from a DR) lists the routers on a multi-access segment. LSAs are flooded reliably and stored in the link-state database.',
+    seeAlso: ['ospf', 'spf'],
+  },
+  {
+    id: 'spf',
+    term: 'SPF',
+    expansion: 'Shortest Path First',
+    definition:
+      'Dijkstra’s algorithm, run by each OSPF router over its link-state database to build a tree of lowest-cost paths with itself at the root.',
+    seeAlso: ['ospf', 'lsa'],
+  },
+  {
+    id: 'designated-router',
+    term: 'Designated router (DR)',
+    definition:
+      'On an OSPF multi-access segment (e.g. Ethernet), the router elected (highest priority, then router ID) to form adjacencies with everyone and originate the Network-LSA, so the others don’t need a full mesh of adjacencies. A BDR stands by.',
+    seeAlso: ['ospf'],
+  },
+  {
+    id: 'router-id',
+    term: 'Router ID',
+    definition:
+      'A 32-bit identifier written like an IPv4 address that names an OSPF (or BGP) router: configured, or else taken from the highest loopback address, or else the highest active interface address.',
+    seeAlso: ['ospf'],
+  },
+  {
+    id: 'convergence',
+    term: 'Convergence',
+    definition:
+      'The point at which every router has the same view of the network after a change and has finished updating its routing table. Faster convergence means shorter outages.',
+    seeAlso: ['ospf', 'stp'],
+  },
 ];

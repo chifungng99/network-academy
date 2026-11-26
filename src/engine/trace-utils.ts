@@ -9,6 +9,7 @@ import {
   appLength,
   type DnsMessage,
   type EthernetFrame,
+  type OspfPacket,
   type TcpSegment,
 } from './pdu/types';
 
@@ -32,6 +33,7 @@ export function protocolOf(frame: EthernetFrame): string {
   if (p.kind === 'arp') return 'ARP';
   if (p.kind === 'ipv6') return 'ICMPv6';
   if (p.payload.kind === 'icmp') return 'ICMP';
+  if (p.payload.kind === 'ospf') return 'OSPF';
   const l4 = p.payload;
   if (l4.kind === 'udp') return l4.app?.kind === 'dns' ? 'DNS' : l4.app?.kind === 'quic' ? 'QUIC' : 'UDP';
   if (l4.kind === 'tcp') return l4.app?.kind === 'http' ? 'HTTP' : l4.app?.kind === 'tls' ? 'TLSv1.3' : 'TCP';
@@ -95,6 +97,7 @@ export function infoOf(frame: EthernetFrame, rel?: RelativeTcp): string {
     return `${name}  id=0x${l4.identifier.toString(16).padStart(4, '0')}, seq=${l4.sequence}, ttl=${p.ttl}`;
   }
   if (l4.kind === 'tcp') return tcpInfo(l4, rel);
+  if (l4.kind === 'ospf') return ospfInfo(l4);
   if (l4.app?.kind === 'dns') return dnsInfo(l4.app);
   if (l4.app?.kind === 'quic') {
     const q = l4.app;
@@ -106,6 +109,22 @@ export function infoOf(frame: EthernetFrame, rel?: RelativeTcp): string {
       .join(' · ');
   }
   return `${l4.srcPort} → ${l4.dstPort} Len=${l4.data.length}`;
+}
+
+/** Wireshark-style info for OSPF. */
+function ospfInfo(o: OspfPacket): string {
+  switch (o.type) {
+    case 1:
+      return `Hello Packet  DR ${o.hello.dr}, BDR ${o.hello.bdr}, ${o.hello.neighbors.length} neighbor${o.hello.neighbors.length === 1 ? '' : 's'}`;
+    case 2:
+      return `DB Description  ${[o.dbd.init && 'I', o.dbd.more && 'M', o.dbd.master && 'MS'].filter(Boolean).join(', ') || 'no flags'}, ${o.dbd.headers.length} LSA header${o.dbd.headers.length === 1 ? '' : 's'}`;
+    case 3:
+      return `LS Request  ${o.requests.map((r) => `${r.type === 1 ? 'Router' : 'Network'} ${r.lsId}`).join(', ')}`;
+    case 4:
+      return `LS Update  ${o.lsas.map((l) => `${l.type === 1 ? 'Router' : 'Network'}-LSA ${l.lsId}`).join(', ')}`;
+    case 5:
+      return `LS Acknowledge  ${o.acks.length} LSA${o.acks.length === 1 ? '' : 's'}`;
+  }
 }
 
 /** Wireshark-style info for ICMPv6 and Neighbor Discovery. */

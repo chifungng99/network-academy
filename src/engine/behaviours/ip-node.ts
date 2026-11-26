@@ -19,6 +19,7 @@ import type {
 import {
   ETHERTYPE_ARP,
   ETHERTYPE_IPV4,
+  OSPF_TYPE_NAME,
   type ArpPacket,
   type EthernetFrame,
   type Ipv4Packet,
@@ -143,6 +144,7 @@ export function describeFrame(frame: EthernetFrame): string {
                 : 'a TCP ACK';
     return `${what} for ${inner.dst}:${l4.dstPort}`;
   }
+  if (l4.kind === 'ospf') return `an OSPF ${OSPF_TYPE_NAME[l4.type]} to ${inner.dst}`;
   if (l4.app?.kind === 'dns')
     return `a DNS ${l4.app.qr ? 'response' : 'query'} for ${inner.dst}:${l4.dstPort}`;
   if (l4.app?.kind === 'quic')

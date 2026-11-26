@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 26 Nov 2026, Phase 4b milestone 4.6 (Module 09, IP routing fundamentals)._
+_Last updated: 26 Nov 2026, Phase 4b milestone 4.7 (Module 10 part 1, OSPF)._
 
 ## Where things stand
 
@@ -17,9 +17,10 @@ _Last updated: 26 Nov 2026, Phase 4b milestone 4.6 (Module 09, IP routing fundam
 - **Milestone 4.3 (Module 07, switching and VLANs)** is merged (PR #9).
 - **Milestone 4.4 (Module 08, Spanning Tree and EtherChannel)** is merged (PR #10). Modules 00–08 are fully published.
 - **Milestone 4.5 (release v0.3.0)** is merged (PR #11). **Phase 4a is complete.** The git tags (v0.1.0–v0.3.0, none exist yet) and GitHub releases are waiting for the project lead's go-ahead.
-- **Milestone 4.6 (Module 09, IP routing fundamentals)** is built on branch `phase-4/routing-fundamentals`, not yet committed: an IOS-accurate routing table (best-AD installation, recursive and exit-interface statics, pre-learned dynamic routes), IPv6 static routes, the `router-decision`, `multi-subnet-journey` and `inter-vlan` simulations, and six lessons. Modules 00–09 are fully published.
+- **Milestone 4.6 (Module 09, IP routing fundamentals)** is merged (PR #12). Modules 00–09 are fully published.
+- **Milestone 4.7 (Module 10 part 1, OSPF)** is built on branch `phase-4/ospf`, not yet committed: OSPFv2 in the engine (neighbours, DR/BDR, database exchange, flooding, SPF), link failures mid-scenario, the `ospf-spf` simulation, and four of Module 10's seven lessons. Module 10 was split: OSPFv3, BGP and FHRP follow in 4.8.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.5 (v0.3.0). CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.6. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -48,7 +49,7 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-Milestone **4.7: Module 10 (dynamic routing and gateway redundancy)**. OSPF in the engine — hellos, neighbour states, DR/BDR election, LSAs, SPF — is the biggest engine piece so far; consider splitting it: 4.7a OSPF (neighbours, LSDB, SPF, the `ospf-spf` simulation) and 4.7b FHRP (HSRP/VRRP, `hsrp-failover`), BGP fundamentals and the rest of the lessons. Routes learned by OSPF can reuse the `learned` route type added in 4.6. A `link-down` action at a given time would let failover be shown mid-scenario.
+Milestone **4.8: Module 10 part 2** — the remaining lessons (OSPFv3, BGP fundamentals, HSRP and VRRP) and the `hsrp-failover` simulation. FHRP needs a virtual IP and MAC shared by two routers, Hellos between them, active/standby election (priority, pre-emption) and a gratuitous ARP on failover; the `link-down` action from 4.7 can trigger the failover. OSPFv3 and BGP can stay lesson-only (prose and IOS output), noted in ACCURACY.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -60,6 +61,15 @@ Milestone **4.7: Module 10 (dynamic routing and gateway redundancy)**. OSPF in t
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.7 — notes
+
+- **Where OSPF lives:** `devices/ospf.ts` (protocol), `pdu/dissect-ospf.ts` (bytes, Fletcher checksums). `router.ts` hands protocol-89 packets to `ospfInput` and routes OSPF timers (`ospf-start`, `ospf-wait`, `ospf-spf`) and `link-down` to it.
+- **Routing table:** SPF results are kept as `ospf.spfRoutes` (route specs) and merged with the configured routes by `rebuildRoutes()`, so AD and longest match work exactly as for static routes.
+- **Hellos:** sent at start and when something changes, not every 10 s; dead-interval expiry isn't simulated (failures are seen as link-down). Periodic Hellos would make the traces far longer; if a scenario ever needs a silent-neighbour failure, add a `hello` timer with a quiet step.
+- **Database exchange** is compressed to one DBD each way; the master/slave negotiation is described in the step text.
+- **Not modelled:** multi-area (Type 3/5 LSAs), LSA ageing and MaxAge flushing, authentication, OSPFv3.
+- **Bundle size:** the main bundle passed 160 kB gzipped; code-splitting the engine per scenario would help.
 
 ## Milestone 4.6 — notes
 

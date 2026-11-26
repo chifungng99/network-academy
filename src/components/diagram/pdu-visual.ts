@@ -43,6 +43,11 @@ const LABELS: Record<ReturnType<typeof pduLabel>, string> = {
   'ndp-na': 'NDP NA',
   'ipv6-other': 'IPv6',
   bpdu: 'BPDU',
+  'ospf-hello': 'OSPF Hello',
+  'ospf-dbd': 'OSPF DBD',
+  'ospf-lsr': 'OSPF LSR',
+  'ospf-lsu': 'OSPF LSU',
+  'ospf-lsack': 'OSPF LSAck',
 };
 
 export function pduVisual(frame: EthernetFrame, flooded = false): PduVisual {
@@ -53,7 +58,7 @@ export function pduVisual(frame: EthernetFrame, flooded = false): PduVisual {
   const colour =
     p.kind === 'arp' || p.kind === 'bpdu'
       ? 'var(--l2)'
-      : p.kind === 'ipv6' || p.payload.kind === 'icmp'
+      : p.kind === 'ipv6' || p.payload.kind === 'icmp' || p.payload.kind === 'ospf'
         ? 'var(--l3)'
         : p.payload.app?.kind === 'tls' || p.payload.app?.kind === 'quic'
           ? 'var(--sec)'

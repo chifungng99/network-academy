@@ -69,13 +69,27 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | An ICMP error's source is the ingress interface address                            | Implementations vary (IOS typically uses the interface the error leaves by) | — (not observable in current scenarios) |
 | ARP failure on the exit interface drops silently                                   | Matches IOS (incomplete ARP entry; packets dropped)                         | Router ARP-failed step explanation      |
 | Equal-cost routes are all installed, but the first is always used                  | Equal-cost routes are load-shared (CEF per destination by default)          | Engine step text; LPM lesson            |
-| Routes never change during a scenario (no interface flaps, no dynamic routing)     | Routes appear and disappear with link state and routing protocols           | What-ifs set links down from the start  |
+| Links fail only via a scripted `link-down` action; they never come back up         | Links flap and recover                                                      | Scenario assumptions                    |
 | "Learned" OSPF/EIGRP/RIP/BGP routes are configured, not learned                    | Learned and aged by the protocol; shown with an age (e.g. 00:04:12)         | Scenario assumptions                    |
 | Next-hop-only statics resolve recursively through any route, including the default | IOS (IPv4) behaves this way; NX-OS and IPv6 differ                          | Static-routes lesson; HANDOVER          |
 | No proxy ARP on routers                                                            | IOS enables proxy ARP by default on many platforms; often disabled          | Exit-interface what-if text             |
 | No Null0 routes, summary discard routes or object tracking                         | Common in production                                                        | —                                       |
 | IPv6: no ICMPv6 Destination Unreachable or Time Exceeded                           | Routers send them                                                           | Engine step text                        |
 | No SVIs / Layer 3 switches in the engine                                           | Multilayer switches route between SVIs in hardware                          | Inter-VLAN lesson (prose)               |
+
+## OSPF (`devices/ospf.ts`)
+
+| Simplification                                                         | Real behaviour                                                           | Disclosed in                    |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------- |
+| Hellos only at start-up and when something changes                     | Every hello interval (10 s on Ethernet)                                  | Scenario assumptions            |
+| No dead-interval expiry; failures are seen only as link-down           | A silent neighbour is declared down after the dead interval (40 s)       | Lesson text; HANDOVER           |
+| ExStart and Exchange compressed into one Database Description each way | Empty DBDs negotiate master/slave first, then the master polls the slave | Scenario assumptions; step text |
+| OSPF unicasts use the MAC learned from the neighbour's Hellos          | The router ARPs for the neighbour                                        | ACCURACY only                   |
+| Every LS Update is acknowledged directly (unicast)                     | Delayed and multicast acknowledgements are common                        | ACCURACY only                   |
+| LSAs never age, refresh or get flushed (MaxAge)                        | Refreshed every 30 min, flushed at 1 h or when withdrawn                 | Scenario assumptions            |
+| Single area 0; no Type 3/4/5 LSAs; no authentication; OSPFv2 only      | Multi-area designs, external routes, authentication, OSPFv3              | Lessons (prose)                 |
+| SPF runs 50 ms after a change                                          | SPF throttling (initial delay, hold and maximum wait)                    | Step text                       |
+| Equal-cost routes installed; the first is used for forwarding          | Load-shared (CEF), up to 4 paths by default                              | Lesson text                     |
 
 ## Host ping (`devices/host.ts`)
 

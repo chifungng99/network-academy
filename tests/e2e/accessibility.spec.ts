@@ -32,6 +32,8 @@ const PAGES = [
   '/learn/09-routing/static-routes',
   '/simulations/router-decision',
   '/simulations/multi-subnet-journey',
+  '/learn/10-dynamic-routing/ospf-dr',
+  '/simulations/ospf-spf',
   '/simulations',
   '/simulations/web-request-journey',
   '/practice',

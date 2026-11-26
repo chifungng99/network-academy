@@ -1,0 +1,62 @@
+---
+title: Why dynamic routing
+summary: What routing protocols add over static routes, the families — distance vector, link state, path vector — interior vs exterior, and how to choose.
+estMinutes: 20
+objectives: [ccna2:3.3, np009:2.1]
+simulations: [ospf-spf]
+glossary: [ospf, convergence, administrative-distance, metric, static-route]
+sources:
+  - title: 'RFC 2328 — OSPF Version 2'
+    url: 'https://www.rfc-editor.org/rfc/rfc2328'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.3 OSPF)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-26'
+---
+
+# Why dynamic routing
+
+Static routes are simple and predictable — and they don't scale or adapt. With 20 routers, every new network means touching every router; when a link fails, a static route keeps sending traffic into it. **Routing protocols** let routers tell each other which networks they can reach, and recompute paths when something changes.
+
+## What a routing protocol does
+
+1. **Discovers neighbours** — other routers on its links running the same protocol.
+2. **Exchanges reachability information** — networks and how good each path is.
+3. **Chooses the best path** to each network (lowest metric) and offers it to the routing table.
+4. **Reacts to change** — a new network, a failed link — and **converges** on a new set of best paths.
+
+Watch four routers do all of this from nothing, then a link fails at 50 s:
+
+<Simulation id="ospf-spf" topic="10-dynamic-routing/why-dynamic" />
+
+## The families
+
+| Type                | Idea                                                                                                    | Examples                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| **Distance vector** | "Routing by rumour": each router tells its neighbours its best distance to each network                 | RIP (hop count), EIGRP (an advanced distance vector) |
+| **Link state**      | Every router floods a description of its own links; all build the same map and compute paths themselves | **OSPF**, IS-IS                                      |
+| **Path vector**     | Advertises the whole path (list of autonomous systems) to each network                                  | BGP                                                  |
+
+- **Interior gateway protocols (IGPs)** route inside one organisation: OSPF, EIGRP, IS-IS, RIP.
+- **Exterior gateway protocols** route between organisations (autonomous systems): BGP — the protocol of the internet.
+
+## Static vs dynamic
+
+|                    | Static                              | Dynamic                                   |
+| ------------------ | ----------------------------------- | ----------------------------------------- |
+| Configuration      | Every route, on every router        | Enable the protocol on interfaces         |
+| Adapts to failures | No (unless its interface goes down) | Yes — reconverges automatically           |
+| Overhead           | None                                | Hellos, updates, CPU for path calculation |
+| Predictability     | Total                               | Depends on metrics and design             |
+| Typical use        | Stub sites, default routes, backups | Anything with more than one path          |
+
+Most networks use both: a dynamic protocol inside, a static default route towards the internet, and floating statics as backups.
+
+<ConsultantLens>
+  Routing protocols trust their neighbours. A device that can speak OSPF on a user-facing segment can inject
+  routes and redirect traffic. Look for passive interfaces on every LAN with end users, and for
+  routing-protocol authentication on links to other routers.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="10-dynamic-routing/why-dynamic" />

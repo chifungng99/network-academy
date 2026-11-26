@@ -1,0 +1,75 @@
+---
+title: OSPF neighbours and adjacencies
+summary: Configuring OSPF, router IDs, Hellos and the neighbour states from Init to Full — and the mismatches that stop routers becoming neighbours.
+estMinutes: 30
+objectives: [ccna2:3.3, np009:2.1]
+simulations: [ospf-spf]
+glossary: [ospf, router-id, lsa]
+sources:
+  - title: 'RFC 2328 — OSPF Version 2 (§10 the neighbour data structure)'
+    url: 'https://www.rfc-editor.org/rfc/rfc2328'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.3)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-26'
+---
+
+# OSPF neighbours and adjacencies
+
+## Turning OSPF on
+
+```
+R1(config)# router ospf 1
+R1(config-router)# router-id 10.255.0.1
+R1(config-router)# passive-interface GigabitEthernet0/0
+R1(config-router)# exit
+R1(config)# interface GigabitEthernet0/1
+R1(config-if)# ip ospf 1 area 0
+R1(config)# interface GigabitEthernet0/0
+R1(config-if)# ip ospf 1 area 0
+R1(config)# interface Loopback0
+R1(config-if)# ip ospf 1 area 0
+```
+
+The older form uses `network` statements with **wildcard masks**: `network 10.0.0.0 0.0.0.255 area 0` enables OSPF on every interface whose address falls in that range. The process number (`1`) is local to the router; neighbours don't need to match it.
+
+- The **<Term id="router-id">router ID</Term>** names the router in OSPF: `router-id`, else the highest loopback address, else the highest active interface address. It is chosen when the process starts; change it later and you need `clear ip ospf process`.
+- A **passive interface** is advertised but sends no Hellos — use it on every LAN where no OSPF neighbour should exist.
+
+## Hellos and neighbour states
+
+Every 10 seconds (hello interval) a router sends a Hello to **224.0.0.5** on each OSPF interface. A neighbour that is silent for the **dead interval** (40 s, four hellos) is declared down.
+
+| State        | Meaning                                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------------------- |
+| **Down**     | Nothing heard                                                                                         |
+| **Init**     | A Hello arrived, but it doesn't list our router ID yet                                                |
+| **2-Way**    | Our router ID is in its Hello: two-way communication. DROthers on a segment stay here with each other |
+| **ExStart**  | Becoming adjacent: decide master/slave for the database exchange                                      |
+| **Exchange** | Database Description packets summarise each LSDB                                                      |
+| **Loading**  | LS Requests for missing LSAs, answered by LS Updates                                                  |
+| **Full**     | Databases identical — a full adjacency                                                                |
+
+<Simulation id="ospf-spf" topic="10-dynamic-routing/ospf-neighbours" />
+
+## What must match
+
+Two routers become neighbours only if their Hellos agree on:
+
+- **area ID** (and area type);
+- **subnet** and **mask** (on broadcast networks);
+- **hello and dead intervals**;
+- **authentication** (type and key);
+- and they need unique router IDs. A matching **MTU** is checked later — a mismatch leaves neighbours stuck in ExStart/Exchange.
+
+Try the _hello timer mismatch_ what-if: R2 and R4 discard each other's Hellos, so they never even reach Init — and traffic to SRV1 can only go via R3.
+
+```
+R1# show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+10.255.0.2        1   FULL/BDR        00:00:36    10.0.0.2        GigabitEthernet0/1
+10.255.0.3        1   FULL/DR         00:00:33    10.0.0.3        GigabitEthernet0/1
+```
+
+## Check your understanding
+
+<KnowledgeCheck topic="10-dynamic-routing/ospf-neighbours" />

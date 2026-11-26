@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4b, milestone 4.7: OSPF (Module 10, part 1)
+
+- **OSPFv2 in the engine** (`devices/ospf.ts`), single area 0:
+  - router ID selection, Hellos to 224.0.0.5 with TTL 1, neighbour states Init → 2-Way → ExStart → Exchange → Loading → Full, and checks that hello/dead intervals and masks match;
+  - DR/BDR election on broadcast segments after the wait timer (priority, then router ID; not pre-emptive), with DROthers adjacent only to the DR and BDR; point-to-point network type with no election;
+  - Database Description, LS Request, LS Update and LS Acknowledgment; reliable flooding via 224.0.0.6 and the DR re-flooding to 224.0.0.5;
+  - Router-LSAs (point-to-point, transit and stub links) and Network-LSAs from the DR;
+  - SPF (Dijkstra) 50 ms after a change, with equal-cost multipath; OSPF routes compete in the routing table with AD 110;
+  - passive interfaces, interface costs (reference bandwidth), loopbacks advertised as /32.
+- **OSPF on the wire:** IP protocol 89, DSCP CS6, fully dissected (all five packet types, Router and Network LSAs), with real packet checksums and LSA Fletcher checksums.
+- **Link failures mid-scenario:** a `link-down` action cuts a link; both routers drop the connected routes and OSPF neighbours at once and flood new LSAs.
+- **Device tables:** `show ip ospf neighbor`, `show ip ospf interface brief` and `show ip ospf database`.
+- **`ospf-spf` simulation** (Module 10 flagship): four routers from first Hello to a working routing table; 3 checkpoints. What-ifs: a link failure and reconvergence, mismatched hello timers, DR priority, and interface cost.
+- **Module 10 lessons (4 of 7):** why dynamic routing, OSPF neighbours and adjacencies, LSAs and SPF, DR/BDR election. 32 questions.
+- **6 glossary terms:** OSPF, LSA, SPF, designated router, router ID, convergence.
+
+## Phase 4b, milestone 4.6 (merged, PR #12)
+
 ### Added — Phase 4b, milestone 4.6: Module 09 (IP routing fundamentals)
 
 - **Routing table, closer to IOS** (`behaviours/routing.ts`):

@@ -1,4 +1,5 @@
 import { Ipv6Tables } from './Ipv6Tables';
+import { OspfTables } from './OspfTables';
 import type { ReactNode } from 'react';
 import {
   describeRoute,
@@ -563,6 +564,7 @@ function RouterView({
           </tbody>
         </table>
       </Section>
+      {state.ospf && <OspfTables device={device} ospf={state.ospf} changes={changes} Section={Section} />}
       <Section title="Routing table" hint={`${device.label}# show ip route`}>
         <p className="mb-1 font-mono text-faint">
           Codes: C - connected, L - local, S - static, O - OSPF, D - EIGRP, R - RIP, B - BGP, * - candidate
