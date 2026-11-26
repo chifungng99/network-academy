@@ -1,0 +1,46 @@
+---
+title: The TCP three-way handshake
+summary: How TCP opens a connection — SYN, SYN-ACK, ACK — what gets agreed along the way, what a refused connection looks like, and the SYN flood.
+estMinutes: 20
+objectives: [np009:1.4, np009:1.1]
+simulations: [tcp-handshake]
+glossary: [tcp, port]
+sources:
+  - title: 'RFC 9293 — Transmission Control Protocol (TCP)'
+    url: 'https://www.rfc-editor.org/rfc/rfc9293'
+  - title: 'RFC 4987 — TCP SYN Flooding Attacks and Common Mitigations'
+    url: 'https://www.rfc-editor.org/rfc/rfc4987'
+lastReviewed: '2026-11-26'
+---
+
+# The TCP three-way handshake
+
+<Term id="tcp">TCP</Term> (RFC 9293) is **connection-oriented**: before any data flows, both ends agree to
+talk and synchronise their sequence numbers.
+
+1. **SYN** — the client picks a random **initial sequence number** (ISN) and sends a segment with the SYN flag, plus options: **MSS** (the largest segment it can receive, usually 1,460 on Ethernet), window scaling, SACK permitted, timestamps.
+2. **SYN-ACK** — the server picks its own ISN and acknowledges the client's: ACK = client ISN + 1 (a SYN counts as one byte of sequence space).
+3. **ACK** — the client acknowledges the server's ISN + 1. The connection is **ESTABLISHED** on both sides.
+
+One round trip is spent before the first byte of data — one reason TLS 1.3 and QUIC work so hard to cut round trips.
+
+<Simulation id="tcp-handshake" topic="11-transport/tcp-handshake" />
+
+## When nothing listens
+
+If no application is listening on the port, the server's OS answers the SYN with **RST** (reset): "connection refused", immediately. If a **firewall** silently drops the SYN, the client hears nothing and retries (after about 1 s, then 2, 4…) before giving up — "connection timed out". That difference is how port scanners tell **closed** from **filtered** ports.
+
+## Why random ISNs?
+
+If sequence numbers were predictable, an attacker who can't see the traffic could forge segments that fit into someone else's connection. Random ISNs (RFC 6528) make that blind injection impractical.
+
+<ConsultantLens>
+  A **SYN flood** sends huge numbers of SYNs (often from spoofed addresses) and never completes the handshake,
+  filling the server's table of half-open connections. Defences: SYN cookies (the server encodes the state in
+  its ISN instead of storing it), firewalls and load balancers that proxy the handshake, and upstream DDoS
+  scrubbing.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="11-transport/tcp-handshake" />

@@ -14,6 +14,7 @@ import { rootElection } from './root-election';
 import { routerDecision } from './router-decision';
 import { slaacNdp } from './slaac-ndp';
 import { tcpWeb } from './tcp-web';
+import { tcpWindow } from './tcp-window';
 import { trunkTagging } from './trunk-tagging';
 import { webRequestJourney } from './web-journey';
 
@@ -36,6 +37,7 @@ export const scenarios: Record<string, ScenarioDef> = {
   [interVlan.id]: interVlan,
   [ospfSpf.id]: ospfSpf,
   [hsrpFailover.id]: hsrpFailover,
+  [tcpWindow.id]: tcpWindow,
 };
 
 export function getScenario(id: string): ScenarioDef {

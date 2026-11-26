@@ -1,0 +1,56 @@
+---
+title: QUIC
+summary: The transport under HTTP/3 — why it runs over UDP, how it combines the handshake with TLS 1.3, streams without head-of-line blocking, connection migration, and what it means for network teams.
+estMinutes: 20
+objectives: [np009:1.4, np009:1.1]
+simulations: [web-request-journey]
+glossary: [quic, udp, tls, tcp]
+sources:
+  - title: 'RFC 9000 — QUIC: A UDP-Based Multiplexed and Secure Transport'
+    url: 'https://www.rfc-editor.org/rfc/rfc9000'
+  - title: 'RFC 9001 — Using TLS to Secure QUIC'
+    url: 'https://www.rfc-editor.org/rfc/rfc9001'
+  - title: 'RFC 9114 — HTTP/3'
+    url: 'https://www.rfc-editor.org/rfc/rfc9114'
+lastReviewed: '2026-11-26'
+---
+
+# QUIC
+
+<Term id="quic">QUIC</Term> (RFC 9000, 2021) is a new transport protocol — reliable, ordered,
+congestion-controlled, like TCP — that runs **over UDP** and builds **TLS 1.3** in. HTTP/3 is HTTP over QUIC,
+and a large share of web traffic now uses it.
+
+## Why not just improve TCP?
+
+TCP lives in operating-system kernels and is understood (and sometimes rewritten) by middleboxes everywhere; changing it takes a decade. QUIC runs in the application, over UDP, which every network already passes — so it can evolve as fast as browsers do. And it is almost entirely **encrypted**, so middleboxes can't ossify it.
+
+## What QUIC does differently
+
+|                          | TCP + TLS 1.3                                                                           | QUIC                                                               |
+| ------------------------ | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Handshake                | TCP (1 RTT) + TLS (1 RTT)                                                               | **Combined: 1 RTT**, or **0-RTT** when resuming                    |
+| Encryption               | Payload only; TCP header visible                                                        | Almost everything, including most of the header                    |
+| Multiple streams         | One byte stream: a lost segment stalls everything behind it (**head-of-line blocking**) | Independent **streams**: a loss only stalls its own stream         |
+| Identity of a connection | The 5-tuple                                                                             | A **connection ID** — survives a change of IP address (Wi-Fi → 4G) |
+| Where it runs            | OS kernel                                                                               | User space (the browser or app)                                    |
+
+Run the web request journey with the _HTTP/3 over QUIC_ what-if and compare the packets with the TCP version:
+
+<Simulation id="web-request-journey" topic="11-transport/quic" />
+
+## What it means for networks
+
+- Browsers discover HTTP/3 through an `Alt-Svc` header or the DNS HTTPS record, then try UDP 443, falling back to TCP if it fails.
+- Firewalls and proxies that inspect TLS over TCP can't do the same with QUIC. Many organisations **block UDP 443** to force a fallback to inspectable TCP — a policy decision with performance trade-offs.
+- Flow analysis still sees addresses, ports and volumes, but much less than with TCP.
+
+<ConsultantLens>
+  If a client relies on a TLS-inspecting proxy or a next-generation firewall for web filtering and data-loss
+  prevention, ask how QUIC is handled. "We inspect all web traffic" is only true if UDP 443 is either
+  inspected or blocked.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="11-transport/quic" />

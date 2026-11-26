@@ -49,16 +49,16 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 | **4.6 Module 09 IP routing fundamentals: static routes (IPv4 and IPv6), floating statics, route selection**                | ✅ Merged (PR #12) |
 | **4.7 Module 10 part 1 — OSPF in the engine: neighbours, DR/BDR, LSAs, SPF, link failure; ospf-spf simulation; 4 lessons** | ✅ Merged (PR #13) |
 | **4.8 Module 10 part 2 — HSRP in the engine, hsrp-failover simulation; FHRP, OSPFv3 and BGP lessons**                      | ✅ Merged (PR #14) |
-| **4.9 Release v0.4.0 (group 4b): review pass, version bump, release notes**                                                | Built (on branch)  |
+| **4.9 Release v0.4.0 (group 4b): review pass, version bump, release notes**                                                | ✅ Merged (PR #15) |
 
 ## Phase 4c — services (Modules 11–14), proposed
 
-| Milestone                                                                              | Status  |
-| -------------------------------------------------------------------------------------- | ------- |
-| 4.10 Module 11 transport: TCP windowing, flow control and retransmission in the engine | Next    |
-| 4.11 Module 12 DNS, DHCP and NTP: DHCP DORA and relay in the engine                    | Planned |
-| 4.12 Modules 13–14: application and management protocols, NAT                          | Planned |
-| 4.13 Release v0.5.0 (group 4c)                                                         | Planned |
+| Milestone                                                                                                                    | Status            |
+| ---------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| **4.10 Module 11 transport: TCP windowing, flow control and retransmission in the engine; tcp-window simulation; 7 lessons** | Built (on branch) |
+| 4.11 Module 12 DNS, DHCP and NTP: DHCP DORA and relay in the engine                                                          | Next              |
+| 4.12 Modules 13–14: application and management protocols, NAT                                                                | Planned           |
+| 4.13 Release v0.5.0 (group 4c)                                                                                               | Planned           |
 
 ## Phase 3 — plan (detail)
 

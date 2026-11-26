@@ -247,7 +247,7 @@ export const modules: ModuleDef[] = [
       t('teardown', 'Connection termination'),
       t('quic', 'QUIC'),
     ],
-    flagships: ['tcp-handshake', 'tcp-udp-quic'],
+    flagships: ['tcp-handshake', 'tcp-window'],
     prerequisites: ['09-routing'],
   },
   {

@@ -211,6 +211,11 @@ export type ServiceSpec =
   /** HTTPS (TLS 1.3 over TCP); with `http3`, also HTTP/3 over QUIC on UDP 443. */
   | { type: 'https'; port: number; site: string; http3?: boolean }
   | { type: 'tcp-listener'; port: number; name: string }
+  /**
+   * Accepts bulk TCP transfers (like a file upload) into a receive buffer of `bufferBytes`. The
+   * application reads `readBytes` every `readEveryMs`; without them it reads everything at once.
+   */
+  | { type: 'tcp-sink'; port: number; bufferBytes?: number; readBytes?: number; readEveryMs?: number }
   | { type: 'dns-recursive'; rootHints: Ipv4[] }
   | { type: 'dns-authoritative'; zone: string; records: DnsRecord[] };
 
@@ -230,6 +235,8 @@ export interface LinkSpec {
   id: LinkId;
   a: PortRef;
   b: PortRef;
+  /** Loss injection: drop the nth TCP segments carrying data that cross this link (1-based, either direction). */
+  dropTcpData?: number[];
   medium?: 'copper' | 'fibre' | 'wireless';
   /** One-way propagation + serialisation delay in ms (illustrative). */
   delayMs?: number;
@@ -416,6 +423,56 @@ export interface HostState extends IpNodeState {
   resolutions: Resolution[];
   nextPort: number;
   quic: QuicConn[];
+  /** Bulk TCP transfers (tcp-transfer action / tcp-sink service). */
+  flows?: TcpFlow[];
+}
+
+/**
+ * A bulk TCP transfer, from either end. Sequence numbers are kept relative (0 = first data byte);
+ * on the wire they are offset by the initial sequence number.
+ */
+export interface TcpFlow {
+  role: 'sender' | 'receiver';
+  localPort: number;
+  remoteIp: Ipv4;
+  remotePort: number;
+  state:
+    | 'SYN-SENT'
+    | 'SYN-RECEIVED'
+    | 'ESTABLISHED'
+    | 'FIN-WAIT-1'
+    | 'FIN-WAIT-2'
+    | 'LAST-ACK'
+    | 'TIME-WAIT'
+    | 'CLOSED';
+  iss: number;
+  irs: number;
+  mss: number;
+  // ── Sender ──
+  total: number;
+  /** Oldest unacknowledged byte, and next byte to send. */
+  sndUna: number;
+  sndNxt: number;
+  /** Congestion window and slow-start threshold, in bytes. */
+  cwnd: number;
+  ssthresh: number;
+  /** The receiver's advertised window, in bytes. */
+  rwnd: number;
+  dupAcks: number;
+  /** Retransmission timeout (ms) and the time the current timer was armed (-1 = not armed). */
+  rto: number;
+  rtoSince: number;
+  retransmissions: number;
+  /** Sender is in fast recovery until this byte is acknowledged. */
+  recover?: number;
+  // ── Receiver ──
+  rcvNxt: number;
+  bufferSize: number;
+  /** Bytes received in order but not yet read by the application. */
+  buffered: number;
+  /** Out-of-order segments held for reassembly: [start, end) in relative bytes. */
+  ooo: [number, number][];
+  delivered: number;
 }
 
 export type RouteSource = 'connected' | 'local' | 'static' | 'ospf' | 'eigrp' | 'rip' | 'bgp';
@@ -595,6 +652,7 @@ export type StepKind =
   | 'ospf' // OSPF: Hellos, neighbour states, DR/BDR, database exchange, flooding, SPF
   | 'link-down' // a link fails during the scenario
   | 'fhrp' // first-hop redundancy (HSRP): Hellos, election, failover
+  | 'link-loss' // a frame is lost on a link (injected loss)
   | 'sim-limit'; // the simulation was stopped at its step limit (e.g. a loop without STP)
 
 export interface Transmission {
@@ -621,7 +679,8 @@ export interface StateChange {
     | 'stp'
     | 'ospf'
     | 'route'
-    | 'hsrp';
+    | 'hsrp'
+    | 'tcp-flow';
   op: 'add' | 'update' | 'refresh' | 'remove';
   key: string;
   before?: unknown;

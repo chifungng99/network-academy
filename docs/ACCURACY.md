@@ -91,6 +91,18 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | SPF runs 50 ms after a change                                          | SPF throttling (initial delay, hold and maximum wait)                    | Step text                       |
 | Equal-cost routes installed; the first is used for forwarding          | Load-shared (CEF), up to 4 paths by default                              | Lesson text                     |
 
+## TCP bulk transfers (`devices/tcp-transfer.ts`)
+
+| Simplification                                                        | Real behaviour                                                                       | Disclosed in                            |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------- |
+| Every segment is acknowledged                                         | Delayed ACKs (typically every second segment or after up to 40–200 ms)               | Scenario assumptions                    |
+| Reno-style congestion control; fast recovery without window inflation | Linux and Windows default to CUBIC (BBR is also common); NewReno/SACK-based recovery | Scenario assumptions; lesson            |
+| No SACK, window scaling or timestamps                                 | Negotiated on almost every connection                                                | Scenario assumptions; lesson            |
+| RTO fixed at 1 s initially, doubling; no RTT measurement              | RTO computed from smoothed RTT and variance (RFC 6298), minimum 200 ms on Linux      | Scenario assumptions; lesson            |
+| No persist timer or zero-window probes                                | The sender probes a zero window periodically in case the update is lost              | Checkpoint explanation                  |
+| cwnd keeps growing while the receiver's window is the limit           | RFC 7661 limits growth when the sender is not using its cwnd                         | ACCURACY only                           |
+| Classic initial window of 1 segment by default                        | RFC 6928: about 10 segments                                                          | Scenario assumptions (what-if shows 10) |
+
 ## HSRP (`devices/hsrp.ts`)
 
 | Simplification                                                      | Real behaviour                                                             | Disclosed in              |

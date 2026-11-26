@@ -1,0 +1,70 @@
+---
+title: Windowing, flow control and retransmission
+summary: How much TCP sends at once — the receive window, the congestion window and slow start — and how it recovers from loss with duplicate ACKs, fast retransmit and timeouts.
+estMinutes: 35
+objectives: [np009:1.1, np009:5.4, np009:5.5]
+simulations: [tcp-window]
+glossary: [tcp, bandwidth, latency, throughput]
+sources:
+  - title: 'RFC 5681 — TCP Congestion Control'
+    url: 'https://www.rfc-editor.org/rfc/rfc5681'
+  - title: 'RFC 6298 — Computing TCP’s Retransmission Timer'
+    url: 'https://www.rfc-editor.org/rfc/rfc6298'
+  - title: 'RFC 6928 — Increasing TCP’s Initial Window'
+    url: 'https://www.rfc-editor.org/rfc/rfc6928'
+  - title: 'RFC 7323 — TCP Extensions for High Performance (window scaling)'
+    url: 'https://www.rfc-editor.org/rfc/rfc7323'
+lastReviewed: '2026-11-26'
+---
+
+# Windowing, flow control and retransmission
+
+If TCP waited for an acknowledgement after every segment, a 50 ms round trip would cap any connection at about 29 KB/s. Instead it keeps a **window** of data in flight — sent but not yet acknowledged. Two limits decide how big that window is:
+
+| Limit                        | Set by       | Protects              | Visible on the wire?                    |
+| ---------------------------- | ------------ | --------------------- | --------------------------------------- |
+| **Receive window** (rwnd)    | The receiver | The receiver's buffer | Yes — the Window field in every segment |
+| **Congestion window** (cwnd) | The sender   | The network           | No — it lives only in the sender        |
+
+The sender may have at most **min(cwnd, rwnd)** bytes unacknowledged.
+
+## Flow control: the receive window
+
+The receiver advertises how much free buffer space it has. If its application is slow to read, the window shrinks — down to **zero**, at which point the sender must stop until a **window update** arrives. A capture full of `TCP ZeroWindow` points at the receiving application, not the network. (The 16-bit Window field tops out at 65,535 bytes; the **window scale** option, RFC 7323, multiplies it so modern connections can use megabytes.)
+
+## Congestion control: slow start and congestion avoidance
+
+The sender can't see the network, so it probes (RFC 5681):
+
+- **Slow start** — cwnd starts small (classically 1 segment; modern stacks use **10**, RFC 6928) and grows by one segment for every ACK, so it **doubles every round trip**.
+- When cwnd reaches **ssthresh**, **congestion avoidance** takes over: about one segment more per round trip.
+- **Loss** is read as a sign of congestion, and cwnd is cut.
+
+<Simulation id="tcp-window" topic="11-transport/windowing" />
+
+## Recovering from loss
+
+| Signal                           | Meaning                                     | Response                                                                    |
+| -------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
+| **3 duplicate ACKs**             | Later segments are arriving; one is missing | **Fast retransmit** that segment; ssthresh = cwnd = half the data in flight |
+| **Retransmission timeout (RTO)** | Nothing useful is coming back               | Retransmit; ssthresh = half; **cwnd = 1 segment**; RTO doubles              |
+
+The RTO is computed from measured round-trip times, with a minimum of 1 second recommended (RFC 6298; Linux uses 200 ms). A timeout is expensive — on a 20 ms path, 1 s is 50 round trips of silence — so loss of the **last** segments of a transfer (no later segments to cause duplicate ACKs) hurts most. Modern TCP adds SACK (selective acknowledgements) and tail-loss probes to recover faster.
+
+## Throughput, window and latency
+
+A single TCP connection can move at most **one window per round trip**:
+
+**throughput ≤ window ÷ RTT**
+
+A 64 KB window over a 100 ms path gives at most about 5 Mb/s — however fast the link. To fill a 1 Gb/s link with a 100 ms RTT you need a window of the **bandwidth-delay product**: 1 Gb/s × 0.1 s = 12.5 MB. That's why window scaling matters, and why "the link is fast but the transfer is slow" on long-distance paths is so often a window problem.
+
+<ConsultantLens>
+  When a client complains that a file transfer to another region is slow, measure before buying bandwidth: the
+  RTT, the receive window in a capture, and retransmissions. A small window or a slow receiver looks identical
+  to "the WAN is slow" from the user's chair.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="11-transport/windowing" />

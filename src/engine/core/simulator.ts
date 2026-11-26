@@ -46,6 +46,15 @@ export type Action =
   | { type: 'send-ra' }
   /** Attack: send a double-tagged ICMP echo (802.1Q outer + inner tag) to hop into another VLAN. */
   | { type: 'send-double-tagged'; to: Ipv4; outerVlan: number; innerVlan: number }
+  /** Send `bytes` of data to a tcp-sink service, with TCP flow and congestion control. */
+  | {
+      type: 'tcp-transfer';
+      to: Ipv4;
+      port: number;
+      bytes: number;
+      initialCwndSegments?: number;
+      srcPort?: number;
+    }
   /** A cable is cut (or a transceiver fails): both ends lose the link at once. Any device may "perform" it. */
   | { type: 'link-down'; link: LinkId };
 
@@ -73,7 +82,10 @@ export type Timer =
   | { type: 'hsrp-start'; iface: InterfaceId }
   | { type: 'hsrp-hello'; iface: InterfaceId }
   | { type: 'hsrp-speak-end'; iface: InterfaceId }
-  | { type: 'hsrp-hold'; iface: InterfaceId; since: number };
+  | { type: 'hsrp-hold'; iface: InterfaceId; since: number }
+  /** TCP bulk transfer: retransmission timeout; the receiving application reads from its buffer. */
+  | { type: 'tcp-rto'; localPort: number; since: number }
+  | { type: 'tcp-app-read'; localPort: number; remoteIp: Ipv4; remotePort: number };
 
 export interface ScheduledAction {
   /** Simulation time in ms. */
@@ -83,7 +95,15 @@ export interface ScheduledAction {
 }
 
 type SimEvent =
-  | { type: 'arrive'; time: number; seq: number; to: PortRef; link: string; frame: EthernetFrame }
+  | {
+      type: 'arrive';
+      time: number;
+      seq: number;
+      to: PortRef;
+      link: string;
+      frame: EthernetFrame;
+      lost?: boolean;
+    }
   | { type: 'action'; time: number; seq: number; device: DeviceId; action: Action }
   | { type: 'timer'; time: number; seq: number; device: DeviceId; timer: Timer };
 
@@ -193,6 +213,7 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
 
   const devices = new Map(topology.devices.map((d) => [d.id, d]));
   const downLinks = new Set<LinkId>();
+  const tcpDataSeen = new Map<LinkId, number>();
   const push = (e: SimEvent) => {
     // Stable insertion: after all events with time <= e.time.
     let i = queue.length;
@@ -245,7 +266,14 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
       if (ctx.iface(phys.device, phys.iface).up === false) return null;
       if (ctx.iface(p.to.device, p.to.iface).up === false) return null;
       const delay = p.link.delayMs ?? DEFAULT_LINK_DELAY_MS;
-      push({ type: 'arrive', time: now + delay, seq: seq++, to: p.to, link: p.link.id, frame: out });
+      let lost = false;
+      const l4 = out.payload.kind === 'ipv4' ? out.payload.payload : null;
+      if (p.link.dropTcpData && l4?.kind === 'tcp' && (l4.data ?? 0) > 0) {
+        const n = (tcpDataSeen.get(p.link.id) ?? 0) + 1;
+        tcpDataSeen.set(p.link.id, n);
+        lost = p.link.dropTcpData.includes(n);
+      }
+      push({ type: 'arrive', time: now + delay, seq: seq++, to: p.to, link: p.link.id, frame: out, lost });
       return { link: p.link.id, from: phys, to: p.to, frame: out };
     },
     schedule(delayMs, device, timer) {
@@ -308,6 +336,23 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
     const ev = queue.shift()!;
     if (opts.untilMs !== undefined && ev.time > opts.untilMs) break;
     now = ev.time;
+    if (ev.type === 'arrive' && ev.lost) {
+      const l4 = ev.frame.payload.kind === 'ipv4' ? ev.frame.payload.payload : null;
+      ctx.step({
+        device: ev.to.device,
+        kind: 'link-loss',
+        layer: 1,
+        ingress: ev.to.iface,
+        frame: ev.frame,
+        summary: `The segment never arrives: it is lost on link ${ev.link}`,
+        decision: {
+          rule: 'link-loss',
+          detail: `A frame can be lost to bit errors (the receiver's NIC drops it on a bad FCS) or dropped by a congested queue somewhere along the path. IP doesn't notice or care. ${l4?.kind === 'tcp' ? 'TCP will notice — through duplicate ACKs or a timeout — and send the data again.' : ''}`,
+          data: { link: ev.link },
+        },
+      });
+      continue;
+    }
     if (ev.type === 'arrive') {
       const d = ctx.device(ev.to.device);
       const subs = d.interfaces.filter((i) => i.parent === ev.to.iface);

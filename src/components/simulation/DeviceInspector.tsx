@@ -211,12 +211,66 @@ function HostView({
                     ? `HTTPS server for ${sv.site} — TCP ${sv.port} (TLS 1.3, HTTP/2)${sv.http3 ? ` and UDP ${sv.port} (QUIC, HTTP/3)` : ''}`
                     : sv.type === 'tcp-listener'
                       ? `${sv.name} — listening on TCP ${sv.port}`
-                      : sv.type === 'dns-recursive'
-                        ? 'Recursive DNS resolver — UDP 53'
-                        : `Authoritative DNS for “${sv.zone || '.'}” — UDP 53 (${sv.records.length} records)`}
+                      : sv.type === 'tcp-sink'
+                        ? `File receiver — listening on TCP ${sv.port} (receive buffer ${sv.bufferBytes ?? 65535} bytes)`
+                        : sv.type === 'dns-recursive'
+                          ? 'Recursive DNS resolver — UDP 53'
+                          : `Authoritative DNS for “${sv.zone || '.'}” — UDP 53 (${sv.records.length} records)`}
               </li>
             ))}
           </ul>
+        </Section>
+      )}
+      {(state.flows ?? []).length > 0 && (
+        <Section title="TCP transfer" hint="ss -ti (Linux)">
+          {state.flows!.map((f) => (
+            <dl
+              key={`${f.localPort}-${f.remoteIp}`}
+              className={cn(
+                'mb-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 font-mono',
+                changes.some((c) => c.table === 'tcp-flow') && 'bg-changed',
+              )}
+            >
+              <dt className="text-faint">Connection</dt>
+              <dd>
+                :{f.localPort} ↔ {f.remoteIp}:{f.remotePort} — {f.state} ({f.role})
+              </dd>
+              {f.role === 'sender' ? (
+                <>
+                  <dt className="text-faint">Acknowledged</dt>
+                  <dd>
+                    {f.sndUna.toLocaleString('en-GB')} / {f.total.toLocaleString('en-GB')} bytes
+                  </dd>
+                  <dt className="text-faint">In flight</dt>
+                  <dd>{(f.sndNxt - f.sndUna).toLocaleString('en-GB')} bytes</dd>
+                  <dt className="text-faint">cwnd</dt>
+                  <dd>
+                    {f.cwnd.toLocaleString('en-GB')} bytes ({Math.round((f.cwnd / f.mss) * 10) / 10} MSS)
+                  </dd>
+                  <dt className="text-faint">ssthresh</dt>
+                  <dd>{f.ssthresh.toLocaleString('en-GB')} bytes</dd>
+                  <dt className="text-faint">Receiver window</dt>
+                  <dd>{f.rwnd.toLocaleString('en-GB')} bytes</dd>
+                  <dt className="text-faint">Retransmissions</dt>
+                  <dd>{f.retransmissions}</dd>
+                </>
+              ) : (
+                <>
+                  <dt className="text-faint">Received in order</dt>
+                  <dd>{f.delivered.toLocaleString('en-GB')} bytes</dd>
+                  <dt className="text-faint">Buffer</dt>
+                  <dd>
+                    {f.buffered.toLocaleString('en-GB')} / {f.bufferSize.toLocaleString('en-GB')} bytes
+                    (window {(f.bufferSize - f.buffered).toLocaleString('en-GB')})
+                  </dd>
+                  <dt className="text-faint">Held out of order</dt>
+                  <dd>
+                    {f.ooo.length} segment{f.ooo.length === 1 ? '' : 's'}
+                  </dd>
+                </>
+              )}
+            </dl>
+          ))}
         </Section>
       )}
       {state.tcp.length > 0 && (
