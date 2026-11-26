@@ -714,4 +714,32 @@ export const terms: Term[] = [
       'Link Aggregation Control Protocol (IEEE 802.3ad, now 802.1AX): negotiates EtherChannel bundles between devices from any vendor. Modes active (initiates) and passive (responds).',
     seeAlso: ['etherchannel'],
   },
+  {
+    id: 'static-route',
+    term: 'Static route',
+    definition:
+      'A route configured by hand (ip route / ipv6 route), with a next hop, an exit interface or both. Administrative distance 1 by default; it never adapts to failures unless its next hop or interface disappears.',
+    seeAlso: ['floating-static-route', 'default-route', 'administrative-distance'],
+  },
+  {
+    id: 'floating-static-route',
+    term: 'Floating static route',
+    definition:
+      'A backup static route configured with a higher administrative distance than the primary route to the same prefix. It stays out of the routing table until the primary route disappears.',
+    seeAlso: ['static-route', 'administrative-distance'],
+  },
+  {
+    id: 'metric',
+    term: 'Metric',
+    definition:
+      'A routing protocol’s measure of how good a path is (OSPF cost, RIP hop count…). It only compares routes learned by the same protocol; administrative distance compares different sources.',
+    seeAlso: ['administrative-distance', 'routing-table'],
+  },
+  {
+    id: 'routing-loop',
+    term: 'Routing loop',
+    definition:
+      'Routers forwarding a packet round in a circle because their routes point at each other — often two default routes. The IP TTL ends each looping packet, but the loop wastes bandwidth until it is fixed.',
+    seeAlso: ['ttl', 'default-route'],
+  },
 ];

@@ -24,7 +24,7 @@ import {
   resolveAndSend,
 } from '../behaviours/ip-node';
 import { natInbound, natOutbound } from '../behaviours/nat';
-import { describeRoute, lookupRoute } from '../behaviours/routing';
+import { describeRoute, forwardingAddress, isConnected, lookupRoute } from '../behaviours/routing';
 import type { DeviceBehaviour, SimContext } from '../core/simulator';
 import type { DeviceSpec, InterfaceSpec, RouterState } from '../core/types';
 import { ipv4Bytes, isIcmpError } from '../pdu/dissect';
@@ -186,7 +186,22 @@ function forward(
   }
 
   const exit = device.interfaces.find((i) => i.id === best.iface)!;
-  const nextHop = best.source === 'static' ? best.nextHop! : ip.dst;
+  const nextHop = forwardingAddress(best, ip.dst);
+  const viaNextHop = !isConnected(best);
+  const sourceName: Record<string, string> = {
+    static: 'a static route',
+    ospf: 'a route learned from OSPF',
+    eigrp: 'a route learned from EIGRP',
+    rip: 'a route learned from RIP',
+    bgp: 'a route learned from BGP',
+  };
+  const howReached = !viaNextHop
+    ? `The destination's network is directly attached to ${exit.id}, so the next hop is the destination itself.`
+    : !best.nextHop
+      ? `The route names only an exit interface (${exit.id}), so ${device.label} treats ${ip.dst} as if it were on that link and ARPs for it directly — which only works if something answers (proxy ARP). Prefer routes with a next-hop address on Ethernet.`
+      : best.gateway && best.gateway !== best.nextHop
+        ? `It is ${sourceName[best.source]} via ${best.nextHop}, which is not on a connected subnet; ${device.label} looks up ${best.nextHop} in turn (a recursive lookup) and finds it reachable via ${best.gateway} out of ${exit.id}.`
+        : `It is ${sourceName[best.source]}: "send it to ${best.nextHop}", which is reachable out of ${exit.id}.`;
   const forwarded: Ipv4Packet = { ...ip, ttl: ip.ttl - 1 };
   ctx.step({
     device: device.id,
@@ -194,15 +209,16 @@ function forward(
     layer: 3,
     ingress: ingress.id,
     frame,
-    summary: `${device.label} looks up ${ip.dst}: best match ${best.network}/${best.prefix} → ${best.source === 'static' ? `next hop ${best.nextHop}` : 'directly connected'}, out of ${exit.id}`,
+    summary: `${device.label} looks up ${ip.dst}: best match ${best.network}/${best.prefix} → ${viaNextHop ? (best.nextHop ? `next hop ${best.nextHop}` : 'exit interface') : 'directly connected'}, out of ${exit.id}`,
     decision: {
-      rule:
-        best.source === 'static' ? (best.prefix === 0 ? 'default-route' : 'static-route') : 'connected-route',
-      detail: `Decapsulation stops at Layer 3: the frame was addressed to ${device.label}'s ${ingress.id} MAC, but the packet is for ${ip.dst}. ${why} ${
-        best.source === 'static'
-          ? `The route says "send it to ${best.nextHop}", which is reachable out of ${exit.id}.`
-          : `The destination's network is directly attached to ${exit.id}, so the next hop is the destination itself.`
-      } TTL ${ip.ttl} → ${forwarded.ttl}; the header checksum is recalculated.`,
+      rule: !viaNextHop
+        ? 'connected-route'
+        : best.prefix === 0
+          ? 'default-route'
+          : best.source === 'static'
+            ? 'static-route'
+            : `${best.source}-route`,
+      detail: `Decapsulation stops at Layer 3: the frame was addressed to ${device.label}'s ${ingress.id} MAC, but the packet is for ${ip.dst}. ${why} ${howReached} TTL ${ip.ttl} → ${forwarded.ttl}; the header checksum is recalculated.`,
       data: {
         candidates: candidates.map(describeRoute),
         chosen: describeRoute(best),
@@ -254,7 +270,7 @@ function originate(
     dst,
     payload,
   };
-  resolveAndSend(ctx, device, exit, best.source === 'static' ? best.nextHop! : dst, packet);
+  resolveAndSend(ctx, device, exit, forwardingAddress(best, dst), packet);
 }
 
 /**

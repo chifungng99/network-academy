@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { DeviceSpec, Ipv6State, StateChange } from '@/engine';
+import { buildRoutes6, type DeviceSpec, type Ipv6State, type StateChange } from '@/engine';
 import { cn } from '@/lib/cn';
 
 /** IPv6 views of a device's state: addresses, default routers, neighbor cache (and routes, on routers). */
@@ -81,9 +81,11 @@ export function Ipv6Tables({
       {router && (
         <Section title="IPv6 routes" hint={`${device.label}# show ipv6 route`}>
           <ul className="font-mono">
-            {v6.onLink.map((p) => (
-              <li key={`C-${p.network}`}>
-                C {p.network}/{p.prefix} is directly connected, {p.iface}
+            {buildRoutes6(device, v6.onLink).map((r) => (
+              <li key={`${r.source}-${r.network}/${r.prefix}-${r.nextHop ?? ''}`}>
+                {r.source === 'connected'
+                  ? `C ${r.network}/${r.prefix} is directly connected, ${r.iface}`
+                  : `S ${r.network}/${r.prefix} [${r.ad}/0] via ${r.nextHop}${r.nextHop?.startsWith('fe80') ? `, ${r.iface}` : ''}`}
               </li>
             ))}
             {v6.addresses

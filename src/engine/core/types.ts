@@ -104,6 +104,8 @@ export interface DeviceSpec {
   gateway?: Ipv4;
   /** Static routes for routers. */
   routes?: StaticRouteSpec[];
+  /** IPv6 static routes for routers. */
+  routes6?: Ipv6StaticRouteSpec[];
   /** DNS server a host's stub resolver asks. */
   dns?: Ipv4;
   /** Network services the device runs (servers). */
@@ -119,8 +121,26 @@ export interface DeviceSpec {
 export interface StaticRouteSpec {
   /** Destination prefix, e.g. "10.20.0.0/16" or "0.0.0.0/0" for a default route. */
   to: string;
-  via: Ipv4;
-  /** Administrative distance (default 1; set higher for a floating static route). */
+  /** Next-hop address. It need not be on a connected subnet: IOS resolves it recursively. */
+  via?: Ipv4;
+  /** Exit interface (ip route … GigabitEthernet0/1 [next-hop]). Without `via`, the destination is treated as on-link. */
+  iface?: InterfaceId;
+  /** Administrative distance (default 1 for static; set higher for a floating static route). */
+  ad?: number;
+  /**
+   * A route shown as already learned from a dynamic routing protocol, for teaching route
+   * selection before the protocol itself is simulated. Default: a configured static route.
+   */
+  learned?: { protocol: 'ospf' | 'eigrp' | 'rip' | 'bgp'; metric: number };
+}
+
+/** IPv6 static route (ipv6 route <prefix> [interface] <next-hop>). */
+export interface Ipv6StaticRouteSpec {
+  /** e.g. "2001:db8:30::/64" or "::/0". */
+  to: string;
+  /** Next hop: a global address on a connected prefix, or a link-local address (then `iface` is required). */
+  via: string;
+  iface?: InterfaceId;
   ad?: number;
 }
 
@@ -336,7 +356,7 @@ export interface HostState extends IpNodeState {
   quic: QuicConn[];
 }
 
-export type RouteSource = 'connected' | 'local' | 'static';
+export type RouteSource = 'connected' | 'local' | 'static' | 'ospf' | 'eigrp' | 'rip' | 'bgp';
 
 export interface Route {
   network: Ipv4;
@@ -345,9 +365,14 @@ export interface Route {
   /** Administrative distance: 0 connected/local, 1 static by default. */
   ad: number;
   metric: number;
+  /** The next hop as configured or learned (shown in `show ip route`). */
   nextHop?: Ipv4;
   /** Exit interface (resolved recursively for static routes). */
   iface: InterfaceId;
+  /** The on-link address frames are actually sent to (differs from `nextHop` for recursive routes). */
+  gateway?: Ipv4;
+  /** Static route configured with an exit interface (IOS then shows the interface). */
+  ifaceConfigured?: boolean;
 }
 
 export interface NatEntry {

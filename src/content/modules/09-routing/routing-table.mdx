@@ -1,0 +1,106 @@
+---
+title: Reading a routing table
+summary: Every part of `show ip route` and `show ipv6 route` — codes, prefixes, administrative distance and metric, next hop, exit interface, and the gateway of last resort.
+estMinutes: 25
+objectives: [ccna2:3.1, np009:2.1]
+simulations: [router-decision]
+glossary: [routing-table, administrative-distance, metric, default-route, next-hop]
+sources:
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.1)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+  - title: 'RFC 1812 — Requirements for IP Version 4 Routers (§5.2.4 route lookup)'
+    url: 'https://www.rfc-editor.org/rfc/rfc1812'
+lastReviewed: '2026-11-26'
+---
+
+# Reading a routing table
+
+CCNA 3.1 asks you to "interpret a routing table to identify the next hop for a packet". Here is R1's table from this module's simulation:
+
+```
+R1# show ip route
+Codes: L - local, C - connected, S - static, O - OSPF, D - EIGRP, R - RIP, B - BGP
+       * - candidate default
+
+Gateway of last resort is 10.0.12.2 to network 0.0.0.0
+
+S*    0.0.0.0/0 [1/0] via 10.0.12.2
+      10.0.0.0/8 is variably subnetted, 4 subnets, 2 masks
+C        10.0.12.0/30 is directly connected, GigabitEthernet0/1
+L        10.0.12.1/32 is directly connected, GigabitEthernet0/1
+C        10.0.13.0/30 is directly connected, GigabitEthernet0/2
+L        10.0.13.1/32 is directly connected, GigabitEthernet0/2
+      172.16.0.0/16 is variably subnetted, 3 subnets, 3 masks
+S        172.16.0.0/16 [1/0] via 10.0.13.2, GigabitEthernet0/2
+S        172.16.1.0/24 [1/0] via 10.0.13.2, GigabitEthernet0/2
+O        172.16.1.128/25 [110/2] via 10.0.12.2, 00:04:12, GigabitEthernet0/1
+      192.168.1.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.168.1.0/24 is directly connected, GigabitEthernet0/0
+L        192.168.1.1/32 is directly connected, GigabitEthernet0/0
+```
+
+## Reading one line
+
+`O 172.16.1.128/25 [110/2] via 10.0.12.2, 00:04:12, GigabitEthernet0/1`
+
+| Part                 | Meaning                                |
+| -------------------- | -------------------------------------- |
+| `O`                  | **Source**: learned from OSPF          |
+| `172.16.1.128/25`    | **Destination prefix**                 |
+| `[110/2]`            | **[administrative distance / metric]** |
+| `via 10.0.12.2`      | **Next hop**: the router to send it to |
+| `00:04:12`           | Age of the route (dynamic routes only) |
+| `GigabitEthernet0/1` | **Exit interface**                     |
+
+## Connected and local routes
+
+Every interface with an IP address that is **up/up** adds two routes:
+
+- **C** — the subnet the interface is on;
+- **L** — a /32 for the interface's own address (so the router knows packets to it are for itself).
+
+Shut an interface down, or unplug it, and both disappear — along with any static route that depended on them.
+
+## Administrative distance and metric
+
+The <Term id="administrative-distance">administrative distance</Term> (AD) is how much the router trusts the **source** of a route. Lower is better. The <Term id="metric">metric</Term> compares routes from the **same** source.
+
+| Source             | Default AD            |
+| ------------------ | --------------------- |
+| Connected          | 0                     |
+| Static             | 1                     |
+| eBGP               | 20                    |
+| EIGRP (internal)   | 90                    |
+| OSPF               | 110                   |
+| IS-IS              | 115                   |
+| RIP                | 120                   |
+| iBGP               | 200                   |
+| Unknown / unusable | 255 — never installed |
+
+When two sources offer the **same prefix**, only the one with the lowest AD is installed in the routing table. The other waits in its protocol's own database.
+
+## The gateway of last resort
+
+`S* 0.0.0.0/0` is a <Term id="default-route">default route</Term>: the shortest possible prefix, matching everything, used only when nothing more specific does. The asterisk marks it as the candidate default; the "Gateway of last resort" line tells you where it points.
+
+Open R1's device tables in the simulation and follow the four lookups:
+
+<Simulation id="router-decision" topic="09-routing/routing-table" />
+
+## IPv6
+
+```
+R1# show ipv6 route
+S   ::/0 [1/0]
+     via FE80::2, GigabitEthernet0/1
+C   2001:DB8:1::/64 [0/0]
+     via GigabitEthernet0/0, directly connected
+L   2001:DB8:1::1/128 [0/0]
+     via GigabitEthernet0/0, receive
+```
+
+Same ideas, slightly different layout: the next hop is often a link-local address (with its interface), and local routes are /128.
+
+## Check your understanding
+
+<KnowledgeCheck topic="09-routing/routing-table" />

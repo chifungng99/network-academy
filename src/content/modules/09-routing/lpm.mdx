@@ -1,0 +1,65 @@
+---
+title: Longest prefix match, AD and metric
+summary: The three rules a router uses to choose between overlapping routes, in the order it applies them — and the common traps.
+estMinutes: 25
+objectives: [ccna2:3.1, np009:2.1]
+simulations: [router-decision]
+glossary: [longest-prefix-match, administrative-distance, metric, routing-table]
+sources:
+  - title: 'RFC 1812 — Requirements for IP Version 4 Routers (§5.2.4.3 next hop selection)'
+    url: 'https://www.rfc-editor.org/rfc/rfc1812'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.1)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-26'
+---
+
+# Longest prefix match, AD and metric
+
+A destination address is often contained in several routes at once: a /25, a /24, a /16 and the default route might all include it. The router chooses with three rules — and the order matters.
+
+## Rule 1 — longest prefix match (at lookup time)
+
+For each packet, the router uses the route with the **longest prefix** (the most specific) that contains the destination. A /25 beats a /24 beats a /16 beats the default /0 — **regardless of AD or metric**.
+
+## Rule 2 — administrative distance (when building the table)
+
+If two **sources** offer the **same prefix** (say a static route and OSPF both know 172.16.1.0/24), the router installs only the one with the lowest <Term id="administrative-distance">AD</Term>. This happens before any packet arrives.
+
+## Rule 3 — metric (within one protocol)
+
+If one protocol knows several paths to the same prefix, it installs the one with the lowest <Term id="metric">metric</Term>. If the metrics are equal, it installs them all and **load-shares** (equal-cost multipath, ECMP).
+
+<Callout type="warning" title="The classic trap">
+  "OSPF route to 10.1.1.0/24 with AD 110, static route to 10.1.0.0/16 with AD 1 — which is used for 10.1.1.5?"
+  The OSPF route. AD never compares a /24 with a /16: they are different prefixes, and the longer one wins.
+</Callout>
+
+## Try it
+
+Predict each of R1's choices. The checkpoints pause just before each lookup.
+
+<Simulation id="router-decision" topic="09-routing/lpm" />
+
+## Working it out on paper
+
+For destination 172.16.1.200 and these routes:
+
+| Route             | Contains .200?  | Prefix length |
+| ----------------- | --------------- | ------------- |
+| S\* 0.0.0.0/0     | Yes             | 0             |
+| S 172.16.0.0/16   | Yes             | 16            |
+| S 172.16.1.0/24   | Yes             | 24            |
+| O 172.16.1.128/25 | Yes (.128–.255) | **25 ← wins** |
+| O 172.16.1.0/26   | No (.0–.63)     | —             |
+
+Write the destination's last octet in binary when the prefix ends inside it: 200 = `1100 1000`. A /25 checks the first bit of that octet (1 = upper half, .128–.255) — so 172.16.1.128/25 contains it.
+
+<ConsultantLens>
+  More-specific routes always win, which is exactly how traffic is hijacked: a /25 injected by a compromised
+  or misconfigured router beats your legitimate /24, and on the internet, a more-specific BGP announcement
+  redirects traffic globally. Route filtering and authentication on routing protocols exist for this reason.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="09-routing/lpm" />

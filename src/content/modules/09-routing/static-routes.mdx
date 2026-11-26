@@ -1,0 +1,79 @@
+---
+title: Static, default and floating static routes
+summary: Configuring and verifying IPv4 and IPv6 static routes — next hop, exit interface or both — default routes, floating statics for backup, and the faults to look for.
+estMinutes: 30
+objectives: [ccna2:3.2, ccna2:3.1, np009:2.1]
+simulations: [router-decision, multi-subnet-journey]
+glossary: [static-route, default-route, floating-static-route, administrative-distance, routing-loop]
+sources:
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.2 IPv4 and IPv6 static routing)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+  - title: 'RFC 4291 — IPv6 Addressing Architecture (link-local scope)'
+    url: 'https://www.rfc-editor.org/rfc/rfc4291'
+lastReviewed: '2026-11-26'
+---
+
+# Static, default and floating static routes
+
+A <Term id="static-route">static route</Term> is one you type in. It's simple, predictable and needs no protocol — and it never adapts: if the path behind its next hop fails, the router keeps sending traffic into the void.
+
+## IPv4 syntax
+
+```
+ip route <network> <mask> { <next-hop> | <exit-interface> [<next-hop>] } [<AD>]
+
+R1(config)# ip route 172.16.0.0 255.255.0.0 10.0.13.2                      ! next hop
+R1(config)# ip route 172.16.0.0 255.255.0.0 GigabitEthernet0/2 10.0.13.2   ! fully specified
+R1(config)# ip route 0.0.0.0 0.0.0.0 10.0.12.2                             ! default route
+R1(config)# ip route 172.16.1.0 255.255.255.0 10.0.12.2 130                ! floating static (AD 130)
+```
+
+| Form                    | Behaviour                                                                                                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Next hop only**       | The router finds how to reach the next hop by looking it up in the table — recursively if it isn't directly connected                                                       |
+| **Exit interface only** | Treats every destination in the prefix as on that link and ARPs for each one. Fine on point-to-point serial links; on Ethernet it relies on **proxy ARP** and usually fails |
+| **Fully specified**     | Both: no recursion, and the route disappears at once if the interface goes down — the clearest choice                                                                       |
+
+<Callout type="warning" title="Recursion can hide a dead path">
+  A next-hop-only static route stays installed as long as its next hop can be resolved through **any** route.
+  If the direct link fails, IOS may resolve the next hop through another route — even the default route — and
+  keep using a path you thought was gone. Fully specified routes (or object tracking) avoid the surprise.
+</Callout>
+
+## Default routes
+
+`ip route 0.0.0.0 0.0.0.0 <next-hop>` matches everything that nothing more specific matches — typically "towards the internet" on an edge router. Two routers whose default routes point at each other form a <Term id="routing-loop">routing loop</Term> for any unknown destination: try the _routing loop_ what-if.
+
+## Floating static routes
+
+Give a backup route a higher AD than the primary route to the same prefix, and it **floats** above the table, invisible, until the primary disappears. Common uses: a backup ISP link, or a static backup for a dynamically learned route (AD higher than OSPF's 110, e.g. 130).
+
+<Simulation id="router-decision" topic="09-routing/static-routes" />
+
+The _R1–R3 link down_ what-if shows both: R1's fully specified statics vanish, and R3's floating default route (AD 5) takes over.
+
+## IPv6 static routes
+
+```
+R1(config)# ipv6 unicast-routing                                       ! needed to route IPv6 at all
+R1(config)# ipv6 route 2001:db8:30::/64 2001:db8:12::2                 ! global next hop
+R1(config)# ipv6 route 2001:db8:30::/64 GigabitEthernet0/1 FE80::2     ! link-local next hop
+R1(config)# ipv6 route ::/0 GigabitEthernet0/1 FE80::2                 ! default route
+```
+
+A link-local next hop **must** come with an exit interface — fe80:: addresses exist on every link. Link-local next hops are common because they don't change when the global prefix is renumbered. Without `ipv6 unicast-routing`, a Cisco router behaves like an IPv6 host and forwards nothing.
+
+<Simulation id="multi-subnet-journey" topic="09-routing/static-routes" />
+
+## Troubleshooting static routes (CCNA 3.2)
+
+1. **Is the route in the table?** `show ip route static` / `show ipv6 route static`. Not there? The next hop isn't resolvable or the exit interface is down.
+2. **Right prefix and mask?** A wrong mask silently routes the wrong range.
+3. **Right next hop?** It must be the neighbour's address on the shared link (or resolvable).
+4. **Is there a route back?** The return path needs its own routes — try the _missing return route_ what-if.
+5. **Is a more specific route winning?** Longest prefix match may send traffic elsewhere.
+6. **`traceroute`** shows where the packets stop.
+
+## Check your understanding
+
+<KnowledgeCheck topic="09-routing/static-routes" />

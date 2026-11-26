@@ -1,0 +1,81 @@
+---
+title: Inter-VLAN routing
+summary: Three ways to route between VLANs — a port per VLAN, router-on-a-stick and Layer 3 switch SVIs — with their configuration, trade-offs and common faults.
+estMinutes: 30
+objectives: [ccna2:2.1, ccna2:2.4, ccna2:3.1, np009:2.2]
+simulations: [inter-vlan]
+glossary: [vlan, router-on-a-stick, svi, trunk, default-gateway]
+sources:
+  - title: 'IEEE 802.1Q — Bridges and Bridged Networks'
+    url: 'https://www.ieee802.org/1/'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (2.1)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-26'
+---
+
+# Inter-VLAN routing
+
+Each VLAN is a separate IP subnet, so traffic between VLANs must be **routed**. Module 07 introduced the options; this lesson configures and troubleshoots them.
+
+## Option 1: one router port per VLAN
+
+Each VLAN gets an access port on the switch cabled to its own router interface. Simple, but it needs a router port and a cable per VLAN — it doesn't scale.
+
+## Option 2: router-on-a-stick
+
+One router port, configured as a trunk on the switch side, with a **subinterface** per VLAN:
+
+```
+R1(config)# interface GigabitEthernet0/0
+R1(config-if)# no shutdown
+R1(config)# interface GigabitEthernet0/0.10
+R1(config-subif)# encapsulation dot1q 10
+R1(config-subif)# ip address 192.168.10.1 255.255.255.0
+R1(config)# interface GigabitEthernet0/0.20
+R1(config-subif)# encapsulation dot1q 20
+R1(config-subif)# ip address 192.168.20.1 255.255.255.0
+
+SW1(config)# interface GigabitEthernet1/0/24
+SW1(config-if)# switchport mode trunk
+SW1(config-if)# switchport trunk allowed vlan 10,20
+```
+
+The physical interface must be `no shutdown`; the subinterfaces inherit that state. Use `encapsulation dot1q 1 native` on the subinterface for the native VLAN, if you need one.
+
+<Simulation id="inter-vlan" topic="09-routing/inter-vlan" />
+
+## Option 3: a Layer 3 switch with SVIs
+
+A multilayer switch routes between VLANs internally, at hardware speed, with one **switched virtual interface** per VLAN:
+
+```
+DSW1(config)# ip routing
+DSW1(config)# interface vlan 10
+DSW1(config-if)# ip address 192.168.10.1 255.255.255.0
+DSW1(config-if)# no shutdown
+DSW1(config)# interface vlan 20
+DSW1(config-if)# ip address 192.168.20.1 255.255.255.0
+DSW1(config-if)# no shutdown
+```
+
+An SVI is **up/up** only if the VLAN exists, at least one port in that VLAN is up and forwarding (or a trunk carries it), and the SVI isn't shut down. Without `ip routing`, the switch won't route between them. A switch port can also be made a **routed port** (`no switchport`, then an IP address) — common on uplinks between Layer 3 switches.
+
+| Method            | Scales?    | Performance                                 | Typical use                       |
+| ----------------- | ---------- | ------------------------------------------- | --------------------------------- |
+| Port per VLAN     | Poorly     | Full per link                               | Legacy, very small                |
+| Router-on-a-stick | Moderately | One trunk carries every routed packet twice | Small sites, labs, branch routers |
+| L3 switch SVIs    | Well       | Hardware routing                            | Campus distribution and core      |
+
+## Troubleshooting checklist
+
+1. **Host:** correct IP, mask and **default gateway** (the subinterface or SVI address).
+2. **Access port:** in the right VLAN (`show vlan brief`).
+3. **Trunk to the router:** up, carries the VLANs (`show interfaces trunk`).
+4. **Router:** each subinterface's `encapsulation dot1q` matches its VLAN and its IP is in the VLAN's subnet; the physical port is up.
+5. **L3 switch:** `ip routing` is on; SVIs are up/up (`show ip interface brief`).
+
+The what-ifs in the simulation break three of these.
+
+## Check your understanding
+
+<KnowledgeCheck topic="09-routing/inter-vlan" />
