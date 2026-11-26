@@ -36,6 +36,8 @@ export interface InterfaceSpec {
   speedMbps?: number;
   /** Switch ports: spanning-tree port settings. */
   stp?: StpPortConfig;
+  /** Router interfaces: OSPF enabled on this interface (ip ospf 1 area 0). */
+  ospf?: OspfIfConfig;
   /** IPv6 configuration (absent = IPv6 disabled on this interface). */
   ipv6?: Ipv6IfConfig;
 }
@@ -47,6 +49,32 @@ export interface PortSecurityConfig {
   violation?: 'shutdown' | 'restrict' | 'protect';
   /** Learned addresses are saved into the configuration. */
   sticky?: boolean;
+}
+
+/** OSPFv2 on a router (router ospf 1). Only interfaces with `ospf` set take part. */
+export interface OspfConfig {
+  /** router-id; default: highest loopback address, else highest interface address. */
+  routerId?: Ipv4;
+  /** When OSPF starts (default 0). */
+  startAtMs?: number;
+  /** auto-cost reference-bandwidth in Mb/s (default 100). */
+  referenceBandwidthMbps?: number;
+}
+
+export interface OspfIfConfig {
+  /** Area (default 0.0.0.0, the backbone). Only area 0 is modelled. */
+  area?: string;
+  /** ip ospf cost (default: reference bandwidth ÷ interface speed, minimum 1). */
+  cost?: number;
+  /** ip ospf priority (default 1; 0 = never DR/BDR). */
+  priority?: number;
+  /** ip ospf network (default broadcast on Ethernet). */
+  network?: 'broadcast' | 'point-to-point';
+  /** passive-interface: advertise the subnet, send no Hellos. */
+  passive?: boolean;
+  /** ip ospf hello-interval / dead-interval in seconds (defaults 10 / 40). */
+  helloInterval?: number;
+  deadInterval?: number;
 }
 
 /** Spanning tree on a switch (one instance, shown as VLAN 1). Absent = spanning tree disabled. */
@@ -114,6 +142,8 @@ export interface DeviceSpec {
   nat?: NatConfig;
   /** Spanning tree (switches). */
   stp?: StpConfig;
+  /** OSPF (routers). */
+  ospf?: OspfConfig;
   /** Diagram position (ignored by the engine). */
   position: { x: number; y: number };
 }
@@ -388,6 +418,51 @@ export interface RouterState extends IpNodeState {
   kind: 'router';
   routes: Route[];
   nat: NatEntry[];
+  /** Interfaces whose link has failed during the scenario. */
+  linkDown?: InterfaceId[];
+  /** OSPF (absent until OSPF starts). */
+  ospf?: OspfState;
+}
+
+export type OspfIfState = 'Down' | 'Loopback' | 'Waiting' | 'P2P' | 'DR' | 'BDR' | 'DROTHER' | 'Passive';
+export type OspfNbrState = 'Init' | '2-Way' | 'ExStart' | 'Exchange' | 'Loading' | 'Full';
+
+export interface OspfIface {
+  state: OspfIfState;
+  network: 'broadcast' | 'point-to-point';
+  cost: number;
+  priority: number;
+  /** DR and BDR interface addresses ('0.0.0.0' = none). */
+  dr: Ipv4;
+  bdr: Ipv4;
+  helloInterval: number;
+  deadInterval: number;
+}
+
+export interface OspfNeighbor {
+  routerId: Ipv4;
+  iface: InterfaceId;
+  ip: Ipv4;
+  mac: MacAddr;
+  priority: number;
+  state: OspfNbrState;
+  /** The DR/BDR this neighbour declares in its Hellos. */
+  dr: Ipv4;
+  bdr: Ipv4;
+  sentDbd?: boolean;
+  /** LSAs requested from this neighbour and not yet received. */
+  pending?: string[];
+}
+
+export interface OspfState {
+  routerId: Ipv4;
+  ifaces: Record<InterfaceId, OspfIface>;
+  neighbors: OspfNeighbor[];
+  lsdb: import('../pdu/types').Lsa[];
+  spfPending: boolean;
+  /** Routes from the last SPF run, before they compete with other sources in the routing table. */
+  spfRoutes: StaticRouteSpec[];
+  spfRuns: number;
 }
 
 export interface SwitchState {
@@ -483,6 +558,8 @@ export type StepKind =
   | 'nat-translate' // a router rewrites addresses/ports (NAT/PAT)
   | 'ndp' // IPv6 Neighbor Discovery and SLAAC: NS/NA, RS/RA, DAD, address formation
   | 'stp' // spanning tree: BPDUs, root election, port roles and states
+  | 'ospf' // OSPF: Hellos, neighbour states, DR/BDR, database exchange, flooding, SPF
+  | 'link-down' // a link fails during the scenario
   | 'sim-limit'; // the simulation was stopped at its step limit (e.g. a loop without STP)
 
 export interface Transmission {
@@ -506,7 +583,9 @@ export interface StateChange {
     | 'ipv6-addr'
     | 'ipv6-router'
     | 'port-security'
-    | 'stp';
+    | 'stp'
+    | 'ospf'
+    | 'route';
   op: 'add' | 'update' | 'refresh' | 'remove';
   key: string;
   before?: unknown;

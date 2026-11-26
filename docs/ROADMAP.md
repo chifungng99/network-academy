@@ -44,11 +44,12 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 
 ## Phase 4b — routing (Modules 09–10)
 
-| Milestone                                                                                                   | Status            |
-| ----------------------------------------------------------------------------------------------------------- | ----------------- |
-| **4.6 Module 09 IP routing fundamentals: static routes (IPv4 and IPv6), floating statics, route selection** | Built (on branch) |
-| 4.7 Module 10 dynamic routing and gateway redundancy: OSPF single area (engine), FHRP (HSRP/VRRP)           | Next              |
-| 4.8 Release v0.4.0 (group 4b)                                                                               | Planned           |
+| Milestone                                                                                                                  | Status             |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| **4.6 Module 09 IP routing fundamentals: static routes (IPv4 and IPv6), floating statics, route selection**                | ✅ Merged (PR #12) |
+| **4.7 Module 10 part 1 — OSPF in the engine: neighbours, DR/BDR, LSAs, SPF, link failure; ospf-spf simulation; 4 lessons** | Built (on branch)  |
+| 4.8 Module 10 part 2 — OSPFv3, BGP fundamentals, FHRP (HSRP/VRRP) with the hsrp-failover simulation; 3 lessons             | Next               |
+| 4.9 Release v0.4.0 (group 4b)                                                                                              | Planned            |
 
 ## Phase 3 — plan (detail)
 

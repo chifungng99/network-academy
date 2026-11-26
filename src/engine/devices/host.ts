@@ -222,6 +222,7 @@ function handleIpv4(
     return;
   }
   const icmp = ip.payload;
+  if (icmp.kind === 'ospf') return; // hosts don't run OSPF (protocol 89): discarded
   if (icmp.kind === 'udp') return handleUdp(ctx, device, ifc, frame, ip, icmp);
   if (icmp.kind === 'tcp') return handleTcp(ctx, device, ifc, frame, ip, icmp);
 

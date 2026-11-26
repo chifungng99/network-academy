@@ -21,6 +21,7 @@ import type {
   DeviceState,
   InterfaceId,
   InterfaceSpec,
+  LinkId,
   LinkSpec,
   MacEntry,
   PortRef,
@@ -44,7 +45,9 @@ export type Action =
   /** Send an unsolicited Router Advertisement (a router — or a rogue host). */
   | { type: 'send-ra' }
   /** Attack: send a double-tagged ICMP echo (802.1Q outer + inner tag) to hop into another VLAN. */
-  | { type: 'send-double-tagged'; to: Ipv4; outerVlan: number; innerVlan: number };
+  | { type: 'send-double-tagged'; to: Ipv4; outerVlan: number; innerVlan: number }
+  /** A cable is cut (or a transceiver fails): both ends lose the link at once. Any device may "perform" it. */
+  | { type: 'link-down'; link: LinkId };
 
 export type Timer =
   | { type: 'arp-timeout'; target: Ipv4; attempt: number }
@@ -57,7 +60,15 @@ export type Timer =
   /** A switch powers on and starts spanning tree. */
   | { type: 'stp-start' }
   /** Spanning tree: the forward-delay timer on a port expires (listening → learning → forwarding). */
-  | { type: 'stp-forward-delay'; port: InterfaceId; since: number };
+  | { type: 'stp-forward-delay'; port: InterfaceId; since: number }
+  /** OSPF starts on a router. */
+  | { type: 'ospf-start' }
+  /** OSPF: the wait timer on a broadcast interface ends (DR/BDR election). */
+  | { type: 'ospf-wait'; iface: InterfaceId }
+  /** OSPF: run SPF (scheduled shortly after the LSDB changes, so changes are batched). */
+  | { type: 'ospf-spf' }
+  /** The link on this interface has gone down. */
+  | { type: 'link-down'; iface: InterfaceId };
 
 export interface ScheduledAction {
   /** Simulation time in ms. */
@@ -174,6 +185,7 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
   const steps: TraceStep[] = [];
 
   const devices = new Map(topology.devices.map((d) => [d.id, d]));
+  const downLinks = new Set<LinkId>();
   const push = (e: SimEvent) => {
     // Stable insertion: after all events with time <= e.time.
     let i = queue.length;
@@ -222,6 +234,7 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
       }
       const p = ctx.peer(phys);
       if (!p) return null;
+      if (downLinks.has(p.link.id)) return null;
       if (ctx.iface(phys.device, phys.iface).up === false) return null;
       if (ctx.iface(p.to.device, p.to.iface).up === false) return null;
       const delay = p.link.delayMs ?? DEFAULT_LINK_DELAY_MS;
@@ -236,6 +249,15 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
     },
   };
 
+  for (const d of topology.devices)
+    if (d.kind === 'router' && d.ospf)
+      push({
+        type: 'timer',
+        time: d.ospf.startAtMs ?? 0,
+        seq: seq++,
+        device: d.id,
+        timer: { type: 'ospf-start' },
+      });
   for (const d of topology.devices)
     if (d.kind === 'switch' && d.stp)
       push({
@@ -298,6 +320,30 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
         continue;
       }
       behaviourFor(d, opts.behaviours).onFrame(ctx, d, ev.to.iface, ev.frame);
+    } else if (ev.type === 'action' && ev.action.type === 'link-down') {
+      const link = topology.links.find((l) => l.id === (ev.action as { link: LinkId }).link);
+      if (!link) throw new Error(`Unknown link ${(ev.action as { link: LinkId }).link}`);
+      downLinks.add(link.id);
+      const name = (r: PortRef) => `${ctx.device(r.device).label} ${r.iface}`;
+      ctx.step({
+        device: ev.device,
+        kind: 'link-down',
+        layer: 1,
+        summary: `The link between ${name(link.a)} and ${name(link.b)} fails`,
+        decision: {
+          rule: 'link-down',
+          detail: `A cable is cut (or a transceiver dies). Both ends lose the signal at once and their interfaces go down/down — no protocol has to notice it; the line protocol drops immediately.`,
+          data: { link: link.id },
+        },
+      });
+      for (const end of [link.a, link.b])
+        push({
+          type: 'timer',
+          time: now,
+          seq: seq++,
+          device: end.device,
+          timer: { type: 'link-down', iface: end.iface },
+        });
     } else if (ev.type === 'action') {
       const d = ctx.device(ev.device);
       const b = behaviourFor(d, opts.behaviours);

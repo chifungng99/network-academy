@@ -41,12 +41,17 @@ import {
 export const ROUTER_TTL = 255;
 
 import { routerIpv6Input, routerNdTimeout } from './router-ipv6';
+import { ospfInput, ospfLinkDown, ospfStart, rebuildRoutes, runSpf, waitTimerExpired } from './ospf';
 
 const routerState = (ctx: SimContext, device: DeviceSpec) => ctx.state<RouterState>(device.id);
 
 export const routerBehaviour: DeviceBehaviour = {
   onTimer(ctx, device, timer) {
     if (timer.type === 'nd-timeout') return routerNdTimeout(ctx, device, timer.target, timer.attempt);
+    if (timer.type === 'ospf-start') return ospfStart(ctx, device);
+    if (timer.type === 'ospf-wait') return waitTimerExpired(ctx, device, timer.iface);
+    if (timer.type === 'ospf-spf') return runSpf(ctx, device);
+    if (timer.type === 'link-down') return linkDown(ctx, device, timer.iface);
     if (timer.type !== 'arp-timeout') return;
     handleArpTimeout(ctx, device, timer.target, timer.attempt, () => ({
       detail: `Nothing answered for ${timer.target}, so ${device.label} discards the packets waiting for it. A router does not tell the sender about an ARP failure; the sender's ping simply times out.`,
@@ -66,6 +71,10 @@ export const routerBehaviour: DeviceBehaviour = {
       routerIpv6Input(ctx, device, ifc, frame, p);
       return;
     }
+    if (p.payload.kind === 'ospf') {
+      ospfInput(ctx, device, ifc, frame, p, p.payload);
+      return;
+    }
     // NAT: traffic arriving on the outside interface is translated back before anything else.
     const pkt = natInbound(ctx, device, ifc.id, p) ?? p;
     const mine = device.interfaces.find((i) => ipOf(i) === pkt.dst);
@@ -73,6 +82,38 @@ export const routerBehaviour: DeviceBehaviour = {
     else forward(ctx, device, ifc, frame, pkt);
   },
 };
+
+/** The link on an interface failed: connected routes go, and OSPF loses the neighbours there. */
+function linkDown(ctx: SimContext, device: DeviceSpec, iface: string) {
+  const s = routerState(ctx, device);
+  ctx.setState(device.id, { ...s, linkDown: [...(s.linkDown ?? []), iface] });
+  const before = routerState(ctx, device).routes.map(describeRoute);
+  const { lost, out } = ospfLinkDown(ctx, device, iface);
+  const after = rebuildRoutes(ctx, device).map(describeRoute);
+  const removed = before.filter((r) => !after.includes(r));
+  ctx.step({
+    device: device.id,
+    kind: 'link-down',
+    layer: 1,
+    transmissions: out,
+    summary: `${device.label} ${iface} goes down${lost.length ? `: OSPF neighbour ${lost.join(', ')} lost` : ''}`,
+    decision: {
+      rule: 'interface-down',
+      detail: `${iface} is down/down. Its connected and local routes leave the routing table${removed.length ? ` (${removed.join('; ')})` : ''}, along with any route through it.${
+        lost.length
+          ? ` OSPF sees the interface go down and drops the neighbour at once — no need to wait for the ${40} s dead interval, which only matters when a neighbour falls silent while the link stays up. ${device.label} re-originates its Router-LSA without that link and floods it to its remaining neighbours.`
+          : ''
+      }`,
+    },
+    changes: removed.map((r) => ({
+      device: device.id,
+      table: 'route' as const,
+      op: 'remove' as const,
+      key: r,
+      before: r,
+    })),
+  });
+}
 
 function receiveForMe(
   ctx: SimContext,

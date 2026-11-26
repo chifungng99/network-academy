@@ -88,7 +88,78 @@ export interface Ipv4Packet {
   protocol: number;
   src: Ipv4;
   dst: Ipv4;
-  payload: IcmpMessage | UdpDatagram | TcpSegment;
+  payload: IcmpMessage | UdpDatagram | TcpSegment | OspfPacket;
+}
+
+export const IP_PROTO_OSPF = 89;
+export const OSPF_ALL_ROUTERS = '224.0.0.5';
+export const OSPF_ALL_DR = '224.0.0.6';
+
+/** Identifies one LSA instance in the link-state database. */
+export interface LsaHeader {
+  /** 1 = Router LSA, 2 = Network LSA. */
+  type: 1 | 2;
+  /** Router LSA: the originating router ID. Network LSA: the DR's interface address. */
+  lsId: Ipv4;
+  advRouter: Ipv4;
+  /** Sequence number, starting at 0x80000001. */
+  seq: number;
+  /** Seconds since origination (illustrative in this model). */
+  age: number;
+  /** Filled in when a header is summarised from a full LSA (DBD, LSAck). */
+  checksum?: number;
+  length?: number;
+}
+
+export interface RouterLink {
+  /** p2p: neighbour router ID; transit: DR interface address; stub: network address. */
+  type: 'p2p' | 'transit' | 'stub';
+  linkId: Ipv4;
+  /** p2p and transit: this router's interface address. stub: the network mask. */
+  linkData: Ipv4;
+  metric: number;
+}
+
+export interface RouterLsa extends LsaHeader {
+  type: 1;
+  links: RouterLink[];
+}
+
+export interface NetworkLsa extends LsaHeader {
+  type: 2;
+  mask: Ipv4;
+  /** Router IDs of the routers on the segment that are fully adjacent to the DR (and the DR itself). */
+  attached: Ipv4[];
+}
+
+export type Lsa = RouterLsa | NetworkLsa;
+
+/** OSPFv2 packet (RFC 2328 §A.3), IP protocol 89. */
+export type OspfPacket =
+  | (OspfCommon & {
+      type: 1;
+      hello: {
+        mask: Ipv4;
+        helloInterval: number;
+        deadInterval: number;
+        priority: number;
+        dr: Ipv4;
+        bdr: Ipv4;
+        neighbors: Ipv4[];
+      };
+    })
+  | (OspfCommon & {
+      type: 2;
+      dbd: { mtu: number; init: boolean; more: boolean; master: boolean; seq: number; headers: LsaHeader[] };
+    })
+  | (OspfCommon & { type: 3; requests: Pick<LsaHeader, 'type' | 'lsId' | 'advRouter'>[] })
+  | (OspfCommon & { type: 4; lsas: Lsa[] })
+  | (OspfCommon & { type: 5; acks: LsaHeader[] });
+
+interface OspfCommon {
+  kind: 'ospf';
+  routerId: Ipv4;
+  area: Ipv4;
 }
 
 export interface Ipv6Packet {
@@ -314,7 +385,20 @@ export type PduLabel =
   | 'ndp-ns'
   | 'ndp-na'
   | 'ipv6-other'
-  | 'bpdu';
+  | 'bpdu'
+  | 'ospf-hello'
+  | 'ospf-dbd'
+  | 'ospf-lsr'
+  | 'ospf-lsu'
+  | 'ospf-lsack';
+
+export const OSPF_TYPE_NAME: Record<1 | 2 | 3 | 4 | 5, string> = {
+  1: 'Hello',
+  2: 'Database Description',
+  3: 'Link State Request',
+  4: 'Link State Update',
+  5: 'Link State Acknowledgment',
+};
 
 export function pduLabel(frame: EthernetFrame): PduLabel {
   const p = frame.payload;
@@ -333,6 +417,8 @@ export function pduLabel(frame: EthernetFrame): PduLabel {
     return byType[m.type] ?? 'ipv6-other';
   }
   const l4 = p.payload;
+  if (l4.kind === 'ospf')
+    return (['ospf-hello', 'ospf-dbd', 'ospf-lsr', 'ospf-lsu', 'ospf-lsack'] as const)[l4.type - 1]!;
   if (l4.kind === 'icmp') {
     if (l4.type === 8) return 'icmp-echo-request';
     if (l4.type === 0) return 'icmp-echo-reply';

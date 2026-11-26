@@ -11,6 +11,7 @@
  *   on a laptop) do not include it, because the NIC checks and strips it.
  */
 import { writeIpv6 } from './dissect-ipv6';
+import { ospfBytes, writeOspf } from './dissect-ospf';
 import { ipToBytes } from '../addressing/ipv4';
 import { isBroadcastMac, isGroupMac, macToBytes } from '../addressing/mac';
 import { crc32, internetChecksum } from './checksum';
@@ -64,6 +65,7 @@ export type LayerId =
   | 'dot1q'
   | 'llc'
   | 'stp'
+  | 'ospf'
   | 'arp'
   | 'ipv4'
   | 'icmp'
@@ -687,6 +689,7 @@ function writeIpv4(w: Writer, ip: Ipv4Packet) {
 
   if (l4.kind === 'icmp') writeIcmp(w, l4, l4Bytes);
   else if (l4.kind === 'udp') writeUdp(w, l4, l4Bytes);
+  else if (l4.kind === 'ospf') writeOspf(w, l4, l4Bytes);
   else writeTcp(w, l4, l4Bytes);
 }
 
@@ -694,6 +697,7 @@ function l4BytesOf(ip: Ipv4Packet): number[] {
   const l4 = ip.payload;
   if (l4.kind === 'icmp') return icmpBytes(l4);
   if (l4.kind === 'udp') return udpBytes(l4, ip);
+  if (l4.kind === 'ospf') return ospfBytes(l4);
   return tcpBytes(l4, ip);
 }
 
@@ -701,6 +705,7 @@ function protoName(p: number): string {
   if (p === IP_PROTO_ICMP) return 'ICMP';
   if (p === IP_PROTO_UDP) return 'UDP';
   if (p === 6) return 'TCP';
+  if (p === 89) return 'OSPF';
   return 'Unknown';
 }
 

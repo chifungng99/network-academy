@@ -4,6 +4,7 @@ import { broadcastStorm } from './broadcast-storm';
 import { dnsResolution } from './dns-resolution';
 import { interVlan } from './inter-vlan';
 import { multiSubnetJourney } from './multi-subnet-journey';
+import { ospfSpf } from './ospf-spf';
 import { natPat } from './nat-pat';
 import { portSecurity } from './port-security';
 import { protocolStackElevator } from './protocol-stack-elevator';
@@ -32,6 +33,7 @@ export const scenarios: Record<string, ScenarioDef> = {
   [routerDecision.id]: routerDecision,
   [multiSubnetJourney.id]: multiSubnetJourney,
   [interVlan.id]: interVlan,
+  [ospfSpf.id]: ospfSpf,
 };
 
 export function getScenario(id: string): ScenarioDef {
