@@ -1,11 +1,11 @@
 # Handover notes
 
-_Last updated: 26 Nov 2026, Phase 4b milestone 4.8 (Module 10 part 2: FHRP, OSPFv3, BGP)._
+_Last updated: 26 Nov 2026, Phase 4b milestone 4.9 (release v0.4.0)._
 
 ## Where things stand
 
 - **Phase 2 (Foundation) is complete.** v0.1.0 is a working vertical slice: the dashboard, the ARP lesson with its simulation, the knowledge check, mastery tracking and progress.
-- **Tests (v0.3.0):** 403 unit tests and 166 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean. The main bundle has grown to about 159 kB gzipped (from 94 kB at v0.1.0), so code-splitting is worth a look before it grows much further.
+- **Tests (v0.4.0):** 479 unit tests and 196 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean. The main bundle is about 170 kB gzipped (94 kB at v0.1.0); code-splitting the engine per scenario is the obvious next step.
 - **Phase 3, milestone 3.1 (routing)** is merged into `main` (PR #1).
 - **Milestone 3.2 (subnetting)** is merged (PR #2).
 - **Milestone 3.3 (transport and services)** is merged (PR #3): TCP, UDP, DNS, HTTP and NAT/PAT, plus the `tcp-handshake`, `dns-resolution` and `nat-pat` simulations.
@@ -19,9 +19,10 @@ _Last updated: 26 Nov 2026, Phase 4b milestone 4.8 (Module 10 part 2: FHRP, OSPF
 - **Milestone 4.5 (release v0.3.0)** is merged (PR #11). **Phase 4a is complete.** The git tags (v0.1.0–v0.3.0, none exist yet) and GitHub releases are waiting for the project lead's go-ahead.
 - **Milestone 4.6 (Module 09, IP routing fundamentals)** is merged (PR #12). Modules 00–09 are fully published.
 - **Milestone 4.7 (Module 10 part 1, OSPF)** is merged (PR #13).
-- **Milestone 4.8 (Module 10 part 2)** is built on branch `phase-4/fhrp-bgp`, not yet committed: HSRP in the engine, the `hsrp-failover` simulation, and the FHRP, OSPFv3 and BGP lessons. Modules 00–10 are now fully published.
+- **Milestone 4.8 (Module 10 part 2)** is merged (PR #14). Modules 00–10 are fully published.
+- **Milestone 4.9 (release v0.4.0)** is built on branch `release/v0.4.0`, not yet committed: a review pass over Modules 09–10, the version bump and the 0.4.0 CHANGELOG section. **Phase 4b is complete once it merges.** Git tags (v0.1.0–v0.4.0; none exist yet) and GitHub releases still wait for the project lead's go-ahead.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.7. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.8. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -45,12 +46,12 @@ npx playwright install chromium && npm run test:e2e
 - **ESLint is not configured.** TypeScript 7 is very new and tooling compatibility is unverified. Prettier, strict TypeScript and the architecture-boundary test cover for now.
 - **Accessibility:** the axe audit (WCAG 2.1 A/AA) is automated and clean on every main page. It can't judge everything, so a manual screen-reader pass (VoiceOver) is still to do. Keyboard controls, reduced motion and focus rings were checked by hand earlier.
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
-- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3) and spanning tree (4.4) are modelled. Not yet modelled: DHCP, EtherChannel in the engine (it is an explainer), OSPF, ACLs and firewalls.
+- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7) and HSRP (4.8) are modelled. Not yet modelled: DHCP, EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, ACLs and firewalls.
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
 ## Where to start next
 
-Milestone **4.9: release v0.4.0** (Phase 4b: Modules 09–10). As for v0.3.0: a review pass over Modules 09–10 (cross-references, objective coverage), version bump, CHANGELOG release section. Git tags and GitHub releases (none exist yet, v0.1.0 onwards) still wait for the project lead. After that, Phase 4c: services (Modules 11–14 — transport, DNS/DHCP/NTP, application and management protocols, NAT).
+**Phase 4c: services (Modules 11–14).** Much of the engine already exists from Phase 3 (TCP, UDP, DNS, HTTP, TLS, QUIC, NAT/PAT), and several lessons in Modules 00–05 touch these topics. Suggested milestones: 4.10 Module 11 transport (TCP windowing and retransmission in the engine would be new); 4.11 Module 12 DNS, DHCP and NTP (DHCP DORA and relay in the engine — CCNA 1.7); 4.12 Modules 13–14 (application and management protocols, NAT lessons on the existing NAT engine); 4.13 release v0.5.0.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -62,6 +63,11 @@ Milestone **4.9: release v0.4.0** (Phase 4b: Modules 09–10). As for v0.3.0: a 
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.9 — notes (release v0.4.0)
+
+- **Objective coverage at v0.4.0:** 35 of 54 tracked objectives have lessons, including all of CCNA domain 3 (3.1–3.4). Not yet covered: CCNA 1.2, 1.5, 1.7, 4.1, 4.2, 4.5, 4.6, 5.x; Network+ 1.3, 2.3, 3.1–3.3, 3.5 — all planned for Phases 4c–4f.
+- **Review checks done:** "Module N" cross-references in Modules 09–10 and forward references to them from earlier modules (all correct), outdated "coming later" wording (none), and HANDOVER's engine summary (fixed).
 
 ## Milestone 4.8 — notes
 

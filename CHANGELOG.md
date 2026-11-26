@@ -4,7 +4,33 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Added — Phase 4b, milestone 4.8: Module 10 part 2 (FHRP, OSPFv3, BGP)
+## [0.4.0] — 2026-11-26 — Phase 4b: Routing
+
+Milestones 4.6–4.8 (PRs #12–#14). The course now covers Modules 00–10 in full: from first principles through switching to static and dynamic routing and gateway redundancy.
+
+**Highlights**
+
+- **Two new modules:**
+  - 09 IP routing fundamentals;
+  - 10 Dynamic routing and gateway redundancy.
+
+  That is 13 lessons and 104 original questions, with an assessment for each module.
+
+- **The engine now models:**
+  - an IOS-accurate routing table: best-AD installation, floating, recursive and exit-interface static routes;
+  - IPv6 static routes;
+  - OSPFv2 with neighbours, DR/BDR election, LSAs, reliable flooding and SPF;
+  - links failing mid-scenario;
+  - HSRP failover.
+- **Five new simulations:** `router-decision`, `multi-subnet-journey`, `inter-vlan`, `ospf-spf`, `hsrp-failover`.
+- **New device views:** `show ip route` with every IOS code, `show ipv6 route` with static routes, `show ip ospf neighbor` / `interface brief` / `database`, `show standby brief`.
+- **Coverage:** 35 of the 54 tracked CCNA v2.0 and Network+ N10-009 objectives now have lessons, including all of CCNA domain 3 (IP routing).
+
+### Release review fixes
+
+- HANDOVER's list of what the engine models is brought up to date (OSPF and HSRP are now modelled).
+
+### Phase 4b, milestone 4.8 — Added: Module 10 part 2 (FHRP, OSPFv3, BGP)
 
 - **HSRP version 1 in the engine** (`devices/hsrp.ts`):
   - a virtual IP and virtual MAC (0000.0c07.acXX) shared by routers on a LAN;
