@@ -1,11 +1,11 @@
 # Handover notes
 
-_Last updated: 26 Nov 2026, Phase 4a milestone 4.4 (Module 08, Spanning Tree and EtherChannel)._
+_Last updated: 26 Nov 2026, Phase 4a milestone 4.5 (release v0.3.0)._
 
 ## Where things stand
 
 - **Phase 2 (Foundation) is complete.** v0.1.0 is a working vertical slice: the dashboard, the ARP lesson with its simulation, the knowledge check, mastery tracking and progress.
-- **Tests:** 91 unit tests (96% line coverage; engine at least 93% per folder) and 16 end-to-end runs (8 scenarios × desktop and mobile) pass. The production build is clean (main bundle about 94 kB gzipped).
+- **Tests (v0.3.0):** 403 unit tests and 166 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean. The main bundle has grown to about 159 kB gzipped (from 94 kB at v0.1.0), so code-splitting is worth a look before it grows much further.
 - **Phase 3, milestone 3.1 (routing)** is merged into `main` (PR #1).
 - **Milestone 3.2 (subnetting)** is merged (PR #2).
 - **Milestone 3.3 (transport and services)** is merged (PR #3): TCP, UDP, DNS, HTTP and NAT/PAT, plus the `tcp-handshake`, `dns-resolution` and `nat-pat` simulations.
@@ -15,15 +15,10 @@ _Last updated: 26 Nov 2026, Phase 4a milestone 4.4 (Module 08, Spanning Tree and
 - **Milestone 4.1** is merged (PR #7). Modules 00–05 are fully published.
 - **Milestone 4.2 (Module 06, IPv6)** is merged (PR #8).
 - **Milestone 4.3 (Module 07, switching and VLANs)** is merged (PR #9).
-- **Milestone 4.4 (Module 08, Spanning Tree and EtherChannel)** is built on branch `phase-4/stp-etherchannel`, not yet committed:
-  - spanning tree (PVST+ and simplified Rapid PVST+, PortFast, BPDU guard, root guard) in the engine;
-  - the `broadcast-storm` and `root-election` simulations;
-  - the EtherChannel lab explainer;
-  - five lessons.
+- **Milestone 4.4 (Module 08, Spanning Tree and EtherChannel)** is merged (PR #10). Modules 00–08 are fully published.
+- **Milestone 4.5 (release v0.3.0)** is built on branch `release/v0.3.0`, not yet committed: a review pass over Modules 04–08, the version bump (`package.json` and `package-lock.json`) and the 0.3.0 CHANGELOG section. **Phase 4a is complete once it merges.** The git tags (v0.1.0–v0.3.0, none exist yet) and GitHub releases are waiting for the project lead's go-ahead.
 
-  Modules 00–08 are now fully published: Phase 4a's content is complete.
-
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds Phase 2. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.4. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -52,7 +47,7 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-Milestone **4.5: release v0.3.0** (Phase 4a: Modules 04–08). Suggested steps: a review pass over Modules 04–08 (cross-references, objective coverage), version bump, CHANGELOG release section, a git tag and GitHub release — the tag and release need the project lead's go-ahead.
+**Phase 4b: routing (Modules 09–10)**, starting with milestone 4.6, Module 09 (IP routing fundamentals). The router engine already does longest-prefix match and static routes (with floating statics via `ad`). It needs IPv6 static routes, a way to show route selection across administrative distances, and lessons. Module 10 needs OSPF in the engine (hellos, neighbour states, LSAs, SPF), which is the biggest engine piece so far; consider splitting it into two milestones.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -64,6 +59,11 @@ Milestone **4.5: release v0.3.0** (Phase 4a: Modules 04–08). Suggested steps: 
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.5 — notes (release v0.3.0)
+
+- **Objective coverage at v0.3.0:** 32 of 54 tracked objectives have lessons, including all of CCNA domain 2 and 4.7. Not yet covered: CCNA 1.2, 1.5, 1.7, 3.2–3.4, 4.1, 4.2, 4.5, 4.6, 5.x; Network+ 1.3, 2.3, 3.1–3.3, 3.5. All are planned for later groups.
+- **Review checks done:** "Module N" cross-references in Modules 04–08 against `curriculum.ts` (one fixed), outdated "coming later" wording, and older scenario and lab text about spanning tree (lab L03 fixed).
 
 ## Milestone 4.4 — notes
 

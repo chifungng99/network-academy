@@ -31,7 +31,7 @@ GigabitEthernet1/0/5 is up, line protocol is up (connected)
 | down                  | down          | **Layer 1:** no cable, a dead device at the other end, a broken cable, a wrong optic                                     |
 | administratively down | down          | Someone configured `shutdown` on it                                                                                      |
 | up                    | down          | **Layer 2:** the physical link is fine but the data-link layer isn't (e.g. a serial encapsulation or keepalive mismatch) |
-| down (err-disabled)   | down          | The switch disabled it for a policy violation (port security, BPDU guard) — Module 07                                    |
+| down (err-disabled)   | down          | The switch disabled it for a policy violation (port security, Module 07; BPDU guard, Module 08)                          |
 
 ## Then: the counters
 
