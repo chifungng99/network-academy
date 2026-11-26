@@ -2,10 +2,12 @@ import type { ScenarioDef } from '@/engine';
 import { arpLocal } from './arp-local';
 import { dnsResolution } from './dns-resolution';
 import { natPat } from './nat-pat';
+import { portSecurity } from './port-security';
 import { protocolStackElevator } from './protocol-stack-elevator';
 import { remoteDelivery } from './remote-delivery';
 import { slaacNdp } from './slaac-ndp';
 import { tcpWeb } from './tcp-web';
+import { trunkTagging } from './trunk-tagging';
 import { webRequestJourney } from './web-journey';
 
 /** Registry of every simulation scenario, keyed by id. Lessons embed scenarios by id. */
@@ -18,6 +20,8 @@ export const scenarios: Record<string, ScenarioDef> = {
   [webRequestJourney.id]: webRequestJourney,
   [protocolStackElevator.id]: protocolStackElevator,
   [slaacNdp.id]: slaacNdp,
+  [trunkTagging.id]: trunkTagging,
+  [portSecurity.id]: portSecurity,
 };
 
 export function getScenario(id: string): ScenarioDef {

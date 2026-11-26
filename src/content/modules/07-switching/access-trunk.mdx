@@ -1,0 +1,93 @@
+---
+title: Access and trunk ports
+summary: Access ports for devices, trunk ports for switch-to-switch links, allowed VLAN lists, DTP — and routing between VLANs with router-on-a-stick or SVIs.
+estMinutes: 30
+objectives: [ccna2:2.1, ccna2:2.4, np009:2.2]
+simulations: [trunk-tagging]
+glossary: [access-port, trunk, router-on-a-stick, svi, native-vlan]
+sources:
+  - title: 'IEEE 802.1Q — Bridges and Bridged Networks'
+    url: 'https://www.ieee802.org/1/'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-26'
+---
+
+# Access and trunk ports
+
+Every switch port is one of two kinds:
+
+- An <Term id="access-port">access port</Term> belongs to **one** VLAN and carries **untagged** frames. That's what PCs, printers and most devices plug into; they never know VLANs exist.
+- A <Term id="trunk">trunk</Term> carries **many** VLANs over one link. Each frame is marked with an **802.1Q tag** saying which VLAN it belongs to — except the **native VLAN**, which crosses untagged. Trunks connect switches to each other, and to routers, firewalls, wireless controllers and virtualisation hosts.
+
+## Configuring a trunk
+
+```
+SW1(config)# interface GigabitEthernet1/0/23
+SW1(config-if)# switchport mode trunk
+SW1(config-if)# switchport trunk allowed vlan 10,20
+SW1(config-if)# switchport trunk native vlan 999
+```
+
+(Older switches that support more than one trunking protocol also need `switchport trunk encapsulation dot1q` first.)
+
+Check it on **both** ends:
+
+```
+SW1# show interfaces trunk
+Port        Mode   Encapsulation  Status    Native vlan
+Gi1/0/23    on     802.1q         trunking  999
+
+Port        Vlans allowed on trunk
+Gi1/0/23    10,20
+```
+
+<Callout type="key" title="Allowed VLAN lists">
+  A VLAN missing from the allowed list on **either** end can't cross the trunk. Pruning the list to the VLANs
+  that are really needed is good practice — it limits how far broadcasts and attacks can spread — but it's
+  also a classic cause of "works on one floor, not on the other". Try the _VLAN 20 missing from the trunk_
+  what-if below.
+</Callout>
+
+<Simulation id="trunk-tagging" topic="07-switching/access-trunk" />
+
+## DTP: let trunks form themselves? Don't.
+
+Cisco's **Dynamic Trunking Protocol** lets ports negotiate trunking: `dynamic desirable` actively asks, `dynamic auto` waits to be asked. Two `auto` ports never form a trunk. The danger is that an attacker's laptop can speak DTP to a port left in a dynamic mode and become a trunk — **switch spoofing** — gaining access to every VLAN. So:
+
+- set access ports with `switchport mode access`;
+- set trunks with `switchport mode trunk` and `switchport nonegotiate`.
+
+## Routing between VLANs
+
+VLANs are separate networks, so traffic between them needs Layer 3:
+
+| Method                    | How                                                                                              | Suits                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| **Router-on-a-stick**     | One router port as a trunk, a **subinterface** per VLAN                                          | Small sites, labs                            |
+| **Layer 3 switch (SVIs)** | An <Term id="svi">SVI</Term> per VLAN (`interface vlan 10`) on a multilayer switch, `ip routing` | Most campus networks                         |
+| **Firewall**              | VLAN subinterfaces on a firewall                                                                 | When every inter-VLAN flow must be inspected |
+
+Router-on-a-stick on Cisco IOS:
+
+```
+R1(config)# interface GigabitEthernet0/0.10
+R1(config-subif)# encapsulation dot1q 10
+R1(config-subif)# ip address 192.168.10.1 255.255.255.0
+R1(config)# interface GigabitEthernet0/0.20
+R1(config-subif)# encapsulation dot1q 20
+R1(config-subif)# ip address 192.168.20.1 255.255.255.0
+```
+
+The SVI equivalent on a Layer 3 switch:
+
+```
+SW1(config)# ip routing
+SW1(config)# interface vlan 10
+SW1(config-if)# ip address 192.168.10.1 255.255.255.0
+SW1(config-if)# no shutdown
+```
+
+## Check your understanding
+
+<KnowledgeCheck topic="07-switching/access-trunk" />

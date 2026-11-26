@@ -3,6 +3,7 @@ import { runScenario, type HostState } from '@/engine';
 import {
   connectProblem,
   defaultModel,
+  parseVlanList,
   pingScenario,
   toTopology,
   validate,
@@ -76,5 +77,66 @@ describe('sandbox model', () => {
     m.devices[2] = { ...m.devices[2]!, ip: '192.168.50.20', prefix: 28 }; // .16–.31: .11 is now remote
     const r = runScenario(pingScenario(m, 'h1', '192.168.50.20', 1));
     expect(console(r, 'PC-1').join()).not.toMatch(/Reply from/);
+  });
+
+  it('VLANs and trunks: same VLAN across a trunk works; a different VLAN is isolated', () => {
+    const m: SandboxModel = {
+      devices: [
+        {
+          id: 's1',
+          kind: 'switch',
+          label: 'SW1',
+          x: 0,
+          y: 0,
+          ports: { t: { mode: 'trunk' }, a: { mode: 'access', vlan: 10 }, b: { mode: 'access', vlan: 20 } },
+        },
+        {
+          id: 's2',
+          kind: 'switch',
+          label: 'SW2',
+          x: 300,
+          y: 0,
+          ports: { t: { mode: 'trunk' }, c: { mode: 'access', vlan: 10 } },
+        },
+        { id: 'a', kind: 'host', label: 'A', x: 0, y: 200, ip: '192.168.50.1', prefix: 24 },
+        { id: 'b', kind: 'host', label: 'B', x: 100, y: 200, ip: '192.168.50.2', prefix: 24 },
+        { id: 'c', kind: 'host', label: 'C', x: 300, y: 200, ip: '192.168.50.3', prefix: 24 },
+      ],
+      links: [
+        { id: 't', a: 's1', b: 's2' },
+        { id: 'a', a: 'a', b: 's1' },
+        { id: 'b', a: 'b', b: 's1' },
+        { id: 'c', a: 'c', b: 's2' },
+      ],
+    };
+    expect(validate(m)).toEqual([]);
+    const ok = runScenario(pingScenario(m, 'a', '192.168.50.3', 1));
+    expect(console(ok, 'A').join()).toMatch(/Reply from 192\.168\.50\.3/);
+    expect(ok.trace.steps.some((s) => s.transmissions?.some((t) => t.frame.dot1q?.vid === 10))).toBe(true);
+    // B is in the same subnet but VLAN 20: its ARP never reaches A.
+    const iso = runScenario(pingScenario(m, 'b', '192.168.50.1', 1));
+    expect(console(iso, 'B').join()).toMatch(/Destination host unreachable/);
+  });
+
+  it('flags trunk/access and native VLAN mismatches', () => {
+    const base: SandboxModel = {
+      devices: [
+        { id: 's1', kind: 'switch', label: 'SW1', x: 0, y: 0, ports: { t: { mode: 'trunk', native: 1 } } },
+        { id: 's2', kind: 'switch', label: 'SW2', x: 1, y: 0, ports: { t: { mode: 'trunk', native: 99 } } },
+      ],
+      links: [{ id: 't', a: 's1', b: 's2' }],
+    };
+    expect(validate(base).map((p) => p.message)).toEqual([expect.stringMatching(/Native VLAN mismatch/)]);
+    base.devices[1]!.ports = { t: { mode: 'access', vlan: 1 } };
+    expect(validate(base).map((p) => p.message)).toEqual([
+      expect.stringMatching(/trunk on one end and an access port/),
+    ]);
+  });
+
+  it('parses VLAN lists', () => {
+    expect(parseVlanList('1,10,20-22')).toEqual([1, 10, 20, 21, 22]);
+    expect(parseVlanList('')).toBeUndefined();
+    expect(parseVlanList('5000')).toBeNull();
+    expect(parseVlanList('a')).toBeNull();
   });
 });

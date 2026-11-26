@@ -55,7 +55,7 @@ Each **trace step** records:
 
 Values that are random in real life come from a seeded generator, so the same scenario always produces the same trace. This applies to IP IDs today, and will apply to ephemeral ports and TCP initial sequence numbers. The inspector marks such values with an _e.g._ badge.
 
-### Behaviour modules (as of 4.2)
+### Behaviour modules (as of 4.3)
 
 | File                      | Role                                                                                                            |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -69,7 +69,9 @@ Values that are random in real life come from a seeded generator, so the same sc
 | `devices/host-apps.ts`    | TCP state machine, UDP, DNS (stub, recursive, authoritative), HTTP, TLS 1.3 and QUIC (structural)               |
 | `devices/host.ts`         | Host entry point: actions, ping, ICMP, dispatch to TCP/UDP                                                      |
 | `devices/router.ts`       | Forwarding, TTL, ICMP errors, NAT hooks, the router's own traffic                                               |
-| `devices/switch.ts`       | Learning, flooding, forwarding, filtering                                                                       |
+| `devices/switch.ts`       | Learning per VLAN, flooding, forwarding, filtering; access/trunk ports, 802.1Q push/pop, port security          |
+
+**Subinterfaces** (router-on-a-stick) are handled in the simulator core, not in a behaviour: an interface with a `parent` sends on the parent's link with an 802.1Q tag for its `vlan` (unless it is the native VLAN), and a frame arriving on a parent port is delivered to the subinterface matching its tag, with the tag removed. Behaviours never see the parent port.
 
 **Readability rule for traces.** The first packet of a conversation shows every step: route decision, ARP lookup, transmit. Later packets fold routine cache hits into the transmit step's explanation (`quiet` mode in `sendIp`/`resolveAndSend`). Switch MAC refreshes are folded into the forward step. ARP that actually has to be resolved is always shown.
 
@@ -161,7 +163,8 @@ GitHub Pages serves `404.html` (a copy of `index.html`) for deep links.
   - the learner's model (hosts, switches, links);
   - validation and cabling rules;
   - `toTopology`: assigns ports in cabling order, generates fictional MACs, and scales positions into the 800×460 diagram;
-  - `pingScenario`.
+  - `pingScenario`;
+  - v2 (4.3): per-port `PortSetting` (access VLAN or trunk with allowed and native VLANs), applied in `toTopology` and checked by `validate`.
 - `SandboxPage.tsx` uses React Flow only as the editing frame. React Flow's node objects are the source of truth (they carry its measured sizes), and the model is derived from them.
 - Runs go through the normal `SimulationWorkspace`, via its `scenario` prop.
 - React Flow is pinned to 12.12.1. v13 was a week old at the time of writing.

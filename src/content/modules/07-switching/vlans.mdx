@@ -1,0 +1,86 @@
+---
+title: VLANs
+summary: Why networks are split into virtual LANs, what a VLAN changes (and what it doesn't), VLAN numbering, and how to create and assign VLANs on a Cisco switch.
+estMinutes: 30
+objectives: [ccna2:2.1, ccna2:2.2, np009:2.2]
+simulations: [trunk-tagging]
+glossary: [vlan, broadcast-domain, access-port, trunk]
+sources:
+  - title: 'IEEE 802.1Q — Bridges and Bridged Networks'
+    url: 'https://www.ieee802.org/1/'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-26'
+---
+
+# VLANs
+
+A <Term id="vlan">VLAN</Term> (virtual LAN) splits one physical switched network into several separate Layer 2 networks. Each VLAN is its own <Term id="broadcast-domain">broadcast domain</Term> — as if each had its own switches — even though they share the same hardware.
+
+## Why use VLANs?
+
+- **Smaller broadcast domains.** Broadcasts (ARP, DHCP) stay inside their VLAN.
+- **Security and control.** Traffic between VLANs must go through a router or firewall, where it can be filtered. Guests, staff, servers, printers, cameras and management each get their own VLAN.
+- **Flexibility.** Group devices by role, not by where they're plugged in: a staff laptop on any floor can be in the Staff VLAN.
+
+<Callout type="key" title="One VLAN = one subnet">
+  The usual design is one IP subnet per VLAN: VLAN 10 = 192.168.10.0/24, VLAN 20 = 192.168.20.0/24. Getting
+  between them is routing — so it needs a router, a Layer 3 switch or a firewall.
+</Callout>
+
+## Watch VLANs at work
+
+PC-A's broadcast in VLAN 10 never reaches PC-B in VLAN 20, even on the same switch; and reaching VLAN 20 takes the router.
+
+<Simulation id="trunk-tagging" topic="07-switching/vlans" />
+
+## VLAN numbers
+
+| Range     | Use                                                              |
+| --------- | ---------------------------------------------------------------- |
+| 0, 4095   | Reserved                                                         |
+| **1**     | The **default VLAN** — every port starts in it; can't be deleted |
+| 2–1001    | Normal range                                                     |
+| 1002–1005 | Reserved on Cisco for legacy FDDI and Token Ring                 |
+| 1006–4094 | Extended range                                                   |
+
+## Configuring VLANs (Cisco IOS)
+
+```
+SW1(config)# vlan 10
+SW1(config-vlan)# name Staff
+SW1(config-vlan)# vlan 20
+SW1(config-vlan)# name Guest
+SW1(config-vlan)# exit
+SW1(config)# interface GigabitEthernet1/0/1
+SW1(config-if)# switchport mode access
+SW1(config-if)# switchport access vlan 10
+```
+
+Check with `show vlan brief`:
+
+```
+VLAN Name        Status    Ports
+---- ----------- --------- -------------------------------
+1    default     active    Gi1/0/3, Gi1/0/4, ...
+10   Staff       active    Gi1/0/1
+20   Guest       active    Gi1/0/2
+```
+
+Trunk ports don't appear in `show vlan brief` — they belong to many VLANs; see them with `show interfaces trunk` (next lesson).
+
+<ProductionNote>
+  Leaving everything in VLAN 1 is common and risky: VLAN 1 carries control traffic (CDP, VTP, DTP) on Cisco
+  switches and is the default native VLAN. Good practice: put users and devices in dedicated VLANs, shut
+  unused ports and move them to an unused "parking" VLAN, and use VLAN 1 for nothing.
+</ProductionNote>
+
+<ConsultantLens>
+  VLANs only separate traffic if the routing between them is filtered. A network with twenty VLANs and a core
+  switch routing freely between all of them is still, in effect, a flat network. When assessing segmentation,
+  look at the inter-VLAN ACLs or firewall rules, not the VLAN list.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="07-switching/vlans" />

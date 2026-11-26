@@ -42,7 +42,9 @@ export type Action =
   | { type: 'ipv6-up' }
   | { type: 'ping6'; to: string; count?: number }
   /** Send an unsolicited Router Advertisement (a router — or a rogue host). */
-  | { type: 'send-ra' };
+  | { type: 'send-ra' }
+  /** Attack: send a double-tagged ICMP echo (802.1Q outer + inner tag) to hop into another VLAN. */
+  | { type: 'send-double-tagged'; to: Ipv4; outerVlan: number; innerVlan: number };
 
 export type Timer =
   | { type: 'arp-timeout'; target: Ipv4; attempt: number }
@@ -114,6 +116,9 @@ export function buildInitialState(topology: Topology, overrides: InitialStateOve
       world[d.id] = {
         kind: 'switch',
         macTable: (overrides.mac?.[d.id] ?? []).map((e) => ({ ...e, updatedAt: 0 })),
+        errDisabled: [],
+        secureMacs: {},
+        violations: {},
       };
     } else {
       const ipNode = {
@@ -200,13 +205,22 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
       return null;
     },
     send(from, frame) {
-      const p = ctx.peer(from);
+      // Router subinterfaces (router-on-a-stick) transmit on their parent port with an 802.1Q tag,
+      // unless they carry the trunk's native VLAN (untagged).
+      const ifc = ctx.iface(from.device, from.iface);
+      let phys = from;
+      let out = frame;
+      if (ifc.parent) {
+        phys = { device: from.device, iface: ifc.parent };
+        if (ifc.nativeVlan !== ifc.vlan) out = { ...frame, dot1q: { vid: ifc.vlan ?? 1, pcp: 0, dei: 0 } };
+      }
+      const p = ctx.peer(phys);
       if (!p) return null;
-      if (ctx.iface(from.device, from.iface).up === false) return null;
+      if (ctx.iface(phys.device, phys.iface).up === false) return null;
       if (ctx.iface(p.to.device, p.to.iface).up === false) return null;
       const delay = p.link.delayMs ?? DEFAULT_LINK_DELAY_MS;
-      push({ type: 'arrive', time: now + delay, seq: seq++, to: p.to, link: p.link.id, frame });
-      return { link: p.link.id, from, to: p.to, frame };
+      push({ type: 'arrive', time: now + delay, seq: seq++, to: p.to, link: p.link.id, frame: out });
+      return { link: p.link.id, from: phys, to: p.to, frame: out };
     },
     schedule(delayMs, device, timer) {
       push({ type: 'timer', time: now + delayMs, seq: seq++, device, timer });
@@ -225,6 +239,33 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
     now = ev.time;
     if (ev.type === 'arrive') {
       const d = ctx.device(ev.to.device);
+      const subs = d.interfaces.filter((i) => i.parent === ev.to.iface);
+      if (subs.length) {
+        // Router-on-a-stick: hand the frame to the subinterface for its VLAN, with the tag removed.
+        const vid = ev.frame.dot1q?.vid;
+        const sub = subs.find((s) =>
+          vid === undefined ? s.nativeVlan === s.vlan : s.vlan === vid && s.nativeVlan !== s.vlan,
+        );
+        if (!sub) {
+          ctx.step({
+            device: d.id,
+            kind: 'nic-drop',
+            layer: 2,
+            ingress: ev.to.iface,
+            frame: ev.frame,
+            summary: `${d.label} drops the frame: no subinterface on ${ev.to.iface} handles ${vid === undefined ? 'untagged frames' : `VLAN ${vid}`}`,
+            decision: {
+              rule: 'no-subinterface',
+              detail: `A router port in router-on-a-stick mode only accepts frames for the VLANs it has subinterfaces for (encapsulation dot1q <vlan>).`,
+            },
+          });
+        } else {
+          const { dot1q: _tag, ...untagged } = ev.frame;
+          void _tag;
+          behaviourFor(d, opts.behaviours).onFrame(ctx, d, sub.id, untagged);
+        }
+        continue;
+      }
       behaviourFor(d, opts.behaviours).onFrame(ctx, d, ev.to.iface, ev.frame);
     } else if (ev.type === 'action') {
       const d = ctx.device(ev.device);

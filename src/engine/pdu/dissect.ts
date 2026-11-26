@@ -161,24 +161,28 @@ export function dissectFrame(frame: EthernetFrame): Dissection {
     },
     macToBytes(frame.src),
   );
-  if (frame.dot1q) {
+  const tags = [frame.dot1q, frame.dot1qInner].filter((t): t is NonNullable<typeof t> => Boolean(t));
+  tags.forEach((tag, n) => {
+    const inner = n === 1;
     w.end();
-    w.begin('dot1q', 2, '802.1Q VLAN tag', `VLAN ${frame.dot1q.vid}`);
+    w.begin('dot1q', 2, inner ? '802.1Q VLAN tag (inner)' : '802.1Q VLAN tag', `VLAN ${tag.vid}`);
     w.field(
       {
-        id: 'vlan.tpid',
+        id: inner ? 'vlan2.tpid' : 'vlan.tpid',
         name: 'Tag protocol identifier',
         value: hex(ETHERTYPE_VLAN, 4),
-        meaning: 'Says "a VLAN tag follows" (0x8100).',
+        meaning: inner
+          ? 'A second tag directly after the first: a double-tagged frame. Legitimate in provider Q-in-Q networks — but on an enterprise access port it is the signature of a VLAN-hopping attempt.'
+          : 'Says "a VLAN tag follows" (0x8100).',
       },
       w.u16(ETHERTYPE_VLAN),
     );
-    const tci = (frame.dot1q.pcp << 13) | (frame.dot1q.dei << 12) | frame.dot1q.vid;
+    const tci = (tag.pcp << 13) | (tag.dei << 12) | tag.vid;
     w.bitField(
       {
-        id: 'vlan.pcp',
+        id: inner ? 'vlan2.pcp' : 'vlan.pcp',
         name: 'Priority (PCP)',
-        value: String(frame.dot1q.pcp),
+        value: String(tag.pcp),
         offset: w.bytes.length,
         bits: 'xxx. ....',
         meaning: '802.1p class of service, used by QoS.',
@@ -187,9 +191,9 @@ export function dissectFrame(frame: EthernetFrame): Dissection {
     );
     w.bitField(
       {
-        id: 'vlan.dei',
+        id: inner ? 'vlan2.dei' : 'vlan.dei',
         name: 'Drop eligible (DEI)',
-        value: String(frame.dot1q.dei),
+        value: String(tag.dei),
         offset: w.bytes.length,
         bits: '...x ....',
         meaning: 'May be dropped first under congestion.',
@@ -198,14 +202,14 @@ export function dissectFrame(frame: EthernetFrame): Dissection {
     );
     w.field(
       {
-        id: 'vlan.vid',
+        id: inner ? 'vlan2.vid' : 'vlan.vid',
         name: 'VLAN ID',
-        value: String(frame.dot1q.vid),
+        value: String(tag.vid),
         meaning: 'The VLAN this frame belongs to (12 bits, 1–4094).',
       },
       w.u16(tci),
     );
-  }
+  });
   w.field(
     {
       id: 'eth.type',

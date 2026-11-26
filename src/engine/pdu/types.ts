@@ -31,6 +31,8 @@ export interface EthernetFrame {
   src: MacAddr;
   /** Present only on 802.1Q trunk links. */
   dot1q?: Dot1QTag;
+  /** A second (inner) tag — only in double-tagged frames, e.g. a VLAN-hopping attack or Q-in-Q. */
+  dot1qInner?: Dot1QTag;
   etherType: number;
   payload: ArpPacket | Ipv4Packet | Ipv6Packet;
 }

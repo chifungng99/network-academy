@@ -23,13 +23,24 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 
 ## Switches (`devices/switch.ts`)
 
-| Simplification                          | Real behaviour                                                                | Disclosed in                                    |
-| --------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------- |
-| No MAC aging timer within a scenario    | Default 300 s on Cisco                                                        | To be added to the switching lesson (Module 07) |
-| No STP                                  | STP or RSTP normally runs and briefly delays new ports unless PortFast is set | Module 08 will model it                         |
-| Multicast flooded (no IGMP snooping)    | Often constrained by IGMP snooping                                            | Engine decision text                            |
-| Access ports only                       | Trunks, 802.1Q                                                                | Module 07                                       |
-| Unconnected ports shown as `notconnect` | Matches IOS                                                                   | —                                               |
+| Simplification                          | Real behaviour                                                                | Disclosed in                 |
+| --------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------- |
+| No MAC aging timer within a scenario    | Default 300 s on Cisco                                                        | MAC table lesson (Module 07) |
+| No STP                                  | STP or RSTP normally runs and briefly delays new ports unless PortFast is set | Module 08 will model it      |
+| Multicast flooded (no IGMP snooping)    | Often constrained by IGMP snooping                                            | Engine decision text         |
+| Unconnected ports shown as `notconnect` | Matches IOS                                                                   | —                            |
+
+## VLANs and port security (`devices/switch.ts`, `core/simulator.ts`)
+
+| Simplification                                                             | Real behaviour                                                                | Disclosed in                |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | --------------------------- |
+| Port modes are static; no DTP negotiation                                  | Cisco ports may negotiate trunking with DTP (dynamic auto/desirable)          | Access and trunk lesson     |
+| No VTP; VLANs exist wherever a port uses them                              | VLANs must be created on each switch (or propagated by VTP)                   | Scenario assumptions        |
+| An access port accepts a frame tagged with its own VLAN and strips the tag | Behaviour varies by platform; this is what makes double tagging possible      | Double-tagging what-if text |
+| No CDP, so native VLAN mismatches aren't logged                            | CDP logs `%CDP-4-NATIVE_VLAN_MISMATCH`                                        | 802.1Q lesson               |
+| No voice VLAN on ports; no PCP/CoS values set                              | Phones tag voice with CoS 5 on an auxiliary VLAN                              | Voice VLAN lesson (prose)   |
+| Port security: no aging of secure MACs and no errdisable recovery timer    | Secure MACs can age; `errdisable recovery` re-enables ports after an interval | Port security lesson        |
+| Subinterfaces share the parent's MAC; no SVIs or Layer 3 switches yet      | Common on routers; SVIs on multilayer switches                                | Access and trunk lesson     |
 
 ## Routers (`devices/router.ts`)
 
@@ -135,12 +146,12 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 
 ## Sandbox v1 (`features/sandbox/sandbox-model.ts`)
 
-| Simplification                                                     | Real behaviour                                                      | Disclosed in         |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------- | -------------------- |
-| Hosts and Layer 2 switches only, one VLAN, no routers yet          | Routers, VLANs and trunks arrive in later sandbox versions          | Sandbox page text    |
-| Prefixes /1–/30 only; /31 point-to-point (RFC 3021) is not offered | /31 is valid on point-to-point links                                | Validation message   |
-| Switches have 8 ports; MACs are generated                          | Real switches have 8–52+ ports; MACs are burned in                  | Scenario assumptions |
-| Duplicate IPs are refused before running                           | Real hosts detect conflicts with gratuitous ARP; traffic misbehaves | Validation message   |
+| Simplification                                                              | Real behaviour                                                      | Disclosed in         |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------- |
+| Hosts and Layer 2 switches only (VLANs and trunks since v2), no routers yet | Routers arrive in a later sandbox version                           | Sandbox page text    |
+| Prefixes /1–/30 only; /31 point-to-point (RFC 3021) is not offered          | /31 is valid on point-to-point links                                | Validation message   |
+| Switches have 8 ports; MACs are generated                                   | Real switches have 8–52+ ports; MACs are burned in                  | Scenario assumptions |
+| Duplicate IPs are refused before running                                    | Real hosts detect conflicts with gratuitous ARP; traffic misbehaves | Validation message   |
 
 ## Labs (`content/labs/`)
 

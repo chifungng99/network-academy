@@ -568,4 +568,69 @@ export const terms: Term[] = [
       'A switch feature (RFC 6105) that drops Router Advertisements arriving on ports where no router should be, blocking rogue-RA attacks.',
     seeAlso: ['ndp'],
   },
+  {
+    id: 'access-port',
+    term: 'Access port',
+    definition:
+      'A switch port that belongs to one VLAN and sends and receives untagged frames — the normal port for a PC, printer or phone.',
+    seeAlso: ['trunk', 'vlan'],
+  },
+  {
+    id: 'trunk',
+    term: 'Trunk',
+    definition:
+      'A switch link that carries many VLANs at once, marking each frame with an 802.1Q tag (except the native VLAN). Used between switches, and to routers and servers that understand tags.',
+    seeAlso: ['access-port', 'native-vlan'],
+  },
+  {
+    id: 'native-vlan',
+    term: 'Native VLAN',
+    definition:
+      'The VLAN whose frames cross an 802.1Q trunk untagged (VLAN 1 by default). Both ends must agree; best practice is an unused VLAN with no hosts, to block double-tagging attacks.',
+    seeAlso: ['trunk'],
+  },
+  {
+    id: 'router-on-a-stick',
+    term: 'Router-on-a-stick',
+    definition:
+      'Inter-VLAN routing over a single trunk to a router, using one subinterface per VLAN (encapsulation dot1q <vlan>). Simple, but all routed traffic shares one link.',
+    seeAlso: ['svi', 'trunk'],
+  },
+  {
+    id: 'svi',
+    term: 'SVI',
+    expansion: 'Switch Virtual Interface',
+    definition:
+      'A virtual Layer 3 interface for a VLAN on a multilayer switch (interface vlan 10), used as the VLAN’s default gateway for fast inter-VLAN routing.',
+    seeAlso: ['router-on-a-stick'],
+  },
+  {
+    id: 'port-security',
+    term: 'Port security',
+    definition:
+      'A switch feature that limits which, and how many, MAC addresses may use a port, with a violation action of shutdown (err-disable), restrict or protect.',
+    seeAlso: ['err-disabled'],
+  },
+  {
+    id: 'err-disabled',
+    term: 'Err-disabled',
+    definition:
+      'A port state in which a Cisco switch has shut a port down because of an error or policy violation (port security, BPDU guard…). It stays down until re-enabled or automatic recovery is configured.',
+    seeAlso: ['port-security'],
+  },
+  {
+    id: 'cdp-lldp',
+    term: 'CDP / LLDP',
+    expansion: 'Cisco Discovery Protocol / Link Layer Discovery Protocol',
+    definition:
+      'Layer 2 protocols in which devices announce their name, model, port, addresses and capabilities to directly connected neighbours. CDP is Cisco’s; LLDP (IEEE 802.1AB) is the vendor-neutral standard.',
+    seeAlso: ['switch'],
+  },
+  {
+    id: 'voice-vlan',
+    term: 'Voice VLAN',
+    definition:
+      'A second VLAN on an access port for an IP phone: the phone tags its voice traffic for the voice VLAN, while the PC plugged into the phone sends untagged frames in the data VLAN.',
+    seeAlso: ['vlan'],
+  },
 ];
