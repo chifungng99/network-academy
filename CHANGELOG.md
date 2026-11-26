@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4a, milestone 4.3: Module 07 (switching and VLANs)
+
+- **VLANs in the engine** (`devices/switch.ts`, rewritten):
+  - access and trunk ports, allowed VLAN lists and native VLANs;
+  - 802.1Q tags pushed and popped at trunk edges (frames grow by 4 bytes), MAC learning per VLAN, flooding limited to ports that carry the VLAN;
+  - port security: maximum, sticky learning, and the shutdown, restrict and protect violation modes, with err-disabled ports and violation counters;
+  - double-tagged frames (an inner `dot1qInner` tag), dissected and shown in the inspector.
+- **Router-on-a-stick:** interfaces with a `parent` are subinterfaces; the simulator core tags their frames on the physical port and delivers arriving frames to the subinterface for their VLAN.
+- **`trunk-tagging` simulation** (Module 07 flagship): two switches, a trunk and a router-on-a-stick. 3 checkpoints. What-ifs: a VLAN missing from the trunk, a native VLAN mismatch, and VLAN hopping by double tagging.
+- **`port-security` simulation:** a desk switch on a secured port and a second laptop; what-ifs for restrict and protect.
+- **Switch tables:** VLAN and status columns (including err-disabled), `show interfaces trunk` and `show port-security` views.
+- **Sandbox v2, the Switch Lab:** per-port access/trunk mode, access VLAN, allowed VLANs and native VLAN; links labelled with their VLAN or "trunk"; validation for trunk/access mismatches, native VLAN mismatches and access-port VLAN merges.
+- **Module 07 lessons (8):** switch forwarding logic, the MAC address table, VLANs, access and trunk ports (with DTP and inter-VLAN routing), 802.1Q and the native VLAN, voice VLANs, CDP and LLDP, and port security. 64 questions.
+- **9 glossary terms:** access port, trunk, native VLAN, router-on-a-stick, SVI, port security, err-disabled, CDP/LLDP, voice VLAN.
+
+## Phase 4a, milestone 4.2 (merged, PR #8)
+
 ### Added — Phase 4a, milestone 4.2: Module 06 (IPv6)
 
 - **IPv6 in the engine:**
@@ -23,7 +40,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Module 06 lessons (7):** why IPv6, notation and compression, address types, modified EUI-64, SLAAC and DHCPv6, Neighbor Discovery, and IPv6 security. 56 questions.
 - **8 glossary terms:** IPv6, link-local, SLAAC, NDP, DAD, solicited-node multicast, modified EUI-64, RA Guard.
 
-### Fixed
+### Fixed — milestone 4.2
 
 - **Ethernet inspector:** EtherType 0x86DD is shown as IPv6, and 33:33 destination MACs are explained as IPv6 multicast.
 

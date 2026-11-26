@@ -1,0 +1,74 @@
+---
+title: The MAC address table
+summary: Reading show mac address-table, dynamic and static entries, aging, moves — and the MAC flooding attack that fills the table.
+estMinutes: 20
+objectives: [ccna2:2.4, ccna2:4.7, np009:2.2]
+simulations: []
+glossary: [mac-address-table, mac-address, port-security, flooding]
+sources:
+  - title: 'IEEE 802.1Q — Bridges and Bridged Networks (filtering database, ageing)'
+    url: 'https://www.ieee802.org/1/'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-26'
+---
+
+# The MAC address table
+
+The <Term id="mac-address-table">MAC address table</Term> (Cisco also calls it the CAM table, after the content-addressable memory that stores it) is how a switch knows where devices are. Being able to read it is a core CCNA skill.
+
+```
+SW1# show mac address-table
+          Mac Address Table
+-------------------------------------------
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+  10    001a.a010.000b    DYNAMIC     Gi1/0/1
+  10    001a.a010.000c    DYNAMIC     Gi1/0/23
+  20    001a.a020.000b    DYNAMIC     Gi1/0/2
+  10    001e.7aa1.0000    DYNAMIC     Gi1/0/24
+Total Mac Addresses for this criterion: 4
+```
+
+## What the columns tell you
+
+- **Vlan** — there is effectively one table per VLAN. The same MAC can appear in two VLANs (a router's port in router-on-a-stick does exactly that).
+- **Type** — **DYNAMIC** entries are learned from traffic; **STATIC** ones are configured (`mac address-table static 001a.a010.000b vlan 10 interface Gi1/0/1`) or created by port security.
+- **Ports** — where the switch will send frames for that MAC. Several MACs on one **access** port usually means another switch, a hub or a virtual-machine host is behind it. Many MACs on a **trunk** port is normal: they're behind the neighbouring switch.
+
+## Aging and moves
+
+Dynamic entries **age out** after **300 seconds** without traffic from that MAC (the Cisco default; `mac address-table aging-time` changes it). That keeps the table current when devices are unplugged or move.
+
+If a known MAC appears on a different port, the switch simply **moves** the entry. A MAC that flaps between two ports again and again is a sign of a **Layer 2 loop** (Module 08) or of someone spoofing that MAC.
+
+Useful filters:
+
+```
+SW1# show mac address-table address 001a.a010.000b
+SW1# show mac address-table interface Gi1/0/1
+SW1# show mac address-table vlan 10
+SW1# show mac address-table count
+```
+
+<Callout type="info" title="Finding a device">
+  To find where a device is plugged in: get its MAC (from its ARP entry on the router, or DHCP), look it up in
+  the core switch's MAC table, follow the port to the next switch (`show cdp neighbors`), and repeat until the
+  port is an access port. This is everyday network operations.
+</Callout>
+
+## The MAC flooding attack
+
+The table has a fixed size (thousands to tens of thousands of entries). An attacker can send frames from huge numbers of **random source MACs** until the table is full. Legitimate entries then age out and can't be relearned, so the switch **floods** frames for those destinations — and the attacker, now receiving copies of other people's traffic, can sniff it. Tools that do this have existed for decades.
+
+**Defences:** **port security** limits how many MACs a port may learn (last lesson in this module), and modern switches log or rate-limit MAC learning.
+
+<ConsultantLens>
+  `show mac address-table` on access switches is quick evidence in an assessment: unexpected MAC counts on
+  access ports point to unmanaged switches or unauthorised wireless access points under desks, and the OUIs
+  reveal what kind of devices are connected.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="07-switching/mac-table" />

@@ -9,11 +9,18 @@
  * The host does not forward packets (IP forwarding disabled), as is normal for end systems.
  */
 import { parseCidr, type Ipv4 } from '../addressing/ipv4';
-import { handleArp, handleArpTimeout, ipOf, nicAccepts } from '../behaviours/ip-node';
+import { BROADCAST_MAC } from '../addressing/mac';
+import { handleArp, handleArpTimeout, ipOf, nicAccepts, transmit } from '../behaviours/ip-node';
 import type { DeviceBehaviour, SimContext } from '../core/simulator';
 import type { DeviceSpec, InterfaceSpec, PendingPacket } from '../core/types';
 import { isIcmpError } from '../pdu/dissect';
-import { WINDOWS_PING_DATA, type EthernetFrame, type IcmpMessage, type Ipv4Packet } from '../pdu/types';
+import {
+  ETHERTYPE_IPV4,
+  WINDOWS_PING_DATA,
+  type EthernetFrame,
+  type IcmpMessage,
+  type Ipv4Packet,
+} from '../pdu/types';
 import { handleTcp, handleUdp, startDnsLookup, startHttpGet, startTcpConnect } from './host-apps';
 import { buildIp, hostState, primaryIface, printLine, sendIp } from './host-ip';
 import {
@@ -49,6 +56,8 @@ export const hostBehaviour: DeviceBehaviour = {
       startTcpConnect(ctx, device, action.to, action.port, action.srcPort);
     else if (action.type === 'ipv6-up') ipv6Up(ctx, device);
     else if (action.type === 'ping6') startPing6(ctx, device, action.to, 1, action.count ?? 1);
+    else if (action.type === 'send-double-tagged')
+      sendDoubleTagged(ctx, device, action.to, action.outerVlan, action.innerVlan);
     else if (action.type === 'send-ra') {
       const ifc = device.interfaces.find((i) => i.ipv6);
       if (ifc) sendRouterAdvertisement(ctx, device, ifc, undefined, true);
@@ -106,6 +115,47 @@ export const hostBehaviour: DeviceBehaviour = {
     else handleIpv4(ctx, device, ifc, frame, p);
   },
 };
+
+// ── VLAN hopping (double tagging) ────────────────────────────────────────
+
+function sendDoubleTagged(
+  ctx: SimContext,
+  device: DeviceSpec,
+  to: Ipv4,
+  outerVlan: number,
+  innerVlan: number,
+) {
+  const ifc = primaryIface(device);
+  const me = parseCidr(ifc.ip!).address;
+  const echo: IcmpMessage = {
+    kind: 'icmp',
+    type: 8,
+    code: 0,
+    identifier: 0x6666,
+    sequence: 1,
+    data: WINDOWS_PING_DATA,
+  };
+  const frame: EthernetFrame = {
+    kind: 'ethernet',
+    dst: BROADCAST_MAC,
+    src: ifc.mac,
+    dot1q: { vid: outerVlan, pcp: 0, dei: 0 },
+    dot1qInner: { vid: innerVlan, pcp: 0, dei: 0 },
+    etherType: ETHERTYPE_IPV4,
+    payload: buildIp(ctx, device, me, to, echo),
+  };
+  ctx.step({
+    device: device.id,
+    kind: 'app',
+    layer: 2,
+    summary: `${device.label} crafts a double-tagged frame: outer tag VLAN ${outerVlan}, inner tag VLAN ${innerVlan}`,
+    decision: {
+      rule: 'double-tag',
+      detail: `A hand-made frame (attack tools build these easily). The outer tag matches ${device.label}'s own access VLAN ${outerVlan} — which is also the trunk's native VLAN — and hides a second tag for VLAN ${innerVlan}, a VLAN ${device.label} is not allowed into. It is addressed to the broadcast MAC and carries an ICMP Echo Request for ${to}.`,
+    },
+  });
+  transmit(ctx, device, ifc, frame);
+}
 
 // ── Ping ────────────────────────────────────────────────────────────────
 

@@ -1,0 +1,70 @@
+---
+title: CDP and LLDP
+summary: The neighbour-discovery protocols that let switches, routers, phones and access points tell each other who they are — how to read them, how to use them to check documentation, and what they reveal to an attacker.
+estMinutes: 20
+objectives: [ccna2:2.3, np009:2.2]
+simulations: []
+glossary: [cdp-lldp, switch, voice-vlan]
+sources:
+  - title: 'IEEE 802.1AB — Station and Media Access Control Connectivity Discovery (LLDP)'
+    url: 'https://www.ieee802.org/1/'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (2.3 CDP and LLDP)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-26'
+---
+
+# CDP and LLDP
+
+Network devices regularly announce themselves to whatever is plugged into each port: their name, model, software, the port they're sending from, their management address and what they are (switch, router, phone, access point). Two protocols do this:
+
+|                       | **CDP**                             | **LLDP**                                          |
+| --------------------- | ----------------------------------- | ------------------------------------------------- |
+| Standard              | Cisco proprietary                   | IEEE 802.1AB, vendor-neutral                      |
+| On by default (Cisco) | Yes                                 | No — enable with `lldp run`                       |
+| Sent every            | 60 s (holdtime 180 s)               | 30 s (TTL 120 s)                                  |
+| Destination MAC       | 01:00:0c:cc:cc:cc                   | 01:80:c2:00:00:0e                                 |
+| Extensions            | Native VLAN, VTP domain, voice VLAN | LLDP-MED for phones (voice VLAN, power, location) |
+
+Both are **Layer 2 only**: they reach only the directly connected neighbour, and switches don't forward them.
+
+## Reading the neighbours
+
+```
+SW1# show cdp neighbors
+Device ID   Local Intrfce   Holdtme   Capability   Platform    Port ID
+SW2         Gig 1/0/23      157       S I          C9300-48P   Gig 1/0/23
+R1          Gig 1/0/24      142       R B S I      ISR4331     Gig 0/0/0
+SEP001E7A   Gig 1/0/10      171       H P M        IP Phone    Port 1
+```
+
+`show cdp neighbors detail` (or `show lldp neighbors detail`) adds the neighbour's **IP address**, **software version** and **native VLAN**.
+
+## Using them
+
+- **Validating documentation** (CCNA 2.3): walk the network with `show cdp neighbors` and compare what's really connected with the diagram. Wrong port labels, missing links and unknown devices show up immediately.
+- **Troubleshooting:** "which port is the uplink?", "is the other end the switch I think it is?", and CDP's native VLAN mismatch and duplex mismatch warnings.
+- **Voice:** phones learn their voice VLAN and power needs this way.
+
+## What they reveal
+
+Everything a CDP or LLDP frame contains is sent in clear text to whatever is plugged into the port — including a laptop on a desk port. That is a free reconnaissance gift: device model and **software version** (to look up vulnerabilities), management IP addresses, VLAN numbers.
+
+Best practice: keep CDP/LLDP on infrastructure links where it's useful, and turn it off on user-facing ports:
+
+```
+SW1(config)# interface range GigabitEthernet1/0/1 - 22
+SW1(config-if-range)# no cdp enable
+SW1(config-if-range)# no lldp transmit
+```
+
+(Keep it on ports with IP phones if they rely on it for the voice VLAN.)
+
+<ConsultantLens>
+  One of the first things a tester does on a network port is capture for a minute: CDP/LLDP usually names the
+  switch, its model and exact software version, and the management VLAN. If that works from a meeting-room
+  port, it's a finding — low severity on its own, but it makes every next step easier.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="07-switching/cdp-lldp" />

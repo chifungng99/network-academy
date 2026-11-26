@@ -1,0 +1,72 @@
+---
+title: 802.1Q tagging and the native VLAN
+summary: The 4-byte tag, field by field; what the native VLAN is; what a native VLAN mismatch does — and how double tagging lets an attacker hop into another VLAN.
+estMinutes: 30
+objectives: [ccna2:2.1, ccna2:4.7, np009:2.2, np009:4.2]
+simulations: [trunk-tagging]
+glossary: [trunk, native-vlan, vlan, ethertype]
+sources:
+  - title: 'IEEE 802.1Q — Bridges and Bridged Networks'
+    url: 'https://www.ieee802.org/1/'
+  - title: 'IANA — IEEE 802 Numbers (EtherTypes)'
+    url: 'https://www.iana.org/assignments/ieee-802-numbers/ieee-802-numbers.xhtml'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-26'
+---
+
+# 802.1Q tagging and the native VLAN
+
+## The tag
+
+On a <Term id="trunk">trunk</Term>, the switch inserts a **4-byte tag** into each frame, right after the source MAC address:
+
+```
+| Dest MAC | Src MAC | TPID 0x8100 | PCP | DEI | VLAN ID | EtherType | Payload | FCS |
+                      2 bytes        3 b   1 b   12 bits
+```
+
+| Field       | Size    | Meaning                                                                   |
+| ----------- | ------- | ------------------------------------------------------------------------- |
+| **TPID**    | 16 bits | `0x8100` — sits where the EtherType would be, saying "a tag follows"      |
+| **PCP**     | 3 bits  | Priority (802.1p class of service), 0–7 — used by QoS; voice is usually 5 |
+| **DEI**     | 1 bit   | Drop eligible: may be dropped first under congestion                      |
+| **VLAN ID** | 12 bits | 1–4094                                                                    |
+
+The frame grows by 4 bytes (to a maximum of 1522), and because the frame changed, the switch recalculates the FCS. Hosts on access ports never see tags: the switch adds them on the way into a trunk and removes them on the way out.
+
+Step through the simulation in the **Layers** view and open a frame on the SW1–SW2 link: the 802.1Q block appears between the Ethernet header and the IP header — and disappears on the access link.
+
+<Simulation id="trunk-tagging" topic="07-switching/dot1q" view="layers" />
+
+## The native VLAN
+
+One VLAN per trunk is sent **untagged**: the <Term id="native-vlan">native VLAN</Term> (VLAN 1 unless you change it). Untagged frames arriving on a trunk are assumed to belong to it. It exists for compatibility with devices that don't understand tags.
+
+**Both ends must agree.** If SW1's native VLAN is 10 and SW2's is 20, SW1 sends VLAN 10 untagged and SW2 puts it into VLAN 20: traffic silently **leaks between VLANs** and connections break. Cisco switches spot this with CDP and log `%CDP-4-NATIVE_VLAN_MISMATCH`. Try the _native VLAN mismatch_ what-if.
+
+## VLAN hopping by double tagging
+
+An attacker on an access port in the **same VLAN as the trunk's native VLAN** can send a frame with **two** tags: outer = native VLAN, inner = the target VLAN.
+
+1. The first switch accepts it (the outer tag matches the port's VLAN) and removes the outer tag.
+2. It forwards the frame onto the trunk in the native VLAN — so **untagged** — and the hidden inner tag is now the only one.
+3. The next switch reads that tag and delivers the frame into the target VLAN.
+
+It only works one way (replies can't get back), but it gets packets into a VLAN the attacker shouldn't reach. Run the _VLAN hopping_ what-if and open EVIL's frame: the inspector shows both tags.
+
+**Defences:**
+
+- Never put hosts in the native VLAN; change the native VLAN to an **unused** VLAN on every trunk (`switchport trunk native vlan 999`).
+- Or tag the native VLAN too (`vlan dot1q tag native`).
+- Disable DTP and unused ports (the other VLAN-hopping method is **switch spoofing** — see the previous lesson).
+
+<ConsultantLens>
+  Ask for the trunk configuration of a sample of switches: native VLAN still 1, users in VLAN 1, trunks in
+  dynamic mode and "allowed vlan all" are all common findings — each one cheap to fix, and each one a step
+  towards VLAN hopping or a leak between segments that were meant to be separate.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="07-switching/dot1q" />

@@ -341,21 +341,96 @@ function SwitchView({
         <p className="mt-1 text-faint">Total Mac Addresses for this criterion: {state.macTable.length}</p>
       </Section>
       <Section title="Ports" hint={`${device.label}# show interfaces status`}>
-        <ul className="grid grid-cols-2 gap-1 font-mono">
-          {device.interfaces.map((i) => {
-            const st = portStatus(topology, device.id, i.id, i.up);
-            return (
-              <li key={i.id} className="flex items-center gap-1.5">
-                <span
-                  className="size-2 rounded-full"
-                  style={{ background: st === 'connected' ? 'var(--ok)' : 'var(--text-faint)' }}
-                />
-                {i.id} <span className={st === 'connected' ? 'text-faint' : 'text-faint italic'}>{st}</span>
-              </li>
-            );
-          })}
-        </ul>
+        <table className="w-full font-mono">
+          <thead className="text-left text-faint">
+            <tr>
+              <th className="py-0.5 pr-3 font-normal">Port</th>
+              <th className="py-0.5 pr-3 font-normal">Status</th>
+              <th className="py-0.5 font-normal">Vlan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {device.interfaces.map((i) => {
+              const err = state.errDisabled.includes(i.id);
+              const st = err ? 'err-disabled' : portStatus(topology, device.id, i.id, i.up);
+              return (
+                <tr key={i.id} className={cn(err && 'bg-changed')}>
+                  <td className="py-0.5 pr-3">{i.id}</td>
+                  <td
+                    className={cn(
+                      'py-0.5 pr-3',
+                      st === 'connected' ? 'text-ok' : err ? 'text-bad' : 'text-faint',
+                    )}
+                  >
+                    {st}
+                  </td>
+                  <td className="py-0.5">{i.mode === 'trunk' ? 'trunk' : (i.vlan ?? 1)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </Section>
+      {device.interfaces.some((i) => i.mode === 'trunk') && (
+        <Section title="Trunks" hint={`${device.label}# show interfaces trunk`}>
+          <table className="w-full font-mono">
+            <thead className="text-left text-faint">
+              <tr>
+                <th className="py-0.5 pr-3 font-normal">Port</th>
+                <th className="py-0.5 pr-3 font-normal">Encapsulation</th>
+                <th className="py-0.5 pr-3 font-normal">Native vlan</th>
+                <th className="py-0.5 font-normal">Vlans allowed</th>
+              </tr>
+            </thead>
+            <tbody>
+              {device.interfaces
+                .filter((i) => i.mode === 'trunk')
+                .map((i) => (
+                  <tr key={i.id}>
+                    <td className="py-0.5 pr-3">{i.id}</td>
+                    <td className="py-0.5 pr-3">802.1q</td>
+                    <td className="py-0.5 pr-3">{i.nativeVlan ?? 1}</td>
+                    <td className="py-0.5">{i.allowedVlans ? i.allowedVlans.join(',') : '1-4094'}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </Section>
+      )}
+      {device.interfaces.some((i) => i.portSecurity) && (
+        <Section title="Port security" hint={`${device.label}# show port-security`}>
+          <table className="w-full font-mono">
+            <thead className="text-left text-faint">
+              <tr>
+                <th className="py-0.5 pr-3 font-normal">Port</th>
+                <th className="py-0.5 pr-3 font-normal">Max</th>
+                <th className="py-0.5 pr-3 font-normal">Secure MACs</th>
+                <th className="py-0.5 pr-3 font-normal">Violations</th>
+                <th className="py-0.5 font-normal">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {device.interfaces
+                .filter((i) => i.portSecurity)
+                .map((i) => (
+                  <tr
+                    key={i.id}
+                    className={cn(changes.some((c) => c.table === 'port-security') && 'bg-changed')}
+                  >
+                    <td className="py-0.5 pr-3">{i.id}</td>
+                    <td className="py-0.5 pr-3">{i.portSecurity!.maximum ?? 1}</td>
+                    <td className="py-0.5 pr-3">
+                      {(state.secureMacs[i.id] ?? []).map(toCiscoMac).join(', ') || '—'}
+                      {i.portSecurity!.sticky && (state.secureMacs[i.id] ?? []).length > 0 && ' (sticky)'}
+                    </td>
+                    <td className="py-0.5 pr-3">{state.violations[i.id] ?? 0}</td>
+                    <td className="py-0.5">{i.portSecurity!.violation ?? 'shutdown'}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </Section>
+      )}
     </>
   );
 }

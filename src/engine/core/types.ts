@@ -18,12 +18,31 @@ export interface InterfaceSpec {
   mac: MacAddr;
   /** "192.168.10.10/24" for Layer 3 interfaces. */
   ip?: string;
-  /** Access VLAN for switch ports (default 1). */
+  /** Switch access ports: the access VLAN (default 1). Router subinterfaces: the 802.1Q VLAN they use. */
   vlan?: number;
+  /** Switch ports: access (one VLAN, untagged) or trunk (many VLANs, 802.1Q-tagged). Default access. */
+  mode?: 'access' | 'trunk';
+  /** Trunk ports: VLANs allowed on the trunk (default: all). */
+  allowedVlans?: number[];
+  /** Trunk ports: the native VLAN, sent untagged (default 1). Router subinterfaces: true if this subinterface is the native VLAN. */
+  nativeVlan?: number;
+  /** Router subinterfaces (e.g. "Gi0/0.10"): the physical interface they live on. */
+  parent?: InterfaceId;
+  /** Switch access ports: port security. */
+  portSecurity?: PortSecurityConfig;
   /** Administrative state (default up). */
   up?: boolean;
   /** IPv6 configuration (absent = IPv6 disabled on this interface). */
   ipv6?: Ipv6IfConfig;
+}
+
+export interface PortSecurityConfig {
+  /** Maximum secure MAC addresses (default 1). */
+  maximum?: number;
+  /** What happens on a violation (default shutdown → err-disabled). */
+  violation?: 'shutdown' | 'restrict' | 'protect';
+  /** Learned addresses are saved into the configuration. */
+  sticky?: boolean;
 }
 
 export interface Ipv6IfConfig {
@@ -318,6 +337,12 @@ export interface RouterState extends IpNodeState {
 export interface SwitchState {
   kind: 'switch';
   macTable: MacEntry[];
+  /** Ports shut down by a port-security violation. */
+  errDisabled: InterfaceId[];
+  /** Port security: secure MAC addresses learned per port. */
+  secureMacs: Record<InterfaceId, MacAddr[]>;
+  /** Port security: violation counter per port. */
+  violations: Record<InterfaceId, number>;
 }
 
 export type DeviceState = HostState | RouterState | SwitchState;
@@ -365,7 +390,18 @@ export interface Transmission {
 
 export interface StateChange {
   device: DeviceId;
-  table: 'arp' | 'mac' | 'pending' | 'tcp' | 'dns' | 'nat' | 'task' | 'ndp' | 'ipv6-addr' | 'ipv6-router';
+  table:
+    | 'arp'
+    | 'mac'
+    | 'pending'
+    | 'tcp'
+    | 'dns'
+    | 'nat'
+    | 'task'
+    | 'ndp'
+    | 'ipv6-addr'
+    | 'ipv6-router'
+    | 'port-security';
   op: 'add' | 'update' | 'refresh' | 'remove';
   key: string;
   before?: unknown;

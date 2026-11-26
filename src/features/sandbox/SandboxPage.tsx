@@ -28,8 +28,11 @@ import {
   connectProblem,
   defaultModel,
   MAX_DEVICES,
+  parseVlanList,
   pingScenario,
+  portSettingOf,
   validate,
+  type PortSetting,
   type SandboxDevice,
   type SandboxKind,
   type SandboxModel,
@@ -147,7 +150,21 @@ function Sandbox() {
       ? n
       : { ...n, data: { ...n.data, problem: problemDevices.has(n.id) } },
   );
-  const edges: Edge[] = links.map((l) => ({ id: l.id, source: l.a, target: l.b, type: 'straight' }));
+  const edges: Edge[] = links.map((l) => {
+    const sw = [l.a, l.b]
+      .map((id) => model.devices.find((d) => d.id === id))
+      .find((d) => d?.kind === 'switch');
+    const set = sw ? portSettingOf(sw, l.id) : null;
+    return {
+      id: l.id,
+      source: l.a,
+      target: l.b,
+      type: 'straight',
+      label: set ? (set.mode === 'trunk' ? 'trunk' : `VLAN ${set.vlan ?? 1}`) : undefined,
+      labelStyle: { fontSize: 10, fill: 'var(--text-muted)' },
+      labelBgStyle: { fill: 'var(--surface)' },
+    };
+  });
 
   const onNodesChange = useCallback((changes: NodeChange<DeviceNode>[]) => {
     setNodes((ns) => {
@@ -242,8 +259,9 @@ function Sandbox() {
       <h1 className="text-2xl font-semibold tracking-tight">Sandbox</h1>
       <p className="mt-1 text-muted">
         Build your own network: add hosts and switches, drag from a device’s bottom dot to another device to
-        cable them, set addresses, then send pings and watch them on the same engine as the lessons. Your
-        network is saved in this browser.
+        cable them, set addresses, and — in the Switch Lab — put switch ports into VLANs or make them trunks.
+        Then send pings and watch them on the same engine as the lessons, with live MAC tables and show
+        output. Your network is saved in this browser.
       </p>
 
       <div className="mt-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -330,6 +348,9 @@ function Sandbox() {
                     </Field>
                   </>
                 )}
+                {sel.kind === 'switch' && (
+                  <SwitchPorts sw={sel} model={model} onChange={(ports) => update(sel.id, { ports })} />
+                )}
                 <Button variant="ghost" onClick={() => remove(sel.id)}>
                   <Trash2 size={14} /> Delete {sel.label}
                 </Button>
@@ -399,6 +420,95 @@ function Sandbox() {
           <SimulationWorkspace key={runKey} scenarioId="sandbox" scenario={scenario} />
         </section>
       )}
+    </div>
+  );
+}
+
+/** Per-port VLAN settings for a switch: one row per cable, in the order the ports were assigned. */
+function SwitchPorts({
+  sw,
+  model,
+  onChange,
+}: {
+  sw: SandboxDevice;
+  model: SandboxModel;
+  onChange(ports: Record<string, PortSetting>): void;
+}) {
+  const mine = model.links.filter((l) => l.a === sw.id || l.b === sw.id);
+  if (!mine.length) return <p className="text-xs text-faint">Cable this switch to configure its ports.</p>;
+  const set = (linkId: string, patch: Partial<PortSetting>) =>
+    onChange({ ...(sw.ports ?? {}), [linkId]: { ...portSettingOf(sw, linkId), ...patch } });
+  return (
+    <div className="flex flex-col gap-2" aria-label={`${sw.label} ports`}>
+      <p className="text-xs text-muted">Ports (switchport mode / VLAN)</p>
+      {mine.map((l, n) => {
+        const other = model.devices.find((d) => d.id === (l.a === sw.id ? l.b : l.a));
+        const p = portSettingOf(sw, l.id);
+        return (
+          <div key={l.id} className="rounded-md border border-border p-2 text-xs">
+            <p className="mb-1 font-mono text-text">
+              Gi1/0/{n + 1} <span className="text-faint">→ {other?.label}</span>
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                className={cn(inputClass, 'py-1 text-xs')}
+                value={p.mode}
+                aria-label={`Gi1/0/${n + 1} mode`}
+                onChange={(e) => set(l.id, { mode: e.target.value as PortSetting['mode'] })}
+              >
+                <option value="access">access</option>
+                <option value="trunk">trunk</option>
+              </select>
+              {p.mode === 'access' ? (
+                <label className="flex items-center gap-1">
+                  VLAN
+                  <input
+                    type="number"
+                    min={1}
+                    max={4094}
+                    className={cn(inputClass, 'w-20 py-1 text-xs')}
+                    value={p.vlan ?? 1}
+                    aria-label={`Gi1/0/${n + 1} access VLAN`}
+                    onChange={(e) =>
+                      set(l.id, { vlan: Math.min(4094, Math.max(1, Number(e.target.value) || 1)) })
+                    }
+                  />
+                </label>
+              ) : (
+                <>
+                  <label className="flex items-center gap-1">
+                    allowed
+                    <input
+                      className={cn(inputClass, 'w-24 py-1 text-xs')}
+                      placeholder="all"
+                      defaultValue={p.allowed?.join(',') ?? ''}
+                      aria-label={`Gi1/0/${n + 1} allowed VLANs`}
+                      onBlur={(e) => {
+                        const v = parseVlanList(e.target.value);
+                        if (v !== null) set(l.id, { allowed: v });
+                      }}
+                    />
+                  </label>
+                  <label className="flex items-center gap-1">
+                    native
+                    <input
+                      type="number"
+                      min={1}
+                      max={4094}
+                      className={cn(inputClass, 'w-16 py-1 text-xs')}
+                      value={p.native ?? 1}
+                      aria-label={`Gi1/0/${n + 1} native VLAN`}
+                      onChange={(e) =>
+                        set(l.id, { native: Math.min(4094, Math.max(1, Number(e.target.value) || 1)) })
+                      }
+                    />
+                  </label>
+                </>
+              )}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

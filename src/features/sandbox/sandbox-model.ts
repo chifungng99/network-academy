@@ -19,10 +19,41 @@ export interface SandboxDevice {
   label: string;
   x: number;
   y: number;
+  /** Switches only: per-cable port settings (keyed by link id). Default: access port in VLAN 1. */
+  ports?: Record<string, PortSetting>;
   /** Hosts only. */
   ip?: string;
   prefix?: number;
   gateway?: string;
+}
+
+export interface PortSetting {
+  mode: 'access' | 'trunk';
+  /** Access VLAN (default 1). */
+  vlan?: number;
+  /** Trunk: allowed VLANs (undefined = all). */
+  allowed?: number[];
+  /** Trunk: native VLAN (default 1). */
+  native?: number;
+}
+
+export const portSettingOf = (sw: SandboxDevice, linkId: string): PortSetting =>
+  sw.ports?.[linkId] ?? { mode: 'access', vlan: 1 };
+
+/** Parses "1,10,20-22" into VLAN numbers, or null if invalid. Empty means all VLANs. */
+export function parseVlanList(text: string): number[] | null | undefined {
+  const t = text.trim();
+  if (!t) return undefined;
+  const out: number[] = [];
+  for (const part of t.split(',')) {
+    const m = /^\s*(\d+)\s*(?:-\s*(\d+)\s*)?$/.exec(part);
+    if (!m) return null;
+    const a = Number(m[1]);
+    const b = m[2] ? Number(m[2]) : a;
+    if (a < 1 || b > 4094 || b < a) return null;
+    for (let v = a; v <= b; v++) out.push(v);
+  }
+  return [...new Set(out)];
 }
 
 export interface SandboxLink {
@@ -105,6 +136,30 @@ export function validate(m: SandboxModel): Problem[] {
     if (linksOf(m, d.id).length === 0)
       out.push({ device: d.id, message: `${d.label} isn’t cabled to anything.` });
   }
+  // Link ends that disagree about VLANs.
+  const byId = new Map(m.devices.map((d) => [d.id, d]));
+  for (const l of m.links) {
+    const a = byId.get(l.a)!;
+    const b = byId.get(l.b)!;
+    if (a.kind !== 'switch' || b.kind !== 'switch') continue;
+    const pa = portSettingOf(a, l.id);
+    const pb = portSettingOf(b, l.id);
+    if (pa.mode !== pb.mode)
+      out.push({
+        device: a.id,
+        message: `The ${a.label}–${b.label} link is a trunk on one end and an access port on the other: tagged frames will be dropped.`,
+      });
+    else if (pa.mode === 'trunk' && (pa.native ?? 1) !== (pb.native ?? 1))
+      out.push({
+        device: a.id,
+        message: `Native VLAN mismatch on the ${a.label}–${b.label} trunk (${pa.native ?? 1} vs ${pb.native ?? 1}): untagged traffic will leak between VLANs.`,
+      });
+    else if (pa.mode === 'access' && (pa.vlan ?? 1) !== (pb.vlan ?? 1))
+      out.push({
+        device: a.id,
+        message: `The ${a.label}–${b.label} link joins VLAN ${pa.vlan ?? 1} on one switch to VLAN ${pb.vlan ?? 1} on the other — the two VLANs merge into one.`,
+      });
+  }
   const labels = new Set<string>();
   for (const d of m.devices) {
     if (labels.has(d.label))
@@ -127,12 +182,14 @@ export function toTopology(m: SandboxModel): Topology {
 
   // Assign ports in link order.
   const portOf = new Map<string, string>(); // `${linkId}:${deviceId}` → interface id
+  const settingOf = new Map<string, PortSetting>(); // switch interface `${deviceId}:${ifaceId}` → setting
   const used = new Map<string, number>();
   const ifaceFor = (d: SandboxDevice, linkId: string) => {
     const n = (used.get(d.id) ?? 0) + 1;
     used.set(d.id, n);
     const id = d.kind === 'host' ? 'eth0' : `Gi1/0/${n}`;
     portOf.set(`${linkId}:${d.id}`, id);
+    if (d.kind === 'switch') settingOf.set(`${d.id}:${id}`, portSettingOf(d, linkId));
     return id;
   };
   const byId = new Map(m.devices.map((d) => [d.id, d]));
@@ -151,10 +208,17 @@ export function toTopology(m: SandboxModel): Topology {
         label: d.label,
         model: 'Layer 2 switch (sandbox)',
         position,
-        interfaces: Array.from({ length: ports }, (_, p) => ({
-          id: `Gi1/0/${p + 1}`,
-          mac: `00:1e:7a:${hex2(0x60 + i)}:00:${hex2(p + 1)}`,
-        })),
+        interfaces: Array.from({ length: ports }, (_, p) => {
+          const id = `Gi1/0/${p + 1}`;
+          const set = settingOf.get(`${d.id}:${id}`) ?? { mode: 'access' as const, vlan: 1 };
+          return {
+            id,
+            mac: `00:1e:7a:${hex2(0x60 + i)}:00:${hex2(p + 1)}`,
+            ...(set.mode === 'trunk'
+              ? { mode: 'trunk' as const, allowedVlans: set.allowed, nativeVlan: set.native ?? 1 }
+              : { vlan: set.vlan ?? 1 }),
+          };
+        }),
       };
     }
     return {
@@ -190,7 +254,7 @@ export function pingScenario(m: SandboxModel, fromId: string, to: string, count:
     actions: [{ at: 0, device: from.label, action: { type: 'ping', to, count } }],
     assumptions: [
       'Your network, exactly as you built it. Every ARP cache and MAC address table starts empty.',
-      'Hosts behave like Windows 11 (TTL 128, 4-second ping timeout). Switches are simple Layer 2 switches in one VLAN.',
+      'Hosts behave like Windows 11 (TTL 128, 4-second ping timeout). Switches are Layer 2 switches with the VLANs and trunks you configured; there is no router, so different VLANs cannot reach each other.',
       'MAC addresses are generated and fictional. Positions are scaled to fit the diagram.',
     ],
     narration: [],

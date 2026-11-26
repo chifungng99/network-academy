@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 26 Nov 2026, Phase 4a milestone 4.2 (Module 06, IPv6)._
+_Last updated: 26 Nov 2026, Phase 4a milestone 4.3 (Module 07, switching and VLANs)._
 
 ## Where things stand
 
@@ -13,13 +13,14 @@ _Last updated: 26 Nov 2026, Phase 4a milestone 4.2 (Module 06, IPv6)._
 - **Milestone 3.5 (Modules 01–02)** is merged (PR #5).
 - **Milestone 3.6** is merged (PR #6). **Phase 3 is complete (v0.2.0).** The project lead chose to start Phase 4 directly; the review agenda below is still open.
 - **Milestone 4.1** is merged (PR #7). Modules 00–05 are fully published.
-- **Milestone 4.2 (Module 06, IPv6)** is built on branch `phase-4/ipv6`, not yet committed:
-  - IPv6, ICMPv6, Neighbor Discovery, DAD and SLAAC in the engine;
-  - the `slaac-ndp` simulation;
-  - two explainers;
-  - seven lessons.
+- **Milestone 4.2 (Module 06, IPv6)** is merged (PR #8).
+- **Milestone 4.3 (Module 07, switching and VLANs)** is built on branch `phase-4/switching-vlans`, not yet committed:
+  - VLANs, trunks, 802.1Q, router-on-a-stick subinterfaces and port security in the engine;
+  - the `trunk-tagging` and `port-security` simulations;
+  - sandbox v2 (the Switch Lab);
+  - eight lessons.
 
-  Modules 00–06 are now fully published.
+  Modules 00–07 are now fully published.
 
 - **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds Phase 2. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
@@ -45,12 +46,12 @@ npx playwright install chromium && npm run test:e2e
 - **ESLint is not configured.** TypeScript 7 is very new and tooling compatibility is unverified. Prettier, strict TypeScript and the architecture-boundary test cover for now.
 - **Accessibility:** the axe audit (WCAG 2.1 A/AA) is automated and clean on every main page. It can't judge everything, so a manual screen-reader pass (VoiceOver) is still to do. Keyboard controls, reduced motion and focus rings were checked by hand earlier.
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
-- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). Not yet modelled: DHCP, VLAN trunks, STP, OSPF, ACLs and firewalls.
+- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security are modelled (4.3). Not yet modelled: DHCP, STP, OSPF, ACLs and firewalls.
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
 ## Where to start next
 
-Milestone **4.3: Module 07 (switching and VLANs)**. The engine needs VLANs on switch ports, 802.1Q trunks (frames already carry an optional `dot1q` tag) and inter-VLAN routing. Then: sandbox v2 as the "Switch Lab", the trunk-tagging simulation, and eight lessons.
+Milestone **4.4: Module 08 (STP and EtherChannel)**. The engine needs BPDUs, root election, port roles and states, and a way to show a broadcast storm without STP (a loop in the topology, bounded by a step limit). Then the `broadcast-storm` and `root-election` simulations, and five lessons.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -62,6 +63,12 @@ Milestone **4.3: Module 07 (switching and VLANs)**. The engine needs VLANs on sw
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.3 — notes
+
+- **Where VLAN logic lives:** port modes, tagging and port security are in `devices/switch.ts`. Subinterfaces are handled in the simulator core (`core/simulator.ts`): `send()` maps a subinterface to its parent port and adds the tag, and arrivals on a parent port are delivered to the subinterface matching the tag. Router and host code see ordinary interfaces.
+- **State:** switches carry `errDisabled`, `secureMacs` and `violations`; err-disabled ports drop everything on ingress.
+- **Extending:** STP (4.4) should hook into `switch.ts` where ports are chosen for flooding and forwarding (`portCarries`), adding a per-port, per-VLAN forwarding state.
 
 ## Milestone 4.2 — notes
 

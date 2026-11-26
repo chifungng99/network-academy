@@ -1,0 +1,80 @@
+---
+title: Port security
+summary: Limiting the MAC addresses on a switch port — maximum, sticky learning, the three violation modes, err-disabled ports and recovering them.
+estMinutes: 25
+objectives: [ccna2:4.7, ccna2:2.2, np009:4.3]
+simulations: [port-security]
+glossary: [port-security, err-disabled, mac-address-table]
+sources:
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (4.7 Layer 2 security)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+  - title: 'IEEE 802.1X — Port-Based Network Access Control'
+    url: 'https://www.ieee802.org/1/'
+lastReviewed: '2026-11-26'
+---
+
+# Port security
+
+<Term id="port-security">Port security</Term> lets a switch port accept frames only from a limited number of
+MAC addresses. It stops casual misuse — an unauthorised laptop or desk switch — and blunts MAC flooding
+attacks.
+
+## Configuring it
+
+```
+SW1(config)# interface GigabitEthernet1/0/1
+SW1(config-if)# switchport mode access
+SW1(config-if)# switchport port-security
+SW1(config-if)# switchport port-security maximum 1
+SW1(config-if)# switchport port-security mac-address sticky
+SW1(config-if)# switchport port-security violation shutdown
+```
+
+- Port security only works on statically configured access (or trunk) ports — hence `switchport mode access` first.
+- **maximum** is the number of secure MAC addresses (default 1).
+- **Secure addresses** are configured (`switchport port-security mac-address 001a.a010.000a`), learned dynamically (forgotten when the port goes down), or learned **sticky** — written into the running configuration, so they survive a reload once saved.
+
+## Violation modes
+
+| Mode                   | Frames from the new MAC | Port             | Syslog / counter | Use                                  |
+| ---------------------- | ----------------------- | ---------------- | ---------------- | ------------------------------------ |
+| **shutdown** (default) | Dropped                 | **err-disabled** | Yes / yes        | Strongest; someone must re-enable it |
+| **restrict**           | Dropped                 | Stays up         | Yes / yes        | Keeps the legitimate device working  |
+| **protect**            | Dropped                 | Stays up         | No / no          | Silent — violations go unnoticed     |
+
+## See it happen
+
+Someone plugs a desk switch into a secured port and connects a second laptop. Then try the restrict and protect what-ifs.
+
+<Simulation id="port-security" topic="07-switching/port-security" />
+
+## Err-disabled — and getting back
+
+A port in <Term id="err-disabled">err-disabled</Term> state is down until:
+
+- an administrator re-enables it: `shutdown` then `no shutdown` on the interface (after removing the cause!); or
+- automatic recovery is configured: `errdisable recovery cause psecure-violation` and `errdisable recovery interval 300`.
+
+Check the status:
+
+```
+SW1# show port-security interface GigabitEthernet1/0/1
+Port Security              : Enabled
+Port Status                : Secure-shutdown
+Violation Mode             : Shutdown
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Sticky MAC Addresses       : 1
+Security Violation Count   : 1
+```
+
+<ConsultantLens>
+  Port security is a speed bump, not a lock: an attacker who unplugs the authorised device and copies its MAC
+  address is let straight in. Treat it as a defence against accidents and casual misuse, and look for
+  **802.1X** (authentication with certificates or credentials) on ports where access really matters (Module
+  16).
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="07-switching/port-security" />
