@@ -2,15 +2,15 @@
 
 The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.md#14-roadmap). This file tracks status.
 
-| Phase                             | Status                | Notes                                              |
-| --------------------------------- | --------------------- | -------------------------------------------------- |
-| **1 · Discovery & planning**      | ✅ Done (23 Nov 2026) | Specification approved                             |
-| **2 · Foundation**                | ✅ Done (23 Nov 2026) | v0.1.0. Vertical slice: the ARP lesson, end to end |
-| **3 · First complete experience** | 🚧 In progress        | Milestone 3.1 (routing) built; see below           |
-| 4 · Expand curriculum             | Planned               | 4a–4f groups                                       |
-| 5 · Labs & assessment depth       | Planned               |                                                    |
-| 6 · Certification pathways        | Planned               | Re-verify blueprints first                         |
-| 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0              |
+| Phase                             | Status                | Notes                                                              |
+| --------------------------------- | --------------------- | ------------------------------------------------------------------ |
+| **1 · Discovery & planning**      | ✅ Done (23 Nov 2026) | Specification approved                                             |
+| **2 · Foundation**                | ✅ Done (23 Nov 2026) | v0.1.0. Vertical slice: the ARP lesson, end to end                 |
+| **3 · First complete experience** | ✅ Done (24 Nov 2026) | v0.2.0. Modules 00–03, assessments, labs, sandbox                  |
+| **4 · Expand curriculum**         | 🚧 In progress        | 4a (Modules 04–08) done: v0.3.0. Next: 4b, routing (Modules 09–10) |
+| 5 · Labs & assessment depth       | Planned               |                                                                    |
+| 6 · Certification pathways        | Planned               | Re-verify blueprints first                                         |
+| 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0                              |
 
 ## Phase 2 — exit criteria
 
@@ -34,13 +34,21 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 
 ## Phase 4a — local network (Modules 04–08)
 
-| Milestone                                                                                                         | Status            |
-| ----------------------------------------------------------------------------------------------------------------- | ----------------- |
-| **4.1 Module 04 (physical layer) and the rest of Module 05:** 10 lessons, 3 explainers                            | ✅ Merged (PR #7) |
-| **4.2 Module 06 IPv6: engine IPv6, NDP and SLAAC; SLAAC & NDP simulation; address anatomy; compression drill**    | ✅ Merged (PR #8) |
-| **4.3 Module 07 switching and VLANs: engine trunks and tagging; sandbox v2 switch lab; trunk-tagging simulation** | ✅ Merged (PR #9) |
-| **4.4 Module 08 STP and EtherChannel: engine spanning tree; broadcast-storm and root-election simulations**       | Built (on branch) |
-| 4.5 Release v0.3.0 (group 4a)                                                                                     | Next              |
+| Milestone                                                                                                         | Status             |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------ |
+| **4.1 Module 04 (physical layer) and the rest of Module 05:** 10 lessons, 3 explainers                            | ✅ Merged (PR #7)  |
+| **4.2 Module 06 IPv6: engine IPv6, NDP and SLAAC; SLAAC & NDP simulation; address anatomy; compression drill**    | ✅ Merged (PR #8)  |
+| **4.3 Module 07 switching and VLANs: engine trunks and tagging; sandbox v2 switch lab; trunk-tagging simulation** | ✅ Merged (PR #9)  |
+| **4.4 Module 08 STP and EtherChannel: engine spanning tree; broadcast-storm and root-election simulations**       | ✅ Merged (PR #10) |
+| **4.5 Release v0.3.0 (group 4a): review pass, version bump, release notes**                                       | Built (on branch)  |
+
+## Phase 4b — routing (Modules 09–10), proposed
+
+| Milestone                                                                                               | Status  |
+| ------------------------------------------------------------------------------------------------------- | ------- |
+| 4.6 Module 09 IP routing fundamentals: static routes (IPv4 and IPv6), floating statics, route selection | Next    |
+| 4.7 Module 10 dynamic routing and gateway redundancy: OSPF single area (engine), FHRP (HSRP/VRRP)       | Planned |
+| 4.8 Release v0.4.0 (group 4b)                                                                           | Planned |
 
 ## Phase 3 — plan (detail)
 

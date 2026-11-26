@@ -4,7 +4,36 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Added — Phase 4a, milestone 4.4: Module 08 (Spanning Tree and EtherChannel)
+## [0.3.0] — 2026-11-26 — Phase 4a: The local network
+
+Milestones 4.1–4.4 (PRs #7–#10). The course now covers Modules 00–08 in full: from first principles through IPv4 and IPv6 addressing to switching, VLANs and spanning tree.
+
+**Highlights**
+
+- **Five new modules:**
+  - 04 Physical layer;
+  - 05 Ethernet, MAC and ARP (completed);
+  - 06 IPv6;
+  - 07 Switching and VLANs;
+  - 08 Spanning Tree and EtherChannel.
+
+  That is 30 lessons and 240 original questions, and every module has an assessment.
+
+- **The engine now models:**
+  - IPv6 with Neighbor Discovery and SLAAC;
+  - VLANs, 802.1Q trunks and router-on-a-stick;
+  - port security;
+  - spanning tree (PVST+ and Rapid PVST+, with PortFast, BPDU guard and root guard).
+- **Six new simulations:** `slaac-ndp`, `trunk-tagging`, `port-security`, `broadcast-storm`, `root-election`, and the Switch Lab in the sandbox.
+- **Six new explainers:** duplex mismatch, cable picker, interface counter reader, IPv6 address anatomy, IPv6 compression drill, EtherChannel lab.
+- **Coverage:** 32 of the 54 tracked CCNA v2.0 and Network+ N10-009 objectives now have lessons. That includes all of CCNA domain 2 (switching and network access) and Layer 2 security (4.7).
+
+### Release review fixes
+
+- Module 04's interface-status table now points to the right modules: port security is Module 07, BPDU guard is Module 08.
+- Lab L03 now gives the real spanning-tree wait (up to 30 s without PortFast) and mentions Packet Tracer's Fast Forward Time.
+
+### Phase 4a, milestone 4.4 — Added: Module 08 (Spanning Tree and EtherChannel)
 
 - **Spanning tree in the engine** (`devices/stp.ts`):
   - 802.1D (PVST+) and a simplified 802.1w (Rapid PVST+): BPDUs, root election by bridge ID, root/designated/alternate/backup roles from priority vectors, and port costs by speed;

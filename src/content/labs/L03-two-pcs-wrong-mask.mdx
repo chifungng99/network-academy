@@ -41,7 +41,7 @@ lastReviewed: '2026-11-24'
 
 1. Place a **2960** switch and two **PCs**. Name them PC-A and PC-B (click the device → **Config** tab → Display Name).
 2. Connect each PC to the switch with a **copper straight-through** cable (the lightning-bolt "automatic" connection also works).
-3. Wait for the link lights to turn green — the switch ports start in a listening state for a few seconds (spanning tree, Module 08).
+3. Wait for the link lights to turn green. Without PortFast, a switch port spends up to 30 seconds in the spanning-tree listening and learning states before it forwards (Module 08); Packet Tracer's **Fast Forward Time** button skips the wait.
 4. On each PC: **Desktop → IP Configuration → Static**, and enter the addresses from the table.
 
 ## Part 2 — Verify it
