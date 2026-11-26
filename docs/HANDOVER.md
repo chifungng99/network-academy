@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 26 Nov 2026, Phase 4a milestone 4.5 (release v0.3.0)._
+_Last updated: 26 Nov 2026, Phase 4b milestone 4.6 (Module 09, IP routing fundamentals)._
 
 ## Where things stand
 
@@ -16,9 +16,10 @@ _Last updated: 26 Nov 2026, Phase 4a milestone 4.5 (release v0.3.0)._
 - **Milestone 4.2 (Module 06, IPv6)** is merged (PR #8).
 - **Milestone 4.3 (Module 07, switching and VLANs)** is merged (PR #9).
 - **Milestone 4.4 (Module 08, Spanning Tree and EtherChannel)** is merged (PR #10). Modules 00–08 are fully published.
-- **Milestone 4.5 (release v0.3.0)** is built on branch `release/v0.3.0`, not yet committed: a review pass over Modules 04–08, the version bump (`package.json` and `package-lock.json`) and the 0.3.0 CHANGELOG section. **Phase 4a is complete once it merges.** The git tags (v0.1.0–v0.3.0, none exist yet) and GitHub releases are waiting for the project lead's go-ahead.
+- **Milestone 4.5 (release v0.3.0)** is merged (PR #11). **Phase 4a is complete.** The git tags (v0.1.0–v0.3.0, none exist yet) and GitHub releases are waiting for the project lead's go-ahead.
+- **Milestone 4.6 (Module 09, IP routing fundamentals)** is built on branch `phase-4/routing-fundamentals`, not yet committed: an IOS-accurate routing table (best-AD installation, recursive and exit-interface statics, pre-learned dynamic routes), IPv6 static routes, the `router-decision`, `multi-subnet-journey` and `inter-vlan` simulations, and six lessons. Modules 00–09 are fully published.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.4. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.5 (v0.3.0). CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -47,7 +48,7 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-**Phase 4b: routing (Modules 09–10)**, starting with milestone 4.6, Module 09 (IP routing fundamentals). The router engine already does longest-prefix match and static routes (with floating statics via `ad`). It needs IPv6 static routes, a way to show route selection across administrative distances, and lessons. Module 10 needs OSPF in the engine (hellos, neighbour states, LSAs, SPF), which is the biggest engine piece so far; consider splitting it into two milestones.
+Milestone **4.7: Module 10 (dynamic routing and gateway redundancy)**. OSPF in the engine — hellos, neighbour states, DR/BDR election, LSAs, SPF — is the biggest engine piece so far; consider splitting it: 4.7a OSPF (neighbours, LSDB, SPF, the `ospf-spf` simulation) and 4.7b FHRP (HSRP/VRRP, `hsrp-failover`), BGP fundamentals and the rest of the lessons. Routes learned by OSPF can reuse the `learned` route type added in 4.6. A `link-down` action at a given time would let failover be shown mid-scenario.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -59,6 +60,14 @@ npx playwright install chromium && npm run test:e2e
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.6 — notes
+
+- **Routing table:** `candidateRoutes()` returns both the installed routes and those rejected by AD (e.g. a floating static), in case a future view wants to show them. Recursive resolution repeats until the table stops changing, so statics can depend on other statics.
+- **Recursion through the default route:** like IOS (IPv4), a next-hop-only static route may resolve through the default route, so it can survive the failure of its direct link. The `routing-lab` topology uses fully specified routes for that reason; the static-routes lesson explains it.
+- **Pre-learned routes** (`StaticRouteSpec.learned`) are a teaching device until Module 10 simulates the protocols; scenario assumptions say so.
+- **IPv6:** `routes6` on routers; `buildRoutes6()` is pure (used by the inspector). ICMPv6 errors (unreachable, time exceeded) are still not modelled.
+- **No SVIs/Layer 3 switch in the engine:** inter-VLAN routing is shown with router-on-a-stick; SVIs are taught in prose.
 
 ## Milestone 4.5 — notes (release v0.3.0)
 

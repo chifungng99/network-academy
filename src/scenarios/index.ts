@@ -2,11 +2,14 @@ import type { ScenarioDef } from '@/engine';
 import { arpLocal } from './arp-local';
 import { broadcastStorm } from './broadcast-storm';
 import { dnsResolution } from './dns-resolution';
+import { interVlan } from './inter-vlan';
+import { multiSubnetJourney } from './multi-subnet-journey';
 import { natPat } from './nat-pat';
 import { portSecurity } from './port-security';
 import { protocolStackElevator } from './protocol-stack-elevator';
 import { remoteDelivery } from './remote-delivery';
 import { rootElection } from './root-election';
+import { routerDecision } from './router-decision';
 import { slaacNdp } from './slaac-ndp';
 import { tcpWeb } from './tcp-web';
 import { trunkTagging } from './trunk-tagging';
@@ -26,6 +29,9 @@ export const scenarios: Record<string, ScenarioDef> = {
   [portSecurity.id]: portSecurity,
   [broadcastStorm.id]: broadcastStorm,
   [rootElection.id]: rootElection,
+  [routerDecision.id]: routerDecision,
+  [multiSubnetJourney.id]: multiSubnetJourney,
+  [interVlan.id]: interVlan,
 };
 
 export function getScenario(id: string): ScenarioDef {

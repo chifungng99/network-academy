@@ -40,15 +40,15 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 | **4.2 Module 06 IPv6: engine IPv6, NDP and SLAAC; SLAAC & NDP simulation; address anatomy; compression drill**    | ✅ Merged (PR #8)  |
 | **4.3 Module 07 switching and VLANs: engine trunks and tagging; sandbox v2 switch lab; trunk-tagging simulation** | ✅ Merged (PR #9)  |
 | **4.4 Module 08 STP and EtherChannel: engine spanning tree; broadcast-storm and root-election simulations**       | ✅ Merged (PR #10) |
-| **4.5 Release v0.3.0 (group 4a): review pass, version bump, release notes**                                       | Built (on branch)  |
+| **4.5 Release v0.3.0 (group 4a): review pass, version bump, release notes**                                       | ✅ Merged (PR #11) |
 
-## Phase 4b — routing (Modules 09–10), proposed
+## Phase 4b — routing (Modules 09–10)
 
-| Milestone                                                                                               | Status  |
-| ------------------------------------------------------------------------------------------------------- | ------- |
-| 4.6 Module 09 IP routing fundamentals: static routes (IPv4 and IPv6), floating statics, route selection | Next    |
-| 4.7 Module 10 dynamic routing and gateway redundancy: OSPF single area (engine), FHRP (HSRP/VRRP)       | Planned |
-| 4.8 Release v0.4.0 (group 4b)                                                                           | Planned |
+| Milestone                                                                                                   | Status            |
+| ----------------------------------------------------------------------------------------------------------- | ----------------- |
+| **4.6 Module 09 IP routing fundamentals: static routes (IPv4 and IPv6), floating statics, route selection** | Built (on branch) |
+| 4.7 Module 10 dynamic routing and gateway redundancy: OSPF single area (engine), FHRP (HSRP/VRRP)           | Next              |
+| 4.8 Release v0.4.0 (group 4b)                                                                               | Planned           |
 
 ## Phase 3 — plan (detail)
 

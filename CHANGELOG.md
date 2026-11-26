@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4b, milestone 4.6: Module 09 (IP routing fundamentals)
+
+- **Routing table, closer to IOS** (`behaviours/routing.ts`):
+  - only the lowest-AD routes per prefix are installed, so a floating static route stays out of the table until the primary route disappears;
+  - static next hops resolve recursively through other routes, and the on-link gateway is kept separately from the configured next hop;
+  - static routes can name an exit interface (with or without a next hop);
+  - routes can be shown as already learned from OSPF, EIGRP, RIP or BGP (with their AD and metric), to teach route selection before those protocols are simulated;
+  - `show ip route` uses IOS codes (O, D, R, B) and line formats.
+- **IPv6 static and default routes** (`behaviours/routing6.ts`, `routes6` on routers), including link-local next hops with an exit interface; `show ipv6 route` lists them.
+- **`router-decision` simulation** (flagship): four lookups on one router with overlapping static, OSPF and default routes; 3 checkpoints. What-ifs: a link down (fully specified statics vanish, an OSPF route and a floating static take over), and a routing loop between two default routes ending in TTL expiry.
+- **`multi-subnet-journey` simulation** (flagship): a ping across three routers with MAC rewrite and TTL at each hop; 2 checkpoints. What-ifs: a missing return route, a recursive static route, an exit-interface-only route on Ethernet, and the same journey over IPv6.
+- **`inter-vlan` simulation** (flagship): router-on-a-stick from the routing side; 3 checkpoints. What-ifs: wrong default gateway, wrong `encapsulation dot1q`, VLAN pruned from the router trunk.
+- **Module 09 lessons (6):** what a router does, reading a routing table, longest prefix match/AD/metric, static/default/floating static routes (IPv4 and IPv6), hop by hop, inter-VLAN routing. 48 questions.
+- **4 glossary terms:** static route, floating static route, metric, routing loop.
+
 ## [0.3.0] — 2026-11-26 — Phase 4a: The local network
 
 Milestones 4.1–4.4 (PRs #7–#10). The course now covers Modules 00–08 in full: from first principles through IPv4 and IPv6 addressing to switching, VLANs and spanning tree.

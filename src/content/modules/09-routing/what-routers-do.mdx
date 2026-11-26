@@ -1,0 +1,66 @@
+---
+title: What a router does
+summary: The forwarding process step by step — from a frame arriving to a new frame leaving — and what makes a router different from a switch.
+estMinutes: 20
+objectives: [ccna2:3.1, np009:2.1, np009:1.2]
+simulations: [multi-subnet-journey]
+glossary: [router, routing-table, next-hop, ttl, default-gateway, broadcast-domain]
+sources:
+  - title: 'RFC 1812 — Requirements for IP Version 4 Routers'
+    url: 'https://www.rfc-editor.org/rfc/rfc1812'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.1)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-26'
+---
+
+# What a router does
+
+A switch moves frames **within** a network. A <Term id="router">router</Term> moves packets **between** networks: every router interface is on a different subnet, and every interface is the edge of a <Term id="broadcast-domain">broadcast domain</Term>. Routers don't forward broadcasts.
+
+## The forwarding process
+
+For every packet it is asked to forward, a router does the same things in order (RFC 1812):
+
+1. **Receive the frame.** Accept it only if it is addressed to this interface's MAC (or is a broadcast/multicast it cares about), and its FCS is correct.
+2. **Decapsulate.** Strip the Ethernet header and trailer. The frame's job is done — it only ever crossed one link.
+3. **Check the IP header.** Header checksum valid? Is the packet for one of the router's own addresses (then it is delivered locally, like a ping to the router)?
+4. **Check the TTL.** If decrementing it would reach 0, drop the packet and send ICMP Time Exceeded back to the source.
+5. **Look up the destination** in the <Term id="routing-table">routing table</Term>: longest prefix match. No match and no default route → drop, ICMP Destination Unreachable.
+6. **Decrement the TTL** and recompute the header checksum.
+7. **Re-encapsulate** for the outgoing link: a new frame with the router's exit interface MAC as source, and the <Term id="next-hop">next hop</Term>'s MAC as destination — found with ARP (IPv4) or Neighbor Discovery (IPv6).
+8. **Transmit.**
+
+Follow one ping across three routers. In the **Layers** view, compare the frame arriving at a router with the one leaving it.
+
+<Simulation id="multi-subnet-journey" topic="09-routing/what-routers-do" view="layers" />
+
+<Callout type="key" title="What changes at each hop">
+  Source and destination **IP** addresses stay the same end to end (NAT aside). Source and destination **MAC**
+  addresses are new on every link. The **TTL** goes down by one at every router.
+</Callout>
+
+## Router vs switch
+
+|                     | Switch (Layer 2)                         | Router (Layer 3)                               |
+| ------------------- | ---------------------------------------- | ---------------------------------------------- |
+| Forwards by         | Destination MAC                          | Destination IP                                 |
+| Table               | MAC address table (learned from traffic) | Routing table (connected, configured, learned) |
+| Unknown destination | Floods it                                | Drops it (ICMP unreachable)                    |
+| Broadcasts          | Floods them                              | Stops them                                     |
+| Changes the packet? | No                                       | TTL, checksum, new frame                       |
+
+A **Layer 3 switch** does both: it switches within VLANs and routes between them in hardware.
+
+## How fast?
+
+Early routers ran every packet through the CPU (**process switching**). Cisco routers today use **CEF** (Cisco Express Forwarding): the routing table is pre-compiled into a forwarding table (FIB) plus an adjacency table of ready-made Layer 2 headers, so the lookup is fast and done in hardware on most platforms. The logic is the same as above.
+
+<ConsultantLens>
+  A router is also a security boundary — but only if it is configured as one. With no ACLs, a router forwards
+  everything it has a route for. "These networks are separated by a router" means nothing until you have read
+  its ACLs or the firewall rules (Module 15).
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="09-routing/what-routers-do" />

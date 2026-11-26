@@ -55,22 +55,23 @@ Each **trace step** records:
 
 Values that are random in real life come from a seeded generator, so the same scenario always produces the same trace. This applies to IP IDs today, and will apply to ephemeral ports and TCP initial sequence numbers. The inspector marks such values with an _e.g._ badge.
 
-### Behaviour modules (as of 4.4)
+### Behaviour modules (as of 4.6)
 
-| File                      | Role                                                                                                            |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `behaviours/ip-node.ts`   | Shared by hosts and routers: the NIC filter, ARP (RFC 826), queueing and retries, framing and transmit          |
-| `behaviours/routing.ts`   | Routing table construction and longest-prefix lookup                                                            |
-| `behaviours/nat.ts`       | NAT/PAT translation (inbound before routing, outbound after)                                                    |
-| `devices/host-ip.ts`      | Host IP output: the local-vs-remote decision                                                                    |
-| `behaviours/ipv6-node.ts` | IPv6 shared by hosts and routers: addresses and states, multicast groups, neighbor cache, NS/NA resolution, DAD |
-| `devices/host-ipv6.ts`    | IPv6 on hosts: link-local start-up, RS/RA, SLAAC, ping -6, rogue RA                                             |
-| `devices/router-ipv6.ts`  | IPv6 on routers: RA replies, own pings, forwarding between connected prefixes                                   |
-| `devices/host-apps.ts`    | TCP state machine, UDP, DNS (stub, recursive, authoritative), HTTP, TLS 1.3 and QUIC (structural)               |
-| `devices/host.ts`         | Host entry point: actions, ping, ICMP, dispatch to TCP/UDP                                                      |
-| `devices/router.ts`       | Forwarding, TTL, ICMP errors, NAT hooks, the router's own traffic                                               |
-| `devices/switch.ts`       | Learning per VLAN, flooding, forwarding, filtering; access/trunk ports, 802.1Q push/pop, port security          |
-| `devices/stp.ts`          | Spanning tree: BPDUs, root election, port roles and states, PortFast, BPDU guard, root guard                    |
+| File                      | Role                                                                                                                                               |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `behaviours/ip-node.ts`   | Shared by hosts and routers: the NIC filter, ARP (RFC 826), queueing and retries, framing and transmit                                             |
+| `behaviours/routing.ts`   | IPv4 routing table: connected/local, static (recursive, exit-interface, floating), pre-learned routes; best-AD installation; longest-prefix lookup |
+| `behaviours/routing6.ts`  | IPv6 routing table: connected prefixes and static routes (link-local next hops); lookup                                                            |
+| `behaviours/nat.ts`       | NAT/PAT translation (inbound before routing, outbound after)                                                                                       |
+| `devices/host-ip.ts`      | Host IP output: the local-vs-remote decision                                                                                                       |
+| `behaviours/ipv6-node.ts` | IPv6 shared by hosts and routers: addresses and states, multicast groups, neighbor cache, NS/NA resolution, DAD                                    |
+| `devices/host-ipv6.ts`    | IPv6 on hosts: link-local start-up, RS/RA, SLAAC, ping -6, rogue RA                                                                                |
+| `devices/router-ipv6.ts`  | IPv6 on routers: RA replies, own pings, forwarding with connected and static routes                                                                |
+| `devices/host-apps.ts`    | TCP state machine, UDP, DNS (stub, recursive, authoritative), HTTP, TLS 1.3 and QUIC (structural)                                                  |
+| `devices/host.ts`         | Host entry point: actions, ping, ICMP, dispatch to TCP/UDP                                                                                         |
+| `devices/router.ts`       | Forwarding, TTL, ICMP errors, NAT hooks, the router's own traffic                                                                                  |
+| `devices/switch.ts`       | Learning per VLAN, flooding, forwarding, filtering; access/trunk ports, 802.1Q push/pop, port security                                             |
+| `devices/stp.ts`          | Spanning tree: BPDUs, root election, port roles and states, PortFast, BPDU guard, root guard                                                       |
 
 **Subinterfaces** (router-on-a-stick) are handled in the simulator core, not in a behaviour: an interface with a `parent` sends on the parent's link with an 802.1Q tag for its `vlan` (unless it is the native VLAN), and a frame arriving on a parent port is delivered to the subinterface matching its tag, with the tag removed. Behaviours never see the parent port.
 

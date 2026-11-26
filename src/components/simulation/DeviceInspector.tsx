@@ -1,8 +1,10 @@
 import { Ipv6Tables } from './Ipv6Tables';
 import type { ReactNode } from 'react';
 import {
+  describeRoute,
   formatPortId,
   parseCidr,
+  routeCode,
   prefixToMask,
   toCiscoMac,
   toWindowsMac,
@@ -563,10 +565,12 @@ function RouterView({
       </Section>
       <Section title="Routing table" hint={`${device.label}# show ip route`}>
         <p className="mb-1 font-mono text-faint">
-          Codes: C - connected, L - local, S - static, * - candidate default
+          Codes: C - connected, L - local, S - static, O - OSPF, D - EIGRP, R - RIP, B - BGP, * - candidate
+          default
         </p>
         <p className="mb-1.5 font-mono text-faint">
-          Gateway of last resort is {hasDefault ? `${hasDefault.nextHop} to network 0.0.0.0` : 'not set'}
+          Gateway of last resort is{' '}
+          {hasDefault ? `${hasDefault.nextHop ?? '0.0.0.0'} to network 0.0.0.0` : 'not set'}
         </p>
         <ul className="space-y-0.5 font-mono">
           {state.routes.map((r) => (
@@ -574,18 +578,9 @@ function RouterView({
               key={`${r.source}-${r.network}/${r.prefix}-${r.nextHop ?? ''}`}
               className="whitespace-pre-wrap"
             >
-              <span className="inline-block w-7 font-semibold text-l3">
-                {r.source === 'connected' ? 'C' : r.source === 'local' ? 'L' : r.prefix === 0 ? 'S*' : 'S'}
-              </span>
+              <span className="inline-block w-7 font-semibold text-l3">{routeCode(r)}</span>
               {r.network}/{r.prefix}
-              {r.source === 'static' ? (
-                <span className="text-muted">
-                  {' '}
-                  [{r.ad}/{r.metric}] via {r.nextHop}
-                </span>
-              ) : (
-                <span className="text-muted"> is directly connected, {r.iface}</span>
-              )}
+              <span className="text-muted"> {describeRoute(r).split(`${r.network}/${r.prefix} `)[1]}</span>
             </li>
           ))}
         </ul>
