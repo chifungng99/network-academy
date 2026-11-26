@@ -91,6 +91,20 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | SPF runs 50 ms after a change                                          | SPF throttling (initial delay, hold and maximum wait)                    | Step text                       |
 | Equal-cost routes installed; the first is used for forwarding          | Load-shared (CEF), up to 4 paths by default                              | Lesson text                     |
 
+## HSRP (`devices/hsrp.ts`)
+
+| Simplification                                                      | Real behaviour                                                             | Disclosed in              |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------- |
+| HSRPv1 only; one group per interface                                | HSRPv2 (224.0.0.102, more groups, IPv6); multiple groups                   | Lesson                    |
+| Listen and Learn states folded into Speak                           | Init → Learn → Listen → Speak → Standby/Active                             | ACCURACY only             |
+| Routed packets leave with the router's own MAC                      | Same in IOS (only the virtual MAC is used as a destination and for Hellos) | —                         |
+| No interface tracking, no MD5 authentication, no resign on shutdown | Tracking lowers priority; a router shutting down sends Resign              | Lesson                    |
+| VRRP and GLBP not simulated                                         | —                                                                          | Lesson (comparison table) |
+
+## OSPFv3 and BGP
+
+Taught in prose with IOS configuration and output; not simulated. The lessons say so.
+
 ## Host ping (`devices/host.ts`)
 
 | Simplification                                       | Real behaviour                              | Disclosed in         |

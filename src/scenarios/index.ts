@@ -2,6 +2,7 @@ import type { ScenarioDef } from '@/engine';
 import { arpLocal } from './arp-local';
 import { broadcastStorm } from './broadcast-storm';
 import { dnsResolution } from './dns-resolution';
+import { hsrpFailover } from './hsrp-failover';
 import { interVlan } from './inter-vlan';
 import { multiSubnetJourney } from './multi-subnet-journey';
 import { ospfSpf } from './ospf-spf';
@@ -34,6 +35,7 @@ export const scenarios: Record<string, ScenarioDef> = {
   [multiSubnetJourney.id]: multiSubnetJourney,
   [interVlan.id]: interVlan,
   [ospfSpf.id]: ospfSpf,
+  [hsrpFailover.id]: hsrpFailover,
 };
 
 export function getScenario(id: string): ScenarioDef {

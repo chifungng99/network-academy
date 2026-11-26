@@ -35,7 +35,14 @@ export function protocolOf(frame: EthernetFrame): string {
   if (p.payload.kind === 'icmp') return 'ICMP';
   if (p.payload.kind === 'ospf') return 'OSPF';
   const l4 = p.payload;
-  if (l4.kind === 'udp') return l4.app?.kind === 'dns' ? 'DNS' : l4.app?.kind === 'quic' ? 'QUIC' : 'UDP';
+  if (l4.kind === 'udp')
+    return l4.app?.kind === 'dns'
+      ? 'DNS'
+      : l4.app?.kind === 'quic'
+        ? 'QUIC'
+        : l4.app?.kind === 'hsrp'
+          ? 'HSRP'
+          : 'UDP';
   if (l4.kind === 'tcp') return l4.app?.kind === 'http' ? 'HTTP' : l4.app?.kind === 'tls' ? 'TLSv1.3' : 'TCP';
   return 'IPv4';
 }
@@ -99,6 +106,8 @@ export function infoOf(frame: EthernetFrame, rel?: RelativeTcp): string {
   if (l4.kind === 'tcp') return tcpInfo(l4, rel);
   if (l4.kind === 'ospf') return ospfInfo(l4);
   if (l4.app?.kind === 'dns') return dnsInfo(l4.app);
+  if (l4.app?.kind === 'hsrp')
+    return `${l4.app.opcode === 'hello' ? 'Hello' : l4.app.opcode === 'coup' ? 'Coup' : 'Resign'} (state ${l4.app.state[0]!.toUpperCase()}${l4.app.state.slice(1)}, priority ${l4.app.priority}, group ${l4.app.group}, VIP ${l4.app.vip})`;
   if (l4.app?.kind === 'quic') {
     const q = l4.app;
     return q.packets

@@ -787,4 +787,35 @@ export const terms: Term[] = [
       'The point at which every router has the same view of the network after a change and has finished updating its routing table. Faster convergence means shorter outages.',
     seeAlso: ['ospf', 'stp'],
   },
+  {
+    id: 'fhrp',
+    term: 'FHRP',
+    expansion: 'First-Hop Redundancy Protocol',
+    definition:
+      'Lets two or more routers share a virtual IP (and virtual MAC) that hosts use as their default gateway, so a router can fail without the hosts noticing. HSRP and GLBP (Cisco) and VRRP (standard).',
+    seeAlso: ['hsrp', 'default-gateway'],
+  },
+  {
+    id: 'hsrp',
+    term: 'HSRP',
+    expansion: 'Hot Standby Router Protocol',
+    definition:
+      'Cisco’s FHRP: one Active router answers for the virtual IP with virtual MAC 0000.0c07.acXX; a Standby takes over if the Active’s Hellos stop for the hold time (10 s by default). Not pre-emptive unless configured.',
+    seeAlso: ['fhrp'],
+  },
+  {
+    id: 'bgp',
+    term: 'BGP',
+    expansion: 'Border Gateway Protocol',
+    definition:
+      'The path-vector routing protocol between autonomous systems — the routing protocol of the internet. Runs over TCP port 179 between configured neighbours; chooses paths by attributes such as AS path length. eBGP AD 20, iBGP 200.',
+    seeAlso: ['autonomous-system'],
+  },
+  {
+    id: 'autonomous-system',
+    term: 'Autonomous system (AS)',
+    definition:
+      'A network (or group of networks) under one administration with one routing policy, identified by an AS number (ASN). BGP routes between ASes. Private ASNs: 64512–65534; documentation: 64496–64511.',
+    seeAlso: ['bgp'],
+  },
 ];

@@ -96,6 +96,8 @@ export interface ScenarioDef {
   /** Step limit for the run (default 500). With `stopAtLimit`, the run ends gracefully there (loops). */
   maxSteps?: number;
   stopAtLimit?: boolean;
+  /** End of the run in ms (for scenarios with periodic protocol messages). */
+  untilMs?: number;
 }
 
 export function defineScenario(def: ScenarioDef): ScenarioDef {
@@ -141,6 +143,7 @@ export function runScenario(def: ScenarioDef, variantId?: string | null): Scenar
     seed: def.seed ?? 7,
     behaviours: defaultBehaviours,
     maxSteps: def.maxSteps,
+    untilMs: def.untilMs,
     onStepLimit: def.stopAtLimit ? 'stop' : 'throw',
   });
 

@@ -565,6 +565,45 @@ function RouterView({
         </table>
       </Section>
       {state.ospf && <OspfTables device={device} ospf={state.ospf} changes={changes} Section={Section} />}
+      {device.interfaces.some((i) => i.hsrp) && (
+        <Section title="HSRP" hint={`${device.label}# show standby brief`}>
+          <table className={cn('w-full font-mono', changes.some((c) => c.table === 'hsrp') && 'bg-changed')}>
+            <thead className="text-left text-faint">
+              <tr>
+                <th className="py-0.5 pr-3 font-normal">Interface</th>
+                <th className="py-0.5 pr-3 font-normal">Grp</th>
+                <th className="py-0.5 pr-3 font-normal">Pri</th>
+                <th className="py-0.5 pr-3 font-normal">P</th>
+                <th className="py-0.5 pr-3 font-normal">State</th>
+                <th className="py-0.5 pr-3 font-normal">Active</th>
+                <th className="py-0.5 pr-3 font-normal">Standby</th>
+                <th className="py-0.5 font-normal">Virtual IP</th>
+              </tr>
+            </thead>
+            <tbody>
+              {device.interfaces
+                .filter((i) => i.hsrp)
+                .map((i) => {
+                  const h = state.hsrp?.[i.id];
+                  const st = h?.state ?? 'Init';
+                  const peer = (s: string) => h?.peers.find((p) => p.state === s)?.ip ?? 'unknown';
+                  return (
+                    <tr key={i.id}>
+                      <td className="py-0.5 pr-3">{i.id}</td>
+                      <td className="py-0.5 pr-3">{i.hsrp!.group}</td>
+                      <td className="py-0.5 pr-3">{i.hsrp!.priority ?? 100}</td>
+                      <td className="py-0.5 pr-3">{i.hsrp!.preempt ? 'P' : ''}</td>
+                      <td className="py-0.5 pr-3">{st}</td>
+                      <td className="py-0.5 pr-3">{st === 'Active' ? 'local' : peer('active')}</td>
+                      <td className="py-0.5 pr-3">{st === 'Standby' ? 'local' : peer('standby')}</td>
+                      <td className="py-0.5">{i.hsrp!.vip}</td>
+                    </tr>
+                  );
+                })}
+            </tbody>
+          </table>
+        </Section>
+      )}
       <Section title="Routing table" hint={`${device.label}# show ip route`}>
         <p className="mb-1 font-mono text-faint">
           Codes: C - connected, L - local, S - static, O - OSPF, D - EIGRP, R - RIP, B - BGP, * - candidate

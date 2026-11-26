@@ -38,6 +38,8 @@ export interface InterfaceSpec {
   stp?: StpPortConfig;
   /** Router interfaces: OSPF enabled on this interface (ip ospf 1 area 0). */
   ospf?: OspfIfConfig;
+  /** Router LAN interfaces: HSRP (standby <group> ip <vip>). */
+  hsrp?: HsrpConfig;
   /** IPv6 configuration (absent = IPv6 disabled on this interface). */
   ipv6?: Ipv6IfConfig;
 }
@@ -49,6 +51,36 @@ export interface PortSecurityConfig {
   violation?: 'shutdown' | 'restrict' | 'protect';
   /** Learned addresses are saved into the configuration. */
   sticky?: boolean;
+}
+
+/** HSRP version 1 on an interface. */
+export interface HsrpConfig {
+  group: number;
+  /** The virtual IP the hosts use as their default gateway. */
+  vip: Ipv4;
+  /** standby <group> priority (default 100). */
+  priority?: number;
+  /** standby <group> preempt (default off). */
+  preempt?: boolean;
+  /** When HSRP starts on this interface (default 0), e.g. a router that boots later. */
+  startAtMs?: number;
+}
+
+export type HsrpState = 'Init' | 'Speak' | 'Standby' | 'Active';
+
+export interface HsrpPeer {
+  ip: Ipv4;
+  priority: number;
+  state: 'speak' | 'standby' | 'active';
+  lastHeard: number;
+}
+
+export interface HsrpIfState {
+  state: HsrpState;
+  /** Other routers heard in this group. */
+  peers: HsrpPeer[];
+  /** Simulation time the current hold timer was armed (to ignore stale timers). */
+  holdSince: number;
 }
 
 /** OSPFv2 on a router (router ospf 1). Only interfaces with `ospf` set take part. */
@@ -422,6 +454,8 @@ export interface RouterState extends IpNodeState {
   linkDown?: InterfaceId[];
   /** OSPF (absent until OSPF starts). */
   ospf?: OspfState;
+  /** HSRP state per interface. */
+  hsrp?: Record<InterfaceId, HsrpIfState>;
 }
 
 export type OspfIfState = 'Down' | 'Loopback' | 'Waiting' | 'P2P' | 'DR' | 'BDR' | 'DROTHER' | 'Passive';
@@ -560,6 +594,7 @@ export type StepKind =
   | 'stp' // spanning tree: BPDUs, root election, port roles and states
   | 'ospf' // OSPF: Hellos, neighbour states, DR/BDR, database exchange, flooding, SPF
   | 'link-down' // a link fails during the scenario
+  | 'fhrp' // first-hop redundancy (HSRP): Hellos, election, failover
   | 'sim-limit'; // the simulation was stopped at its step limit (e.g. a loop without STP)
 
 export interface Transmission {
@@ -585,7 +620,8 @@ export interface StateChange {
     | 'port-security'
     | 'stp'
     | 'ospf'
-    | 'route';
+    | 'route'
+    | 'hsrp';
   op: 'add' | 'update' | 'refresh' | 'remove';
   key: string;
   before?: unknown;

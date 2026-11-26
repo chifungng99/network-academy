@@ -48,6 +48,7 @@ const LABELS: Record<ReturnType<typeof pduLabel>, string> = {
   'ospf-lsr': 'OSPF LSR',
   'ospf-lsu': 'OSPF LSU',
   'ospf-lsack': 'OSPF LSAck',
+  hsrp: 'HSRP',
 };
 
 export function pduVisual(frame: EthernetFrame, flooded = false): PduVisual {

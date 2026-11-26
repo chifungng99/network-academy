@@ -147,6 +147,7 @@ export function describeFrame(frame: EthernetFrame): string {
   if (l4.kind === 'ospf') return `an OSPF ${OSPF_TYPE_NAME[l4.type]} to ${inner.dst}`;
   if (l4.app?.kind === 'dns')
     return `a DNS ${l4.app.qr ? 'response' : 'query'} for ${inner.dst}:${l4.dstPort}`;
+  if (l4.app?.kind === 'hsrp') return `an HSRP ${l4.app.opcode} to ${inner.dst}`;
   if (l4.app?.kind === 'quic')
     return `a QUIC datagram (${l4.app.packets.map((p) => p.type).join(' + ')}) for ${inner.dst}:${l4.dstPort}`;
   return `an IPv4 packet for ${inner.dst}`;
