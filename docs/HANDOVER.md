@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 24 Nov 2026, Phase 4a milestone 4.1 (Module 04 and the rest of Module 05)._
+_Last updated: 26 Nov 2026, Phase 4a milestone 4.2 (Module 06, IPv6)._
 
 ## Where things stand
 
@@ -12,11 +12,14 @@ _Last updated: 24 Nov 2026, Phase 4a milestone 4.1 (Module 04 and the rest of Mo
 - **Milestone 3.4 (web request journey)** is merged (PR #4): TLS 1.3, HTTP/3 over QUIC, key-moments playback, the journey simulation, and the Module 00 lessons.
 - **Milestone 3.5 (Modules 01–02)** is merged (PR #5).
 - **Milestone 3.6** is merged (PR #6). **Phase 3 is complete (v0.2.0).** The project lead chose to start Phase 4 directly; the review agenda below is still open.
-- **Phase 4a, milestone 4.1** is built on branch `phase-4/physical-ethernet`, not yet committed:
-  - Module 04 (6 lessons, 3 explainers);
-  - the 4 remaining Module 05 lessons.
+- **Milestone 4.1** is merged (PR #7). Modules 00–05 are fully published.
+- **Milestone 4.2 (Module 06, IPv6)** is built on branch `phase-4/ipv6`, not yet committed:
+  - IPv6, ICMPv6, Neighbor Discovery, DAD and SLAAC in the engine;
+  - the `slaac-ndp` simulation;
+  - two explainers;
+  - seven lessons.
 
-  Modules 00–05 are now fully published, every one with an assessment.
+  Modules 00–06 are now fully published.
 
 - **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds Phase 2. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
@@ -47,7 +50,7 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-Milestone **4.2: Module 06 (IPv6)**. It needs engine work: IPv6 packets, ICMPv6 (NDP: NS/NA, RS/RA) and SLAAC on hosts and routers. It also needs the `slaac-ndp` flagship simulation, an address-anatomy explainer and a compression drill.
+Milestone **4.3: Module 07 (switching and VLANs)**. The engine needs VLANs on switch ports, 802.1Q trunks (frames already carry an optional `dot1q` tag) and inter-VLAN routing. Then: sandbox v2 as the "Switch Lab", the trunk-tagging simulation, and eight lessons.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -59,6 +62,12 @@ Milestone **4.2: Module 06 (IPv6)**. It needs engine work: IPv6 packets, ICMPv6 
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.2 — notes
+
+- **IPv6 is separate from IPv4 in the engine.** Every IP node has an `ipv6` state, empty unless an interface has an `ipv6` block. The IPv4 code paths are unchanged, and all earlier scenario tests still pass byte for byte.
+- **Interface start-up:** hosts with SLAAC start with no IPv6 address and need an `ipv6-up` action. Statically configured interfaces are up from the start; DAD is skipped for them.
+- **Extending:** to add IPv6 TCP/UDP, widen `Ipv6Packet.payload` and reuse the transport code with an IPv6 pseudo-header. To add static IPv6 routes, extend `onLinkFor`/`routeV6` in `ipv6-node.ts` and `host-ipv6.ts`.
 
 ## Milestone 4.1 — notes
 

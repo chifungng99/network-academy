@@ -4,7 +4,13 @@
  */
 import type { Trace, TraceStep, Transmission } from './core/types';
 import { dissectFrame, tcpFlagString } from './pdu/dissect';
-import { appLength, type DnsMessage, type EthernetFrame, type TcpSegment } from './pdu/types';
+import {
+  type Icmpv6Message,
+  appLength,
+  type DnsMessage,
+  type EthernetFrame,
+  type TcpSegment,
+} from './pdu/types';
 
 export interface PacketRow {
   no: number;
@@ -23,6 +29,7 @@ export interface PacketRow {
 export function protocolOf(frame: EthernetFrame): string {
   const p = frame.payload;
   if (p.kind === 'arp') return 'ARP';
+  if (p.kind === 'ipv6') return 'ICMPv6';
   if (p.payload.kind === 'icmp') return 'ICMP';
   const l4 = p.payload;
   if (l4.kind === 'udp') return l4.app?.kind === 'dns' ? 'DNS' : l4.app?.kind === 'quic' ? 'QUIC' : 'UDP';
@@ -71,6 +78,7 @@ export function infoOf(frame: EthernetFrame, rel?: RelativeTcp): string {
   const p = frame.payload;
   if (p.kind === 'arp')
     return p.op === 1 ? `Who has ${p.targetIp}? Tell ${p.senderIp}` : `${p.senderIp} is at ${p.senderMac}`;
+  if (p.kind === 'ipv6') return icmpv6Info(p.payload, p.hopLimit);
   const l4 = p.payload;
   if (l4.kind === 'icmp') {
     const name =
@@ -89,6 +97,23 @@ export function infoOf(frame: EthernetFrame, rel?: RelativeTcp): string {
       .join(' · ');
   }
   return `${l4.srcPort} → ${l4.dstPort} Len=${l4.data.length}`;
+}
+
+/** Wireshark-style info for ICMPv6 and Neighbor Discovery. */
+function icmpv6Info(m: Icmpv6Message, hopLimit: number): string {
+  switch (m.type) {
+    case 128:
+    case 129:
+      return `Echo (ping) ${m.type === 128 ? 'request' : 'reply'} id=0x${m.identifier.toString(16).padStart(4, '0')}, seq=${m.sequence}, hop limit=${hopLimit}`;
+    case 133:
+      return `Router Solicitation${m.options.sourceMac ? ` from ${m.options.sourceMac}` : ''}`;
+    case 134:
+      return `Router Advertisement${m.options.sourceMac ? ` from ${m.options.sourceMac}` : ''}${(m.options.prefixes ?? []).map((x) => `, prefix ${x.prefix}/${x.prefixLength}`).join('')}`;
+    case 135:
+      return `Neighbor Solicitation for ${m.target}${m.options.sourceMac ? ` from ${m.options.sourceMac}` : ''}`;
+    case 136:
+      return `Neighbor Advertisement ${m.target} (${[m.router && 'rtr', m.solicited && 'sol', m.override && 'ovr'].filter(Boolean).join(', ')})${m.options.targetMac ? ` is at ${m.options.targetMac}` : ''}`;
+  }
 }
 
 /** Wireshark shows IP addresses for IP traffic, and MAC addresses for non-IP (e.g. ARP). */

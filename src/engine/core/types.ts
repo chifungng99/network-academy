@@ -22,6 +22,27 @@ export interface InterfaceSpec {
   vlan?: number;
   /** Administrative state (default up). */
   up?: boolean;
+  /** IPv6 configuration (absent = IPv6 disabled on this interface). */
+  ipv6?: Ipv6IfConfig;
+}
+
+export interface Ipv6IfConfig {
+  /** Static global/unique-local addresses, e.g. "2001:db8:10::1/64". Active from the start. */
+  addresses?: string[];
+  /** Explicit link-local address (e.g. "fe80::1"); otherwise formed from the interface ID. */
+  linkLocal?: string;
+  /** Hosts with static addresses: a static default gateway, usually the router's link-local (e.g. "fe80::1"). */
+  defaultRouter?: string;
+  /** Hosts: form addresses with SLAAC from Router Advertisements. */
+  slaac?: boolean;
+  /** How the interface ID is formed: modified EUI-64 from the MAC (default) or random. */
+  iid?: 'eui64' | 'random';
+  /** Routers: send Router Advertisements for the /64s of `addresses`. */
+  advertise?: boolean;
+  /** RA M flag (addresses from DHCPv6). */
+  managed?: boolean;
+  /** RA O flag (other settings from DHCPv6). */
+  other?: boolean;
 }
 
 export interface DeviceSpec {
@@ -118,7 +139,59 @@ export interface PendingPacket {
 }
 
 /** State shared by every device that has an IP stack (hosts, servers, routers). */
+export type V6AddrState = 'tentative' | 'preferred' | 'duplicate';
+
+export interface V6Address {
+  iface: InterfaceId;
+  address: string;
+  prefix: number;
+  state: V6AddrState;
+  origin: 'link-local' | 'slaac' | 'static';
+}
+
+export type NdState = 'INCOMPLETE' | 'REACHABLE' | 'STALE';
+
+export interface NdEntry {
+  ip: string;
+  mac?: MacAddr;
+  iface: InterfaceId;
+  state: NdState;
+  isRouter: boolean;
+}
+
+export interface V6Router {
+  address: string;
+  iface: InterfaceId;
+  lifetime: number;
+}
+
+export interface V6Prefix {
+  network: string;
+  prefix: number;
+  iface: InterfaceId;
+}
+
+export interface PendingPacket6 {
+  nextHop: string;
+  iface: InterfaceId;
+  packet: import('../pdu/types').Ipv6Packet;
+}
+
+/** IPv6 runtime state of an IP node (empty when IPv6 is not configured). */
+export interface Ipv6State {
+  addresses: V6Address[];
+  neighbors: NdEntry[];
+  routers: V6Router[];
+  onLink: V6Prefix[];
+  pending: PendingPacket6[];
+  ndAttempts: Record<string, number>;
+  /** Hop limit for packets this node originates (learned from RAs). */
+  hopLimit: number;
+  awaiting: { seq: number; to: string }[];
+}
+
 export interface IpNodeState {
+  ipv6: Ipv6State;
   arp: ArpEntry[];
   pending: PendingPacket[];
   /** Outstanding ARP resolutions: next-hop IP → requests sent so far. */
@@ -280,7 +353,8 @@ export type StepKind =
   | 'tcp' // a TCP state-machine event (connection opened, accepted, closed, refused)
   | 'app-data' // an application handles a message (HTTP request/response, DNS query/answer)
   | 'dns-cache' // a resolver or stub checks its cache
-  | 'nat-translate'; // a router rewrites addresses/ports (NAT/PAT)
+  | 'nat-translate' // a router rewrites addresses/ports (NAT/PAT)
+  | 'ndp'; // IPv6 Neighbor Discovery and SLAAC: NS/NA, RS/RA, DAD, address formation
 
 export interface Transmission {
   link: LinkId;
@@ -291,7 +365,7 @@ export interface Transmission {
 
 export interface StateChange {
   device: DeviceId;
-  table: 'arp' | 'mac' | 'pending' | 'tcp' | 'dns' | 'nat' | 'task';
+  table: 'arp' | 'mac' | 'pending' | 'tcp' | 'dns' | 'nat' | 'task' | 'ndp' | 'ipv6-addr' | 'ipv6-router';
   op: 'add' | 'update' | 'refresh' | 'remove';
   key: string;
   before?: unknown;

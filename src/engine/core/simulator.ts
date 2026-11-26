@@ -7,6 +7,7 @@
  * stores a reference to the complete (immutable) world state at that moment, so the UI can move
  * backwards and forwards through the trace without re-running anything.
  */
+import { initialIpv6State } from '../behaviours/ipv6-node';
 import type { Ipv4 } from '../addressing/ipv4';
 import type { EthernetFrame } from '../pdu/types';
 import { buildRoutes } from '../behaviours/routing';
@@ -36,12 +37,21 @@ export type Action =
   | { type: 'http-get'; url: string; srcPort?: number; http3?: boolean }
   | { type: 'dns-lookup'; name: string }
   /** Open a TCP connection and close it again (like a port check). */
-  | { type: 'tcp-connect'; to: Ipv4; port: number; srcPort?: number };
+  | { type: 'tcp-connect'; to: Ipv4; port: number; srcPort?: number }
+  /** Bring IPv6 up on a host's interfaces (link-local + DAD, then Router Solicitation if SLAAC). */
+  | { type: 'ipv6-up' }
+  | { type: 'ping6'; to: string; count?: number }
+  /** Send an unsolicited Router Advertisement (a router — or a rogue host). */
+  | { type: 'send-ra' };
 
 export type Timer =
   | { type: 'arp-timeout'; target: Ipv4; attempt: number }
   | { type: 'ping-next'; to: Ipv4; seq: number; count: number }
-  | { type: 'ping-timeout'; to: Ipv4; seq: number };
+  | { type: 'ping-timeout'; to: Ipv4; seq: number }
+  | { type: 'nd-timeout'; target: string; attempt: number }
+  | { type: 'dad-done'; address: string }
+  | { type: 'ping6-next'; to: string; seq: number; count: number }
+  | { type: 'ping6-timeout'; to: string; seq: number };
 
 export interface ScheduledAction {
   /** Simulation time in ms. */
@@ -112,6 +122,7 @@ export function buildInitialState(topology: Topology, overrides: InitialStateOve
         arpAttempts: {},
         ipId: 0,
         console: [],
+        ipv6: initialIpv6State(d),
       };
       world[d.id] =
         d.kind === 'router'

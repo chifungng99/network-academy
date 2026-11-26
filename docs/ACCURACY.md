@@ -160,3 +160,17 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | Media catalogue lists representative standards and maximum reaches                                                           | Real reach depends on optical budget, fibre grade and installation quality | Lesson text        |
 | PoE budget uses full class allocation                                                                                        | Switches can allocate by LLDP-negotiated or measured power                 | Lesson text        |
 | `show interfaces` outputs are illustrative composites                                                                        | Exact fields vary by platform and IOS version                              | Counter reader     |
+
+## IPv6 (`addressing/ipv6.ts`, `behaviours/ipv6-node.ts`, `devices/*-ipv6.ts`)
+
+| Simplification                                                                                                   | Real behaviour                                                                          | Disclosed in         |
+| ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------- |
+| No MLD (Multicast Listener Discovery) reports when joining groups                                                | Hosts send MLDv2 reports; switches with MLD snooping use them                           | Scenario assumptions |
+| DAD sends one probe and waits 1 s; no random start-up delays; RS sent once                                       | Defaults are similar (DupAddrDetectTransmits = 1, RetransTimer 1 s), plus random delays | Scenario assumptions |
+| Routers send RAs only when solicited (or on a `send-ra` action)                                                  | Routers also send unsolicited RAs periodically (every ~200 s on Cisco IOS by default)   | Scenario assumptions |
+| Neighbor cache uses INCOMPLETE, REACHABLE and STALE only; no DELAY/PROBE or timers                               | Full state machine of RFC 4861 §7.3                                                     | Lesson NDP           |
+| With several default routers, hosts use the most recently learned                                                | Router preference (RFC 4191), reachability and round-robin                              | Variant assumptions  |
+| ICMPv6 is the only upper layer for IPv6; no extension headers, fragmentation or Time Exceeded/Unreachable errors | Full IPv6 with TCP/UDP and ICMPv6 errors                                                | Router step text     |
+| Routers forward between connected prefixes only                                                                  | Static and dynamic IPv6 routing (OSPFv3 etc.)                                           | Scenario assumptions |
+| Random interface IDs are deterministic pseudo-random per device                                                  | RFC 7217 hashes a secret key; RFC 8981 temporary IDs rotate                             | Lesson EUI-64        |
+| RA options: SLLA, MTU, prefix information only (no RDNSS, route information, preference bits)                    | Many more options                                                                       | —                    |

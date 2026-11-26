@@ -1,0 +1,73 @@
+---
+title: Modified EUI-64
+summary: How a 48-bit MAC becomes a 64-bit interface ID, why the seventh bit flips — and why most devices now use random interface IDs instead.
+estMinutes: 20
+objectives: [ccna2:1.4]
+simulations: []
+glossary: [eui-64, mac-address, slaac]
+sources:
+  - title: 'RFC 4291 — IP Version 6 Addressing Architecture (Appendix A: modified EUI-64)'
+    url: 'https://www.rfc-editor.org/rfc/rfc4291'
+  - title: 'RFC 7217 — A Method for Generating Semantically Opaque Interface Identifiers with SLAAC'
+    url: 'https://www.rfc-editor.org/rfc/rfc7217'
+  - title: 'RFC 8981 — Temporary Address Extensions for Stateless Address Autoconfiguration in IPv6'
+    url: 'https://www.rfc-editor.org/rfc/rfc8981'
+  - title: 'RFC 8064 — Recommendation on Stable IPv6 Interface Identifiers'
+    url: 'https://www.rfc-editor.org/rfc/rfc8064'
+lastReviewed: '2026-11-26'
+---
+
+# Modified EUI-64
+
+An IPv6 address on a normal /64 subnet is a 64-bit prefix plus a **64-bit interface ID** (IID). One way to make an IID — the classic one, and a CCNA favourite — is to derive it from the interface's 48-bit MAC address: **modified EUI-64**.
+
+## The three steps
+
+Take the MAC address `00:1a:a0:10:00:0a`:
+
+1. **Split** it into two halves: `00:1a:a0` | `10:00:0a`.
+2. **Insert** `ff:fe` in the middle: `00:1a:a0:ff:fe:10:00:0a` — now 64 bits.
+3. **Flip the seventh bit** (the U/L bit) of the first byte: `00` = 0000 0**0**00 → 0000 0**0**10 = `02`.
+
+Result: `021a:a0ff:fe10:000a`. With the link-local prefix, that's **fe80::21a:a0ff:fe10:a**; with the advertised prefix 2001:db8:10::/64, it's **2001:db8:10:0:21a:a0ff:fe10:a**.
+
+<Callout type="key" title="Why flip the bit?">
+  In a MAC address, that bit is the U/L bit: 0 means "universally administered" (assigned by the
+  manufacturer). In the IID the meaning is **inverted** so that manually configured, simple IIDs like `::1`
+  don't claim to be universal ones. Practical rule: if the first byte's second hex digit is 0, 1, 4, 5, 8, 9,
+  c or d, adding 2 flips it (00 → 02, 0c → 0e); if it's 2, 3, 6, 7, a, b, e or f, subtracting 2 does.
+</Callout>
+
+**Recognising it:** an IID with **ff:fe** in the middle (`…:xxff:fexx:…`) was almost certainly made with EUI-64, and you can read the MAC straight back out of it.
+
+## On Cisco IOS
+
+```
+R1(config)# interface GigabitEthernet0/0
+R1(config-if)# ipv6 address 2001:db8:10::/64 eui-64
+```
+
+The router builds the address from the prefix and its own MAC. Link-local addresses on Cisco interfaces are EUI-64 by default unless you set one (`ipv6 address fe80::1 link-local`).
+
+## The privacy problem
+
+An EUI-64 IID is the same on every network a device joins, so the end of its address works as a **tracking identifier**: a website could recognise the same laptop at home, at work and in a café. That led to:
+
+- **Temporary (privacy) addresses** (RFC 8981): random IIDs that change regularly, used for outgoing connections.
+- **Stable opaque IIDs** (RFC 7217): random-looking but stable per network, so the address doesn't change on reboot but doesn't follow you between networks.
+
+RFC 8064 now recommends that stable IIDs **not** be derived from the MAC. Windows, macOS, iOS and Android use random IIDs by default; EUI-64 remains common on routers, servers and network equipment — and in exams.
+
+Use the second box of the explorer to convert any MAC address:
+
+<Ipv6Anatomy />
+
+<ConsultantLens>
+  Random, changing addresses help privacy but complicate investigations: an IPv6 address in a log may map to a
+  device for only a day. Correlating requires the neighbor cache, DHCPv6 logs or switch data at the time — so
+  make sure those are collected and kept, or IPv6 traffic becomes hard to attribute.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="06-ipv6/eui64" />

@@ -36,9 +36,14 @@ function portLabelDistance(d: DeviceSpec) {
   return d.kind === 'switch' ? 78 : 48;
 }
 
+/** The address to show for an interface: IPv4 if it has one, else its first static IPv6 address, else "SLAAC". */
+function addrOf(i: DeviceSpec['interfaces'][number]): string | undefined {
+  return i.ip ?? i.ipv6?.addresses?.[0] ?? (i.ipv6?.slaac ? 'IPv6: SLAAC' : undefined);
+}
+
 function ifaceLabel(d: DeviceSpec) {
-  const i = d.interfaces.find((x) => x.ip);
-  return i?.ip ?? null;
+  const i = d.interfaces.find((x) => addrOf(x));
+  return i ? (addrOf(i) ?? null) : null;
 }
 
 export const TopologyCanvas = memo(function TopologyCanvas({
@@ -116,7 +121,7 @@ export const TopologyCanvas = memo(function TopologyCanvas({
         // Routers have an address per interface; show each one next to its interface name.
         const addrLines =
           d.kind === 'router'
-            ? d.interfaces.filter((i) => i.ip).map((i) => `${i.id}  ${i.ip}`)
+            ? d.interfaces.filter((i) => addrOf(i)).map((i) => `${i.id}  ${addrOf(i)}`)
             : ip
               ? [ip]
               : [];

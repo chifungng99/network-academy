@@ -4,6 +4,31 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4a, milestone 4.2: Module 06 (IPv6)
+
+- **IPv6 in the engine:**
+  - `addressing/ipv6.ts`: parsing, RFC 5952 standard form, expansion, prefixes, modified EUI-64 and random interface IDs, solicited-node groups, multicast MAC mapping, classification;
+  - IPv6 and ICMPv6 PDUs with real ICMPv6 checksums over the pseudo-header, and full dissection, including Neighbor Discovery options;
+  - `behaviours/ipv6-node.ts`: address states (tentative, preferred, duplicate), multicast group membership, the neighbor cache, Neighbor Solicitation/Advertisement resolution, and Duplicate Address Detection;
+  - hosts (`devices/host-ipv6.ts`): link-local addresses at interface start-up, Router Solicitation, Router Advertisement processing, SLAAC, `ping -6`, and a rogue-RA action;
+  - routers (`devices/router-ipv6.ts`): Router Advertisements in reply to solicitations, replies to their own pings, and forwarding between connected prefixes with hop limit and link-local scope checks.
+- **NIC multicast filtering:** frames to 33:33:… are accepted only for joined groups, so Neighbor Solicitations don't disturb other hosts the way ARP broadcasts do.
+- **Interface configuration:** a new `ipv6` block (static addresses, link-local, SLAAC, interface-ID method, advertise, M/O flags, static default router) and a new `ndp` step kind.
+- **`slaac-ndp` simulation** (Module 06 flagship): a host joins with SLAAC, pings a neighbour and a server through the router.
+  - 4 checkpoints.
+  - What-ifs: privacy (random) interface IDs, a duplicate address caught by DAD, and a rogue Router Advertisement.
+- **Explainers:** IPv6 address anatomy (parts, type, standard form, solicited-node group, EUI-64 decoding, MAC → link-local) and an unlimited compression/expansion drill graded against RFC 5952.
+- **IPv6 device tables:** addresses with origin and state, default routers, neighbor cache, and connected/local routes on routers.
+- **Diagram labels** show IPv6 addresses. The packet list and inspector show ICMPv6/NDP in Wireshark style.
+- **Module 06 lessons (7):** why IPv6, notation and compression, address types, modified EUI-64, SLAAC and DHCPv6, Neighbor Discovery, and IPv6 security. 56 questions.
+- **8 glossary terms:** IPv6, link-local, SLAAC, NDP, DAD, solicited-node multicast, modified EUI-64, RA Guard.
+
+### Fixed
+
+- **Ethernet inspector:** EtherType 0x86DD is shown as IPv6, and 33:33 destination MACs are explained as IPv6 multicast.
+
+## Phase 4a, milestone 4.1 (merged, PR #7)
+
 ### Added — Phase 4a, milestone 4.1: Module 04 (physical layer) and the rest of Module 05
 
 - **Module 04 — Physical layer, media and interfaces (6 lessons):** copper cabling, fibre optics, connectors and transceivers, Power over Ethernet, speed/duplex/auto-negotiation, and reading interface errors.

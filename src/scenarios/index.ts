@@ -4,6 +4,7 @@ import { dnsResolution } from './dns-resolution';
 import { natPat } from './nat-pat';
 import { protocolStackElevator } from './protocol-stack-elevator';
 import { remoteDelivery } from './remote-delivery';
+import { slaacNdp } from './slaac-ndp';
 import { tcpWeb } from './tcp-web';
 import { webRequestJourney } from './web-journey';
 
@@ -16,6 +17,7 @@ export const scenarios: Record<string, ScenarioDef> = {
   [natPat.id]: natPat,
   [webRequestJourney.id]: webRequestJourney,
   [protocolStackElevator.id]: protocolStackElevator,
+  [slaacNdp.id]: slaacNdp,
 };
 
 export function getScenario(id: string): ScenarioDef {

@@ -1,3 +1,4 @@
+import { Ipv6Tables } from './Ipv6Tables';
 import type { ReactNode } from 'react';
 import {
   parseCidr,
@@ -123,61 +124,67 @@ function HostView({
   const ifc = device.interfaces[0]!;
   const cidr = ifc.ip ? parseCidr(ifc.ip) : null;
   const arpChange = (ip: string) => changes.find((c) => c.table === 'arp' && c.key === ip);
+  const hasV4 = device.interfaces.some((i) => i.ip);
   return (
     <>
       <p className="mb-3 text-muted">{device.model}</p>
-      <Section title="IP configuration" hint="ipconfig /all">
-        <dl className="grid grid-cols-[8.5rem_1fr] gap-y-0.5 font-mono">
-          <dt className="font-sans text-muted">Physical address</dt>
-          <dd>{toWindowsMac(ifc.mac)}</dd>
-          <dt className="font-sans text-muted">IPv4 address</dt>
-          <dd>{cidr?.address ?? '—'}</dd>
-          <dt className="font-sans text-muted">Subnet mask</dt>
-          <dd>{cidr ? prefixToMask(cidr.prefix) : '—'}</dd>
-          <dt className="font-sans text-muted">Default gateway</dt>
-          <dd>{device.gateway ?? '—'}</dd>
-          {device.dns && (
-            <>
-              <dt className="font-sans text-muted">DNS server</dt>
-              <dd>{device.dns}</dd>
-            </>
-          )}
-          <dt className="font-sans text-muted">Link</dt>
-          <dd className={ifc.up === false ? 'text-bad' : 'text-ok'}>
-            {ifc.up === false ? 'Media disconnected' : 'Up'}
-          </dd>
-        </dl>
-      </Section>
-      <Section title="ARP cache" hint="arp -a">
-        {state.arp.length === 0 ? (
-          <p className="text-faint">Empty — no dynamic entries.</p>
-        ) : (
-          <table className="w-full font-mono">
-            <thead className="text-left text-faint">
-              <tr>
-                <th className="py-0.5 pr-3 font-normal">Internet Address</th>
-                <th className="py-0.5 pr-3 font-normal">Physical Address</th>
-                <th className="py-0.5 font-normal">Type</th>
-              </tr>
-            </thead>
-            <tbody>
-              {state.arp.map((e) => {
-                const c = arpChange(e.ip);
-                return (
-                  <tr key={e.ip} className={cn(c && c.op !== 'refresh' && 'bg-changed')}>
-                    <td className="py-0.5 pr-3">{e.ip}</td>
-                    <td className="py-0.5 pr-3">{toWindowsMac(e.mac)}</td>
-                    <td className="py-0.5">
-                      {e.type}
-                      {c && <ChangeTag op={c.op} />}
-                    </td>
+      <Ipv6Tables device={device} v6={state.ipv6} changes={changes} Section={Section} />
+      {hasV4 && (
+        <>
+          <Section title="IP configuration" hint="ipconfig /all">
+            <dl className="grid grid-cols-[8.5rem_1fr] gap-y-0.5 font-mono">
+              <dt className="font-sans text-muted">Physical address</dt>
+              <dd>{toWindowsMac(ifc.mac)}</dd>
+              <dt className="font-sans text-muted">IPv4 address</dt>
+              <dd>{cidr?.address ?? '—'}</dd>
+              <dt className="font-sans text-muted">Subnet mask</dt>
+              <dd>{cidr ? prefixToMask(cidr.prefix) : '—'}</dd>
+              <dt className="font-sans text-muted">Default gateway</dt>
+              <dd>{device.gateway ?? '—'}</dd>
+              {device.dns && (
+                <>
+                  <dt className="font-sans text-muted">DNS server</dt>
+                  <dd>{device.dns}</dd>
+                </>
+              )}
+              <dt className="font-sans text-muted">Link</dt>
+              <dd className={ifc.up === false ? 'text-bad' : 'text-ok'}>
+                {ifc.up === false ? 'Media disconnected' : 'Up'}
+              </dd>
+            </dl>
+          </Section>
+          <Section title="ARP cache" hint="arp -a">
+            {state.arp.length === 0 ? (
+              <p className="text-faint">Empty — no dynamic entries.</p>
+            ) : (
+              <table className="w-full font-mono">
+                <thead className="text-left text-faint">
+                  <tr>
+                    <th className="py-0.5 pr-3 font-normal">Internet Address</th>
+                    <th className="py-0.5 pr-3 font-normal">Physical Address</th>
+                    <th className="py-0.5 font-normal">Type</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
-      </Section>
+                </thead>
+                <tbody>
+                  {state.arp.map((e) => {
+                    const c = arpChange(e.ip);
+                    return (
+                      <tr key={e.ip} className={cn(c && c.op !== 'refresh' && 'bg-changed')}>
+                        <td className="py-0.5 pr-3">{e.ip}</td>
+                        <td className="py-0.5 pr-3">{toWindowsMac(e.mac)}</td>
+                        <td className="py-0.5">
+                          {e.type}
+                          {c && <ChangeTag op={c.op} />}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+          </Section>
+        </>
+      )}
       {state.pending.length > 0 && (
         <Section title="Waiting for ARP">
           <ul className="font-mono">
@@ -390,6 +397,7 @@ function RouterView({
   return (
     <>
       <p className="mb-3 text-muted">{device.model}</p>
+      <Ipv6Tables device={device} v6={state.ipv6} changes={changes} Section={Section} />
       <Section title="Interfaces" hint={`${device.label}# show ip interface brief`}>
         <table className="w-full font-mono">
           <thead className="text-left text-faint">

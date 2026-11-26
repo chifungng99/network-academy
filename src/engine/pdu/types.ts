@@ -4,11 +4,14 @@
  * can be snapshotted, compared and serialised freely.
  */
 import type { Ipv4 } from '../addressing/ipv4';
+import type { Ipv6 } from '../addressing/ipv6';
 import type { MacAddr } from '../addressing/mac';
 
 export const ETHERTYPE_IPV4 = 0x0800;
 export const ETHERTYPE_ARP = 0x0806;
 export const ETHERTYPE_VLAN = 0x8100;
+export const ETHERTYPE_IPV6 = 0x86dd;
+export const IP_PROTO_ICMPV6 = 58;
 export const IP_PROTO_ICMP = 1;
 export const IP_PROTO_TCP = 6;
 export const IP_PROTO_UDP = 17;
@@ -29,7 +32,7 @@ export interface EthernetFrame {
   /** Present only on 802.1Q trunk links. */
   dot1q?: Dot1QTag;
   etherType: number;
-  payload: ArpPacket | Ipv4Packet;
+  payload: ArpPacket | Ipv4Packet | Ipv6Packet;
 }
 
 export interface ArpPacket {
@@ -56,6 +59,59 @@ export interface Ipv4Packet {
   dst: Ipv4;
   payload: IcmpMessage | UdpDatagram | TcpSegment;
 }
+
+export interface Ipv6Packet {
+  kind: 'ipv6';
+  trafficClass: number;
+  flowLabel: number;
+  /** Next Header: 58 = ICMPv6 (the only upper layer modelled for IPv6 so far). */
+  nextHeader: number;
+  hopLimit: number;
+  src: Ipv6;
+  dst: Ipv6;
+  payload: Icmpv6Message;
+}
+
+/** Neighbor Discovery options (RFC 4861 §4.6). */
+export interface NdPrefixInfo {
+  prefix: Ipv6;
+  prefixLength: number;
+  /** On-link flag: addresses with this prefix are reachable directly. */
+  onLink: boolean;
+  /** Autonomous flag: hosts may form addresses from it with SLAAC. */
+  autonomous: boolean;
+  validLifetime: number;
+  preferredLifetime: number;
+}
+
+export interface NdOptions {
+  /** Source link-layer address (type 1). */
+  sourceMac?: MacAddr;
+  /** Target link-layer address (type 2). */
+  targetMac?: MacAddr;
+  prefixes?: NdPrefixInfo[];
+  mtu?: number;
+}
+
+export type Icmpv6Body =
+  | { type: 128 | 129; identifier: number; sequence: number; data: number[] }
+  | { type: 133; options: NdOptions }
+  | {
+      type: 134;
+      curHopLimit: number;
+      /** M flag: get addresses from DHCPv6. */
+      managed: boolean;
+      /** O flag: get other settings (e.g. DNS) from DHCPv6. */
+      other: boolean;
+      routerLifetime: number;
+      reachableTime: number;
+      retransTimer: number;
+      options: NdOptions;
+    }
+  | { type: 135; target: Ipv6; options: NdOptions }
+  | { type: 136; target: Ipv6; router: boolean; solicited: boolean; override: boolean; options: NdOptions };
+
+export type Icmpv6Message = { kind: 'icmpv6'; code: number } & Icmpv6Body;
 
 export interface IcmpMessage {
   kind: 'icmp';
@@ -185,7 +241,15 @@ export interface QuicDatagram {
 
 export type AppMessage = DnsMessage | HttpMessage | TlsMessage | QuicDatagram;
 
-export type Pdu = EthernetFrame | ArpPacket | Ipv4Packet | IcmpMessage | UdpDatagram | TcpSegment;
+export type Pdu =
+  | EthernetFrame
+  | ArpPacket
+  | Ipv4Packet
+  | Ipv6Packet
+  | Icmpv6Message
+  | IcmpMessage
+  | UdpDatagram
+  | TcpSegment;
 
 /** Short machine label used by narration matchers and the packet list. */
 export type PduLabel =
@@ -211,11 +275,30 @@ export type PduLabel =
   | 'tls-server-hello'
   | 'tls-data'
   | 'quic'
-  | 'ipv4-other';
+  | 'ipv4-other'
+  | 'icmpv6-echo-request'
+  | 'icmpv6-echo-reply'
+  | 'ndp-rs'
+  | 'ndp-ra'
+  | 'ndp-ns'
+  | 'ndp-na'
+  | 'ipv6-other';
 
 export function pduLabel(frame: EthernetFrame): PduLabel {
   const p = frame.payload;
   if (p.kind === 'arp') return p.op === 1 ? 'arp-request' : 'arp-reply';
+  if (p.kind === 'ipv6') {
+    const m = p.payload;
+    const byType: Record<number, PduLabel> = {
+      128: 'icmpv6-echo-request',
+      129: 'icmpv6-echo-reply',
+      133: 'ndp-rs',
+      134: 'ndp-ra',
+      135: 'ndp-ns',
+      136: 'ndp-na',
+    };
+    return byType[m.type] ?? 'ipv6-other';
+  }
   const l4 = p.payload;
   if (l4.kind === 'icmp') {
     if (l4.type === 8) return 'icmp-echo-request';

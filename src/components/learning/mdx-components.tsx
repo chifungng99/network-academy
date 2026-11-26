@@ -6,6 +6,8 @@ import { CablePicker } from '@/components/explainers/CablePicker';
 import { CastTypeExplorer } from '@/components/explainers/CastTypeExplorer';
 import { DuplexMismatch } from '@/components/explainers/DuplexMismatch';
 import { InterfaceCounterReader } from '@/components/explainers/InterfaceCounterReader';
+import { Ipv6Anatomy } from '@/components/explainers/Ipv6Anatomy';
+import { Ipv6CompressionDrill } from '@/components/explainers/Ipv6CompressionDrill';
 import { OctetBits } from '@/components/explainers/OctetBits';
 import { PacketVsCircuit } from '@/components/explainers/PacketVsCircuit';
 import { SubnetDrill } from '@/components/explainers/SubnetDrill';
@@ -78,6 +80,8 @@ export const mdxComponents = {
   DuplexMismatch,
   CablePicker,
   InterfaceCounterReader,
+  Ipv6Anatomy,
+  Ipv6CompressionDrill,
   // Tables and code blocks scroll sideways on small screens, so they must be keyboard-focusable (WCAG 2.1.1).
   table: (props: ComponentProps<'table'>) => <table tabIndex={0} {...props} />,
   pre: (props: ComponentProps<'pre'>) => <pre tabIndex={0} {...props} />,

@@ -34,13 +34,13 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 
 ## Phase 4a — local network (Modules 04–08)
 
-| Milestone                                                                                                     | Status            |
-| ------------------------------------------------------------------------------------------------------------- | ----------------- |
-| **4.1 Module 04 (physical layer) and the rest of Module 05:** 10 lessons, 3 explainers                        | Built (on branch) |
-| 4.2 Module 06 IPv6: engine IPv6, NDP and SLAAC; SLAAC & NDP simulation; address anatomy; compression drill    | Next              |
-| 4.3 Module 07 switching and VLANs: engine trunks and tagging; sandbox v2 switch lab; trunk-tagging simulation | Planned           |
-| 4.4 Module 08 STP and EtherChannel: engine spanning tree; broadcast-storm and root-election simulations       | Planned           |
-| 4.5 Release v0.3.0 (group 4a)                                                                                 | Planned           |
+| Milestone                                                                                                      | Status            |
+| -------------------------------------------------------------------------------------------------------------- | ----------------- |
+| **4.1 Module 04 (physical layer) and the rest of Module 05:** 10 lessons, 3 explainers                         | ✅ Merged (PR #7) |
+| **4.2 Module 06 IPv6: engine IPv6, NDP and SLAAC; SLAAC & NDP simulation; address anatomy; compression drill** | Built (on branch) |
+| 4.3 Module 07 switching and VLANs: engine trunks and tagging; sandbox v2 switch lab; trunk-tagging simulation  | Next              |
+| 4.4 Module 08 STP and EtherChannel: engine spanning tree; broadcast-storm and root-election simulations        | Planned           |
+| 4.5 Release v0.3.0 (group 4a)                                                                                  | Planned           |
 
 ## Phase 3 — plan (detail)
 

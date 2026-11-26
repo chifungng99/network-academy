@@ -55,18 +55,21 @@ Each **trace step** records:
 
 Values that are random in real life come from a seeded generator, so the same scenario always produces the same trace. This applies to IP IDs today, and will apply to ephemeral ports and TCP initial sequence numbers. The inspector marks such values with an _e.g._ badge.
 
-### Behaviour modules (as of 3.4)
+### Behaviour modules (as of 4.2)
 
-| File                    | Role                                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------ |
-| `behaviours/ip-node.ts` | Shared by hosts and routers: the NIC filter, ARP (RFC 826), queueing and retries, framing and transmit |
-| `behaviours/routing.ts` | Routing table construction and longest-prefix lookup                                                   |
-| `behaviours/nat.ts`     | NAT/PAT translation (inbound before routing, outbound after)                                           |
-| `devices/host-ip.ts`    | Host IP output: the local-vs-remote decision                                                           |
-| `devices/host-apps.ts`  | TCP state machine, UDP, DNS (stub, recursive, authoritative), HTTP, TLS 1.3 and QUIC (structural)      |
-| `devices/host.ts`       | Host entry point: actions, ping, ICMP, dispatch to TCP/UDP                                             |
-| `devices/router.ts`     | Forwarding, TTL, ICMP errors, NAT hooks, the router's own traffic                                      |
-| `devices/switch.ts`     | Learning, flooding, forwarding, filtering                                                              |
+| File                      | Role                                                                                                            |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `behaviours/ip-node.ts`   | Shared by hosts and routers: the NIC filter, ARP (RFC 826), queueing and retries, framing and transmit          |
+| `behaviours/routing.ts`   | Routing table construction and longest-prefix lookup                                                            |
+| `behaviours/nat.ts`       | NAT/PAT translation (inbound before routing, outbound after)                                                    |
+| `devices/host-ip.ts`      | Host IP output: the local-vs-remote decision                                                                    |
+| `behaviours/ipv6-node.ts` | IPv6 shared by hosts and routers: addresses and states, multicast groups, neighbor cache, NS/NA resolution, DAD |
+| `devices/host-ipv6.ts`    | IPv6 on hosts: link-local start-up, RS/RA, SLAAC, ping -6, rogue RA                                             |
+| `devices/router-ipv6.ts`  | IPv6 on routers: RA replies, own pings, forwarding between connected prefixes                                   |
+| `devices/host-apps.ts`    | TCP state machine, UDP, DNS (stub, recursive, authoritative), HTTP, TLS 1.3 and QUIC (structural)               |
+| `devices/host.ts`         | Host entry point: actions, ping, ICMP, dispatch to TCP/UDP                                                      |
+| `devices/router.ts`       | Forwarding, TTL, ICMP errors, NAT hooks, the router's own traffic                                               |
+| `devices/switch.ts`       | Learning, flooding, forwarding, filtering                                                                       |
 
 **Readability rule for traces.** The first packet of a conversation shows every step: route decision, ARP lookup, transmit. Later packets fold routine cache hits into the transmit step's explanation (`quiet` mode in `sendIp`/`resolveAndSend`). Switch MAC refreshes are folded into the forward step. ARP that actually has to be resolved is always shown.
 

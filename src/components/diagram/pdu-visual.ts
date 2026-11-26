@@ -35,6 +35,13 @@ const LABELS: Record<ReturnType<typeof pduLabel>, string> = {
   'tls-data': 'TLS data',
   quic: 'QUIC',
   'ipv4-other': 'IPv4',
+  'icmpv6-echo-request': 'ICMPv6 echo',
+  'icmpv6-echo-reply': 'ICMPv6 reply',
+  'ndp-rs': 'NDP RS',
+  'ndp-ra': 'NDP RA',
+  'ndp-ns': 'NDP NS',
+  'ndp-na': 'NDP NA',
+  'ipv6-other': 'IPv6',
 };
 
 export function pduVisual(frame: EthernetFrame, flooded = false): PduVisual {
@@ -45,7 +52,7 @@ export function pduVisual(frame: EthernetFrame, flooded = false): PduVisual {
   const colour =
     p.kind === 'arp'
       ? 'var(--l2)'
-      : p.payload.kind === 'icmp'
+      : p.kind === 'ipv6' || p.payload.kind === 'icmp'
         ? 'var(--l3)'
         : p.payload.app?.kind === 'tls' || p.payload.app?.kind === 'quic'
           ? 'var(--sec)'

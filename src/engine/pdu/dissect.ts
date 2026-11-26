@@ -10,6 +10,7 @@
  * - The FCS is shown for completeness, but most captures (including typical Wireshark captures
  *   on a laptop) do not include it, because the NIC checks and strips it.
  */
+import { writeIpv6 } from './dissect-ipv6';
 import { ipToBytes } from '../addressing/ipv4';
 import { isBroadcastMac, isGroupMac, macToBytes } from '../addressing/mac';
 import { crc32, internetChecksum } from './checksum';
@@ -68,6 +69,8 @@ export type LayerId =
   | 'http'
   | 'tls'
   | 'quic'
+  | 'ipv6'
+  | 'icmpv6'
   | 'data'
   | 'pad'
   | 'fcs';
@@ -125,6 +128,7 @@ class Writer {
 function etherTypeName(t: number): string {
   if (t === ETHERTYPE_IPV4) return 'IPv4';
   if (t === ETHERTYPE_ARP) return 'ARP';
+  if (t === 0x86dd) return 'IPv6';
   if (t === ETHERTYPE_VLAN) return '802.1Q VLAN tag';
   return 'Unknown';
 }
@@ -132,6 +136,8 @@ function etherTypeName(t: number): string {
 function describeDstMac(mac: string): string {
   if (isBroadcastMac(mac))
     return 'Broadcast: every device in this Layer 2 domain (VLAN) must receive and process the frame.';
+  if (mac.startsWith('33:33:'))
+    return 'IPv6 multicast: 33:33 followed by the last 32 bits of the IPv6 group address (RFC 2464). Switches flood it, but only NICs that joined the group pass it up.';
   if (isGroupMac(mac)) return 'Multicast group address: delivered to devices that have joined the group.';
   return 'Unicast: the one NIC this frame is for. Every other NIC that sees it will discard it.';
 }
@@ -215,6 +221,7 @@ export function dissectFrame(frame: EthernetFrame): Dissection {
   // ── Payload ─────────────────────────────────────────────────────────────
   const p = frame.payload;
   if (p.kind === 'arp') writeArp(w, p);
+  else if (p.kind === 'ipv6') writeIpv6(w, p);
   else writeIpv4(w, p);
 
   // ── Padding to the 60-byte minimum (64 with FCS) ────────────────────────

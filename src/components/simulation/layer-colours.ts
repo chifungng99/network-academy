@@ -7,6 +7,8 @@ export const layerVar: Record<string, string> = {
   fcs: 'var(--l2)',
   ipv4: 'var(--l3)',
   icmp: 'var(--l3)',
+  ipv6: 'var(--l3)',
+  icmpv6: 'var(--l3)',
   udp: 'var(--l4)',
   tcp: 'var(--l4)',
   dns: 'var(--l7)',

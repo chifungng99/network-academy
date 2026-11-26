@@ -508,4 +508,64 @@ export const terms: Term[] = [
       'A frame whose Frame Check Sequence doesn’t match its contents — it was damaged in transit. Climbing CRC errors point to a bad cable, connector, transceiver or interference, or to a duplex mismatch (on the full-duplex side).',
     seeAlso: ['fcs'],
   },
+  {
+    id: 'ipv6',
+    term: 'IPv6',
+    expansion: 'Internet Protocol version 6',
+    definition:
+      'The successor to IPv4, with 128-bit addresses written in hexadecimal (e.g. 2001:db8::1). Subnets are normally /64. No broadcast; Neighbor Discovery replaces ARP; hosts can configure themselves with SLAAC.',
+    seeAlso: ['slaac', 'ndp'],
+  },
+  {
+    id: 'link-local',
+    term: 'Link-local address',
+    definition:
+      'An IPv6 address in fe80::/10 that every interface creates for itself. It works only on the local link and is never routed; routers use theirs as the default-gateway address.',
+    seeAlso: ['ipv6'],
+  },
+  {
+    id: 'slaac',
+    term: 'SLAAC',
+    expansion: 'Stateless Address Autoconfiguration',
+    definition:
+      'IPv6 hosts building their own address from the /64 prefix in a Router Advertisement plus an interface ID they choose, then checking it with Duplicate Address Detection. No server keeps a record.',
+    seeAlso: ['ndp', 'dad'],
+  },
+  {
+    id: 'ndp',
+    term: 'NDP',
+    expansion: 'Neighbor Discovery Protocol',
+    definition:
+      'The ICMPv6 messages that replace ARP and router discovery in IPv6: Router Solicitation/Advertisement, Neighbor Solicitation/Advertisement and Redirect.',
+    seeAlso: ['slaac', 'solicited-node'],
+  },
+  {
+    id: 'dad',
+    term: 'DAD',
+    expansion: 'Duplicate Address Detection',
+    definition:
+      'Before using a new IPv6 address, a host sends a Neighbor Solicitation for it from :: — if anyone answers, the address is already taken and is not used.',
+    seeAlso: ['ndp'],
+  },
+  {
+    id: 'solicited-node',
+    term: 'Solicited-node multicast',
+    definition:
+      'The IPv6 multicast group ff02::1:ffXX:XXXX built from the last 24 bits of an address. Neighbor Solicitations go to it, so only the target (and rare look-alikes) process them — unlike an ARP broadcast.',
+    seeAlso: ['ndp'],
+  },
+  {
+    id: 'eui-64',
+    term: 'Modified EUI-64',
+    definition:
+      'Forming a 64-bit IPv6 interface ID from a 48-bit MAC: insert ff:fe in the middle and flip the seventh bit. Predictable and trackable, so most clients now use random interface IDs instead.',
+    seeAlso: ['slaac'],
+  },
+  {
+    id: 'ra-guard',
+    term: 'RA Guard',
+    definition:
+      'A switch feature (RFC 6105) that drops Router Advertisements arriving on ports where no router should be, blocking rogue-RA attacks.',
+    seeAlso: ['ndp'],
+  },
 ];
