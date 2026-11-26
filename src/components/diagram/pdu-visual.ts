@@ -49,6 +49,12 @@ const LABELS: Record<ReturnType<typeof pduLabel>, string> = {
   'ospf-lsu': 'OSPF LSU',
   'ospf-lsack': 'OSPF LSAck',
   hsrp: 'HSRP',
+  'dhcp-discover': 'DHCP Discover',
+  'dhcp-offer': 'DHCP Offer',
+  'dhcp-request': 'DHCP Request',
+  'dhcp-ack': 'DHCP ACK',
+  'dhcp-nak': 'DHCP NAK',
+  'dhcp-release': 'DHCP Release',
 };
 
 export function pduVisual(frame: EthernetFrame, flooded = false): PduVisual {

@@ -46,6 +46,8 @@ export type Action =
   | { type: 'send-ra' }
   /** Attack: send a double-tagged ICMP echo (802.1Q outer + inner tag) to hop into another VLAN. */
   | { type: 'send-double-tagged'; to: Ipv4; outerVlan: number; innerVlan: number }
+  /** Start DHCP on a host's DHCP interface (DISCOVER). */
+  | { type: 'dhcp-start' }
   /** Send `bytes` of data to a tcp-sink service, with TCP flow and congestion control. */
   | {
       type: 'tcp-transfer';
@@ -85,7 +87,9 @@ export type Timer =
   | { type: 'hsrp-hold'; iface: InterfaceId; since: number }
   /** TCP bulk transfer: retransmission timeout; the receiving application reads from its buffer. */
   | { type: 'tcp-rto'; localPort: number; since: number }
-  | { type: 'tcp-app-read'; localPort: number; remoteIp: Ipv4; remotePort: number };
+  | { type: 'tcp-app-read'; localPort: number; remoteIp: Ipv4; remotePort: number }
+  /** DHCP client: no answer yet — retry, or give up and self-assign (APIPA). */
+  | { type: 'dhcp-retry'; xid: number; attempt: number };
 
 export interface ScheduledAction {
   /** Simulation time in ms. */
@@ -124,6 +128,15 @@ export interface SimContext {
   peer(from: PortRef): { link: LinkSpec; to: PortRef } | null;
   schedule(delayMs: number, device: DeviceId, timer: Timer): void;
   step(input: StepInput): void;
+  /**
+   * Changes a device's configuration during the run — e.g. a DHCP client receiving its address.
+   * Only this run's private copy of the topology changes; the scenario's topology is untouched.
+   */
+  configure(
+    device: DeviceId,
+    patch: Partial<Pick<DeviceSpec, 'gateway' | 'dns'>>,
+    iface?: { id: InterfaceId; ip: string },
+  ): void;
 }
 
 export interface DeviceBehaviour {
@@ -192,8 +205,10 @@ export function buildInitialState(topology: Topology, overrides: InitialStateOve
   return world;
 }
 
-export function simulate(topology: Topology, opts: SimulateOptions): Trace {
-  validateTopology(topology);
+export function simulate(original: Topology, opts: SimulateOptions): Trace {
+  validateTopology(original);
+  // A private copy, so configuration learned during the run (DHCP) never leaks into the scenario.
+  const topology: Topology = structuredClone(original);
   const rng = createRng(opts.seed ?? 1);
   const maxSteps = opts.maxSteps ?? 500;
   const initial = buildInitialState(topology, opts.initial);
@@ -281,6 +296,14 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
     },
     step(input) {
       steps.push({ ...input, index: steps.length, time: now, state: world });
+    },
+    configure(deviceId, patch, iface) {
+      const d = ctx.device(deviceId);
+      Object.assign(d, patch);
+      if (iface) {
+        const i = d.interfaces.find((x) => x.id === iface.id);
+        if (i) i.ip = iface.ip;
+      }
     },
   };
 
@@ -418,7 +441,7 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
     }
   }
 
-  return { topology, initial, steps };
+  return { topology: original, initial, steps };
 }
 
 function behaviourFor(d: DeviceSpec, behaviours: SimulateOptions['behaviours']): DeviceBehaviour {

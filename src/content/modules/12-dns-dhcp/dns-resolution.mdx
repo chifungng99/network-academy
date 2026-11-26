@@ -1,0 +1,52 @@
+---
+title: Recursive and iterative resolution
+summary: Who asks whom when you type a name — the stub resolver, the recursive resolver, iterative referrals from the root down, and the flags that show it in a capture.
+estMinutes: 25
+objectives: [np009:3.4, np009:1.4, ccna2:4.4]
+simulations: [dns-resolution]
+glossary: [dns, dns-resolver]
+sources:
+  - title: 'RFC 1034 — Domain Names: Concepts and Facilities (§5 resolvers)'
+    url: 'https://www.rfc-editor.org/rfc/rfc1034'
+  - title: 'RFC 1035 — Domain Names: Implementation and Specification'
+    url: 'https://www.rfc-editor.org/rfc/rfc1035'
+lastReviewed: '2026-11-26'
+---
+
+# Recursive and iterative resolution
+
+Three kinds of software take part in every lookup:
+
+1. **The stub resolver** in your PC's operating system. It knows one thing: the address of a DNS server (from DHCP). It asks that server a **recursive** query — "find me the answer, whatever it takes" (the RD, _recursion desired_, flag).
+2. **The recursive resolver** (your ISP's, your company's, or a public one). If the answer isn't cached, it does the work by asking **iterative** queries.
+3. **Authoritative servers** — root, TLD, and the zone's own servers — which answer only for what they know, or refer the resolver elsewhere.
+
+## Walking the tree
+
+For `www.example.com`, with an empty cache:
+
+| Step | Resolver asks           | Answer                                                                       |
+| ---- | ----------------------- | ---------------------------------------------------------------------------- |
+| 1    | A root server           | **Referral**: "I don't know, ask the `com` servers" (NS records + addresses) |
+| 2    | A `com` TLD server      | **Referral**: "ask the `example.com` servers"                                |
+| 3    | An `example.com` server | **Answer** (AA flag set): `www.example.com A 192.0.2.80`                     |
+| 4    | — replies to the stub   | The answer (RA, _recursion available_, set; AA not set: it is a cached copy) |
+
+<Simulation id="dns-resolution" topic="12-dns-dhcp/dns-resolution" />
+
+DNS uses **UDP 53** for normal queries; **TCP 53** for answers too big for one datagram and for zone transfers.
+
+## Tools
+
+```
+nslookup www.example.com            # Windows/macOS/Linux: ask the configured server
+dig www.example.com                 # Linux/macOS: full answer, flags and timing
+dig +trace www.example.com          # do the iteration yourself, from the root
+Resolve-DnsName www.example.com     # PowerShell
+```
+
+`dig +trace` shows exactly the referral chain in the table above.
+
+## Check your understanding
+
+<KnowledgeCheck topic="12-dns-dhcp/dns-resolution" />

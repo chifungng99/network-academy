@@ -818,4 +818,19 @@ export const terms: Term[] = [
       'A network (or group of networks) under one administration with one routing policy, identified by an AS number (ASN). BGP routes between ASes. Private ASNs: 64512–65534; documentation: 64496–64511.',
     seeAlso: ['bgp'],
   },
+  {
+    id: 'dhcp',
+    term: 'DHCP',
+    expansion: 'Dynamic Host Configuration Protocol',
+    definition:
+      'Gives devices their IP address, mask, default gateway, DNS servers and other settings automatically, on lease, using four messages: Discover, Offer, Request, Ack (UDP 67/68). Relay agents carry it across routers.',
+    seeAlso: ['apipa', 'dhcp-snooping'],
+  },
+  {
+    id: 'dhcp-snooping',
+    term: 'DHCP snooping',
+    definition:
+      'A switch feature that only accepts DHCP server messages on trusted ports, stopping rogue DHCP servers, and builds a binding table (MAC, IP, port, VLAN) used by Dynamic ARP Inspection and IP Source Guard.',
+    seeAlso: ['dhcp', 'dai'],
+  },
 ];

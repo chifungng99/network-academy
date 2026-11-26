@@ -126,9 +126,16 @@ function HostView({
   changes: StateChange[];
 }) {
   const ifc = device.interfaces[0]!;
-  const cidr = ifc.ip ? parseCidr(ifc.ip) : null;
+  const lease = ifc.dhcp ? state.dhcp?.lease : undefined;
+  const cidr = lease ? { address: lease.ip, prefix: lease.prefix } : ifc.ip ? parseCidr(ifc.ip) : null;
+  const gateway = ifc.dhcp
+    ? lease && lease.gateway !== '0.0.0.0'
+      ? lease.gateway
+      : undefined
+    : device.gateway;
+  const dns = ifc.dhcp ? (lease && lease.dns !== '0.0.0.0' ? lease.dns : undefined) : device.dns;
   const arpChange = (ip: string) => changes.find((c) => c.table === 'arp' && c.key === ip);
-  const hasV4 = device.interfaces.some((i) => i.ip);
+  const hasV4 = device.interfaces.some((i) => i.ip || i.dhcp);
   return (
     <>
       <p className="mb-3 text-muted">{device.model}</p>
@@ -144,11 +151,26 @@ function HostView({
               <dt className="font-sans text-muted">Subnet mask</dt>
               <dd>{cidr ? prefixToMask(cidr.prefix) : '—'}</dd>
               <dt className="font-sans text-muted">Default gateway</dt>
-              <dd>{device.gateway ?? '—'}</dd>
-              {device.dns && (
+              <dd>{gateway ?? '—'}</dd>
+              {dns && (
                 <>
                   <dt className="font-sans text-muted">DNS server</dt>
-                  <dd>{device.dns}</dd>
+                  <dd>{dns}</dd>
+                </>
+              )}
+              {ifc.dhcp && (
+                <>
+                  <dt className="font-sans text-muted">DHCP enabled</dt>
+                  <dd className={cn(changes.some((c) => c.table === 'dhcp') && 'bg-changed')}>
+                    Yes —{' '}
+                    {state.dhcp?.state === 'BOUND'
+                      ? `lease from ${lease!.server}, ${Math.round(lease!.leaseSeconds / 3600)} h`
+                      : state.dhcp?.state === 'APIPA'
+                        ? 'no server answered: autoconfiguration (APIPA) address'
+                        : state.dhcp
+                          ? `in progress (${state.dhcp.state})`
+                          : 'not started'}
+                  </dd>
                 </>
               )}
               <dt className="font-sans text-muted">Link</dt>
@@ -211,14 +233,43 @@ function HostView({
                     ? `HTTPS server for ${sv.site} — TCP ${sv.port} (TLS 1.3, HTTP/2)${sv.http3 ? ` and UDP ${sv.port} (QUIC, HTTP/3)` : ''}`
                     : sv.type === 'tcp-listener'
                       ? `${sv.name} — listening on TCP ${sv.port}`
-                      : sv.type === 'tcp-sink'
-                        ? `File receiver — listening on TCP ${sv.port} (receive buffer ${sv.bufferBytes ?? 65535} bytes)`
-                        : sv.type === 'dns-recursive'
-                          ? 'Recursive DNS resolver — UDP 53'
-                          : `Authoritative DNS for “${sv.zone || '.'}” — UDP 53 (${sv.records.length} records)`}
+                      : sv.type === 'dhcp-server'
+                        ? `DHCP server — UDP 67 (${sv.scopes.length} scope${sv.scopes.length === 1 ? '' : 's'}: ${sv.scopes.map((x) => x.network).join(', ')})`
+                        : sv.type === 'tcp-sink'
+                          ? `File receiver — listening on TCP ${sv.port} (receive buffer ${sv.bufferBytes ?? 65535} bytes)`
+                          : sv.type === 'dns-recursive'
+                            ? 'Recursive DNS resolver — UDP 53'
+                            : `Authoritative DNS for “${sv.zone || '.'}” — UDP 53 (${sv.records.length} records)`}
               </li>
             ))}
           </ul>
+        </Section>
+      )}
+      {(state.leases ?? []).length > 0 && (
+        <Section title="DHCP leases" hint="Get-DhcpServerv4Lease">
+          <table className={cn('w-full font-mono', changes.some((c) => c.table === 'dhcp') && 'bg-changed')}>
+            <thead className="text-left text-faint">
+              <tr>
+                <th className="py-0.5 pr-3 font-normal">IP address</th>
+                <th className="py-0.5 pr-3 font-normal">Client MAC</th>
+                <th className="py-0.5 pr-3 font-normal">State</th>
+                <th className="py-0.5 font-normal">Lease</th>
+              </tr>
+            </thead>
+            <tbody>
+              {state.leases!.map((l) => (
+                <tr key={l.ip}>
+                  <td className="py-0.5 pr-3">{l.ip}</td>
+                  <td className="py-0.5 pr-3">{toWindowsMac(l.mac)}</td>
+                  <td className="py-0.5 pr-3">
+                    {l.state === 'bound' ? 'Active' : 'Offered'}
+                    {l.reserved ? ' (reservation)' : ''}
+                  </td>
+                  <td className="py-0.5">{Math.round(l.leaseSeconds / 3600)} h</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </Section>
       )}
       {(state.flows ?? []).length > 0 && (

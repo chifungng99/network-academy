@@ -41,6 +41,7 @@ import {
 export const ROUTER_TTL = 255;
 
 import { routerIpv6Input, routerNdTimeout } from './router-ipv6';
+import { dhcpRouterInput } from './dhcp';
 import {
   hsrpArpReply,
   hsrpHelloTimer,
@@ -104,6 +105,7 @@ export const routerBehaviour: DeviceBehaviour = {
       hsrpInput(ctx, device, ifc, frame, p, p.payload.app);
       return;
     }
+    if (dhcpRouterInput(ctx, device, ifc, frame, p, (pkt) => routerSend(ctx, device, pkt))) return;
     if (isMulticastIp(p.dst)) return; // other multicast: not routed in this model
     // NAT: traffic arriving on the outside interface is translated back before anything else.
     const pkt = natInbound(ctx, device, ifc.id, p) ?? p;
@@ -314,6 +316,16 @@ function forward(
     // For TCP/UDP flows, fold ARP-cache hits into the transmit step to keep traces readable.
     out.payload.kind !== 'icmp',
   );
+}
+
+/** Routes and sends a complete packet the router has built (e.g. a relayed DHCP message). */
+export function routerSend(ctx: SimContext, device: DeviceSpec, packet: Ipv4Packet): boolean {
+  const { routes } = routerState(ctx, device);
+  const { best } = lookupRoute(routes, packet.dst);
+  if (!best) return false;
+  const exit = device.interfaces.find((i) => i.id === best.iface)!;
+  resolveAndSend(ctx, device, exit, forwardingAddress(best, packet.dst), packet);
+  return true;
 }
 
 /** Sends a packet that the router itself creates (ping reply, ICMP error, TCP reset). */

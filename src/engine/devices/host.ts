@@ -9,6 +9,7 @@
  * The host does not forward packets (IP forwarding disabled), as is normal for end systems.
  */
 import { appRead, flowInput, rtoExpired, startTransfer } from './tcp-transfer';
+import { dhcpHostInput, dhcpRetry, dhcpStart } from './dhcp';
 import { parseCidr, type Ipv4 } from '../addressing/ipv4';
 import { BROADCAST_MAC } from '../addressing/mac';
 import { handleArp, handleArpTimeout, ipOf, nicAccepts, transmit } from '../behaviours/ip-node';
@@ -60,6 +61,7 @@ export const hostBehaviour: DeviceBehaviour = {
     else if (action.type === 'send-double-tagged')
       sendDoubleTagged(ctx, device, action.to, action.outerVlan, action.innerVlan);
     else if (action.type === 'tcp-transfer') startTransfer(ctx, device, action);
+    else if (action.type === 'dhcp-start') dhcpStart(ctx, device);
     else if (action.type === 'send-ra') {
       const ifc = device.interfaces.find((i) => i.ipv6);
       if (ifc) sendRouterAdvertisement(ctx, device, ifc, undefined, true);
@@ -68,6 +70,7 @@ export const hostBehaviour: DeviceBehaviour = {
 
   onTimer(ctx, device, timer) {
     if (timer.type === 'tcp-rto') return rtoExpired(ctx, device, timer.localPort, timer.since);
+    if (timer.type === 'dhcp-retry') return dhcpRetry(ctx, device, timer.xid, timer.attempt);
     if (timer.type === 'tcp-app-read')
       return appRead(ctx, device, timer.localPort, timer.remoteIp, timer.remotePort);
     if (timer.type === 'dad-done') return onDadDone(ctx, device, timer.address);
@@ -167,6 +170,21 @@ function sendDoubleTagged(
 // ── Ping ────────────────────────────────────────────────────────────────
 
 function startPing(ctx: SimContext, device: DeviceSpec, to: Ipv4, seq: number, count: number) {
+  if (!device.interfaces.some((i) => i.ip)) {
+    printLine(ctx, device, 'PING: transmit failed. General failure.');
+    ctx.step({
+      device: device.id,
+      kind: 'ping-timeout',
+      layer: 7,
+      summary: `${device.label} can't ping: it has no IP address`,
+      decision: {
+        rule: 'no-address',
+        detail:
+          'The network adapter has no IPv4 address (DHCP hasn\'t completed), so the operating system can\'t build an IP packet at all. Windows reports "General failure".',
+      },
+    });
+    return;
+  }
   const me = parseCidr(primaryIface(device).ip).address;
   ctx.step({
     device: device.id,
@@ -210,6 +228,8 @@ function handleIpv4(
   frame: EthernetFrame,
   ip: Ipv4Packet,
 ) {
+  // DHCP works before the host has an address (and with broadcasts), so it comes first.
+  if (dhcpHostInput(ctx, device, ifc, frame, ip)) return;
   const me = ipOf(ifc);
   if (ip.dst !== me) {
     ctx.step({

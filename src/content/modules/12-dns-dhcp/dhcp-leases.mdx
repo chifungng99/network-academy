@@ -1,0 +1,61 @@
+---
+title: Leases, scopes and reservations
+summary: Scopes and pools, exclusions, reservations, lease times and renewal (T1/T2), configuring an IOS DHCP server — and DHCPv6 in one paragraph.
+estMinutes: 20
+objectives: [ccna2:1.7, np009:3.4]
+simulations: [dhcp-dora]
+glossary: [dhcp, apipa]
+sources:
+  - title: 'RFC 2131 — Dynamic Host Configuration Protocol (§4.4.5 renewal)'
+    url: 'https://www.rfc-editor.org/rfc/rfc2131'
+  - title: 'RFC 8415 — Dynamic Host Configuration Protocol for IPv6 (DHCPv6)'
+    url: 'https://www.rfc-editor.org/rfc/rfc8415'
+lastReviewed: '2026-11-26'
+---
+
+# Leases, scopes and reservations
+
+## Scopes and pools
+
+A **scope** (Windows) or **pool** (IOS) covers one subnet: a range of addresses to hand out plus the options to give with them. Addresses used by servers, printers and network devices are kept out of the range — or **excluded** from it.
+
+```
+R1(config)# ip dhcp excluded-address 192.168.10.1 192.168.10.99
+R1(config)# ip dhcp pool USERS
+R1(dhcp-config)# network 192.168.10.0 255.255.255.0
+R1(dhcp-config)# default-router 192.168.10.1
+R1(dhcp-config)# dns-server 10.0.50.10
+R1(dhcp-config)# lease 1
+```
+
+(A router can be the DHCP server itself — convenient at a small branch — or relay to a central server.)
+
+## Reservations
+
+A **reservation** ties a MAC address (or client identifier) to a fixed address, so a device gets the same address every time while still being configured centrally. Try the _reservation_ what-if:
+
+<Simulation id="dhcp-dora" topic="12-dns-dhcp/dhcp-leases" />
+
+## Leases and renewal
+
+An address is **leased**, not given away. A client renews:
+
+- at **T1 = 50 %** of the lease, by unicast to the server that granted it;
+- if that fails, at **T2 = 87.5 %**, by broadcast to any server;
+- if the lease expires, it must stop using the address and start again from Discover.
+
+Short leases (hours) suit guest Wi-Fi with many passing devices; long leases (days) suit stable office networks. When a pool is nearly full, shorten the lease or widen the subnet.
+
+## DHCPv6 in brief
+
+IPv6 hosts can configure themselves with SLAAC (Module 06). **DHCPv6** (RFC 8415, UDP 546/547) is used either _stateful_ (it assigns addresses, like DHCPv4) or _stateless_ (SLAAC for the address, DHCPv6 only for options such as DNS servers) — chosen by the M and O flags in router advertisements. Its four messages are Solicit, Advertise, Request, Reply.
+
+<ConsultantLens>
+  DHCP lease tables (and the snooping binding table) record which MAC had which IP and when — essential
+  evidence in an incident when a log only shows an IP address. Ask how long DHCP logs are kept; if it's less
+  than the retention of the other logs, investigations will hit a wall.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="12-dns-dhcp/dhcp-leases" />

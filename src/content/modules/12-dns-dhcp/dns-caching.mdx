@@ -1,0 +1,46 @@
+---
+title: Caching and TTLs
+summary: Why DNS is fast — caching at every level, TTLs, negative caching — and the propagation delays and stale answers caching causes when records change.
+estMinutes: 15
+objectives: [np009:3.4, np009:5.3]
+simulations: [web-request-journey]
+glossary: [dns, dns-resolver]
+sources:
+  - title: 'RFC 1035 — Domain Names (§3.2.1 TTL)'
+    url: 'https://www.rfc-editor.org/rfc/rfc1035'
+  - title: 'RFC 2308 — Negative Caching of DNS Queries'
+    url: 'https://www.rfc-editor.org/rfc/rfc2308'
+lastReviewed: '2026-11-26'
+---
+
+# Caching and TTLs
+
+If every lookup walked from the root, the root servers would melt. Instead, **every answer carries a TTL** (time to live, in seconds), and everyone who handles it may keep it that long: the recursive resolver, the operating system's stub resolver, and the browser.
+
+- A resolver that has `com`'s NS records cached skips the root entirely; with `www.example.com` cached, it answers at once.
+- **Negative caching** (RFC 2308): "this name doesn't exist" (NXDOMAIN) is cached too, for a time set by the zone's SOA record.
+
+Compare the web request journey with cold and warm caches — count the DNS packets:
+
+<Simulation id="web-request-journey" topic="12-dns-dhcp/dns-caching" />
+
+## The cost of caching
+
+When you change a record, the old answer survives in caches around the world until its TTL runs out — "DNS propagation" is really cache expiry. Good practice before a migration: **lower the TTL** (say from 86,400 to 300 s) a day or two in advance, make the change, then raise it again.
+
+Typical TTLs: a few minutes for records that move (load balancers, failover), hours or a day for stable ones, two days for TLD delegations.
+
+## Flushing caches
+
+```
+ipconfig /displaydns        # Windows: show the local cache
+ipconfig /flushdns          # Windows: empty it
+sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder   # macOS
+resolvectl flush-caches     # Linux with systemd-resolved
+```
+
+Clearing your own cache doesn't clear your resolver's — if it still has the old answer, you will get it again until the TTL expires there.
+
+## Check your understanding
+
+<KnowledgeCheck topic="12-dns-dhcp/dns-caching" />

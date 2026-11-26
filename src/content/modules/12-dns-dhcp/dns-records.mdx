@@ -1,0 +1,59 @@
+---
+title: DNS record types
+summary: The records you will read and troubleshoot — A, AAAA, CNAME, MX, NS, PTR, TXT, SOA and SRV — what each is for and how they work together.
+estMinutes: 20
+objectives: [ccna2:4.4, np009:3.4]
+simulations: []
+glossary: [dns]
+sources:
+  - title: 'RFC 1035 — Domain Names: Implementation and Specification'
+    url: 'https://www.rfc-editor.org/rfc/rfc1035'
+  - title: 'RFC 3596 — DNS Extensions to Support IPv6 (AAAA)'
+    url: 'https://www.rfc-editor.org/rfc/rfc3596'
+  - title: 'RFC 2782 — A DNS RR for specifying the location of services (SRV)'
+    url: 'https://www.rfc-editor.org/rfc/rfc2782'
+lastReviewed: '2026-11-26'
+---
+
+# DNS record types
+
+CCNA 4.4 asks you to "diagnose issues with DNS records". That starts with knowing what each type does.
+
+| Type      | Maps                                                                 | Example                                                            |
+| --------- | -------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **A**     | Name → IPv4 address                                                  | `www.example.com. 3600 IN A 192.0.2.80`                            |
+| **AAAA**  | Name → IPv6 address                                                  | `www.example.com. 3600 IN AAAA 2001:db8::80`                       |
+| **CNAME** | Alias → canonical name                                               | `shop.example.com. CNAME www.example.com.`                         |
+| **MX**    | Domain → mail servers, with preference (lower = preferred)           | `example.com. MX 10 mail1.example.com.`                            |
+| **NS**    | Zone → its authoritative name servers                                | `example.com. NS ns1.example.net.`                                 |
+| **PTR**   | Address → name (reverse DNS, in in-addr.arpa / ip6.arpa)             | `80.2.0.192.in-addr.arpa. PTR www.example.com.`                    |
+| **TXT**   | Name → free text: SPF, DKIM, DMARC, domain-ownership tokens          | `example.com. TXT "v=spf1 mx -all"`                                |
+| **SOA**   | The zone's start of authority: primary server, admin, serial, timers | One per zone                                                       |
+| **SRV**   | Service → host and port, with priority and weight                    | `_ldap._tcp.corp.example.com. SRV 0 100 389 dc1.corp.example.com.` |
+
+## How they work together
+
+- A **CNAME** can't sit at the zone apex (example.com itself) and can't coexist with other records for the same name — a classic configuration error. Cloud providers offer "alias" or "flattened" records to work around it.
+- **MX** records point at names, never addresses; those names need their own A/AAAA records.
+- **PTR** records are managed by whoever owns the address block (often the ISP). Mail servers check that a sending address's PTR matches its forward record.
+- **Active Directory** relies on **SRV** records: clients find domain controllers by looking up `_ldap._tcp.dc._msdcs.<domain>`. "Can't find a domain controller" is often a DNS problem.
+
+## Troubleshooting records
+
+```
+nslookup -type=mx example.com
+dig example.com MX +short
+dig -x 192.0.2.80                  # reverse lookup (PTR)
+```
+
+Common faults: a typo in an A record, a missing trailing dot in a zone file (`www.example.com` becomes `www.example.com.example.com.`), a stale record after a server moved, and records that exist internally but not externally (or the other way round).
+
+<ConsultantLens>
+  TXT records are a goldmine during reconnaissance: SPF lists every service allowed to send mail for the
+  domain, and verification tokens reveal which SaaS platforms the organisation uses. Check the client's SPF,
+  DKIM and DMARC while you are there — weak email authentication is one of the most common external findings.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="12-dns-dhcp/dns-records" />

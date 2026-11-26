@@ -27,6 +27,7 @@ import type {
 } from '../core/types';
 import { STP_MAC, type EthernetFrame } from '../pdu/types';
 import { forwardDelayExpired, portForwards, portLearns, receiveBpdu, startStp } from './stp';
+import { dhcpSnoopingBlocks } from './dhcp';
 
 const isTrunk = (p: InterfaceSpec) => p.mode === 'trunk';
 const nativeOf = (p: InterfaceSpec) => p.nativeVlan ?? 1;
@@ -232,6 +233,7 @@ export const switchBehaviour: DeviceBehaviour = {
     const admitted = admit(ctx, device, port, rawFrame, base);
     if (!admitted) return;
     if (!portSecurity(ctx, device, port, rawFrame, base)) return;
+    if (dhcpSnoopingBlocks(ctx, device, ingress, admitted.frame)) return;
     const { vlan, frame } = admitted;
     const tagNote = rawFrame.dot1q
       ? `The frame arrived tagged for VLAN ${rawFrame.dot1q.vid}${rawFrame.dot1qInner ? ` (with a second, inner tag for VLAN ${rawFrame.dot1qInner.vid})` : ''}; the switch removes the tag while it handles the frame. `

@@ -42,7 +42,9 @@ export function protocolOf(frame: EthernetFrame): string {
         ? 'QUIC'
         : l4.app?.kind === 'hsrp'
           ? 'HSRP'
-          : 'UDP';
+          : l4.app?.kind === 'dhcp'
+            ? 'DHCP'
+            : 'UDP';
   if (l4.kind === 'tcp') return l4.app?.kind === 'http' ? 'HTTP' : l4.app?.kind === 'tls' ? 'TLSv1.3' : 'TCP';
   return 'IPv4';
 }
@@ -106,6 +108,8 @@ export function infoOf(frame: EthernetFrame, rel?: RelativeTcp): string {
   if (l4.kind === 'tcp') return tcpInfo(l4, rel);
   if (l4.kind === 'ospf') return ospfInfo(l4);
   if (l4.app?.kind === 'dns') return dnsInfo(l4.app);
+  if (l4.app?.kind === 'dhcp')
+    return `DHCP ${l4.app.type[0]}${l4.app.type.slice(1).toLowerCase()}  - Transaction ID 0x${l4.app.xid.toString(16)}${l4.app.yiaddr !== '0.0.0.0' ? `, your address ${l4.app.yiaddr}` : ''}`;
   if (l4.app?.kind === 'hsrp')
     return `${l4.app.opcode === 'hello' ? 'Hello' : l4.app.opcode === 'coup' ? 'Coup' : 'Resign'} (state ${l4.app.state[0]!.toUpperCase()}${l4.app.state.slice(1)}, priority ${l4.app.priority}, group ${l4.app.group}, VIP ${l4.app.vip})`;
   if (l4.app?.kind === 'quic') {

@@ -343,7 +343,88 @@ export interface QuicDatagram {
   packets: QuicPacket[];
 }
 
-export type AppMessage = DnsMessage | HttpMessage | TlsMessage | QuicDatagram | HsrpMessage;
+export type AppMessage = DnsMessage | HttpMessage | TlsMessage | QuicDatagram | HsrpMessage | DhcpMessage;
+
+export const DHCP_SERVER_PORT = 67;
+export const DHCP_CLIENT_PORT = 68;
+
+export type DhcpType = 'DISCOVER' | 'OFFER' | 'REQUEST' | 'ACK' | 'NAK' | 'RELEASE';
+
+/** DHCP message (RFC 2131): a BOOTP header plus options (RFC 2132). */
+export interface DhcpMessage {
+  kind: 'dhcp';
+  /** 1 = BOOTREQUEST (client → server), 2 = BOOTREPLY. */
+  op: 1 | 2;
+  type: DhcpType;
+  xid: number;
+  /** Relay agents that have handled the message. */
+  hops: number;
+  /** Ask the server to broadcast its reply (the client can't receive unicast yet). */
+  broadcast: boolean;
+  ciaddr: Ipv4;
+  yiaddr: Ipv4;
+  siaddr: Ipv4;
+  /** Relay agent address: the router interface that relayed the request. */
+  giaddr: Ipv4;
+  chaddr: MacAddr;
+  options: {
+    serverId?: Ipv4;
+    requestedIp?: Ipv4;
+    subnetMask?: Ipv4;
+    router?: Ipv4;
+    dns?: Ipv4;
+    leaseSeconds?: number;
+    hostname?: string;
+  };
+}
+
+const DHCP_TYPE_CODE: Record<DhcpType, number> = {
+  DISCOVER: 1,
+  OFFER: 2,
+  REQUEST: 3,
+  ACK: 5,
+  NAK: 6,
+  RELEASE: 7,
+};
+
+/** DHCP bytes: 236-byte BOOTP header, magic cookie, options, padded to the 300-byte BOOTP minimum. */
+export function dhcpBytes(m: DhcpMessage): number[] {
+  const ip = (a: Ipv4) => a.split('.').map(Number);
+  const u32 = (n: number) => [(n >>> 24) & 0xff, (n >>> 16) & 0xff, (n >>> 8) & 0xff, n & 0xff];
+  const mac = m.chaddr.split(':').map((h) => parseInt(h, 16));
+  const head = [
+    m.op,
+    1,
+    6,
+    m.hops,
+    ...u32(m.xid),
+    0,
+    0,
+    m.broadcast ? 0x80 : 0,
+    0,
+    ...ip(m.ciaddr),
+    ...ip(m.yiaddr),
+    ...ip(m.siaddr),
+    ...ip(m.giaddr),
+    ...mac,
+    ...new Array(10).fill(0),
+    ...new Array(64 + 128).fill(0),
+  ];
+  const o = m.options;
+  const opt = [99, 130, 83, 99, 53, 1, DHCP_TYPE_CODE[m.type]];
+  if (o.serverId) opt.push(54, 4, ...ip(o.serverId));
+  if (o.requestedIp) opt.push(50, 4, ...ip(o.requestedIp));
+  if (o.leaseSeconds !== undefined) opt.push(51, 4, ...u32(o.leaseSeconds));
+  if (o.subnetMask) opt.push(1, 4, ...ip(o.subnetMask));
+  if (o.router) opt.push(3, 4, ...ip(o.router));
+  if (o.dns) opt.push(6, 4, ...ip(o.dns));
+  if (o.hostname) opt.push(12, o.hostname.length, ...Array.from(o.hostname, (c) => c.charCodeAt(0)));
+  if (m.op === 1) opt.push(55, 4, 1, 3, 6, 15); // parameter request list: mask, router, DNS, domain
+  opt.push(255);
+  const all = [...head, ...opt];
+  while (all.length < 300) all.push(0);
+  return all;
+}
 
 export const HSRP_PORT = 1985;
 export const HSRP_GROUP_ADDR = '224.0.0.2';
@@ -430,7 +511,13 @@ export type PduLabel =
   | 'ospf-lsr'
   | 'ospf-lsu'
   | 'ospf-lsack'
-  | 'hsrp';
+  | 'hsrp'
+  | 'dhcp-discover'
+  | 'dhcp-offer'
+  | 'dhcp-request'
+  | 'dhcp-ack'
+  | 'dhcp-nak'
+  | 'dhcp-release';
 
 export const OSPF_TYPE_NAME: Record<1 | 2 | 3 | 4 | 5, string> = {
   1: 'Hello',
@@ -470,6 +557,7 @@ export function pduLabel(frame: EthernetFrame): PduLabel {
     if (l4.app?.kind === 'dns') return l4.app.qr ? 'dns-response' : 'dns-query';
     if (l4.app?.kind === 'quic') return 'quic';
     if (l4.app?.kind === 'hsrp') return 'hsrp';
+    if (l4.app?.kind === 'dhcp') return `dhcp-${l4.app.type.toLowerCase()}` as PduLabel;
     return 'udp';
   }
   if (l4.kind === 'tcp') {
@@ -497,6 +585,7 @@ export function appLength(app: AppMessage | undefined): number {
   if (app.kind === 'dns') return dnsBytes(app).length;
   if (app.kind === 'tls') return app.records.reduce((n, r) => n + 5 + r.length, 0);
   if (app.kind === 'hsrp') return 20;
+  if (app.kind === 'dhcp') return dhcpBytes(app).length;
   return app.packets.reduce((n, p) => n + p.length, 0);
 }
 

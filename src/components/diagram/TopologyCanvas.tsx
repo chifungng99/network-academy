@@ -38,7 +38,9 @@ function portLabelDistance(d: DeviceSpec) {
 
 /** The address to show for an interface: IPv4 if it has one, else its first static IPv6 address, else "SLAAC". */
 function addrOf(i: DeviceSpec['interfaces'][number]): string | undefined {
-  return i.ip ?? i.ipv6?.addresses?.[0] ?? (i.ipv6?.slaac ? 'IPv6: SLAAC' : undefined);
+  return (
+    i.ip ?? i.ipv6?.addresses?.[0] ?? (i.ipv6?.slaac ? 'IPv6: SLAAC' : i.dhcp ? 'IPv4: DHCP' : undefined)
+  );
 }
 
 function ifaceLabel(d: DeviceSpec) {

@@ -40,6 +40,10 @@ export interface InterfaceSpec {
   ospf?: OspfIfConfig;
   /** Router LAN interfaces: HSRP (standby <group> ip <vip>). */
   hsrp?: HsrpConfig;
+  /** Hosts: get the address, gateway and DNS server from DHCP (leave `ip` unset). */
+  dhcp?: boolean;
+  /** Router interfaces: DHCP relay (ip helper-address) — forward DHCP broadcasts to this server. */
+  helperAddress?: Ipv4;
   /** IPv6 configuration (absent = IPv6 disabled on this interface). */
   ipv6?: Ipv6IfConfig;
 }
@@ -51,6 +55,20 @@ export interface PortSecurityConfig {
   violation?: 'shutdown' | 'restrict' | 'protect';
   /** Learned addresses are saved into the configuration. */
   sticky?: boolean;
+}
+
+/** A DHCP scope (pool) for one subnet. */
+export interface DhcpScope {
+  /** The subnet, e.g. "192.168.10.0/24". Chosen by the relay's giaddr, or the server's own subnet. */
+  network: string;
+  /** First and last address to lease. */
+  start: Ipv4;
+  end: Ipv4;
+  gateway: Ipv4;
+  dns: Ipv4;
+  leaseSeconds?: number;
+  /** MAC → fixed address. */
+  reservations?: { mac: MacAddr; ip: Ipv4 }[];
 }
 
 /** HSRP version 1 on an interface. */
@@ -176,6 +194,8 @@ export interface DeviceSpec {
   stp?: StpConfig;
   /** OSPF (routers). */
   ospf?: OspfConfig;
+  /** DHCP snooping (switches): DHCP server messages are only accepted on trusted ports. */
+  dhcpSnooping?: { trusted: InterfaceId[] };
   /** Diagram position (ignored by the engine). */
   position: { x: number; y: number };
 }
@@ -216,6 +236,8 @@ export type ServiceSpec =
    * application reads `readBytes` every `readEveryMs`; without them it reads everything at once.
    */
   | { type: 'tcp-sink'; port: number; bufferBytes?: number; readBytes?: number; readEveryMs?: number }
+  /** A DHCP server (UDP 67) with one or more scopes. */
+  | { type: 'dhcp-server'; scopes: DhcpScope[] }
   | { type: 'dns-recursive'; rootHints: Ipv4[] }
   | { type: 'dns-authoritative'; zone: string; records: DnsRecord[] };
 
@@ -425,6 +447,39 @@ export interface HostState extends IpNodeState {
   quic: QuicConn[];
   /** Bulk TCP transfers (tcp-transfer action / tcp-sink service). */
   flows?: TcpFlow[];
+  /** DHCP client state. */
+  dhcp?: DhcpClientState;
+  /** DHCP server: leases handed out. */
+  leases?: DhcpLease[];
+}
+
+export interface DhcpLeaseInfo {
+  ip: Ipv4;
+  prefix: number;
+  gateway: Ipv4;
+  dns: Ipv4;
+  server: Ipv4;
+  leaseSeconds: number;
+  obtainedAt: number;
+}
+
+export interface DhcpClientState {
+  state: 'INIT' | 'SELECTING' | 'REQUESTING' | 'BOUND' | 'APIPA';
+  xid: number;
+  attempts: number;
+  /** The offer being requested. */
+  offer?: { ip: Ipv4; server: Ipv4 };
+  lease?: DhcpLeaseInfo;
+}
+
+export interface DhcpLease {
+  ip: Ipv4;
+  mac: MacAddr;
+  state: 'offered' | 'bound';
+  /** Simulation time the lease was granted (ms). */
+  since: number;
+  leaseSeconds: number;
+  reserved?: boolean;
 }
 
 /**
@@ -653,6 +708,7 @@ export type StepKind =
   | 'link-down' // a link fails during the scenario
   | 'fhrp' // first-hop redundancy (HSRP): Hellos, election, failover
   | 'link-loss' // a frame is lost on a link (injected loss)
+  | 'dhcp' // DHCP client, server, relay and snooping
   | 'sim-limit'; // the simulation was stopped at its step limit (e.g. a loop without STP)
 
 export interface Transmission {
@@ -680,7 +736,8 @@ export interface StateChange {
     | 'ospf'
     | 'route'
     | 'hsrp'
-    | 'tcp-flow';
+    | 'tcp-flow'
+    | 'dhcp';
   op: 'add' | 'update' | 'refresh' | 'remove';
   key: string;
   before?: unknown;
