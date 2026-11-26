@@ -1,6 +1,7 @@
 import { Ipv6Tables } from './Ipv6Tables';
 import type { ReactNode } from 'react';
 import {
+  formatPortId,
   parseCidr,
   prefixToMask,
   toCiscoMac,
@@ -397,6 +398,11 @@ function SwitchView({
           </table>
         </Section>
       )}
+      {device.stp && (
+        <Section title="Spanning tree" hint={`${device.label}# show spanning-tree`}>
+          <SpanningTree state={state} changed={changes.some((c) => c.table === 'stp')} />
+        </Section>
+      )}
       {device.interfaces.some((i) => i.portSecurity) && (
         <Section title="Port security" hint={`${device.label}# show port-security`}>
           <table className="w-full font-mono">
@@ -432,6 +438,60 @@ function SwitchView({
         </Section>
       )}
     </>
+  );
+}
+
+const ROLE: Record<string, string> = { root: 'Root', designated: 'Desg', alternate: 'Altn', backup: 'Back' };
+const STS: Record<string, string> = {
+  blocking: 'BLK',
+  discarding: 'BLK',
+  listening: 'LIS',
+  learning: 'LRN',
+  forwarding: 'FWD',
+};
+
+/** `show spanning-tree vlan 1`, in the IOS layout. */
+function SpanningTree({ state, changed }: { state: SwitchState; changed: boolean }) {
+  const st = state.stp;
+  if (!st) return <p className="text-muted">Not running yet (the switch hasn't started).</p>;
+  const isRoot = !st.rootPort;
+  const prio = st.bridgeId.priority;
+  return (
+    <div className={cn('font-mono', changed && 'bg-changed')}>
+      <pre className="mb-2 text-[11px] leading-snug whitespace-pre-wrap">
+        {`VLAN0001
+  Spanning tree enabled protocol ${st.mode === 'rapid-pvst' ? 'rstp' : 'ieee'}
+  Root ID    Priority    ${st.rootId.priority}
+             Address     ${toCiscoMac(st.rootId.mac)}
+${isRoot ? '             This bridge is the root' : `             Cost        ${st.rootCost}\n             Port        ${st.rootPort}`}
+  Bridge ID  Priority    ${prio}  (priority ${prio - 1} sys-id-ext 1)
+             Address     ${toCiscoMac(st.bridgeId.mac)}`}
+      </pre>
+      <table className="w-full">
+        <thead className="text-left text-faint">
+          <tr>
+            <th className="py-0.5 pr-3 font-normal">Interface</th>
+            <th className="py-0.5 pr-3 font-normal">Role</th>
+            <th className="py-0.5 pr-3 font-normal">Sts</th>
+            <th className="py-0.5 pr-3 font-normal">Cost</th>
+            <th className="py-0.5 pr-3 font-normal">Prio.Nbr</th>
+            <th className="py-0.5 font-normal">Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(st.ports).map(([id, p]) => (
+            <tr key={id}>
+              <td className="py-0.5 pr-3">{id}</td>
+              <td className="py-0.5 pr-3">{ROLE[p.role]}</td>
+              <td className="py-0.5 pr-3">{p.rootInconsistent ? 'BKN*' : STS[p.state]}</td>
+              <td className="py-0.5 pr-3">{p.cost}</td>
+              <td className="py-0.5 pr-3">{formatPortId(p.portId)}</td>
+              <td className="py-0.5">{p.rootInconsistent ? 'P2p *ROOT_Inc' : p.edge ? 'P2p Edge' : 'P2p'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

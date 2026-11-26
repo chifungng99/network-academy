@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { Simulation } from '@/components/learning/mdx-components';
-import { lessonIndex } from '@/content/lessons';
+import { homeLessonFor } from '@/content/lessons';
 import { scenarios } from '@/scenarios';
 import { NotFoundPage } from '../layout/NotFoundPage';
 
@@ -8,7 +8,7 @@ export function SimulationPage() {
   const { scenarioId = '' } = useParams();
   const scenario = scenarios[scenarioId];
   if (!scenario) return <NotFoundPage />;
-  const lesson = Object.values(lessonIndex).find((l) => l.simulations.includes(scenarioId));
+  const lesson = homeLessonFor(scenarioId);
   return (
     <div className="mx-auto max-w-7xl">
       <nav className="text-sm text-muted" aria-label="Breadcrumb">

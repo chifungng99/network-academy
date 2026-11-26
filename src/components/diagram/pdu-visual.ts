@@ -42,6 +42,7 @@ const LABELS: Record<ReturnType<typeof pduLabel>, string> = {
   'ndp-ns': 'NDP NS',
   'ndp-na': 'NDP NA',
   'ipv6-other': 'IPv6',
+  bpdu: 'BPDU',
 };
 
 export function pduVisual(frame: EthernetFrame, flooded = false): PduVisual {
@@ -50,7 +51,7 @@ export function pduVisual(frame: EthernetFrame, flooded = false): PduVisual {
   const p = frame.payload;
   // Colour = the highest layer carried: L2 (ARP), L3 (ICMP), L4 (bare TCP/UDP), L7 (DNS, HTTP).
   const colour =
-    p.kind === 'arp'
+    p.kind === 'arp' || p.kind === 'bpdu'
       ? 'var(--l2)'
       : p.kind === 'ipv6' || p.payload.kind === 'icmp'
         ? 'var(--l3)'

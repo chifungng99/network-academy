@@ -92,6 +92,7 @@ export const hostBehaviour: DeviceBehaviour = {
       });
       return;
     }
+    if (timer.type !== 'arp-timeout') return;
     handleArpTimeout(ctx, device, timer.target, timer.attempt, (dropped) => {
       const me = parseCidr(primaryIface(device).ip).address;
       const seqs = dropped.map(echoSeq).filter((x): x is number => x !== null);
@@ -110,6 +111,7 @@ export const hostBehaviour: DeviceBehaviour = {
     const ifc = ctx.iface(device.id, ingress);
     if (!nicAccepts(ctx, device, ifc, frame)) return;
     const p = frame.payload;
+    if (p.kind === 'bpdu') return;
     if (p.kind === 'arp') handleArp(ctx, device, ifc, frame, p);
     else if (p.kind === 'ipv6') hostIpv6Input(ctx, device, ifc, frame, p);
     else handleIpv4(ctx, device, ifc, frame, p);

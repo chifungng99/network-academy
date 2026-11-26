@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { KnowledgeCheck } from '@/components/assessment/KnowledgeCheck';
 import { BandwidthPipe } from '@/components/explainers/BandwidthPipe';
 import { CablePicker } from '@/components/explainers/CablePicker';
+import { EtherChannelLab } from '@/components/explainers/EtherChannelLab';
 import { CastTypeExplorer } from '@/components/explainers/CastTypeExplorer';
 import { DuplexMismatch } from '@/components/explainers/DuplexMismatch';
 import { InterfaceCounterReader } from '@/components/explainers/InterfaceCounterReader';
@@ -79,6 +80,7 @@ export const mdxComponents = {
   BandwidthPipe,
   DuplexMismatch,
   CablePicker,
+  EtherChannelLab,
   InterfaceCounterReader,
   Ipv6Anatomy,
   Ipv6CompressionDrill,

@@ -53,7 +53,11 @@ export type Timer =
   | { type: 'nd-timeout'; target: string; attempt: number }
   | { type: 'dad-done'; address: string }
   | { type: 'ping6-next'; to: string; seq: number; count: number }
-  | { type: 'ping6-timeout'; to: string; seq: number };
+  | { type: 'ping6-timeout'; to: string; seq: number }
+  /** A switch powers on and starts spanning tree. */
+  | { type: 'stp-start' }
+  /** Spanning tree: the forward-delay timer on a port expires (listening → learning → forwarding). */
+  | { type: 'stp-forward-delay'; port: InterfaceId; since: number };
 
 export interface ScheduledAction {
   /** Simulation time in ms. */
@@ -104,6 +108,8 @@ export interface SimulateOptions {
   seed?: number;
   /** Safety valve against runaway scenarios (e.g. a loop without STP). */
   maxSteps?: number;
+  /** At the step limit: throw (default — an authoring error), or stop and record a final step (a deliberate loop). */
+  onStepLimit?: 'throw' | 'stop';
   behaviours: Partial<Record<DeviceSpec['kind'], DeviceBehaviour>>;
 }
 
@@ -230,11 +236,36 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
     },
   };
 
+  for (const d of topology.devices)
+    if (d.kind === 'switch' && d.stp)
+      push({
+        type: 'timer',
+        time: d.stp.startAtMs ?? 0,
+        seq: seq++,
+        device: d.id,
+        timer: { type: 'stp-start' },
+      });
   for (const a of opts.actions)
     push({ type: 'action', time: a.at, seq: seq++, device: a.device, action: a.action });
 
   while (queue.length > 0) {
-    if (steps.length >= maxSteps) throw new Error(`Simulation exceeded ${maxSteps} steps — possible loop.`);
+    if (steps.length >= maxSteps) {
+      if (opts.onStepLimit !== 'stop')
+        throw new Error(`Simulation exceeded ${maxSteps} steps — possible loop.`);
+      const inFlight = queue.filter((e) => e.type === 'arrive').length;
+      ctx.step({
+        device: steps.at(-1)?.device ?? topology.devices[0]!.id,
+        kind: 'sim-limit',
+        layer: 2,
+        summary: `Simulation stopped after ${maxSteps} steps — ${inFlight} frame${inFlight === 1 ? ' is' : 's are'} still on the wire, and nothing would ever stop them`,
+        decision: {
+          rule: 'step-limit',
+          detail: `Ethernet frames have no TTL, so in a Layer 2 loop they circulate until the loop is broken. A real network would keep going at line rate — the simulation stops here so your browser doesn't. ${inFlight} frames were still in flight.`,
+          data: { inFlight },
+        },
+      });
+      break;
+    }
     const ev = queue.shift()!;
     now = ev.time;
     if (ev.type === 'arrive') {

@@ -28,6 +28,7 @@ export interface PacketRow {
 
 export function protocolOf(frame: EthernetFrame): string {
   const p = frame.payload;
+  if (p.kind === 'bpdu') return p.version === 2 ? 'RSTP' : 'STP';
   if (p.kind === 'arp') return 'ARP';
   if (p.kind === 'ipv6') return 'ICMPv6';
   if (p.payload.kind === 'icmp') return 'ICMP';
@@ -35,6 +36,12 @@ export function protocolOf(frame: EthernetFrame): string {
   if (l4.kind === 'udp') return l4.app?.kind === 'dns' ? 'DNS' : l4.app?.kind === 'quic' ? 'QUIC' : 'UDP';
   if (l4.kind === 'tcp') return l4.app?.kind === 'http' ? 'HTTP' : l4.app?.kind === 'tls' ? 'TLSv1.3' : 'TCP';
   return 'IPv4';
+}
+
+/** Bridge ID as Wireshark shows it: priority / VLAN (extended system ID) / MAC. */
+export function wiresharkBridgeId(b: { priority: number; mac: string }): string {
+  const vlan = b.priority % 4096;
+  return `${b.priority - vlan}/${vlan}/${b.mac}`;
 }
 
 /** Relative sequence/acknowledgement numbers, as Wireshark displays them by default. */
@@ -76,6 +83,8 @@ function tcpInfo(t: TcpSegment, rel?: RelativeTcp): string {
 
 export function infoOf(frame: EthernetFrame, rel?: RelativeTcp): string {
   const p = frame.payload;
+  if (p.kind === 'bpdu')
+    return `${p.version === 2 ? 'RST' : 'Conf'}. Root = ${wiresharkBridgeId(p.rootId)}  Cost = ${p.rootCost}  Port = 0x${p.portId.toString(16)}${p.tc ? '  TC' : ''}`;
   if (p.kind === 'arp')
     return p.op === 1 ? `Who has ${p.targetIp}? Tell ${p.senderIp}` : `${p.senderIp} is at ${p.senderMac}`;
   if (p.kind === 'ipv6') return icmpv6Info(p.payload, p.hopLimit);
@@ -119,6 +128,7 @@ function icmpv6Info(m: Icmpv6Message, hopLimit: number): string {
 /** Wireshark shows IP addresses for IP traffic, and MAC addresses for non-IP (e.g. ARP). */
 export function endpointsOf(frame: EthernetFrame): { source: string; destination: string } {
   const p = frame.payload;
+  if (p.kind === 'bpdu') return { source: frame.src, destination: 'Spanning-tree-(for-bridges)_00' };
   if (p.kind === 'arp')
     return { source: frame.src, destination: frame.dst === 'ff:ff:ff:ff:ff:ff' ? 'Broadcast' : frame.dst };
   return { source: p.src, destination: p.dst };

@@ -55,7 +55,7 @@ Each **trace step** records:
 
 Values that are random in real life come from a seeded generator, so the same scenario always produces the same trace. This applies to IP IDs today, and will apply to ephemeral ports and TCP initial sequence numbers. The inspector marks such values with an _e.g._ badge.
 
-### Behaviour modules (as of 4.3)
+### Behaviour modules (as of 4.4)
 
 | File                      | Role                                                                                                            |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -70,8 +70,11 @@ Values that are random in real life come from a seeded generator, so the same sc
 | `devices/host.ts`         | Host entry point: actions, ping, ICMP, dispatch to TCP/UDP                                                      |
 | `devices/router.ts`       | Forwarding, TTL, ICMP errors, NAT hooks, the router's own traffic                                               |
 | `devices/switch.ts`       | Learning per VLAN, flooding, forwarding, filtering; access/trunk ports, 802.1Q push/pop, port security          |
+| `devices/stp.ts`          | Spanning tree: BPDUs, root election, port roles and states, PortFast, BPDU guard, root guard                    |
 
 **Subinterfaces** (router-on-a-stick) are handled in the simulator core, not in a behaviour: an interface with a `parent` sends on the parent's link with an 802.1Q tag for its `vlan` (unless it is the native VLAN), and a frame arriving on a parent port is delivered to the subinterface matching its tag, with the tag removed. Behaviours never see the parent port.
+
+**Spanning tree** runs inside the switch behaviour: an `stp-start` timer (scheduled by the simulator for every switch with `stp` set) starts it, BPDUs are handed to `receiveBpdu`, and `portLearns`/`portForwards` gate data frames. **Step limit:** `simulate` normally throws at `maxSteps` (an authoring error), but with `onStepLimit: 'stop'` (scenario `stopAtLimit`) it records a final `sim-limit` step — how a deliberate loop is shown.
 
 **Readability rule for traces.** The first packet of a conversation shows every step: route decision, ARP lookup, transmit. Later packets fold routine cache hits into the transmit step's explanation (`quiet` mode in `sendIp`/`resolveAndSend`). Switch MAC refreshes are folded into the forward step. ARP that actually has to be resolved is always shown.
 

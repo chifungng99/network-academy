@@ -1,0 +1,74 @@
+---
+title: EtherChannel and LACP
+summary: Bundling parallel links into one logical link — why spanning tree needs it, LACP and PAgP negotiation, what must match, and how traffic is spread over the members.
+estMinutes: 25
+objectives: [ccna2:2.1, np009:2.2]
+simulations: []
+glossary: [etherchannel, lacp, stp]
+sources:
+  - title: 'IEEE 802.1AX — Link Aggregation'
+    url: 'https://www.ieee802.org/1/'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-26'
+---
+
+# EtherChannel and LACP
+
+Two switches joined by two cables form a loop, so spanning tree blocks one: you paid for 2 Gb/s and get 1. <Term id="etherchannel">EtherChannel</Term> (link aggregation) bundles parallel links into one logical **port-channel**. Spanning tree sees a single port, so nothing is blocked; if a member fails, traffic moves to the others without spanning tree noticing.
+
+## Negotiation: LACP, PAgP or on
+
+| Protocol                                                 | Modes                                          | Notes                                             |
+| -------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------- |
+| **<Term id="lacp">LACP</Term>** (IEEE 802.3ad / 802.1AX) | **active** (initiates), **passive** (responds) | Open standard: use it, especially between vendors |
+| **PAgP** (Cisco)                                         | **desirable** (initiates), **auto** (responds) | Cisco only                                        |
+| **Static**                                               | **on**                                         | No negotiation — both ends must be on             |
+
+A bundle forms only if at least one end initiates, both speak the same protocol, and — for static — both ends are `on`. Try the combinations:
+
+<EtherChannelLab />
+
+## Configuring it
+
+```
+SW1(config)# interface range GigabitEthernet1/0/23 - 24
+SW1(config-if-range)# channel-group 1 mode active
+SW1(config-if-range)# exit
+SW1(config)# interface port-channel 1
+SW1(config-if)# switchport mode trunk
+SW1(config-if)# switchport trunk allowed vlan 10,20
+```
+
+Configure Layer 2 settings on the **port-channel** interface; they are copied to the members. The members must match: **speed, duplex, switchport mode, access VLAN or allowed VLANs and native VLAN**. A mismatched member is left out (suspended).
+
+Check it:
+
+```
+SW1# show etherchannel summary
+Flags:  D - down        P - bundled in port-channel
+        I - stand-alone s - suspended
+        S - Layer2      U - in use
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+------------------------
+1      Po1(SU)         LACP      Gi1/0/23(P) Gi1/0/24(P)
+```
+
+## How traffic is spread
+
+A bundle isn't one fat pipe. For each frame, the switch **hashes** some address fields to pick a member — so a given flow always takes the same link (which keeps its frames in order). Choose the fields with `port-channel load-balance`:
+
+- **dst-mac** looks fine until every frame goes to the same router MAC — then everything uses one link (see the lab above).
+- **src-dst-ip** (or including ports, on platforms that support it) usually spreads best.
+- A single large flow — one backup job — never gets more than one member's speed.
+
+LACP allows up to 16 members per bundle, with 8 active (the others on standby); PAgP and static allow 8. Bundles of 2, 4 or 8 members spread most evenly.
+
+<ProductionNote>
+  Avoid `mode on`: if one end is bundled and the other isn't (a replaced switch, a typo), the result can be a
+  loop or traffic black-holed on one member. LACP detects the mismatch and keeps the links out of the bundle.
+</ProductionNote>
+
+## Check your understanding
+
+<KnowledgeCheck topic="08-stp-lag/etherchannel" />

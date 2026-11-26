@@ -8,7 +8,9 @@
  *   3. EGRESS — access ports send untagged; trunks send tagged, except for the native VLAN.
  * The switch never looks above Layer 2.
  *
- * Simplifications (stated in scenario assumptions): no STP (Module 08), no MAC aging timer,
+ * Spanning tree (devices/stp.ts) decides which ports may learn and forward; BPDUs are handled there.
+ *
+ * Simplifications (stated in scenario assumptions): no MAC aging timer,
  * multicast is flooded as if IGMP snooping were disabled, no DTP (trunks are configured statically).
  * An access port accepts a tagged frame whose tag equals its own VLAN (stripping that tag) — the
  * behaviour the double-tagging VLAN-hopping attack relies on.
@@ -23,7 +25,8 @@ import type {
   SwitchState,
   Transmission,
 } from '../core/types';
-import type { EthernetFrame } from '../pdu/types';
+import { STP_MAC, type EthernetFrame } from '../pdu/types';
+import { forwardDelayExpired, portForwards, portLearns, receiveBpdu, startStp } from './stp';
 
 const isTrunk = (p: InterfaceSpec) => p.mode === 'trunk';
 const nativeOf = (p: InterfaceSpec) => p.nativeVlan ?? 1;
@@ -179,6 +182,11 @@ function portSecurity(
 }
 
 export const switchBehaviour: DeviceBehaviour = {
+  onTimer(ctx, device, timer) {
+    if (timer.type === 'stp-start') startStp(ctx, device);
+    else if (timer.type === 'stp-forward-delay') forwardDelayExpired(ctx, device, timer.port, timer.since);
+  },
+
   onFrame(ctx, device, ingress, rawFrame) {
     const port = ctx.iface(device.id, ingress);
     const base: Base = { device: device.id, ingress, frame: rawFrame };
@@ -195,6 +203,31 @@ export const switchBehaviour: DeviceBehaviour = {
         },
       });
       return;
+    }
+    if (device.stp) {
+      const sw = ctx.state<SwitchState>(device.id);
+      if (!sw.stp) return; // not powered on yet
+      if (rawFrame.dst === STP_MAC && rawFrame.payload.kind === 'bpdu') {
+        receiveBpdu(ctx, device, ingress, rawFrame, rawFrame.payload);
+        return;
+      }
+      if (!portLearns(sw, device, ingress)) {
+        const p = sw.stp.ports[ingress];
+        ctx.step({
+          ...base,
+          kind: 'filter',
+          layer: 2,
+          summary: `${device.label} discards the frame: ${ingress} is ${p?.rootInconsistent ? 'root-inconsistent' : (p?.state ?? 'blocking')}${p && (p.role === 'alternate' || p.role === 'backup') ? ` (${p.role} port)` : ''}`,
+          decision: {
+            rule: 'stp-discard',
+            detail:
+              p && (p.role === 'alternate' || p.role === 'backup')
+                ? `Spanning tree has made ${ingress} ${p.role === 'alternate' ? 'an alternate' : 'a backup'} port to break a loop. It still receives BPDUs, but data frames arriving on it are dropped and nothing is sent out of it.`
+                : `${ingress} is not forwarding yet (${p?.state ?? 'blocking'}): spanning tree has not finished deciding it is safe, so data frames are dropped.`,
+          },
+        });
+        return;
+      }
     }
     const admitted = admit(ctx, device, port, rawFrame, base);
     if (!admitted) return;
@@ -265,6 +298,22 @@ export const switchBehaviour: DeviceBehaviour = {
         changes: [change],
       });
 
+    // Learning state: the address is recorded, but the frame goes no further.
+    if (!portForwards(state, device, ingress)) {
+      ctx.step({
+        ...base,
+        kind: 'filter',
+        layer: 2,
+        summary: `${device.label} drops the frame: ${ingress} is learning, not forwarding yet`,
+        decision: {
+          rule: 'stp-learning',
+          detail: `${learnNote}In the learning state a port records source MAC addresses (so the table is ready when it starts forwarding) but still drops the frames themselves.`,
+        },
+        changes: carried,
+      });
+      return;
+    }
+
     // ── 3. Egress: tag for trunks (except the native VLAN), untagged for access ports ──
     const errDisabled = state.errDisabled;
     const egressFrame = (out: InterfaceSpec) =>
@@ -282,6 +331,7 @@ export const switchBehaviour: DeviceBehaviour = {
         portCarries(i, vlan) &&
         i.up !== false &&
         !errDisabled.includes(i.id) &&
+        portForwards(state, device, i.id) &&
         ctx.peer({ device: device.id, iface: i.id }),
     );
     const anyTrunk = floodPorts.some(isTrunk);
@@ -344,7 +394,7 @@ export const switchBehaviour: DeviceBehaviour = {
       return;
     }
     const out = ctx.iface(device.id, known.port);
-    const tx = errDisabled.includes(out.id) ? null : sendOut(out);
+    const tx = errDisabled.includes(out.id) || !portForwards(state, device, out.id) ? null : sendOut(out);
     ctx.step({
       ...base,
       kind: 'forward',

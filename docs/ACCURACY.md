@@ -23,12 +23,11 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 
 ## Switches (`devices/switch.ts`)
 
-| Simplification                          | Real behaviour                                                                | Disclosed in                 |
-| --------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------- |
-| No MAC aging timer within a scenario    | Default 300 s on Cisco                                                        | MAC table lesson (Module 07) |
-| No STP                                  | STP or RSTP normally runs and briefly delays new ports unless PortFast is set | Module 08 will model it      |
-| Multicast flooded (no IGMP snooping)    | Often constrained by IGMP snooping                                            | Engine decision text         |
-| Unconnected ports shown as `notconnect` | Matches IOS                                                                   | —                            |
+| Simplification                          | Real behaviour                     | Disclosed in                 |
+| --------------------------------------- | ---------------------------------- | ---------------------------- |
+| No MAC aging timer within a scenario    | Default 300 s on Cisco             | MAC table lesson (Module 07) |
+| Multicast flooded (no IGMP snooping)    | Often constrained by IGMP snooping | Engine decision text         |
+| Unconnected ports shown as `notconnect` | Matches IOS                        | —                            |
 
 ## VLANs and port security (`devices/switch.ts`, `core/simulator.ts`)
 
@@ -41,6 +40,26 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | No voice VLAN on ports; no PCP/CoS values set                              | Phones tag voice with CoS 5 on an auxiliary VLAN                              | Voice VLAN lesson (prose)   |
 | Port security: no aging of secure MACs and no errdisable recovery timer    | Secure MACs can age; `errdisable recovery` re-enables ports after an interval | Port security lesson        |
 | Subinterfaces share the parent's MAC; no SVIs or Layer 3 switches yet      | Common on routers; SVIs on multilayer switches                                | Access and trunk lesson     |
+
+## Spanning tree (`devices/stp.ts`)
+
+| Simplification                                                                          | Real behaviour                                                                             | Disclosed in                   |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------ |
+| One spanning-tree instance, shown as VLAN 1                                             | PVST+ and Rapid PVST+ run one instance per VLAN                                            | Scenario assumptions           |
+| BPDUs only at start-up and when information changes; no hello timer or max-age aging    | The root (802.1D) or every switch (RSTP) sends BPDUs every 2 s; stale information ages out | Scenario assumptions           |
+| RSTP proposal/agreement shown as a ~50 ms delay, without its own BPDUs or the sync step | Proposal and agreement BPDUs; the downstream switch syncs (blocks non-edge ports) first    | Engine step text; RSTP lesson  |
+| No topology change notifications; MAC tables are not flushed                            | TCNs shorten MAC aging (802.1D) or flush entries (RSTP)                                    | ACCURACY only                  |
+| Bridge MAC is the first port's MAC                                                      | Switches have a base MAC separate from port MACs                                           | ACCURACY only                  |
+| Short (802.1D-1998) port costs                                                          | Many switches now default to long costs (802.1D-2004)                                      | STP lesson (both tables shown) |
+| Hosts discard BPDUs without a trace step                                                | The NIC ignores the bridge group address                                                   | ACCURACY only                  |
+| No loop guard, UDLD or link failures in the engine                                      | —                                                                                          | Lesson prose                   |
+
+## EtherChannel explainer (`components/explainers/etherchannel.ts`)
+
+| Simplification                                              | Real behaviour                                                                         | Disclosed in      |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------- |
+| Hash = low 3 bits of the chosen fields (XOR) into 8 buckets | Platform-specific hashes, often over more fields (ports, VLAN)                         | Explainer caption |
+| "on" facing an LACP/PAgP end is shown as "no bundle"        | The "on" side bundles anyway, risking loops; misconfiguration guard may err-disable it | Explainer text    |
 
 ## Routers (`devices/router.ts`)
 
@@ -149,6 +168,7 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | Simplification                                                              | Real behaviour                                                      | Disclosed in         |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------- |
 | Hosts and Layer 2 switches only (VLANs and trunks since v2), no routers yet | Routers arrive in a later sandbox version                           | Sandbox page text    |
+| No spanning tree: a cabled loop storms until the 400-step limit             | Switches normally run spanning tree by default                      | Scenario assumptions |
 | Prefixes /1–/30 only; /31 point-to-point (RFC 3021) is not offered          | /31 is valid on point-to-point links                                | Validation message   |
 | Switches have 8 ports; MACs are generated                                   | Real switches have 8–52+ ports; MACs are burned in                  | Scenario assumptions |
 | Duplicate IPs are refused before running                                    | Real hosts detect conflicts with gratuitous ARP; traffic misbehaves | Validation message   |

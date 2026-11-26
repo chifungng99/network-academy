@@ -38,9 +38,9 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 | ----------------------------------------------------------------------------------------------------------------- | ----------------- |
 | **4.1 Module 04 (physical layer) and the rest of Module 05:** 10 lessons, 3 explainers                            | ✅ Merged (PR #7) |
 | **4.2 Module 06 IPv6: engine IPv6, NDP and SLAAC; SLAAC & NDP simulation; address anatomy; compression drill**    | ✅ Merged (PR #8) |
-| **4.3 Module 07 switching and VLANs: engine trunks and tagging; sandbox v2 switch lab; trunk-tagging simulation** | Built (on branch) |
-| 4.4 Module 08 STP and EtherChannel: engine spanning tree; broadcast-storm and root-election simulations           | Next              |
-| 4.5 Release v0.3.0 (group 4a)                                                                                     | Planned           |
+| **4.3 Module 07 switching and VLANs: engine trunks and tagging; sandbox v2 switch lab; trunk-tagging simulation** | ✅ Merged (PR #9) |
+| **4.4 Module 08 STP and EtherChannel: engine spanning tree; broadcast-storm and root-election simulations**       | Built (on branch) |
+| 4.5 Release v0.3.0 (group 4a)                                                                                     | Next              |
 
 ## Phase 3 — plan (detail)
 

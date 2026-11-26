@@ -12,3 +12,4 @@ export * from './behaviours/routing';
 export * from './addressing/plan';
 export * from './addressing/drill';
 export { createRng } from './core/rng';
+export { formatBridgeId, formatPortId } from './devices/stp';
