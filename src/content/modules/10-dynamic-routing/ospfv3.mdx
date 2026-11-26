@@ -1,0 +1,72 @@
+---
+title: OSPFv3 for IPv6
+summary: What changes when OSPF carries IPv6 — link-local neighbours, a 32-bit router ID that still needs setting, new LSA types — and how to configure and verify it.
+estMinutes: 20
+objectives: [ccna2:3.3, ccna2:1.4]
+simulations: []
+glossary: [ospf, router-id, link-local, lsa]
+sources:
+  - title: 'RFC 5340 — OSPF for IPv6'
+    url: 'https://www.rfc-editor.org/rfc/rfc5340'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.3 OSPFv2 and OSPFv3)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-26'
+---
+
+# OSPFv3 for IPv6
+
+<Term id="ospf">OSPFv3</Term> (RFC 5340) is OSPF rewritten for IPv6. The ideas you learned with OSPFv2 carry
+over unchanged: Hellos, neighbour states, DR/BDR, LSAs, flooding, SPF, cost, AD 110. What changes is the
+plumbing.
+
+## What's different
+
+|                                | OSPFv2 (IPv4)                            | OSPFv3 (IPv6)                                                                                        |
+| ------------------------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Packets sent from              | The interface's IPv4 address             | The interface's **link-local** address                                                               |
+| Multicast groups               | 224.0.0.5 / 224.0.0.6                    | **FF02::5** / **FF02::6**                                                                            |
+| Enabled by                     | `network` statements or `ip ospf … area` | Per interface: `ipv6 ospf 1 area 0`                                                                  |
+| Router ID                      | 32-bit, from IPv4 addresses if not set   | Still 32-bit — **set it manually** if the router has no IPv4 addresses                               |
+| Prefixes in LSAs               | Inside Router/Network LSAs               | Moved to separate LSAs (Link-LSA, Intra-Area-Prefix LSA); Router/Network LSAs describe topology only |
+| Authentication                 | Built into OSPF                          | Uses IPsec (or the authentication trailer of RFC 7166)                                               |
+| Next hops in the routing table | Neighbour's IPv4 address                 | Neighbour's **link-local** address                                                                   |
+
+## Configuring it
+
+```
+R1(config)# ipv6 unicast-routing
+R1(config)# ipv6 router ospf 1
+R1(config-rtr)# router-id 10.255.0.1
+R1(config-rtr)# passive-interface GigabitEthernet0/0
+R1(config)# interface GigabitEthernet0/0
+R1(config-if)# ipv6 address 2001:db8:10::1/64
+R1(config-if)# ipv6 ospf 1 area 0
+R1(config)# interface GigabitEthernet0/1
+R1(config-if)# ipv6 address 2001:db8:12::1/64
+R1(config-if)# ipv6 ospf 1 area 0
+```
+
+Without `ipv6 unicast-routing` nothing is routed. Without a router ID on an IPv6-only router, the process doesn't start (`%OSPFv3-4-NORTRID`). Newer IOS also offers `router ospfv3 1` with `address-family ipv6 unicast`, which can carry IPv4 too.
+
+## Verifying it
+
+```
+R1# show ipv6 ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Interface ID    Interface
+10.255.0.2        1   FULL/BDR        00:00:35    4               GigabitEthernet0/1
+
+R1# show ipv6 route ospf
+O   2001:DB8:30::/64 [110/2]
+     via FE80::2, GigabitEthernet0/1
+```
+
+The next hop is R2's link-local address, as with the IPv6 static routes in Module 09.
+
+<Callout type="info" title="Not simulated here">
+  The simulator runs OSPFv2. OSPFv3 behaves the same way at the level this course models — same states, same
+  election, same SPF — with the differences listed above.
+</Callout>
+
+## Check your understanding
+
+<KnowledgeCheck topic="10-dynamic-routing/ospfv3" />

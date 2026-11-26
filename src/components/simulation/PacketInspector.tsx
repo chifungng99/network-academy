@@ -127,6 +127,7 @@ function shortName(l: DissectedLayer) {
     llc: 'LLC',
     stp: 'STP',
     ospf: 'OSPF',
+    hsrp: 'HSRP',
     arp: 'ARP',
     ipv4: 'IPv4',
     ipv6: 'IPv6',

@@ -22,6 +22,8 @@ import {
   ETHERTYPE_VLAN,
   IP_PROTO_ICMP,
   IP_PROTO_UDP,
+  hsrpBytes,
+  type HsrpMessage,
   type ArpPacket,
   type BpduPacket,
   type EthernetFrame,
@@ -66,6 +68,7 @@ export type LayerId =
   | 'llc'
   | 'stp'
   | 'ospf'
+  | 'hsrp'
   | 'arp'
   | 'ipv4'
   | 'icmp'
@@ -953,6 +956,7 @@ function appBytes(app: AppMessage): number[] {
   if (app.kind === 'dns') return dnsBytes(app);
   if (app.kind === 'http') return Array.from(httpText(app), (c) => c.charCodeAt(0) & 0xff);
   if (app.kind === 'tls') return app.records.flatMap((r, i) => tlsRecordBytes(r, i));
+  if (app.kind === 'hsrp') return hsrpBytes(app);
   return app.packets.flatMap((p, i) => quicPacketBytes(p, app.dcid, i));
 }
 
@@ -1209,7 +1213,94 @@ function writeApp(w: Writer, app: AppMessage, bytes: number[]) {
   if (app.kind === 'http') writeHttp(w, app, bytes);
   else if (app.kind === 'dns') writeDns(w, app, bytes);
   else if (app.kind === 'tls') writeTls(w, app, bytes);
+  else if (app.kind === 'hsrp') writeHsrp(w, app, bytes);
   else writeQuic(w, app, bytes);
+}
+
+function writeHsrp(w: Writer, m: HsrpMessage, bytes: number[]) {
+  w.begin(
+    'hsrp',
+    7,
+    'Cisco Hot Standby Router Protocol',
+    `${m.opcode === 'hello' ? 'Hello' : m.opcode === 'coup' ? 'Coup' : 'Resign'}, ${m.state}, group ${m.group}, priority ${m.priority}`,
+  );
+  w.field(
+    {
+      id: 'hsrp.version',
+      name: 'Version',
+      value: '0 (HSRPv1)',
+      meaning: 'HSRP version 1 (RFC 2281). Version 2 uses 224.0.0.102 and supports more groups and IPv6.',
+    },
+    bytes.slice(0, 1),
+  );
+  w.field(
+    {
+      id: 'hsrp.opcode',
+      name: 'Op code',
+      value: `${m.opcode === 'hello' ? 'Hello (0)' : m.opcode === 'coup' ? 'Coup (1)' : 'Resign (2)'}`,
+      meaning:
+        'Hello: "I am here, in this state, with this priority". Coup: a higher-priority router with preempt takes over the active role. Resign: the active router is giving the role up.',
+    },
+    bytes.slice(1, 2),
+  );
+  w.field(
+    {
+      id: 'hsrp.state',
+      name: 'State',
+      value: `${m.state} (${bytes[2]})`,
+      meaning:
+        'Active forwards traffic for the virtual IP; Standby takes over if the Active falls silent; Speak means still taking part in the election.',
+    },
+    bytes.slice(2, 3),
+  );
+  w.field(
+    {
+      id: 'hsrp.timers',
+      name: 'Hello time / hold time',
+      value: `${m.hellotime} s / ${m.holdtime} s`,
+      meaning:
+        'Hellos every 3 s by default; if the Standby hears nothing from the Active for the hold time (10 s), it takes over.',
+    },
+    bytes.slice(3, 5),
+  );
+  w.field(
+    {
+      id: 'hsrp.priority',
+      name: 'Priority',
+      value: String(m.priority),
+      meaning: 'Highest priority becomes Active (default 100; a tie goes to the highest interface IP).',
+    },
+    bytes.slice(5, 6),
+  );
+  w.field(
+    {
+      id: 'hsrp.group',
+      name: 'Group',
+      value: String(m.group),
+      meaning: 'Routers sharing a virtual IP use the same group number.',
+    },
+    bytes.slice(6, 8),
+  );
+  w.field(
+    {
+      id: 'hsrp.auth',
+      name: 'Authentication',
+      value: `"${m.auth}"`,
+      meaning:
+        'HSRPv1 authentication is a plain-text string — "cisco" by default — visible to anyone who captures a Hello. Use MD5 authentication (standby 1 authentication md5) in production.',
+    },
+    bytes.slice(8, 16),
+  );
+  w.field(
+    {
+      id: 'hsrp.vip',
+      name: 'Virtual IP address',
+      value: m.vip,
+      meaning: 'The default gateway address the hosts use. Whichever router is Active answers for it.',
+    },
+    bytes.slice(16, 20),
+  );
+  w.end();
 }
 
 const TLS_TYPE_NAME: Record<TlsContentType, string> = {

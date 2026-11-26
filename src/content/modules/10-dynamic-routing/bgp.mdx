@@ -1,0 +1,67 @@
+---
+title: BGP fundamentals
+summary: The routing protocol of the internet — autonomous systems, eBGP and iBGP, how BGP chooses paths, and why route hijacks happen.
+estMinutes: 25
+objectives: [np009:2.1]
+simulations: []
+glossary: [bgp, autonomous-system, administrative-distance]
+sources:
+  - title: 'RFC 4271 — A Border Gateway Protocol 4 (BGP-4)'
+    url: 'https://www.rfc-editor.org/rfc/rfc4271'
+  - title: 'RFC 5398 — Autonomous System Number Reservation for Documentation Use'
+    url: 'https://www.rfc-editor.org/rfc/rfc5398'
+  - title: 'RFC 6811 — BGP Prefix Origin Validation (RPKI)'
+    url: 'https://www.rfc-editor.org/rfc/rfc6811'
+lastReviewed: '2026-11-26'
+---
+
+# BGP fundamentals
+
+OSPF finds the best path **inside** an organisation. Between organisations — between ISPs, clouds and enterprises — the internet runs on <Term id="bgp">BGP</Term>, the Border Gateway Protocol. It isn't built for speed of convergence; it's built for **scale** (over a million IPv4 prefixes) and **policy** (who may send traffic through whom).
+
+## Autonomous systems
+
+An <Term id="autonomous-system">autonomous system</Term> is a network under one administration, identified by an AS number. ISPs and large organisations have public ASNs; private ASNs (64512–65534, and a 32-bit range) are used internally or with a single provider. This course uses the documentation ASNs 64496–64511 (RFC 5398).
+
+- **eBGP** — between different ASes (AD **20**).
+- **iBGP** — between routers in the same AS (AD **200**).
+
+## How BGP works
+
+- **Neighbours are configured by hand** and talk over **TCP port 179** — no multicast discovery as with OSPF.
+- BGP is a **path-vector** protocol: each route carries the list of ASes it has crossed (the **AS_PATH**). A router rejects routes containing its own AS — loop prevention.
+- Routes carry **attributes**; the best path is chosen by comparing them in a fixed order. On Cisco: highest **weight** (local to the router), highest **LOCAL_PREF** (shared in the AS), locally originated, **shortest AS_PATH**, lowest origin type, lowest **MED** (a hint from the neighbour AS), eBGP over iBGP, lowest IGP metric to the next hop, and tie-breakers.
+
+```
+R1(config)# router bgp 64500
+R1(config-router)# neighbor 203.0.113.1 remote-as 64501
+R1(config-router)# network 198.51.100.0 mask 255.255.255.0
+
+R1# show ip bgp summary
+Neighbor        V    AS MsgRcvd MsgSent  Up/Down  State/PfxRcd
+203.0.113.1     4 64501      120     118 01:02:33        12
+```
+
+A number under State/PfxRcd means the session is **Established**; a word (Idle, Active, Connect) means it isn't.
+
+## Typical enterprise use
+
+- **Multihoming**: connecting to two ISPs and announcing your own prefix to both, so either can carry your traffic.
+- **Cloud and SD-WAN**: BGP is how VPN gateways, Direct Connect / ExpressRoute and SD-WAN fabrics exchange routes (Module 21).
+
+<ConsultantLens>
+  BGP trusts what neighbours announce. A mistaken or malicious announcement of someone else's prefix — or a
+  more-specific one — can redirect internet traffic (a **BGP hijack**), and leaks have taken large services
+  offline. Defences: prefix filters on every eBGP session, **RPKI** origin validation (RFC 6811) with ROAs for
+  your own prefixes, maximum-prefix limits, and session authentication. Ask whether the client's prefixes have
+  ROAs and whether their ISPs validate.
+</ConsultantLens>
+
+<Callout type="info" title="Not simulated here">
+  The simulator doesn't run BGP. The route-selection ideas of Module 09 — longest prefix match first, then
+  administrative distance — apply to BGP routes exactly as to any other.
+</Callout>
+
+## Check your understanding
+
+<KnowledgeCheck topic="10-dynamic-routing/bgp" />

@@ -341,7 +341,44 @@ export interface QuicDatagram {
   packets: QuicPacket[];
 }
 
-export type AppMessage = DnsMessage | HttpMessage | TlsMessage | QuicDatagram;
+export type AppMessage = DnsMessage | HttpMessage | TlsMessage | QuicDatagram | HsrpMessage;
+
+export const HSRP_PORT = 1985;
+export const HSRP_GROUP_ADDR = '224.0.0.2';
+
+/** HSRP version 1 message (RFC 2281), UDP port 1985 to 224.0.0.2. */
+export interface HsrpMessage {
+  kind: 'hsrp';
+  opcode: 'hello' | 'coup' | 'resign';
+  state: 'speak' | 'standby' | 'active';
+  /** Seconds. */
+  hellotime: number;
+  holdtime: number;
+  priority: number;
+  group: number;
+  /** Plain-text authentication string (default "cisco"). */
+  auth: string;
+  /** The virtual IP address. */
+  vip: Ipv4;
+}
+
+const HSRP_STATE_CODE = { speak: 4, standby: 8, active: 16 } as const;
+
+export function hsrpBytes(m: HsrpMessage): number[] {
+  const auth = Array.from({ length: 8 }, (_, i) => m.auth.charCodeAt(i) || 0);
+  return [
+    0,
+    { hello: 0, coup: 1, resign: 2 }[m.opcode],
+    HSRP_STATE_CODE[m.state],
+    m.hellotime,
+    m.holdtime,
+    m.priority,
+    m.group,
+    0,
+    ...auth,
+    ...m.vip.split('.').map(Number),
+  ];
+}
 
 export type Pdu =
   | EthernetFrame
@@ -390,7 +427,8 @@ export type PduLabel =
   | 'ospf-dbd'
   | 'ospf-lsr'
   | 'ospf-lsu'
-  | 'ospf-lsack';
+  | 'ospf-lsack'
+  | 'hsrp';
 
 export const OSPF_TYPE_NAME: Record<1 | 2 | 3 | 4 | 5, string> = {
   1: 'Hello',
@@ -429,6 +467,7 @@ export function pduLabel(frame: EthernetFrame): PduLabel {
   if (l4.kind === 'udp') {
     if (l4.app?.kind === 'dns') return l4.app.qr ? 'dns-response' : 'dns-query';
     if (l4.app?.kind === 'quic') return 'quic';
+    if (l4.app?.kind === 'hsrp') return 'hsrp';
     return 'udp';
   }
   if (l4.kind === 'tcp') {
@@ -455,6 +494,7 @@ export function appLength(app: AppMessage | undefined): number {
   if (app.kind === 'http') return httpText(app).length;
   if (app.kind === 'dns') return dnsBytes(app).length;
   if (app.kind === 'tls') return app.records.reduce((n, r) => n + 5 + r.length, 0);
+  if (app.kind === 'hsrp') return 20;
   return app.packets.reduce((n, p) => n + p.length, 0);
 }
 

@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 26 Nov 2026, Phase 4b milestone 4.7 (Module 10 part 1, OSPF)._
+_Last updated: 26 Nov 2026, Phase 4b milestone 4.8 (Module 10 part 2: FHRP, OSPFv3, BGP)._
 
 ## Where things stand
 
@@ -18,9 +18,10 @@ _Last updated: 26 Nov 2026, Phase 4b milestone 4.7 (Module 10 part 1, OSPF)._
 - **Milestone 4.4 (Module 08, Spanning Tree and EtherChannel)** is merged (PR #10). Modules 00–08 are fully published.
 - **Milestone 4.5 (release v0.3.0)** is merged (PR #11). **Phase 4a is complete.** The git tags (v0.1.0–v0.3.0, none exist yet) and GitHub releases are waiting for the project lead's go-ahead.
 - **Milestone 4.6 (Module 09, IP routing fundamentals)** is merged (PR #12). Modules 00–09 are fully published.
-- **Milestone 4.7 (Module 10 part 1, OSPF)** is built on branch `phase-4/ospf`, not yet committed: OSPFv2 in the engine (neighbours, DR/BDR, database exchange, flooding, SPF), link failures mid-scenario, the `ospf-spf` simulation, and four of Module 10's seven lessons. Module 10 was split: OSPFv3, BGP and FHRP follow in 4.8.
+- **Milestone 4.7 (Module 10 part 1, OSPF)** is merged (PR #13).
+- **Milestone 4.8 (Module 10 part 2)** is built on branch `phase-4/fhrp-bgp`, not yet committed: HSRP in the engine, the `hsrp-failover` simulation, and the FHRP, OSPFv3 and BGP lessons. Modules 00–10 are now fully published.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.6. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.7. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -49,7 +50,7 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-Milestone **4.8: Module 10 part 2** — the remaining lessons (OSPFv3, BGP fundamentals, HSRP and VRRP) and the `hsrp-failover` simulation. FHRP needs a virtual IP and MAC shared by two routers, Hellos between them, active/standby election (priority, pre-emption) and a gratuitous ARP on failover; the `link-down` action from 4.7 can trigger the failover. OSPFv3 and BGP can stay lesson-only (prose and IOS output), noted in ACCURACY.
+Milestone **4.9: release v0.4.0** (Phase 4b: Modules 09–10). As for v0.3.0: a review pass over Modules 09–10 (cross-references, objective coverage), version bump, CHANGELOG release section. Git tags and GitHub releases (none exist yet, v0.1.0 onwards) still wait for the project lead. After that, Phase 4c: services (Modules 11–14 — transport, DNS/DHCP/NTP, application and management protocols, NAT).
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -61,6 +62,12 @@ Milestone **4.8: Module 10 part 2** — the remaining lessons (OSPFv3, BGP funda
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.8 — notes
+
+- **Where HSRP lives:** `devices/hsrp.ts`. `router.ts` hands UDP-1985 messages to `hsrpInput`, answers ARP for an Active virtual IP via `hsrpArpReply`, lets the NIC accept the virtual MAC (`hsrpOwnsMac`) and treats an Active virtual IP as its own address (`hsrpOwnsIp`).
+- **Periodic Hellos:** HSRP needs them (the Standby detects failure by their absence), so scenarios using it set `untilMs`. Each Hello is a step; keep HSRP scenarios short.
+- **Not modelled:** VRRP and GLBP (lesson only), HSRPv2, interface tracking, MD5 authentication, multiple groups per interface, Listen/Learn states. OSPFv3 and BGP are lesson-only (IOS output in prose).
 
 ## Milestone 4.7 — notes
 

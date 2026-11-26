@@ -41,6 +41,22 @@ import {
 export const ROUTER_TTL = 255;
 
 import { routerIpv6Input, routerNdTimeout } from './router-ipv6';
+import {
+  hsrpArpReply,
+  hsrpHelloTimer,
+  hsrpHoldExpired,
+  hsrpInput,
+  hsrpLinkDown,
+  hsrpOwnsIp,
+  hsrpOwnsMac,
+  hsrpSpeakEnd,
+  hsrpStart,
+} from './hsrp';
+
+const isMulticastIp = (ip: string) => {
+  const first = Number(ip.split('.')[0]);
+  return first >= 224 && first <= 239;
+};
 import { ospfInput, ospfLinkDown, ospfStart, rebuildRoutes, runSpf, waitTimerExpired } from './ospf';
 
 const routerState = (ctx: SimContext, device: DeviceSpec) => ctx.state<RouterState>(device.id);
@@ -52,6 +68,10 @@ export const routerBehaviour: DeviceBehaviour = {
     if (timer.type === 'ospf-wait') return waitTimerExpired(ctx, device, timer.iface);
     if (timer.type === 'ospf-spf') return runSpf(ctx, device);
     if (timer.type === 'link-down') return linkDown(ctx, device, timer.iface);
+    if (timer.type === 'hsrp-start') return hsrpStart(ctx, device, timer.iface);
+    if (timer.type === 'hsrp-hello') return hsrpHelloTimer(ctx, device, timer.iface);
+    if (timer.type === 'hsrp-speak-end') return hsrpSpeakEnd(ctx, device, timer.iface);
+    if (timer.type === 'hsrp-hold') return hsrpHoldExpired(ctx, device, timer.iface, timer.since);
     if (timer.type !== 'arp-timeout') return;
     handleArpTimeout(ctx, device, timer.target, timer.attempt, () => ({
       detail: `Nothing answered for ${timer.target}, so ${device.label} discards the packets waiting for it. A router does not tell the sender about an ARP failure; the sender's ping simply times out.`,
@@ -60,9 +80,14 @@ export const routerBehaviour: DeviceBehaviour = {
 
   onFrame(ctx, device, ingress, frame) {
     const ifc = ctx.iface(device.id, ingress);
-    if (!nicAccepts(ctx, device, ifc, frame)) return;
+    // As HSRP Active, the NIC also accepts frames for the virtual MAC.
+    if (!hsrpOwnsMac(ctx, device, ifc, frame.dst) && !nicAccepts(ctx, device, ifc, frame)) return;
     const p = frame.payload;
     if (p.kind === 'bpdu') return;
+    if (p.kind === 'arp' && p.op === 1 && hsrpOwnsIp(ctx, device, ifc, p.targetIp)) {
+      hsrpArpReply(ctx, device, ifc, frame);
+      return;
+    }
     if (p.kind === 'arp') {
       handleArp(ctx, device, ifc, frame, p);
       return;
@@ -75,9 +100,14 @@ export const routerBehaviour: DeviceBehaviour = {
       ospfInput(ctx, device, ifc, frame, p, p.payload);
       return;
     }
+    if (p.payload.kind === 'udp' && p.payload.app?.kind === 'hsrp') {
+      hsrpInput(ctx, device, ifc, frame, p, p.payload.app);
+      return;
+    }
+    if (isMulticastIp(p.dst)) return; // other multicast: not routed in this model
     // NAT: traffic arriving on the outside interface is translated back before anything else.
     const pkt = natInbound(ctx, device, ifc.id, p) ?? p;
-    const mine = device.interfaces.find((i) => ipOf(i) === pkt.dst);
+    const mine = device.interfaces.find((i) => ipOf(i) === pkt.dst || hsrpOwnsIp(ctx, device, i, pkt.dst));
     if (mine) receiveForMe(ctx, device, ifc, frame, pkt);
     else forward(ctx, device, ifc, frame, pkt);
   },
@@ -88,6 +118,7 @@ function linkDown(ctx: SimContext, device: DeviceSpec, iface: string) {
   const s = routerState(ctx, device);
   ctx.setState(device.id, { ...s, linkDown: [...(s.linkDown ?? []), iface] });
   const before = routerState(ctx, device).routes.map(describeRoute);
+  hsrpLinkDown(ctx, device, iface);
   const { lost, out } = ospfLinkDown(ctx, device, iface);
   const after = rebuildRoutes(ctx, device).map(describeRoute);
   const removed = before.filter((r) => !after.includes(r));

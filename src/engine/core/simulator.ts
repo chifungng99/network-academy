@@ -68,7 +68,12 @@ export type Timer =
   /** OSPF: run SPF (scheduled shortly after the LSDB changes, so changes are batched). */
   | { type: 'ospf-spf' }
   /** The link on this interface has gone down. */
-  | { type: 'link-down'; iface: InterfaceId };
+  | { type: 'link-down'; iface: InterfaceId }
+  /** HSRP: start on an interface; send the periodic Hello; Speak phase ends; hold timer expires. */
+  | { type: 'hsrp-start'; iface: InterfaceId }
+  | { type: 'hsrp-hello'; iface: InterfaceId }
+  | { type: 'hsrp-speak-end'; iface: InterfaceId }
+  | { type: 'hsrp-hold'; iface: InterfaceId; since: number };
 
 export interface ScheduledAction {
   /** Simulation time in ms. */
@@ -121,6 +126,8 @@ export interface SimulateOptions {
   maxSteps?: number;
   /** At the step limit: throw (default — an authoring error), or stop and record a final step (a deliberate loop). */
   onStepLimit?: 'throw' | 'stop';
+  /** Ignore events after this time (ms) — needed when protocols send periodic messages for ever. */
+  untilMs?: number;
   behaviours: Partial<Record<DeviceSpec['kind'], DeviceBehaviour>>;
 }
 
@@ -250,6 +257,16 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
   };
 
   for (const d of topology.devices)
+    for (const i of d.interfaces)
+      if (d.kind === 'router' && i.hsrp)
+        push({
+          type: 'timer',
+          time: i.hsrp.startAtMs ?? 0,
+          seq: seq++,
+          device: d.id,
+          timer: { type: 'hsrp-start', iface: i.id },
+        });
+  for (const d of topology.devices)
     if (d.kind === 'router' && d.ospf)
       push({
         type: 'timer',
@@ -289,6 +306,7 @@ export function simulate(topology: Topology, opts: SimulateOptions): Trace {
       break;
     }
     const ev = queue.shift()!;
+    if (opts.untilMs !== undefined && ev.time > opts.untilMs) break;
     now = ev.time;
     if (ev.type === 'arrive') {
       const d = ctx.device(ev.to.device);

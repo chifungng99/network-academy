@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4b, milestone 4.8: Module 10 part 2 (FHRP, OSPFv3, BGP)
+
+- **HSRP version 1 in the engine** (`devices/hsrp.ts`):
+  - a virtual IP and virtual MAC (0000.0c07.acXX) shared by routers on a LAN;
+  - Hellos every 3 s to 224.0.0.2 (UDP 1985), the Active router sending from the virtual MAC;
+  - Speak → Active/Standby election by priority then IP, not pre-emptive unless `preempt` is set (Coup);
+  - the Standby takes over when its 10 s hold timer expires, with a gratuitous ARP so switches move the virtual MAC;
+  - the Active router answers ARP for the virtual IP with the virtual MAC, accepts frames to it, and answers pings to the virtual IP.
+- **HSRP on the wire:** fully dissected (opcode, state, timers, priority, group, plain-text authentication, virtual IP).
+- **Scenario end time:** `untilMs` ends a run with periodic protocol messages.
+- **Hosts** ignore multicast traffic for groups they haven't joined (e.g. HSRP Hellos).
+- **`show standby brief`** in the router device tables.
+- **`hsrp-failover` simulation** (Module 10 flagship): R1 Active, its LAN link fails, R2 takes over after the hold time with no change on the PC; OSPF carries the return path. 3 checkpoints. What-ifs: no FHRP (gateway = R1's own address), and a late-booting higher-priority router with and without preempt.
+- **Module 10 completed (3 more lessons):** HSRP and VRRP (with GLBP), OSPFv3 for IPv6, and BGP fundamentals (with RPKI and route hijacks). 24 questions.
+- **4 glossary terms:** FHRP, HSRP, BGP, autonomous system.
+
+## Phase 4b, milestone 4.7 (merged, PR #13)
+
 ### Added — Phase 4b, milestone 4.7: OSPF (Module 10, part 1)
 
 - **OSPFv2 in the engine** (`devices/ospf.ts`), single area 0:

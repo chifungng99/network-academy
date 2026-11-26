@@ -1,0 +1,84 @@
+---
+title: HSRP and VRRP
+summary: Why hosts need a redundant default gateway, how HSRP elects Active and Standby routers with a virtual IP and MAC, failover and preemption — and how VRRP and GLBP compare.
+estMinutes: 30
+objectives: [ccna2:3.4, np009:2.1]
+simulations: [hsrp-failover]
+glossary: [fhrp, hsrp, default-gateway, mac-address]
+sources:
+  - title: 'RFC 2281 — Cisco Hot Standby Router Protocol (HSRP)'
+    url: 'https://www.rfc-editor.org/rfc/rfc2281'
+  - title: 'RFC 5798 — Virtual Router Redundancy Protocol (VRRP) Version 3'
+    url: 'https://www.rfc-editor.org/rfc/rfc5798'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.4 FHRP)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-26'
+---
+
+# HSRP and VRRP
+
+Routers have routing protocols to work around failures. **Hosts don't**: a PC has one configured (or DHCP-assigned) default gateway, and if that router fails, the PC is cut off even if another router sits on the same LAN. A <Term id="fhrp">first-hop redundancy protocol</Term> fixes this by giving the hosts a **virtual** gateway that more than one router can answer for.
+
+## How HSRP works
+
+```
+R1(config)# interface GigabitEthernet0/0
+R1(config-if)# ip address 192.168.10.2 255.255.255.0
+R1(config-if)# standby 1 ip 192.168.10.1
+R1(config-if)# standby 1 priority 110
+R1(config-if)# standby 1 preempt
+
+R2(config-if)# ip address 192.168.10.3 255.255.255.0
+R2(config-if)# standby 1 ip 192.168.10.1
+```
+
+- The hosts' default gateway is the **virtual IP**, 192.168.10.1. Each router keeps its own real address.
+- The routers exchange **Hellos** (every 3 s, to 224.0.0.2 on UDP 1985 for version 1) and elect an **Active** router — highest priority (default 100), then highest IP — and a **Standby**.
+- The Active router answers ARP for the virtual IP with a **virtual MAC**: 0000.0c07.ac**XX**, where XX is the group number in hex (version 2: 0000.0c9f.fXXX).
+- If the Standby hears no Hello for the **hold time** (10 s), it becomes Active and sends a **gratuitous ARP** so switches learn the virtual MAC on its port. Hosts keep the same gateway IP **and** MAC: nothing to relearn.
+
+<Simulation id="hsrp-failover" topic="10-dynamic-routing/fhrp" />
+
+## Preemption
+
+HSRP is **not pre-emptive** by default: a router with a higher priority that comes up later stays Standby. With `standby 1 preempt` it takes over (a **Coup**). Use preempt with **interface tracking** — `standby 1 track GigabitEthernet0/1 20` lowers R1's priority by 20 when its uplink fails, so R2 (with preempt) can take over even though R1's LAN side is fine.
+
+## Reading the status (CCNA 3.4)
+
+```
+R1# show standby brief
+                     P indicates configured to preempt.
+                     |
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Gi0/0       1    110 P Active  local           192.168.10.3    192.168.10.1
+
+R2# show standby brief
+Interface   Grp  Pri P State   Active          Standby         Virtual IP
+Gi0/0       1    100   Standby 192.168.10.2    local           192.168.10.1
+```
+
+`local` means "this router". If both routers show Active, they aren't hearing each other's Hellos — a VLAN, ACL or authentication problem.
+
+## The family
+
+|                    | **HSRP**                         | **VRRP**                     | **GLBP**                                            |
+| ------------------ | -------------------------------- | ---------------------------- | --------------------------------------------------- |
+| Standard           | Cisco                            | IETF (RFC 5798)              | Cisco                                               |
+| Roles              | Active / Standby                 | Master / Backup              | AVG + up to 4 AVFs                                  |
+| Multicast          | 224.0.0.2 (v1), 224.0.0.102 (v2) | 224.0.0.18 (IP protocol 112) | 224.0.0.102                                         |
+| Virtual MAC        | 0000.0c07.acXX (v1)              | 0000.5e00.01XX               | 0007.b400.XXYY                                      |
+| Preempt by default | No                               | **Yes**                      | No                                                  |
+| Load balancing     | One active router per group      | One master per group         | **Yes**: different hosts get different gateway MACs |
+
+VRRP allows the virtual IP to be one of the routers' real addresses (that router is the "owner", priority 255).
+
+<ConsultantLens>
+  HSRPv1's default authentication is the plain-text string "cisco", sent in every Hello. Anyone on the LAN can
+  send a Hello with priority 255 and become the Active gateway — a neat man-in-the-middle. Check for MD5
+  authentication (`standby 1 authentication md5 key-string …`) or VRRPv3 with a secured LAN, and for ACLs that
+  keep user ports from sending FHRP traffic.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="10-dynamic-routing/fhrp" />
