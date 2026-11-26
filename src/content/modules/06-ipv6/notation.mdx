@@ -1,0 +1,86 @@
+---
+title: Notation and compression
+summary: Reading and writing 128-bit addresses — hex groups, the two compression rules, the standard form, and how prefixes work in IPv6.
+estMinutes: 25
+objectives: [ccna2:1.4, np009:1.8]
+simulations: []
+glossary: [ipv6]
+sources:
+  - title: 'RFC 4291 — IP Version 6 Addressing Architecture (§2.2 text representation)'
+    url: 'https://www.rfc-editor.org/rfc/rfc4291'
+  - title: 'RFC 5952 — A Recommendation for IPv6 Address Text Representation'
+    url: 'https://www.rfc-editor.org/rfc/rfc5952'
+  - title: 'RFC 3849 — IPv6 Address Prefix Reserved for Documentation'
+    url: 'https://www.rfc-editor.org/rfc/rfc3849'
+lastReviewed: '2026-11-26'
+---
+
+# Notation and compression
+
+An IPv6 address is 128 bits, written as **eight groups of four hexadecimal digits** (16 bits each), separated by colons:
+
+```
+2001:0db8:0010:0000:0000:0000:0000:0020
+```
+
+Each hex digit is four bits, so each group is 0000 to ffff. That full form is accurate but tiring, so there are two shortening rules.
+
+## Rule 1: drop leading zeros in each group
+
+`0db8` → `db8`, `0010` → `10`, `0000` → `0`. Only **leading** zeros: `0020` → `20`, never `2`.
+
+```
+2001:db8:10:0:0:0:0:20
+```
+
+## Rule 2: replace one run of all-zero groups with `::`
+
+Two or more consecutive groups of zeros can be replaced by `::` — **once** per address, or it would be ambiguous how many zeros each `::` stands for.
+
+```
+2001:db8:10::20
+```
+
+To expand, count the groups that are there (here 4) and fill `::` with enough zero groups to make 8.
+
+## The standard form (RFC 5952)
+
+Several shortened forms are valid, which makes logs and searches messy. RFC 5952 defines one standard way to write an address:
+
+1. Use **lower case** (`db8`, not `DB8`).
+2. Drop **all** leading zeros.
+3. Use `::` for the **longest** run of zero groups; if two runs are equally long, use it for the **first**.
+4. Don't use `::` for a **single** zero group (`2001:db8:0:1:1:1:1:1` stays as it is).
+
+| Address                                 | Standard form          |
+| --------------------------------------- | ---------------------- |
+| 2001:0db8:0000:0000:0000:ff00:0042:8329 | 2001:db8::ff00:42:8329 |
+| 2001:db8:0:0:1:0:0:1                    | 2001:db8::1:0:0:1      |
+| 0:0:0:0:0:0:0:1                         | ::1                    |
+| fe80:0000:0000:0000:021a:a0ff:fe10:000a | fe80::21a:a0ff:fe10:a  |
+
+<Ipv6CompressionDrill />
+
+## Prefixes
+
+IPv6 uses CIDR notation only — no dotted masks. `2001:db8:10::/64` means the first 64 bits are the network. The usual sizes:
+
+| Prefix  | Typical use                                             |
+| ------- | ------------------------------------------------------- |
+| /32     | Allocated to an ISP or large organisation by a registry |
+| /48     | A site (an organisation's office) — 65,536 /64 subnets  |
+| /56     | A home connection — 256 /64 subnets                     |
+| **/64** | **One subnet (one VLAN or link)**                       |
+| /127    | Router-to-router point-to-point link (RFC 6164)         |
+| /128    | A single address (e.g. a loopback)                      |
+
+**Why /64?** SLAAC needs a 64-bit interface ID, so ordinary subnets are /64 regardless of how many hosts they hold. A /64 has 18 quintillion addresses — the point isn't to fill it, but to have room for self-chosen, random interface IDs. Subnet planning in IPv6 is about the bits **between** your site prefix and /64: a /48 leaves 16 bits for subnet IDs, so you can number subnets 0000 to ffff.
+
+<Callout type="info" title="Documentation addresses">
+  **2001:db8::/32** is reserved for examples and documentation (RFC 3849), like 192.0.2.0/24 in IPv4. Every
+  address in this course comes from it.
+</Callout>
+
+## Check your understanding
+
+<KnowledgeCheck topic="06-ipv6/notation" />

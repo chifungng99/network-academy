@@ -40,10 +40,13 @@ import {
 /** Cisco IOS originates packets (pings, ICMP errors) with TTL 255. */
 export const ROUTER_TTL = 255;
 
+import { routerIpv6Input, routerNdTimeout } from './router-ipv6';
+
 const routerState = (ctx: SimContext, device: DeviceSpec) => ctx.state<RouterState>(device.id);
 
 export const routerBehaviour: DeviceBehaviour = {
   onTimer(ctx, device, timer) {
+    if (timer.type === 'nd-timeout') return routerNdTimeout(ctx, device, timer.target, timer.attempt);
     if (timer.type !== 'arp-timeout') return;
     handleArpTimeout(ctx, device, timer.target, timer.attempt, () => ({
       detail: `Nothing answered for ${timer.target}, so ${device.label} discards the packets waiting for it. A router does not tell the sender about an ARP failure; the sender's ping simply times out.`,
@@ -56,6 +59,10 @@ export const routerBehaviour: DeviceBehaviour = {
     const p = frame.payload;
     if (p.kind === 'arp') {
       handleArp(ctx, device, ifc, frame, p);
+      return;
+    }
+    if (p.kind === 'ipv6') {
+      routerIpv6Input(ctx, device, ifc, frame, p);
       return;
     }
     // NAT: traffic arriving on the outside interface is translated back before anything else.

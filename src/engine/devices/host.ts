@@ -16,6 +16,15 @@ import { isIcmpError } from '../pdu/dissect';
 import { WINDOWS_PING_DATA, type EthernetFrame, type IcmpMessage, type Ipv4Packet } from '../pdu/types';
 import { handleTcp, handleUdp, startDnsLookup, startHttpGet, startTcpConnect } from './host-apps';
 import { buildIp, hostState, primaryIface, printLine, sendIp } from './host-ip';
+import {
+  hostIpv6Input,
+  ipv6Up,
+  onDadDone,
+  onNdTimeout,
+  onPing6Timeout,
+  sendRouterAdvertisement,
+  startPing6,
+} from './host-ipv6';
 
 export { ARP_MAX_ATTEMPTS, ARP_TIMEOUT_MS } from '../behaviours/ip-node';
 export { HOST_TTL } from './host-ip';
@@ -38,9 +47,19 @@ export const hostBehaviour: DeviceBehaviour = {
     else if (action.type === 'dns-lookup') startDnsLookup(ctx, device, action.name);
     else if (action.type === 'tcp-connect')
       startTcpConnect(ctx, device, action.to, action.port, action.srcPort);
+    else if (action.type === 'ipv6-up') ipv6Up(ctx, device);
+    else if (action.type === 'ping6') startPing6(ctx, device, action.to, 1, action.count ?? 1);
+    else if (action.type === 'send-ra') {
+      const ifc = device.interfaces.find((i) => i.ipv6);
+      if (ifc) sendRouterAdvertisement(ctx, device, ifc, undefined, true);
+    }
   },
 
   onTimer(ctx, device, timer) {
+    if (timer.type === 'dad-done') return onDadDone(ctx, device, timer.address);
+    if (timer.type === 'nd-timeout') return onNdTimeout(ctx, device, timer.target, timer.attempt);
+    if (timer.type === 'ping6-next') return startPing6(ctx, device, timer.to, timer.seq, timer.count);
+    if (timer.type === 'ping6-timeout') return onPing6Timeout(ctx, device, timer.seq);
     if (timer.type === 'ping-next') {
       startPing(ctx, device, timer.to, timer.seq, timer.count);
       return;
@@ -83,6 +102,7 @@ export const hostBehaviour: DeviceBehaviour = {
     if (!nicAccepts(ctx, device, ifc, frame)) return;
     const p = frame.payload;
     if (p.kind === 'arp') handleArp(ctx, device, ifc, frame, p);
+    else if (p.kind === 'ipv6') hostIpv6Input(ctx, device, ifc, frame, p);
     else handleIpv4(ctx, device, ifc, frame, p);
   },
 };

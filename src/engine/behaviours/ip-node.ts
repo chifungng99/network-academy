@@ -3,6 +3,7 @@
  * the NIC address filter, ARP (RFC 826 receive logic, requests, retries, queueing),
  * framing and transmission. Device-specific logic (ping, routing) lives in devices/*.
  */
+import { acceptsV6MulticastMac } from './ipv6-node';
 import { parseCidr, type Ipv4 } from '../addressing/ipv4';
 import { BROADCAST_MAC, isBroadcastMac, isGroupMac, ZERO_MAC } from '../addressing/mac';
 import type { SimContext } from '../core/simulator';
@@ -54,6 +55,24 @@ export function nicAccepts(
   ifc: InterfaceSpec,
   frame: EthernetFrame,
 ): boolean {
+  if (frame.dst.startsWith('33:33:')) {
+    // IPv6 multicast: the NIC only accepts groups this interface has joined (RFC 2464 §7).
+    if (acceptsV6MulticastMac(ctx, device, ifc, frame.dst)) return true;
+    ctx.step({
+      device: device.id,
+      kind: 'nic-drop',
+      layer: 2,
+      ingress: ifc.id,
+      frame,
+      summary: `${device.label}'s NIC discards the frame: it hasn't joined the multicast group ${frame.dst}`,
+      decision: {
+        rule: 'nic-mcast-filter',
+        detail:
+          'IPv6 multicast frames go to 33:33:xx:xx:xx:xx addresses. The NIC is told which groups the host has joined and silently drops the rest — so, unlike an ARP broadcast, most devices never have to process a Neighbor Solicitation that isn’t for them.',
+      },
+    });
+    return false;
+  }
   if (frame.dst === ifc.mac || isBroadcastMac(frame.dst) || isGroupMac(frame.dst)) return true;
   ctx.step({
     device: device.id,
@@ -74,6 +93,17 @@ export function nicAccepts(
 export function describeFrame(frame: EthernetFrame): string {
   const inner = frame.payload;
   if (inner.kind === 'arp') return inner.op === 2 ? `an ARP reply to ${frame.dst}` : 'an ARP request';
+  if (inner.kind === 'ipv6') {
+    const names: Record<number, string> = {
+      128: 'an ICMPv6 Echo Request',
+      129: 'an ICMPv6 Echo Reply',
+      133: 'a Router Solicitation',
+      134: 'a Router Advertisement',
+      135: `a Neighbor Solicitation for ${inner.payload.type === 135 ? inner.payload.target : ''}`,
+      136: 'a Neighbor Advertisement',
+    };
+    return `${names[inner.payload.type] ?? 'an ICMPv6 message'} to ${inner.dst}`;
+  }
   const l4 = inner.payload;
   if (l4.kind === 'icmp') {
     const name =

@@ -1,0 +1,69 @@
+---
+title: Neighbor Discovery Protocol
+summary: The five ICMPv6 messages that replace ARP and router discovery, solicited-node multicast, the neighbor cache — and a side-by-side comparison with ARP.
+estMinutes: 30
+objectives: [ccna2:1.4, np009:1.8]
+simulations: [slaac-ndp]
+glossary: [ndp, solicited-node, arp, link-local]
+sources:
+  - title: 'RFC 4861 — Neighbor Discovery for IP version 6 (IPv6)'
+    url: 'https://www.rfc-editor.org/rfc/rfc4861'
+  - title: 'RFC 4291 — IP Version 6 Addressing Architecture (§2.7.1 solicited-node)'
+    url: 'https://www.rfc-editor.org/rfc/rfc4291'
+  - title: 'RFC 2464 — Transmission of IPv6 Packets over Ethernet Networks'
+    url: 'https://www.rfc-editor.org/rfc/rfc2464'
+lastReviewed: '2026-11-26'
+---
+
+# Neighbor Discovery Protocol
+
+IPv6 has no ARP. Its job — and several more — belongs to the <Term id="ndp">Neighbor Discovery Protocol</Term>: five ICMPv6 message types, always sent with **hop limit 255** so a receiver can tell they came from the same link.
+
+| Type | Message                         | Sent by  | To                                | Purpose                                       |
+| ---- | ------------------------------- | -------- | --------------------------------- | --------------------------------------------- |
+| 133  | **Router Solicitation (RS)**    | Hosts    | ff02::2 (all routers)             | "Any routers here?"                           |
+| 134  | **Router Advertisement (RA)**   | Routers  | ff02::1 (all nodes), or the asker | Gateway, prefixes, flags, MTU, hop limit      |
+| 135  | **Neighbor Solicitation (NS)**  | Any node | Solicited-node group (or unicast) | "What's your MAC?" — and DAD                  |
+| 136  | **Neighbor Advertisement (NA)** | Any node | The asker (or ff02::1)            | "Here's my MAC"                               |
+| 137  | **Redirect**                    | Routers  | A host                            | "Use a better first hop for that destination" |
+
+## Address resolution, step by step
+
+To reach `2001:db8:10::20` on its own link, PC-A:
+
+1. Checks its **neighbor cache** — a miss.
+2. Sends a **Neighbor Solicitation** to the **solicited-node group** of the target, `ff02::1:ff00:20` — built from the last 24 bits — at MAC `33:33:ff:00:00:20`. It includes its own MAC in a source link-layer address option.
+3. The target, which joined that group when it configured its address, answers with a unicast **Neighbor Advertisement** carrying its MAC — and caches PC-A's MAC from the NS.
+
+Replay the simulation and watch PC-B's and R1's NICs **discard** solicitations meant for other addresses: their network cards were never told to accept those multicast MACs.
+
+<Simulation id="slaac-ndp" topic="06-ipv6/ndp" />
+
+## NDP vs ARP
+
+|                             | ARP (IPv4)                               | NDP (IPv6)                                              |
+| --------------------------- | ---------------------------------------- | ------------------------------------------------------- |
+| Carried in                  | Ethernet directly (EtherType 0x0806)     | ICMPv6 inside IPv6 (EtherType 0x86DD)                   |
+| Request sent to             | **Broadcast** — every host processes it  | **Solicited-node multicast** — normally only the target |
+| Who learns the sender's MAC | The target (and often everyone)          | The target                                              |
+| Duplicate address check     | Optional (gratuitous ARP)                | Built in (**DAD**)                                      |
+| Router discovery            | Not part of ARP (DHCP gives the gateway) | Built in (**RS/RA**)                                    |
+| Authentication              | None                                     | None (SEND exists but is almost never deployed)         |
+
+## The neighbor cache
+
+Each entry has a state (RFC 4861 §7.3.2): **INCOMPLETE** (asked, no answer yet), **REACHABLE** (confirmed recently), **STALE** (learned, not confirmed — still used, then re-checked), **DELAY** and **PROBE** (re-checking). View it with:
+
+- Windows: `netsh interface ipv6 show neighbors`
+- Linux: `ip -6 neigh`
+- Cisco IOS: `show ipv6 neighbors`
+
+<ConsultantLens>
+  Like ARP, Neighbor Discovery trusts whatever it hears. A device can answer Neighbor Solicitations for
+  someone else's address (NA spoofing — the IPv6 version of ARP spoofing) or pretend to be a router. The
+  defences live on the switch: RA Guard, DHCPv6 Guard and ND inspection, covered in the next lesson.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="06-ipv6/ndp" />

@@ -1,0 +1,68 @@
+---
+title: SLAAC and DHCPv6
+summary: The three ways an IPv6 host gets its configuration — SLAAC, stateless DHCPv6 and stateful DHCPv6 — chosen by flags in the Router Advertisement. Watch a host configure itself.
+estMinutes: 35
+objectives: [ccna2:1.4, np009:3.4]
+simulations: [slaac-ndp]
+glossary: [slaac, dad, ndp, link-local, ipv6]
+sources:
+  - title: 'RFC 4862 — IPv6 Stateless Address Autoconfiguration'
+    url: 'https://www.rfc-editor.org/rfc/rfc4862'
+  - title: 'RFC 4861 — Neighbor Discovery for IP version 6 (§4.2 Router Advertisement)'
+    url: 'https://www.rfc-editor.org/rfc/rfc4861'
+  - title: 'RFC 8415 — Dynamic Host Configuration Protocol for IPv6 (DHCPv6)'
+    url: 'https://www.rfc-editor.org/rfc/rfc8415'
+  - title: 'RFC 8106 — IPv6 Router Advertisement Options for DNS Configuration'
+    url: 'https://www.rfc-editor.org/rfc/rfc8106'
+lastReviewed: '2026-11-26'
+---
+
+# SLAAC and DHCPv6
+
+In IPv4 a host either has a manual address or asks a DHCP server. IPv6 adds a third option — the host configures **itself** — and the router tells hosts which method the network wants.
+
+## Watch a host configure itself
+
+PC-A joins the network with nothing configured. Step through it in **Key moments** mode first; open the **Device tables** to watch its addresses appear.
+
+<Simulation id="slaac-ndp" topic="06-ipv6/slaac-dhcpv6" keyMoments />
+
+## What happened
+
+1. **Link-local address.** As soon as the interface is up, the host forms `fe80::` + an interface ID.
+2. **Duplicate Address Detection** (<Term id="dad">DAD</Term>). It sends a Neighbor Solicitation for that address **from ::**. No answer within a second → the address is unique and becomes **preferred**.
+3. **Router Solicitation** to **ff02::2**.
+4. **Router Advertisement** from the router to **ff02::1**, carrying the prefix, flags, MTU and hop limit. The router's **link-local** address becomes the host's default gateway.
+5. **SLAAC**: prefix + interface ID → a global address, checked with DAD again.
+
+## The RA flags decide the method
+
+| Method               | RA flags         | Address from  | DNS servers from             | Default gateway from |
+| -------------------- | ---------------- | ------------- | ---------------------------- | -------------------- |
+| **SLAAC only**       | M = 0, O = 0     | SLAAC         | RA's RDNSS option (RFC 8106) | **RA**               |
+| **Stateless DHCPv6** | M = 0, **O = 1** | SLAAC         | DHCPv6                       | **RA**               |
+| **Stateful DHCPv6**  | **M = 1**        | DHCPv6 server | DHCPv6                       | **RA**               |
+
+<Callout type="key" title="The default gateway always comes from the RA">
+  DHCPv6 has no "default gateway" option. Even with stateful DHCPv6, hosts learn their router from Router
+  Advertisements — so the router must send RAs (with A = 0 on the prefix if you don't want SLAAC addresses as
+  well).
+</Callout>
+
+## DHCPv6 in brief
+
+- Clients use UDP port **546**, servers **547**. Clients find servers by sending to the multicast group **ff02::1:2**.
+- The four-message exchange is **Solicit → Advertise → Request → Reply** (compare IPv4's Discover, Offer, Request, Ack).
+- Clients identify themselves with a **DUID**, not a MAC address, so matching a lease to a device isn't as simple as in IPv4.
+- On another subnet, a router acts as a **DHCPv6 relay** (`ipv6 dhcp relay destination …` on Cisco IOS).
+
+<ProductionNote>
+  Android doesn't implement stateful DHCPv6 address assignment, so a network that relies on M = 1 leaves
+  Android devices without a global address. Many enterprise networks therefore use SLAAC (with RDNSS or
+  stateless DHCPv6 for DNS), and track addresses through switch and neighbor-cache logs instead of DHCP
+  leases.
+</ProductionNote>
+
+## Check your understanding
+
+<KnowledgeCheck topic="06-ipv6/slaac-dhcpv6" />

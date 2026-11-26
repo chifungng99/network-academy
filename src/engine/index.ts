@@ -1,6 +1,7 @@
 // Public surface of the simulation engine. The engine has no React or DOM dependencies.
 export * from './addressing/ipv4';
 export * from './addressing/mac';
+export * from './addressing/ipv6';
 export * from './core/types';
 export * from './core/simulator';
 export * from './pdu/types';

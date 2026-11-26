@@ -38,6 +38,8 @@ const SHORT: Partial<Record<DissectedLayer['id'], string>> = {
   dot1q: '802.1Q',
   arp: 'ARP',
   ipv4: 'IPv4',
+  ipv6: 'IPv6',
+  icmpv6: 'ICMPv6',
   icmp: 'ICMP',
   udp: 'UDP',
   tcp: 'TCP',
