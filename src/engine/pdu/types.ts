@@ -254,6 +254,8 @@ export interface TcpSegment {
   /** Maximum Segment Size option, sent only on SYN segments. */
   mss?: number;
   app?: AppMessage;
+  /** Opaque payload length in bytes (bulk data with no application structure, e.g. a file transfer). */
+  data?: number;
 }
 
 // ── Application messages ─────────────────────────────────────────────────

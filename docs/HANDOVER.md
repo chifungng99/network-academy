@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 26 Nov 2026, Phase 4b milestone 4.9 (release v0.4.0)._
+_Last updated: 26 Nov 2026, Phase 4c milestone 4.10 (Module 11, transport)._
 
 ## Where things stand
 
@@ -20,9 +20,10 @@ _Last updated: 26 Nov 2026, Phase 4b milestone 4.9 (release v0.4.0)._
 - **Milestone 4.6 (Module 09, IP routing fundamentals)** is merged (PR #12). Modules 00–09 are fully published.
 - **Milestone 4.7 (Module 10 part 1, OSPF)** is merged (PR #13).
 - **Milestone 4.8 (Module 10 part 2)** is merged (PR #14). Modules 00–10 are fully published.
-- **Milestone 4.9 (release v0.4.0)** is built on branch `release/v0.4.0`, not yet committed: a review pass over Modules 09–10, the version bump and the 0.4.0 CHANGELOG section. **Phase 4b is complete once it merges.** Git tags (v0.1.0–v0.4.0; none exist yet) and GitHub releases still wait for the project lead's go-ahead.
+- **Milestone 4.9 (release v0.4.0)** is merged (PR #15). **Phase 4b is complete.** Git tags (v0.1.0–v0.4.0; none exist yet) and GitHub releases still wait for the project lead's go-ahead.
+- **Milestone 4.10 (Module 11, transport)** is built on branch `phase-4/transport`, not yet committed: bulk TCP transfers with flow control, congestion control and loss recovery, loss injection on links, the `tcp-window` simulation, and seven lessons. Modules 00–11 are fully published.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.8. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.9 (v0.4.0). CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -51,7 +52,7 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-**Phase 4c: services (Modules 11–14).** Much of the engine already exists from Phase 3 (TCP, UDP, DNS, HTTP, TLS, QUIC, NAT/PAT), and several lessons in Modules 00–05 touch these topics. Suggested milestones: 4.10 Module 11 transport (TCP windowing and retransmission in the engine would be new); 4.11 Module 12 DNS, DHCP and NTP (DHCP DORA and relay in the engine — CCNA 1.7); 4.12 Modules 13–14 (application and management protocols, NAT lessons on the existing NAT engine); 4.13 release v0.5.0.
+Milestone **4.11: Module 12 (DNS, DHCP and NTP)**. DNS is already in the engine (stub, recursive, authoritative, caching). New: DHCP — DISCOVER/OFFER/REQUEST/ACK broadcasts, a DHCP server with a scope and leases, a relay agent on the router (`ip helper-address`, giaddr) for CCNA 1.7, and DHCP snooping as a what-if. Hosts would then start without an address and configure themselves. NTP can be lesson-only (stratum, `show ntp associations`).
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -63,6 +64,12 @@ npx playwright install chromium && npm run test:e2e
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.10 — notes
+
+- **Two TCP models side by side:** `host-apps.ts` handles short request/response connections (HTTP, TLS) without loss or windows; `tcp-transfer.ts` handles bulk transfers with the full window machinery. `host.ts` offers each TCP segment to `flowInput` first. Merging the two would let the web journey show slow start, but would make those traces much longer.
+- **Loss injection** (`LinkSpec.dropTcpData`) counts TCP segments carrying data per link; extend it to other traffic if a future scenario needs loss of, say, DNS queries.
+- **Not modelled:** delayed ACKs, SACK, window scaling, timestamps, RTT measurement (RTO stays 1 s, doubling), the persist timer and zero-window probes, CUBIC/BBR (the model is Reno-like).
 
 ## Milestone 4.9 — notes (release v0.4.0)
 

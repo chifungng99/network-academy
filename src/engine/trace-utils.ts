@@ -70,7 +70,7 @@ function dnsInfo(m: DnsMessage): string {
 }
 
 function tcpInfo(t: TcpSegment, rel?: RelativeTcp): string {
-  const len = appLength(t.app);
+  const len = appLength(t.app) || (t.data ?? 0);
   if (t.app?.kind === 'http')
     return t.app.startLine.startsWith('HTTP/') ? `${t.app.startLine} (text/html)` : t.app.startLine;
   if (t.app?.kind === 'tls')

@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4c, milestone 4.10: Module 11 (transport layer)
+
+- **Bulk TCP transfers in the engine** (`devices/tcp-transfer.ts`), alongside the existing request/response TCP:
+  - a `tcp-transfer` action (send N bytes) and a `tcp-sink` service (receive buffer, optionally a slow-reading application);
+  - flow control: the advertised receive window shrinks as the buffer fills; zero window and window updates;
+  - congestion control: slow start from 1 (or 10) segments, ssthresh, congestion avoidance;
+  - loss recovery: out-of-order buffering, duplicate ACKs, fast retransmit (Reno-style halving), the retransmission timeout (1 s, doubling) with cwnd back to 1 segment;
+  - FIN close and TIME-WAIT.
+- **Loss injection:** a link can drop chosen TCP data segments (`dropTcpData`); the loss appears as its own step.
+- **TCP payloads on the wire:** data segments carry real payload bytes (Len=1460 in the packet list, a Data layer in the inspector).
+- **Device tables:** a TCP transfer view — acknowledged bytes, bytes in flight, cwnd, ssthresh, the receiver's window, retransmissions; and the receiver's buffer and out-of-order segments.
+- **`tcp-window` simulation** (Module 11 flagship): a 16-segment upload. 4 checkpoints. What-ifs: an initial window of 10, a lost middle segment (fast retransmit), a lost last segment (timeout), and a slow receiving application (zero window).
+- **Module 11 lessons (7):** ports and sockets, UDP, the TCP handshake, sequence and acknowledgement numbers, windowing/flow control/retransmission, connection termination, and QUIC. 56 questions. (They also use the existing `tcp-handshake`, `dns-resolution` and `web-request-journey` simulations.)
+
 ## [0.4.0] — 2026-11-26 — Phase 4b: Routing
 
 Milestones 4.6–4.8 (PRs #12–#14). The course now covers Modules 00–10 in full: from first principles through switching to static and dynamic routing and gateway redundancy.

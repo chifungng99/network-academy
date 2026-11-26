@@ -8,6 +8,7 @@
  *
  * The host does not forward packets (IP forwarding disabled), as is normal for end systems.
  */
+import { appRead, flowInput, rtoExpired, startTransfer } from './tcp-transfer';
 import { parseCidr, type Ipv4 } from '../addressing/ipv4';
 import { BROADCAST_MAC } from '../addressing/mac';
 import { handleArp, handleArpTimeout, ipOf, nicAccepts, transmit } from '../behaviours/ip-node';
@@ -58,6 +59,7 @@ export const hostBehaviour: DeviceBehaviour = {
     else if (action.type === 'ping6') startPing6(ctx, device, action.to, 1, action.count ?? 1);
     else if (action.type === 'send-double-tagged')
       sendDoubleTagged(ctx, device, action.to, action.outerVlan, action.innerVlan);
+    else if (action.type === 'tcp-transfer') startTransfer(ctx, device, action);
     else if (action.type === 'send-ra') {
       const ifc = device.interfaces.find((i) => i.ipv6);
       if (ifc) sendRouterAdvertisement(ctx, device, ifc, undefined, true);
@@ -65,6 +67,9 @@ export const hostBehaviour: DeviceBehaviour = {
   },
 
   onTimer(ctx, device, timer) {
+    if (timer.type === 'tcp-rto') return rtoExpired(ctx, device, timer.localPort, timer.since);
+    if (timer.type === 'tcp-app-read')
+      return appRead(ctx, device, timer.localPort, timer.remoteIp, timer.remotePort);
     if (timer.type === 'dad-done') return onDadDone(ctx, device, timer.address);
     if (timer.type === 'nd-timeout') return onNdTimeout(ctx, device, timer.target, timer.attempt);
     if (timer.type === 'ping6-next') return startPing6(ctx, device, timer.to, timer.seq, timer.count);
@@ -226,7 +231,10 @@ function handleIpv4(
   const first = Number(ip.dst.split('.')[0]);
   if (first >= 224 && first <= 239) return; // multicast group the host hasn't joined (e.g. HSRP 224.0.0.2)
   if (icmp.kind === 'udp') return handleUdp(ctx, device, ifc, frame, ip, icmp);
-  if (icmp.kind === 'tcp') return handleTcp(ctx, device, ifc, frame, ip, icmp);
+  if (icmp.kind === 'tcp') {
+    if (flowInput(ctx, device, ifc, frame, ip, icmp)) return;
+    return handleTcp(ctx, device, ifc, frame, ip, icmp);
+  }
 
   if (icmp.type === 8) {
     ctx.step({

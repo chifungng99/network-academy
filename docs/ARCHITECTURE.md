@@ -55,7 +55,7 @@ Each **trace step** records:
 
 Values that are random in real life come from a seeded generator, so the same scenario always produces the same trace. This applies to IP IDs today, and will apply to ephemeral ports and TCP initial sequence numbers. The inspector marks such values with an _e.g._ badge.
 
-### Behaviour modules (as of 4.8)
+### Behaviour modules (as of 4.10)
 
 | File                      | Role                                                                                                                                               |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -74,8 +74,11 @@ Values that are random in real life come from a seeded generator, so the same sc
 | `devices/stp.ts`          | Spanning tree: BPDUs, root election, port roles and states, PortFast, BPDU guard, root guard                                                       |
 | `devices/ospf.ts`         | OSPFv2: Hellos and neighbour states, DR/BDR election, database exchange, flooding, Router/Network LSAs, SPF                                        |
 | `devices/hsrp.ts`         | HSRPv1: virtual IP/MAC, Hellos, Active/Standby election, preempt, failover on hold-timer expiry                                                    |
+| `devices/tcp-transfer.ts` | Bulk TCP: flow control (receive window), congestion control (slow start, congestion avoidance), duplicate ACKs, fast retransmit, RTO               |
 
 **Subinterfaces** (router-on-a-stick) are handled in the simulator core, not in a behaviour: an interface with a `parent` sends on the parent's link with an 802.1Q tag for its `vlan` (unless it is the native VLAN), and a frame arriving on a parent port is delivered to the subinterface matching its tag, with the tag removed. Behaviours never see the parent port.
+
+**Loss injection:** a link's `dropTcpData` lists which TCP data segments crossing it are lost; the simulator records a `link-loss` step where the frame would have arrived.
 
 **Periodic protocols** (HSRP Hellos) would keep the event queue busy for ever, so a scenario sets `untilMs` and the simulator ignores later events.
 

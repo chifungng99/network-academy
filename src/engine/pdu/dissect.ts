@@ -1062,7 +1062,9 @@ function tcpHeaderLength(t: TcpSegment): number {
 }
 
 function tcpBytes(t: TcpSegment, ip: Ipv4Packet): number[] {
-  const data = t.app ? appBytes(t.app) : [];
+  const data = t.app
+    ? appBytes(t.app)
+    : Array.from({ length: t.data ?? 0 }, (_, i) => (0x41 + (i % 26)) & 0xff);
   const hl = tcpHeaderLength(t);
   const f = t.flags;
   const flags =
@@ -1207,6 +1209,20 @@ function writeTcp(w: Writer, t: TcpSegment, bytes: number[]) {
   }
   w.end();
   if (t.app) writeApp(w, t.app, bytes.slice(hl));
+  else if (dataLen > 0) {
+    w.begin('data', 7, 'Data', `${dataLen} bytes`);
+    w.field(
+      {
+        id: 'tcp.payload',
+        name: 'Payload',
+        value: `${dataLen} bytes of file data`,
+        meaning:
+          'Application bytes. TCP numbers every byte: this segment carries the bytes from its sequence number up to (but not including) sequence + length.',
+      },
+      bytes.slice(hl),
+    );
+    w.end();
+  }
 }
 
 function writeApp(w: Writer, app: AppMessage, bytes: number[]) {
