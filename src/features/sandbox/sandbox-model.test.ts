@@ -133,6 +133,27 @@ describe('sandbox model', () => {
     ]);
   });
 
+  it('a cabled loop storms without throwing: the run stops at its step limit', () => {
+    const m: SandboxModel = {
+      ...defaultModel(),
+      devices: [
+        ...defaultModel().devices,
+        { id: 'sw2', kind: 'switch', label: 'SW2', x: 500, y: 60 },
+        { id: 'sw3', kind: 'switch', label: 'SW3', x: 380, y: 160 },
+      ],
+      links: [
+        ...defaultModel().links,
+        { id: 'l3', a: 'sw1', b: 'sw2' },
+        { id: 'l4', a: 'sw2', b: 'sw3' },
+        { id: 'l5', a: 'sw3', b: 'sw1' },
+      ],
+    };
+    expect(validate(m)).toEqual([]);
+    const r = runScenario(pingScenario(m, 'h1', '192.168.50.12', 1));
+    expect(r.trace.steps.at(-1)!.kind).toBe('sim-limit');
+    expect(r.trace.steps.some((s) => s.decision?.rule === 'learn-move')).toBe(true);
+  });
+
   it('parses VLAN lists', () => {
     expect(parseVlanList('1,10,20-22')).toEqual([1, 10, 20, 21, 22]);
     expect(parseVlanList('')).toBeUndefined();

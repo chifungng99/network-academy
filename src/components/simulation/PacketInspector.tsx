@@ -124,6 +124,8 @@ function shortName(l: DissectedLayer) {
   return {
     eth: 'Eth',
     dot1q: '802.1Q',
+    llc: 'LLC',
+    stp: 'STP',
     arp: 'ARP',
     ipv4: 'IPv4',
     ipv6: 'IPv6',

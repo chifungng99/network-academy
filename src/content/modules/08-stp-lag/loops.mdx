@@ -1,0 +1,58 @@
+---
+title: Layer 2 loops and broadcast storms
+summary: Why redundant switch links create loops, what a broadcast storm does to a network, and the symptoms that give a loop away.
+estMinutes: 20
+objectives: [ccna2:2.4, ccna2:2.5, np009:2.2]
+simulations: [broadcast-storm]
+glossary: [broadcast-storm, stp, flooding, mac-address-table]
+sources:
+  - title: 'IEEE 802.1Q — Bridges and Bridged Networks (spanning tree)'
+    url: 'https://www.ieee802.org/1/'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-26'
+---
+
+# Layer 2 loops and broadcast storms
+
+A single cable between each pair of switches is a single point of failure: cut it, and everything beyond is cut off. So networks are built with **redundant** links — two uplinks from every access switch, switches cabled in triangles and rings. That redundancy creates **loops**, and switches on their own can't cope with them.
+
+## Why loops are fatal at Layer 2
+
+Three facts combine:
+
+1. Switches **flood** broadcasts, multicasts and unknown unicasts out of every other port.
+2. Switches keep **no record** of frames they have already forwarded.
+3. Ethernet frames have **no TTL**. An IP packet dies after at most 255 router hops; a looping Ethernet frame lives for ever.
+
+So one broadcast sent into a loop goes round, and round, and round. Watch one ARP request:
+
+<Simulation id="broadcast-storm" topic="08-stp-lag/loops" />
+
+## What a storm does
+
+| Symptom                                     | Why                                                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **Links at 100 % utilisation**              | Copies of the same frames circulate at line rate; with several loops they multiply   |
+| **Switch CPU high, management unreachable** | Every broadcast is also sent to the switch's own CPU                                 |
+| **MAC address flapping**                    | The same source MAC arrives on different ports; logs show `%SW_MATM-4-MACFLAP_NOTIF` |
+| **Hosts slow or hung**                      | Every host processes every copy of every broadcast                                   |
+| **Unicast goes the wrong way, or twice**    | Flapping MAC tables send frames down the loop; unknown unicasts are duplicated       |
+
+A storm takes a VLAN — often the whole site — down within seconds, and it doesn't stop on its own. The fix in the moment is to **break the loop**: unplug a cable or shut a port. The permanent fix is **spanning tree**, which keeps the redundant links but blocks enough ports that no loop exists until a link fails.
+
+<Callout type="warning" title="Where loops come from in practice">
+  Not usually from the design — spanning tree handles those. Real storms come from a user plugging both ends
+  of a cable into the wall, an unmanaged desk switch with two uplinks, a misconfigured EtherChannel, a virtual
+  switch that bridges two NICs, or spanning tree turned off "because it was slow".
+</Callout>
+
+<ConsultantLens>
+  Ask how the client would find a loop at 3 a.m.: are MAC-flap and storm-control logs collected centrally, is
+  storm control configured on access ports, and is BPDU guard enabled everywhere a user can plug something in?
+  Layer 2 loops are an availability risk that rarely appears in a risk register.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="08-stp-lag/loops" />

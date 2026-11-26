@@ -93,6 +93,9 @@ export interface ScenarioDef {
   /** Label for the default run in the what-if menu (default: "Default: everything starts empty"). */
   defaultLabel?: string;
   seed?: number;
+  /** Step limit for the run (default 500). With `stopAtLimit`, the run ends gracefully there (loops). */
+  maxSteps?: number;
+  stopAtLimit?: boolean;
 }
 
 export function defineScenario(def: ScenarioDef): ScenarioDef {
@@ -137,6 +140,8 @@ export function runScenario(def: ScenarioDef, variantId?: string | null): Scenar
     initial: variant?.initial ?? def.initial,
     seed: def.seed ?? 7,
     behaviours: defaultBehaviours,
+    maxSteps: def.maxSteps,
+    onStepLimit: def.stopAtLimit ? 'stop' : 'throw',
   });
 
   const narration = new Map<number, Narration>();

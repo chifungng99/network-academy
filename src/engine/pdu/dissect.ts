@@ -14,6 +14,7 @@ import { writeIpv6 } from './dissect-ipv6';
 import { ipToBytes } from '../addressing/ipv4';
 import { isBroadcastMac, isGroupMac, macToBytes } from '../addressing/mac';
 import { crc32, internetChecksum } from './checksum';
+import type { BridgeId } from '../core/types';
 import {
   ETHERTYPE_ARP,
   ETHERTYPE_IPV4,
@@ -21,6 +22,7 @@ import {
   IP_PROTO_ICMP,
   IP_PROTO_UDP,
   type ArpPacket,
+  type BpduPacket,
   type EthernetFrame,
   dnsBytes,
   encodeName,
@@ -60,6 +62,8 @@ export interface DissectedField {
 export type LayerId =
   | 'eth'
   | 'dot1q'
+  | 'llc'
+  | 'stp'
   | 'arp'
   | 'ipv4'
   | 'icmp'
@@ -138,6 +142,8 @@ function describeDstMac(mac: string): string {
     return 'Broadcast: every device in this Layer 2 domain (VLAN) must receive and process the frame.';
   if (mac.startsWith('33:33:'))
     return 'IPv6 multicast: 33:33 followed by the last 32 bits of the IPv6 group address (RFC 2464). Switches flood it, but only NICs that joined the group pass it up.';
+  if (mac === '01:80:c2:00:00:00')
+    return 'The IEEE 802.1D bridge group address. Switches running spanning tree consume BPDUs sent here and never forward them; end stations ignore them.';
   if (isGroupMac(mac)) return 'Multicast group address: delivered to devices that have joined the group.';
   return 'Unicast: the one NIC this frame is for. Every other NIC that sees it will discard it.';
 }
@@ -210,21 +216,34 @@ export function dissectFrame(frame: EthernetFrame): Dissection {
       w.u16(tci),
     );
   });
-  w.field(
-    {
-      id: 'eth.type',
-      name: 'Type',
-      value: `${etherTypeName(frame.etherType)} (${hex(frame.etherType, 4)})`,
-      meaning:
-        'EtherType: tells the receiver which protocol is inside, so it hands the payload to the right handler.',
-    },
-    w.u16(frame.etherType),
-  );
+  if (frame.etherType <= 1500)
+    w.field(
+      {
+        id: 'eth.len',
+        name: 'Length',
+        value: String(frame.etherType),
+        meaning:
+          'IEEE 802.3 format: a value of 1500 or less is a length, not an EtherType. The protocol is identified by the LLC header that follows instead. Spanning-tree BPDUs use this older format.',
+      },
+      w.u16(frame.etherType),
+    );
+  else
+    w.field(
+      {
+        id: 'eth.type',
+        name: 'Type',
+        value: `${etherTypeName(frame.etherType)} (${hex(frame.etherType, 4)})`,
+        meaning:
+          'EtherType: tells the receiver which protocol is inside, so it hands the payload to the right handler.',
+      },
+      w.u16(frame.etherType),
+    );
   w.end();
 
   // ── Payload ─────────────────────────────────────────────────────────────
   const p = frame.payload;
-  if (p.kind === 'arp') writeArp(w, p);
+  if (p.kind === 'bpdu') writeBpdu(w, p);
+  else if (p.kind === 'arp') writeArp(w, p);
   else if (p.kind === 'ipv6') writeIpv6(w, p);
   else writeIpv4(w, p);
 
@@ -267,6 +286,175 @@ export function dissectFrame(frame: EthernetFrame): Dissection {
     captureLength: Math.max(captureLength, 60),
     wireLength: w.bytes.length,
   };
+}
+
+function bridgeIdBytes(b: BridgeId): number[] {
+  return [(b.priority >>> 8) & 0xff, b.priority & 0xff, ...macToBytes(b.mac)];
+}
+
+function bridgeIdText(b: BridgeId): string {
+  const vlan = b.priority % 4096;
+  return `${b.priority - vlan} / ${vlan} / ${b.mac}`;
+}
+
+function writeBpdu(w: Writer, b: BpduPacket) {
+  w.begin('llc', 2, 'Logical-Link Control', 'DSAP STP (0x42), SSAP STP (0x42), UI');
+  w.field(
+    {
+      id: 'llc.dsap',
+      name: 'DSAP / SSAP',
+      value: '0x42 / 0x42 (Spanning Tree BPDU)',
+      meaning: 'IEEE 802.2 service access points: 0x42 identifies the spanning-tree protocol.',
+    },
+    [0x42, 0x42],
+  );
+  w.field(
+    {
+      id: 'llc.ctrl',
+      name: 'Control',
+      value: '0x03 (Unnumbered Information)',
+      meaning: 'Connectionless delivery.',
+    },
+    [0x03],
+  );
+  w.end();
+  const rstp = b.version === 2;
+  w.begin(
+    'stp',
+    2,
+    'Spanning Tree Protocol',
+    `${rstp ? 'RST' : 'Configuration'} BPDU, root ${bridgeIdText(b.rootId)}, cost ${b.rootCost}`,
+  );
+  w.field(
+    { id: 'stp.proto', name: 'Protocol identifier', value: '0x0000', meaning: 'Always 0 for spanning tree.' },
+    [0, 0],
+  );
+  w.field(
+    {
+      id: 'stp.version',
+      name: 'Protocol version',
+      value: rstp ? 'Rapid Spanning Tree (2)' : 'Spanning Tree (0)',
+      meaning: rstp
+        ? 'RSTP (802.1w), used by Cisco Rapid PVST+. It converges in about a second using a proposal/agreement handshake instead of timers.'
+        : 'Classic 802.1D spanning tree, used by Cisco PVST+. Ports wait through listening and learning (forward delay ×2) before forwarding.',
+    },
+    [b.version],
+  );
+  w.field(
+    {
+      id: 'stp.type',
+      name: 'BPDU type',
+      value: rstp ? 'Rapid/Multiple Spanning Tree (0x02)' : 'Configuration (0x00)',
+      meaning:
+        'Configuration BPDUs carry the sender’s view of the tree. (Topology Change Notification BPDUs are type 0x80.)',
+    },
+    [rstp ? 2 : 0],
+  );
+  const roleBits = { alternate: 1, backup: 1, root: 2, designated: 3 }[b.role ?? 'designated'];
+  const flags =
+    (b.tc ? 0x01 : 0) |
+    (b.proposal ? 0x02 : 0) |
+    (rstp ? roleBits << 2 : 0) |
+    (b.learning ? 0x10 : 0) |
+    (b.forwarding ? 0x20 : 0) |
+    (b.agreement ? 0x40 : 0);
+  w.field(
+    {
+      id: 'stp.flags',
+      name: 'Flags',
+      value:
+        hex(flags, 2) +
+        (rstp
+          ? ` (port role ${b.role ?? 'designated'}${b.forwarding ? ', forwarding' : ''}${b.learning ? ', learning' : ''}${b.proposal ? ', proposal' : ''}${b.agreement ? ', agreement' : ''})`
+          : '') +
+        (b.tc ? ', topology change' : ''),
+      meaning: rstp
+        ? 'RSTP uses the flags for the sender’s port role and state, the proposal/agreement handshake, and topology change.'
+        : 'In 802.1D only two bits are used: topology change, and topology change acknowledgement.',
+    },
+    [flags],
+  );
+  w.field(
+    {
+      id: 'stp.root',
+      name: 'Root bridge ID',
+      value: bridgeIdText(b.rootId),
+      meaning:
+        'The bridge the sender currently believes is the root: priority (a multiple of 4096) plus the VLAN number (the extended system ID), then the MAC address. Lowest wins.',
+    },
+    bridgeIdBytes(b.rootId),
+  );
+  w.field(
+    {
+      id: 'stp.cost',
+      name: 'Root path cost',
+      value: String(b.rootCost),
+      meaning:
+        'The sender’s total cost to reach the root. The receiver adds the cost of the port the BPDU arrived on.',
+    },
+    [(b.rootCost >>> 24) & 0xff, (b.rootCost >>> 16) & 0xff, (b.rootCost >>> 8) & 0xff, b.rootCost & 0xff],
+  );
+  w.field(
+    {
+      id: 'stp.bridge',
+      name: 'Bridge ID',
+      value: bridgeIdText(b.bridgeId),
+      meaning: 'The switch that sent this BPDU. Used as a tie-breaker when costs are equal.',
+    },
+    bridgeIdBytes(b.bridgeId),
+  );
+  w.field(
+    {
+      id: 'stp.port',
+      name: 'Port identifier',
+      value: `${hex(b.portId, 4)} (${b.portId >> 8}.${b.portId & 0xff})`,
+      meaning: 'Port priority (default 128) and port number of the sending port: the last tie-breaker.',
+    },
+    w.u16(b.portId),
+  );
+  const secs = (s: number) => w.u16(s * 256);
+  w.field(
+    {
+      id: 'stp.msgage',
+      name: 'Message age',
+      value: `${b.messageAge} s`,
+      meaning: 'How far this information has travelled from the root (roughly one per hop).',
+    },
+    secs(b.messageAge),
+  );
+  w.field(
+    {
+      id: 'stp.maxage',
+      name: 'Max age',
+      value: `${b.maxAge} s`,
+      meaning: 'Information is discarded if not refreshed within this time (default 20 s).',
+    },
+    secs(b.maxAge),
+  );
+  w.field(
+    {
+      id: 'stp.hello',
+      name: 'Hello time',
+      value: `${b.helloTime} s`,
+      meaning: 'How often the root sends BPDUs (default 2 s).',
+    },
+    secs(b.helloTime),
+  );
+  w.field(
+    {
+      id: 'stp.fwddelay',
+      name: 'Forward delay',
+      value: `${b.forwardDelay} s`,
+      meaning: 'Time spent in each of the listening and learning states (default 15 s).',
+    },
+    secs(b.forwardDelay),
+  );
+  if (rstp)
+    w.field(
+      { id: 'stp.v1len', name: 'Version 1 length', value: '0', meaning: 'Always 0 in RST BPDUs.' },
+      [0],
+    );
+  w.end();
 }
 
 function writeArp(w: Writer, a: ArpPacket) {

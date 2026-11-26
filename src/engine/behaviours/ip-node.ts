@@ -55,6 +55,9 @@ export function nicAccepts(
   ifc: InterfaceSpec,
   frame: EthernetFrame,
 ): boolean {
+  // Spanning-tree BPDUs go to a reserved bridge group address that end stations don't listen to.
+  // Dropped silently (no step) to keep traces readable.
+  if (frame.payload.kind === 'bpdu') return false;
   if (frame.dst.startsWith('33:33:')) {
     // IPv6 multicast: the NIC only accepts groups this interface has joined (RFC 2464 §7).
     if (acceptsV6MulticastMac(ctx, device, ifc, frame.dst)) return true;
@@ -92,6 +95,7 @@ export function nicAccepts(
 
 export function describeFrame(frame: EthernetFrame): string {
   const inner = frame.payload;
+  if (inner.kind === 'bpdu') return 'a spanning-tree BPDU';
   if (inner.kind === 'arp') return inner.op === 2 ? `an ARP reply to ${frame.dst}` : 'an ARP request';
   if (inner.kind === 'ipv6') {
     const names: Record<number, string> = {

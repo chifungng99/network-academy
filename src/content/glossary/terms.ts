@@ -633,4 +633,85 @@ export const terms: Term[] = [
       'A second VLAN on an access port for an IP phone: the phone tags its voice traffic for the voice VLAN, while the PC plugged into the phone sends untagged frames in the data VLAN.',
     seeAlso: ['vlan'],
   },
+  {
+    id: 'stp',
+    term: 'STP',
+    expansion: 'Spanning Tree Protocol',
+    definition:
+      'IEEE 802.1D: switches exchange BPDUs, elect a root bridge and block redundant ports so that a Layer 2 network with redundant links has no loops. Cisco runs one instance per VLAN (PVST+).',
+    seeAlso: ['bpdu', 'root-bridge', 'rstp', 'broadcast-storm'],
+  },
+  {
+    id: 'bpdu',
+    term: 'BPDU',
+    expansion: 'Bridge Protocol Data Unit',
+    definition:
+      'Bridge Protocol Data Unit: the spanning-tree message, sent to the bridge group address 01:80:c2:00:00:00. It carries the root bridge ID, the sender’s cost to the root, its bridge ID and port ID.',
+    seeAlso: ['stp'],
+  },
+  {
+    id: 'root-bridge',
+    term: 'Root bridge',
+    definition:
+      'The switch at the centre of a spanning tree: the one with the lowest bridge ID (priority, then MAC address). All its ports are designated; every other switch has one root port, its best path to the root.',
+    seeAlso: ['stp', 'bridge-id'],
+  },
+  {
+    id: 'bridge-id',
+    term: 'Bridge ID',
+    definition:
+      'A switch’s spanning-tree identity: a priority (a multiple of 4096, default 32768, plus the VLAN number on Cisco switches) followed by its MAC address. Lower is better.',
+    seeAlso: ['root-bridge'],
+  },
+  {
+    id: 'rstp',
+    term: 'RSTP',
+    expansion: 'Rapid Spanning Tree Protocol',
+    definition:
+      'IEEE 802.1w, now part of 802.1D-2004: spanning tree that converges in about a second using a proposal/agreement handshake instead of timers, with alternate and backup port roles. Cisco runs it per VLAN as Rapid PVST+.',
+    seeAlso: ['stp', 'portfast'],
+  },
+  {
+    id: 'portfast',
+    term: 'PortFast',
+    definition:
+      'Marks a switch port as an edge port (to an end device) so it skips the spanning-tree listening and learning states and forwards immediately. Usually combined with BPDU guard.',
+    seeAlso: ['bpdu-guard', 'stp'],
+  },
+  {
+    id: 'bpdu-guard',
+    term: 'BPDU guard',
+    definition:
+      'Err-disables an edge port as soon as a BPDU arrives on it — stops anyone plugging a switch into a port meant for a PC.',
+    seeAlso: ['portfast', 'root-guard', 'err-disabled'],
+  },
+  {
+    id: 'root-guard',
+    term: 'Root guard',
+    definition:
+      'Prevents a port from becoming a root port: if superior BPDUs arrive, the port is blocked (root-inconsistent) until they stop. Protects the choice of root bridge.',
+    seeAlso: ['bpdu-guard', 'root-bridge'],
+  },
+  {
+    id: 'broadcast-storm',
+    term: 'Broadcast storm',
+    definition:
+      'Broadcast frames circulating endlessly — and multiplying — around a Layer 2 loop. Ethernet has no TTL, so a storm continues until the loop is broken, saturating links and switch CPUs.',
+    seeAlso: ['stp'],
+  },
+  {
+    id: 'etherchannel',
+    term: 'EtherChannel (link aggregation)',
+    definition:
+      'Several parallel physical links bundled into one logical link (a port-channel) for more bandwidth and redundancy. Spanning tree sees one port; traffic is spread per flow by a hash. Negotiated with LACP or PAgP, or forced on.',
+    seeAlso: ['lacp'],
+  },
+  {
+    id: 'lacp',
+    term: 'LACP',
+    expansion: 'Link Aggregation Control Protocol',
+    definition:
+      'Link Aggregation Control Protocol (IEEE 802.3ad, now 802.1AX): negotiates EtherChannel bundles between devices from any vendor. Modes active (initiates) and passive (responds).',
+    seeAlso: ['etherchannel'],
+  },
 ];

@@ -252,10 +252,14 @@ export function pingScenario(m: SandboxModel, fromId: string, to: string, count:
     summary: `${from.label} sends ${count} ping${count === 1 ? '' : 's'} to ${to}. Every cache starts empty.`,
     topology: toTopology(m),
     actions: [{ at: 0, device: from.label, action: { type: 'ping', to, count } }],
+    // Switches here run no spanning tree, so a cabled loop storms: stop gracefully and show it.
+    maxSteps: 400,
+    stopAtLimit: true,
     assumptions: [
       'Your network, exactly as you built it. Every ARP cache and MAC address table starts empty.',
       'Hosts behave like Windows 11 (TTL 128, 4-second ping timeout). Switches are Layer 2 switches with the VLANs and trunks you configured; there is no router, so different VLANs cannot reach each other.',
       'MAC addresses are generated and fictional. Positions are scaled to fit the diagram.',
+      'Switches run no spanning tree: if you cable a loop, broadcasts circulate until the simulation stops at 400 steps.',
     ],
     narration: [],
     checkpoints: [],

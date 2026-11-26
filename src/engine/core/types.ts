@@ -32,6 +32,10 @@ export interface InterfaceSpec {
   portSecurity?: PortSecurityConfig;
   /** Administrative state (default up). */
   up?: boolean;
+  /** Link speed in Mb/s (default 1000). Sets the spanning-tree port cost. */
+  speedMbps?: number;
+  /** Switch ports: spanning-tree port settings. */
+  stp?: StpPortConfig;
   /** IPv6 configuration (absent = IPv6 disabled on this interface). */
   ipv6?: Ipv6IfConfig;
 }
@@ -43,6 +47,31 @@ export interface PortSecurityConfig {
   violation?: 'shutdown' | 'restrict' | 'protect';
   /** Learned addresses are saved into the configuration. */
   sticky?: boolean;
+}
+
+/** Spanning tree on a switch (one instance, shown as VLAN 1). Absent = spanning tree disabled. */
+export interface StpConfig {
+  /** pvst = classic 802.1D timers (Cisco PVST+); rapid-pvst = RSTP (802.1w). Default pvst. */
+  mode?: 'pvst' | 'rapid-pvst';
+  /** Bridge priority, a multiple of 4096 (default 32768). The VLAN number is added (extended system ID). */
+  priority?: number;
+  /** Forward delay in ms (default 15 000). */
+  forwardDelayMs?: number;
+  /** When the switch is powered on and starts spanning tree (default 0). */
+  startAtMs?: number;
+}
+
+export interface StpPortConfig {
+  /** Port cost (default from speed: 10 Mb/s → 100, 100 → 19, 1000 → 4, 10 000 → 2). */
+  cost?: number;
+  /** Port priority, a multiple of 16 (default 128). */
+  portPriority?: number;
+  /** spanning-tree portfast: an edge port that goes straight to forwarding. */
+  portfast?: boolean;
+  /** spanning-tree bpduguard enable: err-disable the port if a BPDU arrives. */
+  bpduGuard?: boolean;
+  /** spanning-tree guard root: refuse superior BPDUs (root-inconsistent). */
+  rootGuard?: boolean;
 }
 
 export interface Ipv6IfConfig {
@@ -81,6 +110,8 @@ export interface DeviceSpec {
   services?: ServiceSpec[];
   /** NAT/PAT configuration (routers). */
   nat?: NatConfig;
+  /** Spanning tree (switches). */
+  stp?: StpConfig;
   /** Diagram position (ignored by the engine). */
   position: { x: number; y: number };
 }
@@ -343,6 +374,52 @@ export interface SwitchState {
   secureMacs: Record<InterfaceId, MacAddr[]>;
   /** Port security: violation counter per port. */
   violations: Record<InterfaceId, number>;
+  /** Spanning tree (absent when disabled or not yet started). */
+  stp?: StpState;
+}
+
+/** Bridge ID: priority (including the VLAN, the extended system ID) and MAC address. */
+export interface BridgeId {
+  priority: number;
+  mac: MacAddr;
+}
+
+/** The information a BPDU carries, used to compare paths to the root. */
+export interface PriorityVector {
+  rootId: BridgeId;
+  rootCost: number;
+  bridgeId: BridgeId;
+  portId: number;
+}
+
+export type StpRole = 'root' | 'designated' | 'alternate' | 'backup';
+export type StpPortState = 'blocking' | 'listening' | 'learning' | 'forwarding' | 'discarding';
+
+export interface StpPort {
+  role: StpRole;
+  state: StpPortState;
+  /** Port ID: port priority × 256 + port number (shown as 128.1 etc.). */
+  portId: number;
+  cost: number;
+  /** PortFast edge port. */
+  edge: boolean;
+  /** Best information received on this port. */
+  received?: PriorityVector;
+  /** Message age of that information (hops from the root, roughly). */
+  receivedAge?: number;
+  /** Root guard has blocked the port. */
+  rootInconsistent?: boolean;
+  /** Simulation time the current state began (ignores stale forward-delay timers). */
+  since: number;
+}
+
+export interface StpState {
+  mode: 'pvst' | 'rapid-pvst';
+  bridgeId: BridgeId;
+  rootId: BridgeId;
+  rootCost: number;
+  rootPort?: InterfaceId;
+  ports: Record<InterfaceId, StpPort>;
 }
 
 export type DeviceState = HostState | RouterState | SwitchState;
@@ -379,7 +456,9 @@ export type StepKind =
   | 'app-data' // an application handles a message (HTTP request/response, DNS query/answer)
   | 'dns-cache' // a resolver or stub checks its cache
   | 'nat-translate' // a router rewrites addresses/ports (NAT/PAT)
-  | 'ndp'; // IPv6 Neighbor Discovery and SLAAC: NS/NA, RS/RA, DAD, address formation
+  | 'ndp' // IPv6 Neighbor Discovery and SLAAC: NS/NA, RS/RA, DAD, address formation
+  | 'stp' // spanning tree: BPDUs, root election, port roles and states
+  | 'sim-limit'; // the simulation was stopped at its step limit (e.g. a loop without STP)
 
 export interface Transmission {
   link: LinkId;
@@ -401,7 +480,8 @@ export interface StateChange {
     | 'ndp'
     | 'ipv6-addr'
     | 'ipv6-router'
-    | 'port-security';
+    | 'port-security'
+    | 'stp';
   op: 'add' | 'update' | 'refresh' | 'remove';
   key: string;
   before?: unknown;

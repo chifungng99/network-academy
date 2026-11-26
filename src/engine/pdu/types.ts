@@ -33,8 +33,37 @@ export interface EthernetFrame {
   dot1q?: Dot1QTag;
   /** A second (inner) tag — only in double-tagged frames, e.g. a VLAN-hopping attack or Q-in-Q. */
   dot1qInner?: Dot1QTag;
+  /** EtherType (≥ 0x0600), or — for 802.3 frames with an LLC header, like BPDUs — the payload length. */
   etherType: number;
-  payload: ArpPacket | Ipv4Packet | Ipv6Packet;
+  payload: ArpPacket | Ipv4Packet | Ipv6Packet | BpduPacket;
+}
+
+/** IEEE 802.1D "all bridges" group address: BPDUs are sent here and never forwarded by a bridge. */
+export const STP_MAC = '01:80:c2:00:00:00';
+
+/** Spanning-tree BPDU (802.1D configuration BPDU, or 802.1w RST BPDU), carried in LLC (DSAP/SSAP 0x42). */
+export interface BpduPacket {
+  kind: 'bpdu';
+  /** 0 = STP (802.1D), 2 = RSTP (802.1w). */
+  version: 0 | 2;
+  /** Topology change flag. */
+  tc: boolean;
+  /** RSTP only: the sending port's role. */
+  role?: 'root' | 'designated' | 'alternate' | 'backup';
+  /** RSTP only: proposal and agreement flags, learning/forwarding state flags. */
+  proposal?: boolean;
+  agreement?: boolean;
+  learning?: boolean;
+  forwarding?: boolean;
+  rootId: import('../core/types').BridgeId;
+  rootCost: number;
+  bridgeId: import('../core/types').BridgeId;
+  portId: number;
+  /** Timers in seconds, as carried in the BPDU. */
+  messageAge: number;
+  maxAge: number;
+  helloTime: number;
+  forwardDelay: number;
 }
 
 export interface ArpPacket {
@@ -284,10 +313,12 @@ export type PduLabel =
   | 'ndp-ra'
   | 'ndp-ns'
   | 'ndp-na'
-  | 'ipv6-other';
+  | 'ipv6-other'
+  | 'bpdu';
 
 export function pduLabel(frame: EthernetFrame): PduLabel {
   const p = frame.payload;
+  if (p.kind === 'bpdu') return 'bpdu';
   if (p.kind === 'arp') return p.op === 1 ? 'arp-request' : 'arp-reply';
   if (p.kind === 'ipv6') {
     const m = p.payload;

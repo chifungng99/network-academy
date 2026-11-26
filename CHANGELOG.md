@@ -4,6 +4,33 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4a, milestone 4.4: Module 08 (Spanning Tree and EtherChannel)
+
+- **Spanning tree in the engine** (`devices/stp.ts`):
+  - 802.1D (PVST+) and a simplified 802.1w (Rapid PVST+): BPDUs, root election by bridge ID, root/designated/alternate/backup roles from priority vectors, and port costs by speed;
+  - port states with forward-delay timers (blocking → listening → learning → forwarding), and RSTP's fast transition only towards RSTP neighbours (ports to hosts without PortFast fall back to the timers);
+  - PortFast, BPDU guard (err-disable), root guard (root-inconsistent), switches that start later (`startAtMs`);
+  - switches only learn and forward on ports spanning tree allows.
+- **BPDUs on the wire:** 802.3 frames with an LLC header to 01:80:c2:00:00:00, fully dissected (Length field, LLC, every BPDU field) and shown Wireshark-style in the packet list.
+- **Graceful step limit:** a scenario can stop at its step limit with a final step instead of failing, so a Layer 2 loop can be shown. The sandbox uses it: a cabled loop now storms instead of erroring.
+- **`broadcast-storm` simulation** (Module 08 flagship): a triangle without spanning tree; MAC flapping, repeated broadcasts, and a run that never ends. What-if: spanning tree on.
+- **`root-election` simulation** (Module 08 flagship), with 3 checkpoints. What-ifs:
+  - root primary;
+  - a ping before ports forward;
+  - Rapid PVST+ with and without PortFast;
+  - a rogue priority-0 switch (with a 30-second outage);
+  - the same switch against BPDU guard and root guard.
+- **`show spanning-tree`** in the switch device tables.
+- **EtherChannel lab explainer:** LACP/PAgP/on mode negotiation, and per-flow load balancing by hash method and member count (`explainers/etherchannel.ts`, tested).
+- **Module 08 lessons (5):** Layer 2 loops and broadcast storms, STP root election and port roles, RSTP and Rapid PVST+, PortFast/BPDU guard/root guard/loop guard, EtherChannel and LACP. 40 questions.
+- **11 glossary terms:** STP, BPDU, root bridge, bridge ID, RSTP, PortFast, BPDU guard, root guard, broadcast storm, EtherChannel, LACP.
+
+### Changed
+
+- A simulation page links to its home lesson in curriculum order (previously the alphabetically first lesson that embedded it).
+
+## Phase 4a, milestone 4.3 (merged, PR #9)
+
 ### Added — Phase 4a, milestone 4.3: Module 07 (switching and VLANs)
 
 - **VLANs in the engine** (`devices/switch.ts`, rewritten):

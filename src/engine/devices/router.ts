@@ -57,6 +57,7 @@ export const routerBehaviour: DeviceBehaviour = {
     const ifc = ctx.iface(device.id, ingress);
     if (!nicAccepts(ctx, device, ifc, frame)) return;
     const p = frame.payload;
+    if (p.kind === 'bpdu') return;
     if (p.kind === 'arp') {
       handleArp(ctx, device, ifc, frame, p);
       return;
