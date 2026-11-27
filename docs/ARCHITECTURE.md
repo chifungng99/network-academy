@@ -55,7 +55,7 @@ Each **trace step** records:
 
 Values that are random in real life come from a seeded generator, so the same scenario always produces the same trace. This applies to IP IDs today, and will apply to ephemeral ports and TCP initial sequence numbers. The inspector marks such values with an _e.g._ badge.
 
-### Behaviour modules (as of 4.10)
+### Behaviour modules (as of 4.11)
 
 | File                      | Role                                                                                                                                               |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -75,8 +75,11 @@ Values that are random in real life come from a seeded generator, so the same sc
 | `devices/ospf.ts`         | OSPFv2: Hellos and neighbour states, DR/BDR election, database exchange, flooding, Router/Network LSAs, SPF                                        |
 | `devices/hsrp.ts`         | HSRPv1: virtual IP/MAC, Hellos, Active/Standby election, preempt, failover on hold-timer expiry                                                    |
 | `devices/tcp-transfer.ts` | Bulk TCP: flow control (receive window), congestion control (slow start, congestion avoidance), duplicate ACKs, fast retransmit, RTO               |
+| `devices/dhcp.ts`         | DHCP client (DORA, retries, APIPA), server (scopes, reservations, leases), relay (giaddr), snooping                                                |
 
 **Subinterfaces** (router-on-a-stick) are handled in the simulator core, not in a behaviour: an interface with a `parent` sends on the parent's link with an 802.1Q tag for its `vlan` (unless it is the native VLAN), and a frame arriving on a parent port is delivered to the subinterface matching its tag, with the tag removed. Behaviours never see the parent port.
+
+**Run-time configuration:** `simulate()` works on a deep copy of the topology, and `ctx.configure()` lets a behaviour change a device's addresses, gateway or DNS server during the run (a DHCP client receiving its lease). The trace keeps the original topology; learned values live in device state.
 
 **Loss injection:** a link's `dropTcpData` lists which TCP data segments crossing it are lost; the simulator records a `link-loss` step where the frame would have arrived.
 

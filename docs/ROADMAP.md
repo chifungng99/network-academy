@@ -53,12 +53,12 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 
 ## Phase 4c — services (Modules 11–14), proposed
 
-| Milestone                                                                                                                    | Status            |
-| ---------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| **4.10 Module 11 transport: TCP windowing, flow control and retransmission in the engine; tcp-window simulation; 7 lessons** | Built (on branch) |
-| 4.11 Module 12 DNS, DHCP and NTP: DHCP DORA and relay in the engine                                                          | Next              |
-| 4.12 Modules 13–14: application and management protocols, NAT                                                                | Planned           |
-| 4.13 Release v0.5.0 (group 4c)                                                                                               | Planned           |
+| Milestone                                                                                                                          | Status             |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| **4.10 Module 11 transport: TCP windowing, flow control and retransmission in the engine; tcp-window simulation; 7 lessons**       | ✅ Merged (PR #16) |
+| **4.11 Module 12 DNS, DHCP and NTP: DHCP DORA, relay and snooping in the engine; dhcp-dora and rogue-dhcp simulations; 9 lessons** | Built (on branch)  |
+| 4.12 Modules 13–14: application and management protocols, NAT                                                                      | Next               |
+| 4.13 Release v0.5.0 (group 4c)                                                                                                     | Planned            |
 
 ## Phase 3 — plan (detail)
 

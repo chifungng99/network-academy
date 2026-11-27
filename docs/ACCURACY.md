@@ -91,6 +91,18 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | SPF runs 50 ms after a change                                          | SPF throttling (initial delay, hold and maximum wait)                    | Step text                       |
 | Equal-cost routes installed; the first is used for forwarding          | Load-shared (CEF), up to 4 paths by default                              | Lesson text                     |
 
+## DHCP (`devices/dhcp.ts`)
+
+| Simplification                                                                                 | Real behaviour                                                 | Disclosed in                  |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------- |
+| No ARP probe of the offered address before use                                                 | Clients probe (RFC 5227) and decline an address already in use | Scenario assumptions          |
+| No renewal, rebinding or release within a scenario                                             | T1 (50 %) unicast renewal, T2 (87.5 %) broadcast rebinding     | Lesson text                   |
+| Discover retries at 4 s and 12 s, then APIPA at 28 s                                           | Windows retries for about a minute before APIPA                | ACCURACY only                 |
+| Replies unicast to the client's MAC (broadcast flag off)                                       | Some clients set the broadcast flag; servers then broadcast    | Scenario assumptions          |
+| No option 82; snooping doesn't insert it                                                       | Cisco snooping inserts option 82 by default                    | Lesson (troubleshooting note) |
+| Routers are relays only, not DHCP servers                                                      | IOS can be a DHCP server (`ip dhcp pool`)                      | Lesson (configuration shown)  |
+| The DNS lessons reuse the existing DNS engine; NTP, DNSSEC and encrypted DNS are not simulated | —                                                              | Lessons                       |
+
 ## TCP bulk transfers (`devices/tcp-transfer.ts`)
 
 | Simplification                                                        | Real behaviour                                                                       | Disclosed in                            |

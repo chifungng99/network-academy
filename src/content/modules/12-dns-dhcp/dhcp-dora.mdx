@@ -1,0 +1,55 @@
+---
+title: 'DHCP: DORA'
+summary: How a device with no address gets one — Discover, Offer, Request, Ack — what each message carries, and what to look for when it fails.
+estMinutes: 25
+objectives: [ccna2:1.7, np009:3.4]
+simulations: [dhcp-dora]
+glossary: [dhcp, apipa, broadcast, default-gateway]
+sources:
+  - title: 'RFC 2131 — Dynamic Host Configuration Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc2131'
+  - title: 'RFC 2132 — DHCP Options and BOOTP Vendor Extensions'
+    url: 'https://www.rfc-editor.org/rfc/rfc2132'
+lastReviewed: '2026-11-26'
+---
+
+# DHCP: DORA
+
+<Term id="dhcp">DHCP</Term> (RFC 2131) gives a device everything it needs to join an IP network — address,
+mask, default gateway, DNS servers, and more — without anyone typing them. It runs over UDP: clients use port
+**68**, servers port **67**.
+
+## The four messages
+
+| Message      | From → to                          | Purpose                                                              |
+| ------------ | ---------------------------------- | -------------------------------------------------------------------- |
+| **Discover** | Client (0.0.0.0) → 255.255.255.255 | "Is there a DHCP server?" — carries the client's MAC                 |
+| **Offer**    | Server → client                    | "You can have 192.168.10.100, mask /24, gateway .1, DNS …, for 24 h" |
+| **Request**  | Client (0.0.0.0) → 255.255.255.255 | "I'll take the offer from server X" — broadcast so all servers know  |
+| **Ack**      | Server → client                    | "Confirmed — the lease is yours"                                     |
+
+Every message carries the same **transaction ID** (xid) chosen by the client. Options carry the details: 53 message type, 54 server identifier, 50 requested address, 51 lease time, 1 subnet mask, 3 router (gateway), 6 DNS servers.
+
+<Simulation id="dhcp-dora" topic="12-dns-dhcp/dhcp-dora" />
+
+## When it doesn't work
+
+| Symptom                     | Likely cause                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 169.254.x.x address (APIPA) | No server answered: server down, missing relay (`ip helper-address`), wrong VLAN, DHCP snooping dropping the reply |
+| Address in the wrong subnet | Wrong VLAN on the access port, or a rogue DHCP server                                                              |
+| Address but no internet     | Wrong gateway or DNS option in the scope                                                                           |
+| "Address conflict" warning  | A static address inside the pool; the client's ARP probe found it in use                                           |
+| Works for some, not others  | Pool exhausted — check leases and the lease time                                                                   |
+
+```
+C:\> ipconfig /all          # DHCP enabled? lease obtained/expires, DHCP server
+C:\> ipconfig /release
+C:\> ipconfig /renew
+R1# show ip dhcp binding    # IOS as DHCP server: leases
+R1# show ip dhcp pool
+```
+
+## Check your understanding
+
+<KnowledgeCheck topic="12-dns-dhcp/dhcp-dora" />

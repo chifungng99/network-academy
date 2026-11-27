@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4c, milestone 4.11: Module 12 (DNS, DHCP and NTP)
+
+- **DHCP in the engine** (`devices/dhcp.ts`):
+  - clients: Discover/Offer/Request/Ack from 0.0.0.0, retries with back-off, then APIPA (169.254.0.0/16); the first offer wins; the lease configures address, mask, gateway and DNS;
+  - servers (`dhcp-server` service): scopes chosen by giaddr or the server's own subnet, reservations, offered/bound leases, offers withdrawn when the client picks another server;
+  - relay agents on routers (`helperAddress`, i.e. ip helper-address): giaddr, hops, unicast to the server and back; other limited broadcasts are explicitly not forwarded;
+  - DHCP snooping on switches (`dhcpSnooping.trusted`): server messages on untrusted ports are dropped.
+- **Configuration during a run:** each run works on a private copy of the topology, and behaviours can change it (`ctx.configure`) — how a DHCP client gets its address. The scenario's own topology is never modified.
+- **DHCP on the wire:** full BOOTP/DHCP messages (300 bytes, options 53, 54, 50, 51, 1, 3, 6, 12, 55), dissected field by field.
+- **Ping with no address** reports "PING: transmit failed. General failure." instead of failing.
+- **Device tables:** DHCP-aware `ipconfig /all` (lease, server, APIPA) and a server lease table.
+- **`dhcp-dora` simulation** (flagship): DORA through a relay; 2 checkpoints. What-ifs: no ip helper-address (APIPA), a reservation.
+- **`rogue-dhcp` simulation** (flagship): a rogue server wins the race and becomes the gateway; 2 checkpoints. What-if: DHCP snooping.
+- **Module 12 lessons (9):** the DNS hierarchy, recursive and iterative resolution, record types, caching and TTLs, encrypted DNS and DNS security, DHCP DORA, leases/scopes/reservations, DHCP relay (with rogue DHCP and snooping), NTP. 72 questions.
+- **2 glossary terms:** DHCP, DHCP snooping.
+
+## Phase 4c, milestone 4.10 (merged, PR #16)
+
 ### Added — Phase 4c, milestone 4.10: Module 11 (transport layer)
 
 - **Bulk TCP transfers in the engine** (`devices/tcp-transfer.ts`), alongside the existing request/response TCP:

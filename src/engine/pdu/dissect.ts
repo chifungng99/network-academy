@@ -23,6 +23,8 @@ import {
   IP_PROTO_ICMP,
   IP_PROTO_UDP,
   hsrpBytes,
+  dhcpBytes,
+  type DhcpMessage,
   type HsrpMessage,
   type ArpPacket,
   type BpduPacket,
@@ -69,6 +71,7 @@ export type LayerId =
   | 'stp'
   | 'ospf'
   | 'hsrp'
+  | 'dhcp'
   | 'arp'
   | 'ipv4'
   | 'icmp'
@@ -957,6 +960,7 @@ function appBytes(app: AppMessage): number[] {
   if (app.kind === 'http') return Array.from(httpText(app), (c) => c.charCodeAt(0) & 0xff);
   if (app.kind === 'tls') return app.records.flatMap((r, i) => tlsRecordBytes(r, i));
   if (app.kind === 'hsrp') return hsrpBytes(app);
+  if (app.kind === 'dhcp') return dhcpBytes(app);
   return app.packets.flatMap((p, i) => quicPacketBytes(p, app.dcid, i));
 }
 
@@ -1230,7 +1234,84 @@ function writeApp(w: Writer, app: AppMessage, bytes: number[]) {
   else if (app.kind === 'dns') writeDns(w, app, bytes);
   else if (app.kind === 'tls') writeTls(w, app, bytes);
   else if (app.kind === 'hsrp') writeHsrp(w, app, bytes);
+  else if (app.kind === 'dhcp') writeDhcp(w, app, bytes);
   else writeQuic(w, app, bytes);
+}
+
+function writeDhcp(w: Writer, m: DhcpMessage, bytes: number[]) {
+  w.begin('dhcp', 7, 'Dynamic Host Configuration Protocol', `${m.type}, transaction 0x${m.xid.toString(16)}`);
+  w.field(
+    {
+      id: 'dhcp.op',
+      name: 'Message type (BOOTP op) / hops',
+      value: `${m.op === 1 ? 'Boot Request (1)' : 'Boot Reply (2)'}, hops ${m.hops}`,
+      meaning:
+        'DHCP reuses the older BOOTP format. Requests come from clients, replies from servers. Hops counts the relay agents the message has passed through.',
+    },
+    [...bytes.slice(0, 2), bytes[2]!, bytes[3]!],
+  );
+  w.field(
+    {
+      id: 'dhcp.xid',
+      name: 'Transaction ID',
+      value: `0x${m.xid.toString(16).padStart(8, '0')}`,
+      meaning:
+        'Chosen by the client; every message in this exchange carries it, so the client can match replies to its request.',
+      illustrative: true,
+    },
+    bytes.slice(4, 8),
+  );
+  w.field(
+    {
+      id: 'dhcp.flags',
+      name: 'Seconds / flags',
+      value: m.broadcast ? 'Broadcast flag set' : 'Unicast replies allowed',
+      meaning:
+        "A client that cannot accept unicast before it has an address sets the broadcast flag; otherwise the server may send the reply straight to the client's MAC address.",
+    },
+    bytes.slice(8, 12),
+  );
+  w.field(
+    {
+      id: 'dhcp.addrs',
+      name: 'ciaddr / yiaddr / siaddr / giaddr',
+      value: `${m.ciaddr} / ${m.yiaddr} / ${m.siaddr} / ${m.giaddr}`,
+      meaning:
+        'ciaddr: the client\'s current address (0.0.0.0 while it has none). yiaddr: "your" address — the one being offered or assigned. siaddr: next server (for network boot). giaddr: the relay agent — the router interface that relayed the request, which also tells the server which scope to use.',
+    },
+    bytes.slice(12, 28),
+  );
+  w.field(
+    {
+      id: 'dhcp.chaddr',
+      name: 'Client hardware address',
+      value: m.chaddr,
+      meaning: "The client's MAC address: how the server identifies the client and matches reservations.",
+    },
+    bytes.slice(28, 236),
+  );
+  const o = m.options;
+  const opts = [
+    `Message type ${m.type}`,
+    o.serverId && `server identifier ${o.serverId}`,
+    o.requestedIp && `requested address ${o.requestedIp}`,
+    o.leaseSeconds !== undefined && `lease ${o.leaseSeconds} s`,
+    o.subnetMask && `mask ${o.subnetMask}`,
+    o.router && `router ${o.router}`,
+    o.dns && `DNS ${o.dns}`,
+    o.hostname && `host name ${o.hostname}`,
+  ].filter(Boolean);
+  w.field(
+    {
+      id: 'dhcp.options',
+      name: 'Magic cookie and options',
+      value: opts.join('; '),
+      meaning:
+        'After the magic cookie (99.130.83.99), DHCP options: option 53 says which DHCP message this is; 54 the server; 50 the address the client wants; 51 the lease time; 1, 3 and 6 the subnet mask, default gateway and DNS server.',
+    },
+    bytes.slice(236),
+  );
+  w.end();
 }
 
 function writeHsrp(w: Writer, m: HsrpMessage, bytes: number[]) {
