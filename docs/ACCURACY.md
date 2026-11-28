@@ -252,6 +252,18 @@ Taught in prose with IOS configuration and output; not simulated. The lessons sa
 | One task per run; Ansible output is abbreviated           | Playbooks have many tasks, handlers, facts gathering and richer output   | Lesson               |
 | NTP server and VTY transport change only what's displayed | They change time sync and which protocols can log in                     | Scenario assumptions |
 
+## Enterprise explainers (`components/explainers/fabric.ts`, `qos.ts`)
+
+| Simplification                                                               | Real behaviour                                                                           | Disclosed in   |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------- |
+| Spine-leaf: ECMP spreads load perfectly evenly across spines                 | Flow hashing is uneven; a few large flows can congest one path                           | ACCURACY only  |
+| Oversubscription counts one uplink per spine, all the same speed             | Leaves may have several links per spine, or mixed speeds                                 | ACCURACY only  |
+| QoS: a fluid model in Mb/s per second — no packets, buffers or bursts        | Queues fill and drain packet by packet; bursts cause loss even below average capacity    | ACCURACY only  |
+| FIFO loses the same share from every class                                   | Tail drop hits whichever packets arrive when the buffer is full; TCP flows then back off | ACCURACY only  |
+| Delay is qualitative (low, some, high)                                       | Delay depends on queue depth and link speed, in milliseconds                             | Explainer text |
+| LLQ's priority queue is policed to 10% only when the link is congested       | Matches IOS behaviour; the percentage is a typical design value, not a default           | Lesson         |
+| Unused guarantees are shared in proportion to the classes' configured shares | CBWFQ shares spare bandwidth by weight; exact behaviour varies by platform               | ACCURACY only  |
+
 ## Wireless explainers (`components/explainers/wifi-channels.ts`, `wpa.ts`)
 
 | Simplification                                                                       | Real behaviour                                                       | Disclosed in   |

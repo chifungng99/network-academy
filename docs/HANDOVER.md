@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 29 Nov 2026, Phase 4e milestone 4.22 (Module 18: wireless)._
+_Last updated: 29 Nov 2026, Phase 4e milestone 4.23 (Module 19: enterprise and data-centre architecture)._
 
 ## Where things stand
 
@@ -35,10 +35,11 @@ _Last updated: 29 Nov 2026, Phase 4e milestone 4.22 (Module 18: wireless)._
 - **Milestone 4.19 (Module 17)** is merged (PR #26). Modules 00–17 are fully published.
 - **Milestone 4.20 (release v0.6.0)** is merged (PR #27) and tagged `v0.6.0`. **Phase 4d is complete.**
 - **Milestone 4.21 (Module 20)** is merged (PR #28).
-- **Milestone 4.22 (Module 18, wireless)** is built on branch `phase-4/wireless`, not yet committed: the channel planner and WPA handshake explainers, seven lessons. Modules 00–18 and 20 are published; 19 and 21 come next.
+- **Milestone 4.22 (Module 18, wireless)** is merged (PR #29).
+- **Milestone 4.23 (Module 19, enterprise and data-centre architecture)** is built on branch `phase-4/enterprise`, not yet committed: the spine-leaf explorer and QoS lab explainers, eight lessons. Modules 00–20 are published; Module 21 (cloud) comes next, then release v0.7.0.
 - **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.21. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.22. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -79,6 +80,11 @@ Milestone **4.23: Module 19, enterprise and data-centre architecture** (CCNA 1.2
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.23 — notes
+
+- **Explainers again, plus a reused simulation.** Fabric sizing and queuing are arithmetic, not packet journeys, so Module 19 uses two explainers (`fabric.ts`, `qos.ts`, unit-tested in `enterprise.test.ts`). The high-availability lesson embeds the existing `hsrp-failover` simulation. The curriculum's flagship ids `enterprise-reference` and `failover` were left unchanged, so they stay listed as planned on the Simulations page; a full enterprise reference topology in the engine is a candidate for later.
+- **QoS model:** a per-second fluid model with qualitative delay — see ACCURACY.
 
 ## Milestone 4.22 — notes
 

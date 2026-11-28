@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4e, milestone 4.23: Module 19 (enterprise and data-centre architecture)
+
+- **Spine-leaf explorer** (`SpineLeafExplorer`, `fabric.ts`): size a fabric — spines, leaves, uplink and server port speeds — and see the oversubscription ratio, the equal-cost paths between leaves, the three-switch path, the cabling and spine ports needed; fail spines to see capacity drop while connectivity stays.
+- **QoS lab** (`QosLab`, `qos.ts`): five DSCP-marked classes (voice EF, video AF41, business AF21, best effort, scavenger CS1) compete for a 100 Mb/s link under FIFO or LLQ; per-class delivered, dropped and delay, with sliders and presets (a normal hour, the noon backup, too many calls for the priority queue).
+- **Module 19 lessons (8):** core/distribution/access, spine-leaf, WAN and SD-WAN, load balancers, forward and reverse proxies, high availability and failover (with the HSRP failover simulation), virtualisation (hypervisors, VMs, containers, virtual switches, VRFs — CCNA 1.2), and QoS. 64 questions.
+- **21 glossary terms:** three-tier, collapsed core, spine-leaf, ECMP, oversubscription, east-west traffic, MPLS, SD-WAN, load balancer, VIP, forward proxy, reverse proxy, high availability, single point of failure, hypervisor, virtual machine, container, VRF, QoS, DSCP, LLQ.
+
+## Phase 4e, milestone 4.22 (merged, PR #29)
+
 ### Added — Phase 4e, milestone 4.22: Module 18 (wireless)
 
 - **Channel planner** explainer (`ChannelPlanner`, `wifi-channels.ts`): six access points with overlapping coverage; choose each one's channel in 2.4 or 5 GHz (20, 40 or 80 MHz) and see co-channel contention and adjacent-channel interference between neighbours. Presets: every AP on channel 6, channels 1-2-3, the 1/6/11 pattern, and a 5 GHz plan at 20 and 80 MHz.
