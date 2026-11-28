@@ -88,7 +88,56 @@ export interface Ipv4Packet {
   protocol: number;
   src: Ipv4;
   dst: Ipv4;
-  payload: IcmpMessage | UdpDatagram | TcpSegment | OspfPacket;
+  payload: IcmpMessage | UdpDatagram | TcpSegment | OspfPacket | EspPacket;
+}
+
+export const IP_PROTO_ESP = 50;
+export const IKE_PORT = 500;
+
+/** One IKE/IPsec proposal: the algorithms both peers must agree on. */
+export interface IpsecProposal {
+  /** e.g. "aes-gcm-256" (an AEAD cipher: no separate integrity algorithm) or "aes-cbc-256". */
+  encryption: string;
+  integrity?: string;
+  prf: string;
+  /** Diffie-Hellman group, e.g. 19 (256-bit ECP) or 14 (2048-bit MODP). */
+  dh: number;
+}
+
+/**
+ * ESP (RFC 4303) in tunnel mode: the whole original packet travels encrypted inside. Modelled
+ * structurally — the bytes on the wire are deterministic pseudo-random "ciphertext", not real
+ * encryption — like TLS elsewhere in the simulator.
+ */
+export interface EspPacket {
+  kind: 'esp';
+  spi: number;
+  seq: number;
+  /** The protected packet (only the peers can see it). */
+  inner: Ipv4Packet;
+}
+
+/** IKEv2 (RFC 7296) message, carried in UDP 500. */
+export interface IkeMessage {
+  kind: 'ikev2';
+  exchange: 'IKE_SA_INIT' | 'IKE_AUTH';
+  /** Sent by the original initiator of the IKE SA. */
+  fromInitiator: boolean;
+  response: boolean;
+  initiatorSpi: string;
+  responderSpi: string;
+  messageId: number;
+  /** Payload names in order, e.g. ["SA", "KE", "Ni"] or ["SK {IDi, AUTH, SA, TSi, TSr}"]. */
+  payloads: string[];
+  /** IKE_SA_INIT request: the proposals offered; response: the one chosen. */
+  proposals?: IpsecProposal[];
+  /** IKE_AUTH: the AUTH value, derived from the pre-shared key (illustrative). */
+  auth?: string;
+  /** IKE_AUTH: the SPI the sender wants for ESP packets sent TO it. */
+  childSpi?: number;
+  /** IKE_AUTH: traffic selectors (the protected networks), from the sender's point of view. */
+  trafficSelectors?: { local: string; remote: string };
+  notify?: 'NO_PROPOSAL_CHOSEN' | 'AUTHENTICATION_FAILED';
 }
 
 export const IP_PROTO_OSPF = 89;
@@ -351,7 +400,8 @@ export type AppMessage =
   | HsrpMessage
   | DhcpMessage
   | SyslogMessage
-  | SnmpMessage;
+  | SnmpMessage
+  | IkeMessage;
 
 export const SYSLOG_PORT = 514;
 export const SNMP_TRAP_PORT = 162;
@@ -634,7 +684,9 @@ export type PduLabel =
   | 'dhcp-nak'
   | 'dhcp-release'
   | 'syslog'
-  | 'snmp-trap';
+  | 'snmp-trap'
+  | 'esp'
+  | 'ikev2';
 
 export const OSPF_TYPE_NAME: Record<1 | 2 | 3 | 4 | 5, string> = {
   1: 'Hello',
@@ -661,6 +713,7 @@ export function pduLabel(frame: EthernetFrame): PduLabel {
     return byType[m.type] ?? 'ipv6-other';
   }
   const l4 = p.payload;
+  if (l4.kind === 'esp') return 'esp';
   if (l4.kind === 'ospf')
     return (['ospf-hello', 'ospf-dbd', 'ospf-lsr', 'ospf-lsu', 'ospf-lsack'] as const)[l4.type - 1]!;
   if (l4.kind === 'icmp') {
@@ -677,6 +730,7 @@ export function pduLabel(frame: EthernetFrame): PduLabel {
     if (l4.app?.kind === 'dhcp') return `dhcp-${l4.app.type.toLowerCase()}` as PduLabel;
     if (l4.app?.kind === 'syslog') return 'syslog';
     if (l4.app?.kind === 'snmp') return 'snmp-trap';
+    if (l4.app?.kind === 'ikev2') return 'ikev2';
     return 'udp';
   }
   if (l4.kind === 'tcp') {
@@ -707,6 +761,7 @@ export function appLength(app: AppMessage | undefined): number {
   if (app.kind === 'dhcp') return dhcpBytes(app).length;
   if (app.kind === 'syslog') return syslogText(app).length;
   if (app.kind === 'snmp') return snmpBytes(app).length;
+  if (app.kind === 'ikev2') return ikeBytes(app).length;
   return app.packets.reduce((n, p) => n + p.length, 0);
 }
 
@@ -764,3 +819,57 @@ export function dnsBytes(m: DnsMessage): number[] {
 export const WINDOWS_PING_DATA: number[] = Array.from('abcdefghijklmnopqrstuvwabcdefghi', (c) =>
   c.charCodeAt(0),
 );
+
+// ── IPsec bytes (structural) ─────────────────────────────────────────────
+
+const IKE_EXCHANGE_TYPE = { IKE_SA_INIT: 34, IKE_AUTH: 35 } as const;
+
+/** Deterministic pseudo-random bytes, standing in for ciphertext, nonces and keys. */
+export function pseudoBytes(seed: number, n: number): number[] {
+  let x = (seed ^ 0x9e3779b9) >>> 0 || 1;
+  return Array.from({ length: n }, () => {
+    x ^= x << 13;
+    x >>>= 0;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    x >>>= 0;
+    return x & 0xff;
+  });
+}
+
+const hexBytes = (h: string) =>
+  Array.from({ length: h.length / 2 }, (_, i) => parseInt(h.slice(i * 2, i * 2 + 2), 16));
+const u32 = (n: number) => [(n >>> 24) & 0xff, (n >>> 16) & 0xff, (n >>> 8) & 0xff, n & 0xff];
+
+/** Approximate body sizes of IKEv2 payloads (generic payload header included). */
+export function ikePayloadBytes(m: IkeMessage): number[] {
+  if (m.exchange === 'IKE_SA_INIT') {
+    const sizes: Record<string, number> = {
+      SA: 8 + 36 * Math.max(1, m.proposals?.length ?? 1),
+      KE: 8 + 64,
+      Ni: 4 + 32,
+      Nr: 4 + 32,
+    };
+    if (m.notify) return [0, 0, 0, 8, 0, 0, 0, 14];
+    return m.payloads.flatMap((p, i) => pseudoBytes(m.messageId * 131 + i * 17 + p.length, sizes[p] ?? 28));
+  }
+  // IKE_AUTH: everything sits inside the encrypted SK payload.
+  return pseudoBytes(parseInt(m.initiatorSpi.slice(0, 8), 16) + (m.response ? 7 : 3), m.notify ? 48 : 192);
+}
+
+export function ikeBytes(m: IkeMessage): number[] {
+  const body = ikePayloadBytes(m);
+  const len = 28 + body.length;
+  const flags = (m.fromInitiator ? 0x08 : 0) | (m.response ? 0x20 : 0);
+  return [
+    ...hexBytes(m.initiatorSpi),
+    ...hexBytes(m.responderSpi),
+    m.exchange === 'IKE_SA_INIT' ? (m.notify ? 41 : 33) : 46,
+    0x20,
+    IKE_EXCHANGE_TYPE[m.exchange],
+    flags,
+    ...u32(m.messageId),
+    ...u32(len),
+    ...body,
+  ];
+}

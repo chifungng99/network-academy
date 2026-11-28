@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 28 Nov 2026, Phase 4d milestone 4.17 (Module 16 part 1: Layer 2 security, 802.1X, AAA)._
+_Last updated: 28 Nov 2026, Phase 4d milestone 4.18 (Module 16 part 2: IPsec, VPNs, ZTNA and SASE)._
 
 ## Where things stand
 
@@ -30,10 +30,11 @@ _Last updated: 28 Nov 2026, Phase 4d milestone 4.17 (Module 16 part 1: Layer 2 s
 - **Code-splitting** is merged (PR #21): question banks load on demand, and lesson frontmatter is validated at build time.
 - **Milestone 4.15 (Module 15 part 1, IOS access lists)** is merged (PR #22).
 - **Milestone 4.16 (Module 15 part 2)** is merged (PR #23). Modules 00–15 are fully published.
-- **Milestone 4.17 (Module 16 part 1)** is built on branch `phase-4/l2-security`, not yet committed: ARP spoofing, DHCP snooping bindings and Dynamic ARP Inspection in the engine; the `arp-spoofing` simulation; three lessons.
+- **Milestone 4.17 (Module 16 part 1)** is merged (PR #24).
+- **Milestone 4.18 (Module 16 part 2)** is built on branch `phase-4/ipsec`, not yet committed: site-to-site IPsec in the engine, the `ipsec-tunnel` simulation, three lessons. Modules 00–16 are fully published.
 - **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.16. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.17. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -57,12 +58,12 @@ npx playwright install chromium && npm run test:e2e
 - **ESLint is not configured.** TypeScript 7 is very new and tooling compatibility is unverified. Prettier, strict TypeScript and the architecture-boundary test cover for now.
 - **Accessibility:** the axe audit (WCAG 2.1 A/AA) is automated and clean on every main page. It can't judge everything, so a manual screen-reader pass (VoiceOver) is still to do. Keyboard controls, reduced motion and focus rings were checked by hand earlier.
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
-- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), and ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17) are modelled. Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
+- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), and site-to-site IPsec (4.18) are modelled. Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
 ## Where to start next
 
-Milestone **4.18: Module 16 part 2** (CCNA 4.5): IPsec, site-to-site and remote-access VPNs, ZTNA and SASE. The `ipsec-tunnel` flagship would model IPsec structurally, like TLS: IKEv2 SA setup, then ESP tunnel mode (outer header between the peers, inner packet encrypted), with what-ifs for a mismatched proposal and for NAT traversal (UDP 4500). Then 4.19 (Module 17) and 4.20 (release v0.6.0).
+Milestone **4.19: Module 17, threats, attacks and monitoring.** Candidate engine work: an IDS sensor on a SPAN/mirror port that raises alerts on known patterns (a port scan, the ARP spoofing from 4.17), and NetFlow-style flow records exported from a router — both building on the existing syslog/SNMP plumbing (4.12). Then **4.20, release v0.6.0** (Phase 4d), with its tag.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -74,6 +75,12 @@ Milestone **4.18: Module 16 part 2** (CCNA 4.5): IPsec, site-to-site and remote-
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.18 — notes
+
+- **Where IPsec lives:** `devices/ipsec.ts`. `router.ts` calls `ipsecInput` in `onFrame` (IKE and ESP addressed to the router; ESP's inner packet is passed to `forward`) and `ipsecOutbound` in `forward` after the firewall check and before NAT (interesting traffic is encrypted, or triggers IKE and is dropped).
+- **PDUs:** `EspPacket` is a new IPv4 payload kind (protocol 50) with the inner packet inside; `IkeMessage` is a new UDP app (port 500). `espBytes` produces SPI, sequence, IV, stand-in ciphertext and ICV; the dissector labels them. Adding a payload kind touches `pdu/types.ts`, `pdu/dissect.ts`, `trace-utils.ts`, `behaviours/ip-node.ts` (describeFrame), `pdu-visual.ts` and `PacketInspector.tsx` — the type checker lists them all.
+- **Not modelled:** NAT traversal (UDP 4500), certificates, rekeying and lifetimes, dead-peer detection, IKE retransmission, TS_UNACCEPTABLE, remote-access VPN clients, GRE/DMVPN. ZTNA and SASE are lesson-only.
 
 ## Milestone 4.17 — notes
 

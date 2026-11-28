@@ -1,0 +1,68 @@
+---
+title: ZTNA and SASE
+summary: Why “connect to the VPN and you're inside” no longer fits, how Zero Trust Network Access grants access per application, and what SASE combines in the cloud.
+estMinutes: 20
+objectives: [np009:1.8, np009:4.1, np009:1.3]
+simulations: []
+glossary: [ztna, sase, zero-trust, vpn]
+sources:
+  - title: 'NIST SP 800-207 — Zero Trust Architecture'
+    url: 'https://csrc.nist.gov/pubs/sp/800/207/final'
+  - title: 'CISA — Zero Trust Maturity Model'
+    url: 'https://www.cisa.gov/zero-trust-maturity-model'
+lastReviewed: '2026-11-28'
+---
+
+# ZTNA and SASE
+
+A traditional remote-access VPN puts the user's device **on the network**. Once connected, it can usually reach far more than the user needs — and so can any malware on it. Meanwhile the applications have moved: many now live in SaaS and the cloud, not behind the corporate firewall.
+
+## Zero Trust
+
+<Term id="zero-trust">Zero Trust</Term> (NIST SP 800-207) starts from "never trust, always verify":
+
+- No implicit trust from being on the network or connected to the VPN.
+- Every access request is decided per session, on **identity**, **device posture** and context (location, time, behaviour).
+- **Least privilege**: access to a specific application, not a network.
+- Assume breach: segment, monitor, and limit how far a compromise can spread.
+
+## ZTNA
+
+<Term id="ztna">Zero Trust Network Access</Term> applies that to remote access:
+
+| Remote-access VPN                  | ZTNA                                                                                                            |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Connects the device to the network | Connects the user to **one application**                                                                        |
+| Network-level access once in       | Per-app policy, checked continuously                                                                            |
+| Headend exposed to the internet    | Applications are hidden: connectors inside dial **out** to a broker, so nothing listens for inbound connections |
+| Authenticate once, at connection   | Identity and posture re-evaluated per session or request                                                        |
+
+A **broker** (usually a cloud service) authenticates the user against the identity provider (with MFA), checks the device, and stitches a connection to an app connector that sits next to the application.
+
+## SASE
+
+<Term id="sase">SASE</Term> (secure access service edge) delivers networking and security together, from a
+cloud provider's points of presence close to users:
+
+- **SD-WAN** for the network side;
+- **ZTNA** for private applications;
+- **Secure web gateway (SWG)** for internet browsing;
+- **CASB** (cloud access security broker) for SaaS use;
+- **Firewall as a service** and DNS security.
+
+The security edge moves from the data centre to wherever the user is. **SSE** (security service edge) is SASE without the SD-WAN part.
+
+<Callout type="info" title="Not simulated here">
+  ZTNA and SASE are policy architectures built from components covered elsewhere — TLS, identity, firewalls
+  and segmentation — so this lesson has no simulation of its own.
+</Callout>
+
+<ConsultantLens>
+  Zero Trust is a direction, not a product. When a client says they have it, ask what it means in practice: is
+  access granted per application, with MFA and device checks? Can a compromised laptop still reach the whole
+  internal network? Is the legacy VPN still running alongside, with broad access, "for now"?
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="16-secure-access/ztna-sase" />

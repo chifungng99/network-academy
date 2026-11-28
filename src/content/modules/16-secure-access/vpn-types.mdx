@@ -1,0 +1,60 @@
+---
+title: Site-to-site and remote-access VPNs
+summary: Joining networks versus connecting people — site-to-site tunnels, remote-access VPNs over IPsec and TLS, full and split tunnelling, and GRE, DMVPN and SD-WAN in one paragraph each.
+estMinutes: 20
+objectives: [ccna2:4.5, np009:4.3, np009:1.3]
+simulations: [ipsec-tunnel]
+glossary: [vpn, ipsec, tls]
+sources:
+  - title: 'NIST SP 800-77 Rev. 1 — Guide to IPsec VPNs'
+    url: 'https://csrc.nist.gov/pubs/sp/800/77/r1/final'
+  - title: 'NIST SP 800-113 — Guide to SSL VPNs'
+    url: 'https://csrc.nist.gov/pubs/sp/800/113/final'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (4.5 IPsec remote access and site-to-site VPNs)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-28'
+---
+
+# Site-to-site and remote-access VPNs
+
+A <Term id="vpn">VPN</Term> carries private traffic across a network you don't trust — usually the internet — so it can't be read or altered on the way. There are two shapes, and they solve different problems.
+
+## Site-to-site
+
+Two **gateways** (routers or firewalls) hold a permanent tunnel between two networks. Users and servers don't know it exists: to them it's ordinary routing. Branches, data centres and cloud VPCs are joined this way — usually with IPsec.
+
+<Simulation id="ipsec-tunnel" topic="16-secure-access/vpn-types" />
+
+## Remote access
+
+A **client** on a laptop or phone builds a tunnel to a VPN **concentrator** (headend), joining one user to the network from anywhere.
+
+| Flavour                  | How                                                            | Notes                                                          |
+| ------------------------ | -------------------------------------------------------------- | -------------------------------------------------------------- |
+| **IPsec (IKEv2) client** | Built into Windows, macOS, iOS and Android, or a vendor client | UDP 500/4500; sometimes blocked on guest networks              |
+| **TLS ("SSL") VPN**      | A client connects over TLS on TCP 443 (DTLS/UDP for speed)     | Gets through almost any network; common in commercial products |
+| **Clientless**           | Access to web apps through a browser portal                    | No full network access                                         |
+
+Users authenticate — ideally with **MFA** — and the headend can check device posture before letting them in.
+
+## Full or split tunnel?
+
+- **Full tunnel:** all of the user's traffic goes through the VPN, including internet browsing, so it passes the organisation's security controls. More load on the headend and slower to cloud services.
+- **Split tunnel:** only traffic for the organisation's networks uses the VPN; everything else goes straight out. Faster and cheaper — but the device is on the internet and the corporate network at once, outside the organisation's web filtering.
+
+## Related tunnels, briefly
+
+- **GRE** encapsulates any protocol (including multicast and routing protocols) in IP — but encrypts nothing. Often run **inside IPsec** ("GRE over IPsec") to get both.
+- **DMVPN** (Cisco) builds spoke-to-spoke tunnels on demand instead of a full mesh configured by hand.
+- **SD-WAN** manages many encrypted tunnels over several links (broadband, LTE, MPLS) from a central controller, choosing paths by application and link quality.
+
+<ConsultantLens>
+  Remote-access VPN headends are some of the most attacked devices on the internet, and several vendors have
+  had critical, actively exploited vulnerabilities. Check: is the headend patched quickly, is MFA enforced for
+  every user, are old protocols (IKEv1 aggressive mode, PPTP) disabled, and is the management interface
+  reachable from the internet? Split tunnelling should be a documented decision, not a default.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="16-secure-access/vpn-types" />

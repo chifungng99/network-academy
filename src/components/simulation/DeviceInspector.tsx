@@ -792,6 +792,52 @@ function RouterView({
           longest matching prefix first.
         </p>
       </Section>
+      {device.ipsec && (
+        <Section title="IPsec VPN" hint={`${device.label}# show crypto ikev2 sa · show crypto ipsec sa`}>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 font-mono">
+            <dt className="text-faint">Peer</dt>
+            <dd>
+              {device.ipsec.peer} (via {device.ipsec.iface})
+            </dd>
+            <dt className="text-faint">Protects</dt>
+            <dd>
+              {device.ipsec.local} ↔ {device.ipsec.remote}
+            </dd>
+            <dt className="text-faint">IKEv2 SA</dt>
+            <dd>
+              {(() => {
+                const s = state.ipsec;
+                if (!s || s.state === 'idle') return 'none — waiting for interesting traffic';
+                if (s.state === 'established') return `READY (${s.role})`;
+                if (s.state === 'failed') return `failed: ${s.failure}`;
+                return `negotiating (${s.state})`;
+              })()}
+            </dd>
+            {state.ipsec?.proposal && (
+              <>
+                <dt className="text-faint">Algorithms</dt>
+                <dd>
+                  {state.ipsec.proposal.encryption}
+                  {state.ipsec.proposal.integrity ? `, ${state.ipsec.proposal.integrity}` : ''}, PRF{' '}
+                  {state.ipsec.proposal.prf}, DH group {state.ipsec.proposal.dh}
+                </dd>
+              </>
+            )}
+            {state.ipsec?.state === 'established' && (
+              <>
+                <dt className="text-faint">ESP SPIs</dt>
+                <dd>
+                  in 0x{state.ipsec.spiIn?.toString(16)} · out 0x{state.ipsec.spiOut?.toString(16)}
+                </dd>
+                <dt className="text-faint">Packets</dt>
+                <dd>
+                  #pkts encaps: {state.ipsec.encaps}, #pkts decaps: {state.ipsec.decaps}
+                </dd>
+              </>
+            )}
+          </dl>
+        </Section>
+      )}
       {device.firewall && (
         <Section
           title="Zone-based firewall"

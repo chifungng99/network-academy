@@ -5,7 +5,7 @@
 import type { Ipv4 } from '../addressing/ipv4';
 import type { MacAddr } from '../addressing/mac';
 import type { OsiLayer } from '../pdu/dissect';
-import type { DnsRecord, DnsType, EthernetFrame } from '../pdu/types';
+import type { DnsRecord, DnsType, EthernetFrame, IpsecProposal } from '../pdu/types';
 
 export type DeviceId = string;
 export type InterfaceId = string;
@@ -196,6 +196,8 @@ export interface DeviceSpec {
   acls?: AclSpec[];
   /** A stateful zone-based firewall (routers). */
   firewall?: FirewallConfig;
+  /** A site-to-site IPsec VPN (routers): IKEv2 plus ESP tunnel mode. */
+  ipsec?: IpsecConfig;
   /** Spanning tree (switches). */
   stp?: StpConfig;
   /** OSPF (routers). */
@@ -291,6 +293,37 @@ export interface AclSpec {
   name: string;
   type: 'standard' | 'extended';
   entries: AclEntry[];
+}
+
+/** Site-to-site IPsec: protect traffic between two networks through a tunnel to `peer`. */
+export interface IpsecConfig {
+  /** The other gateway's public address. */
+  peer: Ipv4;
+  /** The outside interface the tunnel runs over (where the crypto map is applied). */
+  iface: InterfaceId;
+  /** Protected traffic: from `local` to `remote` (CIDR), mirrored at the peer. */
+  local: string;
+  remote: string;
+  /** IKE/IPsec proposals this router offers or accepts, in order of preference. */
+  proposals: IpsecProposal[];
+  /** Which pre-shared key this router has (an illustrative label — peers must have the same one). */
+  pskId: string;
+}
+
+/** IKE and IPsec SA state on one router (show crypto ikev2 sa / show crypto ipsec sa). */
+export interface IpsecState {
+  state: 'idle' | 'init-sent' | 'init-received' | 'auth-sent' | 'established' | 'failed';
+  role?: 'initiator' | 'responder';
+  initiatorSpi?: string;
+  responderSpi?: string;
+  proposal?: IpsecProposal;
+  /** ESP SPI this router uses for packets it sends, and the one it expects to receive. */
+  spiOut?: number;
+  spiIn?: number;
+  seq: number;
+  encaps: number;
+  decaps: number;
+  failure?: string;
 }
 
 /** One rule of a zone-pair policy. The first rule whose match covers the packet decides. */
@@ -663,6 +696,8 @@ export interface RouterState extends IpNodeState {
   kind: 'router';
   routes: Route[];
   nat: NatEntry[];
+  /** IPsec VPN state. */
+  ipsec?: IpsecState;
   /** Zone-based firewall session table. */
   fwSessions?: FwSession[];
   /** Access-list hit counts: ACL name → matches per entry (in entry order). */
@@ -831,6 +866,7 @@ export type StepKind =
   | 'firewall' // a zone-based firewall inspects, passes or drops traffic between zones
   | 'l2-security' // a switch security feature acts (DHCP snooping bindings, Dynamic ARP Inspection)
   | 'attack' // an attacker's action (spoofed messages, intercepted traffic)
+  | 'ipsec' // IKE negotiation and ESP encryption/decryption on a VPN gateway
   | 'sim-limit'; // the simulation was stopped at its step limit (e.g. a loop without STP)
 
 export interface Transmission {

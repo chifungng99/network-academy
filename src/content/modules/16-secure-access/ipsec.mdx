@@ -1,0 +1,79 @@
+---
+title: IPsec
+summary: How IPsec protects traffic between two gateways — IKEv2's two exchanges, ESP and AH, tunnel and transport mode, SAs and SPIs — and how to read a tunnel that won't come up.
+estMinutes: 30
+objectives: [ccna2:4.5, np009:4.1, np009:1.4]
+simulations: [ipsec-tunnel]
+glossary: [ipsec, ike, esp, vpn]
+sources:
+  - title: 'RFC 4301 — Security Architecture for the Internet Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc4301'
+  - title: 'RFC 7296 — Internet Key Exchange Protocol Version 2 (IKEv2)'
+    url: 'https://www.rfc-editor.org/rfc/rfc7296'
+  - title: 'RFC 4303 — IP Encapsulating Security Payload (ESP)'
+    url: 'https://www.rfc-editor.org/rfc/rfc4303'
+  - title: 'NIST SP 800-77 Rev. 1 — Guide to IPsec VPNs'
+    url: 'https://csrc.nist.gov/pubs/sp/800/77/r1/final'
+lastReviewed: '2026-11-28'
+---
+
+# IPsec
+
+<Term id="ipsec">IPsec</Term> protects IP packets themselves: confidentiality (encryption), integrity,
+authentication of the peer, and protection against replayed packets. Unlike TLS, which an application uses for
+its own connections, IPsec works at Layer 3 — it can protect **all** traffic between two networks without the
+applications knowing. It's the standard for site-to-site <Term id="vpn">VPNs</Term>.
+
+## Two parts: IKE and ESP
+
+- <Term id="ike">IKE</Term> (Internet Key Exchange, version 2 today, UDP 500) is the **control plane**: the
+  two gateways agree algorithms, authenticate each other and create keys.
+- <Term id="esp">ESP</Term> (Encapsulating Security Payload, IP protocol 50) is the **data plane**: it carries
+  the protected packets.
+
+IKEv2 needs just two exchanges (four messages):
+
+| Exchange        | Carries                                                                                            | Visible on the wire?          |
+| --------------- | -------------------------------------------------------------------------------------------------- | ----------------------------- |
+| **IKE_SA_INIT** | Proposals (SA), Diffie-Hellman public values (KE), nonces                                          | Yes — nothing in it is secret |
+| **IKE_AUTH**    | Identities, authentication (pre-shared key or certificate), the IPsec SA and its traffic selectors | No — already encrypted        |
+
+The result is an **IKE SA** (for control messages, rekeying and keepalives) and a pair of **IPsec SAs**, one per direction, each identified by an **SPI** (Security Parameters Index) chosen by the receiver.
+
+<Simulation id="ipsec-tunnel" topic="16-secure-access/ipsec" />
+
+## Tunnel and transport mode
+
+- **Tunnel mode** encrypts the **whole original packet** and adds a new IP header between the gateways. Private addresses travel safely across the internet, and an observer sees only the two gateways. Used for site-to-site and most remote-access VPNs.
+- **Transport mode** protects only the payload and keeps the original IP header. Used host to host, or inside another tunnel such as GRE.
+
+**AH** (Authentication Header, protocol 51) authenticates but doesn't encrypt, and breaks with NAT; in practice ESP (with an AEAD cipher such as AES-GCM) is used.
+
+## What to choose
+
+| Parameter      | Good today                                 | Avoid                                      |
+| -------------- | ------------------------------------------ | ------------------------------------------ |
+| IKE version    | IKEv2                                      | IKEv1 aggressive mode                      |
+| Encryption     | AES-GCM-256 (or AES-CBC-256 with SHA-256+) | DES, 3DES                                  |
+| DH group       | 19, 20 (ECP) or 14+ (2048-bit)             | 1, 2, 5                                    |
+| Authentication | Certificates                               | Short or shared-everywhere pre-shared keys |
+
+## NAT traversal
+
+ESP has no ports, so PAT can't translate it. When a NAT sits between the peers, IKEv2 detects it in IKE_SA_INIT and both sides switch to **NAT-T**: IKE moves to UDP 4500, and ESP is wrapped in UDP 4500 too (RFC 3948). Firewalls in the path must allow UDP 500, UDP 4500 and (without NAT) IP protocol 50.
+
+## When the tunnel won't come up
+
+| Symptom                                                        | Likely cause                                                   |
+| -------------------------------------------------------------- | -------------------------------------------------------------- |
+| No response to IKE_SA_INIT                                     | UDP 500/4500 blocked, wrong peer address, no route             |
+| `NO_PROPOSAL_CHOSEN`                                           | Proposals don't match (encryption, PRF, DH group)              |
+| `AUTHENTICATION_FAILED`                                        | Different pre-shared keys, or an untrusted certificate         |
+| IKE up, but no traffic (`TS_UNACCEPTABLE`)                     | Traffic selectors (protected networks) don't mirror each other |
+| Tunnel up, packets encrypted but none decrypted at the far end | Something in the path drops ESP, or routing at the far end     |
+
+`show crypto ikev2 sa` shows the IKE SA; `show crypto ipsec sa` shows the IPsec SAs with their SPIs and **#pkts encaps / decaps** counters — the quickest way to see which direction is failing.
+
+## Check your understanding
+
+<KnowledgeCheck topic="16-secure-access/ipsec" />
