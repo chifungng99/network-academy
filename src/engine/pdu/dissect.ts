@@ -33,7 +33,11 @@ import {
   type HsrpMessage,
   type ArpPacket,
   type BpduPacket,
+  type EspPacket,
   type EthernetFrame,
+  type IkeMessage,
+  ikeBytes,
+  pseudoBytes,
   dnsBytes,
   encodeName,
   httpText,
@@ -75,6 +79,8 @@ export type LayerId =
   | 'llc'
   | 'stp'
   | 'ospf'
+  | 'esp'
+  | 'ikev2'
   | 'hsrp'
   | 'dhcp'
   | 'syslog'
@@ -703,6 +709,7 @@ function writeIpv4(w: Writer, ip: Ipv4Packet) {
   if (l4.kind === 'icmp') writeIcmp(w, l4, l4Bytes);
   else if (l4.kind === 'udp') writeUdp(w, l4, l4Bytes);
   else if (l4.kind === 'ospf') writeOspf(w, l4, l4Bytes);
+  else if (l4.kind === 'esp') writeEsp(w, l4, l4Bytes);
   else writeTcp(w, l4, l4Bytes);
 }
 
@@ -711,6 +718,7 @@ function l4BytesOf(ip: Ipv4Packet): number[] {
   if (l4.kind === 'icmp') return icmpBytes(l4);
   if (l4.kind === 'udp') return udpBytes(l4, ip);
   if (l4.kind === 'ospf') return ospfBytes(l4);
+  if (l4.kind === 'esp') return espBytes(l4);
   return tcpBytes(l4, ip);
 }
 
@@ -719,6 +727,7 @@ function protoName(p: number): string {
   if (p === IP_PROTO_UDP) return 'UDP';
   if (p === 6) return 'TCP';
   if (p === 89) return 'OSPF';
+  if (p === 50) return 'ESP';
   return 'Unknown';
 }
 
@@ -970,6 +979,7 @@ function appBytes(app: AppMessage): number[] {
   if (app.kind === 'dhcp') return dhcpBytes(app);
   if (app.kind === 'syslog') return Array.from(syslogText(app), (c) => c.charCodeAt(0) & 0xff);
   if (app.kind === 'snmp') return snmpBytes(app);
+  if (app.kind === 'ikev2') return ikeBytes(app);
   return app.packets.flatMap((p, i) => quicPacketBytes(p, app.dcid, i));
 }
 
@@ -1246,7 +1256,144 @@ function writeApp(w: Writer, app: AppMessage, bytes: number[]) {
   else if (app.kind === 'dhcp') writeDhcp(w, app, bytes);
   else if (app.kind === 'syslog') writeSyslog(w, app, bytes);
   else if (app.kind === 'snmp') writeSnmp(w, app, bytes);
+  else if (app.kind === 'ikev2') writeIke(w, app, bytes);
   else writeQuic(w, app, bytes);
+}
+
+// ── IPsec ────────────────────────────────────────────────────────────────
+
+const ESP_IV = 8;
+const ESP_ICV = 16;
+
+/** ESP with AES-GCM: SPI, sequence number, IV, ciphertext (inner packet + padding + trailer), ICV. */
+export function espBytes(e: EspPacket): number[] {
+  const inner = ipv4Bytes(e.inner);
+  const pad = (4 - ((inner.length + 2) % 4)) % 4;
+  const cipherLen = inner.length + pad + 2;
+  const seed = (e.spi ^ (e.seq * 2654435761)) >>> 0;
+  const iv = pseudoBytes(seed + 1, ESP_IV);
+  return [
+    (e.spi >>> 24) & 0xff,
+    (e.spi >>> 16) & 0xff,
+    (e.spi >>> 8) & 0xff,
+    e.spi & 0xff,
+    (e.seq >>> 24) & 0xff,
+    (e.seq >>> 16) & 0xff,
+    (e.seq >>> 8) & 0xff,
+    e.seq & 0xff,
+    ...iv,
+    ...pseudoBytes(seed + 2, cipherLen),
+    ...pseudoBytes(seed + 3, ESP_ICV),
+  ];
+}
+
+function writeEsp(w: Writer, e: EspPacket, bytes: number[]) {
+  const cipherLen = bytes.length - 8 - ESP_IV - ESP_ICV;
+  w.begin(
+    'esp',
+    3,
+    'Encapsulating Security Payload',
+    `SPI 0x${e.spi.toString(16).padStart(8, '0')}, seq ${e.seq}`,
+  );
+  w.field(
+    {
+      id: 'esp.spi',
+      name: 'Security Parameters Index',
+      value: `0x${e.spi.toString(16).padStart(8, '0')}`,
+      meaning:
+        'Tells the receiving peer which IPsec security association (keys and algorithms) to decrypt this packet with. Each direction of a tunnel has its own SPI, chosen by the receiver during IKE.',
+    },
+    bytes.slice(0, 4),
+  );
+  w.field(
+    {
+      id: 'esp.seq',
+      name: 'Sequence number',
+      value: String(e.seq),
+      meaning:
+        'Counts packets on this SA. The receiver rejects numbers it has already seen — anti-replay protection.',
+    },
+    bytes.slice(4, 8),
+  );
+  w.field(
+    {
+      id: 'esp.iv',
+      name: 'Initialisation vector',
+      value: `${ESP_IV} bytes`,
+      meaning: 'A per-packet value for AES-GCM, so the same plaintext never encrypts to the same ciphertext.',
+    },
+    bytes.slice(8, 8 + ESP_IV),
+  );
+  w.field(
+    {
+      id: 'esp.data',
+      name: 'Encrypted payload',
+      value: `${cipherLen} bytes — the original packet (${e.inner.src} → ${e.inner.dst}), padding and trailer`,
+      meaning:
+        'In tunnel mode the entire original IP packet — its private addresses, ports and data — is encrypted here. Anyone on the path sees only the two tunnel endpoints. (The simulator shows stand-in bytes, not real AES output.)',
+    },
+    bytes.slice(8 + ESP_IV, 8 + ESP_IV + cipherLen),
+  );
+  w.field(
+    {
+      id: 'esp.icv',
+      name: 'Integrity check value',
+      value: `${ESP_ICV} bytes`,
+      meaning:
+        'The GCM authentication tag: if one bit of the packet is changed on the way, the receiver detects it and drops the packet.',
+    },
+    bytes.slice(8 + ESP_IV + cipherLen),
+  );
+  w.end();
+}
+
+function writeIke(w: Writer, m: IkeMessage, bytes: number[]) {
+  w.begin(
+    'ikev2',
+    7,
+    'Internet Key Exchange version 2',
+    `${m.exchange} ${m.response ? 'response' : 'request'}${m.notify ? ` — ${m.notify}` : ''}`,
+  );
+  w.field(
+    {
+      id: 'ike.spis',
+      name: 'Initiator and responder SPIs',
+      value: `${m.initiatorSpi} / ${m.responderSpi}`,
+      meaning:
+        'Identify this IKE security association at each end. The responder’s SPI is zero until it answers the first message.',
+    },
+    bytes.slice(0, 16),
+  );
+  w.field(
+    {
+      id: 'ike.exchange',
+      name: 'Exchange type, flags, message ID',
+      value: `${m.exchange} (${m.exchange === 'IKE_SA_INIT' ? 34 : 35}), ${m.fromInitiator ? 'Initiator' : 'Responder'}${m.response ? ', Response' : ''}, MID ${m.messageId}`,
+      meaning:
+        m.exchange === 'IKE_SA_INIT'
+          ? 'The first exchange: agree algorithms (SA), swap Diffie-Hellman public values (KE) and nonces. Both sides can then compute shared keys without ever sending them.'
+          : 'The second exchange, already encrypted with keys from IKE_SA_INIT: each side proves its identity (pre-shared key or certificate) and they set up the first IPsec SA for the actual traffic.',
+    },
+    bytes.slice(16, 28),
+  );
+  w.field(
+    {
+      id: 'ike.payloads',
+      name: 'Payloads',
+      value: m.notify
+        ? `Notify: ${m.notify}`
+        : `${m.payloads.join(', ')}${m.proposals ? ` — ${m.proposals.map((p) => `${p.encryption}${p.integrity ? `/${p.integrity}` : ''}/${p.prf}/DH ${p.dh}`).join('; ')}` : ''}`,
+      meaning: m.notify
+        ? m.notify === 'NO_PROPOSAL_CHOSEN'
+          ? 'The responder accepts none of the offered algorithm sets — the two ends are configured differently. The tunnel can’t come up.'
+          : 'The responder could not verify the initiator’s AUTH value: a different pre-shared key (or an untrusted certificate). The tunnel can’t come up.'
+        : m.exchange === 'IKE_AUTH'
+          ? 'Identities, authentication, the IPsec proposal and traffic selectors — all inside the encrypted SK payload, so an observer sees none of them.'
+          : 'In the clear: the algorithm proposals, the Diffie-Hellman public value and a nonce. Safe to expose — the shared secret can’t be computed from them.',
+    },
+    bytes.slice(28),
+  );
+  w.end();
 }
 
 function writeSyslog(w: Writer, m: SyslogMessage, bytes: number[]) {

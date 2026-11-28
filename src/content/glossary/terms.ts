@@ -1032,4 +1032,58 @@ export const terms: Term[] = [
       'A Cisco-originated AAA protocol on TCP 49 that encrypts the whole message and separates authentication, authorisation and accounting — so it can authorise individual commands. The usual choice for device administration.',
     seeAlso: ['aaa', 'radius'],
   },
+  {
+    id: 'vpn',
+    term: 'VPN',
+    expansion: 'Virtual private network',
+    definition:
+      'An encrypted tunnel that carries private traffic across an untrusted network such as the internet. Site-to-site VPNs join networks through gateways; remote-access VPNs connect individual devices.',
+    seeAlso: ['ipsec', 'tls', 'ztna'],
+  },
+  {
+    id: 'ipsec',
+    term: 'IPsec',
+    definition:
+      'A suite that protects IP packets: IKE negotiates keys and authenticates the peers; ESP encrypts and authenticates the traffic. Tunnel mode wraps the whole original packet in a new header between the gateways.',
+    seeAlso: ['ike', 'esp', 'vpn'],
+  },
+  {
+    id: 'ike',
+    term: 'IKE',
+    expansion: 'Internet Key Exchange',
+    definition:
+      'IPsec’s control protocol on UDP 500 (4500 with NAT traversal). IKEv2 uses two exchanges: IKE_SA_INIT (algorithms and Diffie-Hellman) and IKE_AUTH (authentication and the first IPsec SA).',
+    seeAlso: ['ipsec', 'esp'],
+  },
+  {
+    id: 'esp',
+    term: 'ESP',
+    expansion: 'Encapsulating Security Payload',
+    definition:
+      'The IPsec protocol (IP protocol 50) that encrypts and authenticates packets. Each packet carries an SPI identifying its security association and a sequence number for replay protection.',
+    seeAlso: ['ipsec', 'ike'],
+  },
+  {
+    id: 'zero-trust',
+    term: 'Zero Trust',
+    definition:
+      'A security model (NIST SP 800-207) with no implicit trust from network location: every access request is verified on identity, device and context, and granted with least privilege.',
+    seeAlso: ['ztna', 'segmentation'],
+  },
+  {
+    id: 'ztna',
+    term: 'ZTNA',
+    expansion: 'Zero Trust Network Access',
+    definition:
+      'Remote access to specific applications rather than the whole network, decided per session on identity and device posture, usually through a cloud broker with connectors that dial out from beside the applications.',
+    seeAlso: ['zero-trust', 'vpn', 'sase'],
+  },
+  {
+    id: 'sase',
+    term: 'SASE',
+    expansion: 'Secure access service edge',
+    definition:
+      'Networking and security delivered together from the cloud: SD-WAN plus ZTNA, secure web gateway, CASB and firewall as a service. SSE is the security part without SD-WAN.',
+    seeAlso: ['ztna', 'zero-trust'],
+  },
 ];

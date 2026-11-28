@@ -223,6 +223,16 @@ Taught in prose with IOS configuration and output; not simulated. The lessons sa
 | DAI checks only against DHCP snooping bindings; no ARP ACLs, rate limits or `validate` checks | IOS supports all three                                                        | Lesson               |
 | Bindings never expire                                                                         | They last as long as the lease, and are removed on release                    | ACCURACY only        |
 
+## IPsec (`devices/ipsec.ts`)
+
+| Simplification                                                                         | Real behaviour                                                        | Disclosed in                         |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------ |
+| Structural cryptography: ciphertext, nonces and DH values are stand-in bytes           | Real AES-GCM, ECDH and PRF output                                     | Scenario assumptions; ESP field text |
+| One IKE_SA_INIT and one IKE_AUTH each way; no retransmission, cookies or fragmentation | IKEv2 retransmits, may use cookies (DoS protection) and fragmentation | Scenario assumptions                 |
+| Pre-shared keys only, compared by label                                                | Pre-shared keys or certificates; AUTH is a PRF over the exchange      | Scenario assumptions                 |
+| No NAT traversal, rekeying, lifetimes or dead-peer detection                           | All standard                                                          | IPsec lesson                         |
+| A failed negotiation is retried on every new interesting packet                        | IOS retries on its own schedule and may back off                      | ACCURACY only                        |
+
 ## TLS 1.3 (`devices/host-apps.ts`)
 
 | Simplification                                                                                | Real behaviour                                                     | Disclosed in                       |

@@ -25,6 +25,7 @@ import {
 } from '../behaviours/ip-node';
 import { aclPermits } from '../behaviours/acl';
 import { firewallPermits } from '../behaviours/firewall';
+import { ipsecInput, ipsecOutbound } from './ipsec';
 import { natInbound, natOutbound } from '../behaviours/nat';
 import { describeRoute, forwardingAddress, isConnected, lookupRoute } from '../behaviours/routing';
 import type { DeviceBehaviour, SimContext } from '../core/simulator';
@@ -112,6 +113,19 @@ export const routerBehaviour: DeviceBehaviour = {
     if (isMulticastIp(p.dst)) return; // other multicast: not routed in this model
     // An inbound access list is checked first, before NAT and routing.
     if (!aclPermits(ctx, device, ifc, 'in', p, frame, () => sendIcmpError(ctx, device, ifc, p, 3, 13)))
+      return;
+    // IPsec: IKE and ESP addressed to this router (an ESP packet's contents are then forwarded).
+    if (
+      ipsecInput(
+        ctx,
+        device,
+        ifc,
+        frame,
+        p,
+        (pkt) => routerSend(ctx, device, pkt),
+        (inner) => forward(ctx, device, ifc, frame, inner),
+      )
+    )
       return;
     // NAT: traffic arriving on the outside interface is translated back before anything else.
     const pkt = natInbound(ctx, device, ifc.id, p) ?? p;
@@ -329,6 +343,8 @@ function forward(
   });
   // A zone-based firewall checks traffic between zones once the exit interface is known (before NAT).
   if (!firewallPermits(ctx, device, ingress, exit, forwarded, frame)) return;
+  // IPsec: protected traffic is encrypted into the tunnel (or triggers IKE) instead of being sent as is.
+  if (ipsecOutbound(ctx, device, exit, forwarded, (pkt) => routerSend(ctx, device, pkt))) return;
   // NAT happens after routing for inside → outside traffic.
   const out = natOutbound(ctx, device, ingress.id, exit.id, forwarded);
   if (!out) return; // dynamic NAT pool exhausted: dropped (the step explains)

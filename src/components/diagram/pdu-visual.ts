@@ -57,6 +57,8 @@ const LABELS: Record<ReturnType<typeof pduLabel>, string> = {
   'dhcp-release': 'DHCP Release',
   syslog: 'Syslog',
   'snmp-trap': 'SNMP trap',
+  esp: 'ESP',
+  ikev2: 'IKEv2',
 };
 
 export function pduVisual(frame: EthernetFrame, flooded = false): PduVisual {
@@ -69,13 +71,15 @@ export function pduVisual(frame: EthernetFrame, flooded = false): PduVisual {
       ? 'var(--l2)'
       : p.kind === 'ipv6' || p.payload.kind === 'icmp' || p.payload.kind === 'ospf'
         ? 'var(--l3)'
-        : p.payload.app?.kind === 'tls' || p.payload.app?.kind === 'quic'
+        : p.payload.kind === 'esp'
           ? 'var(--sec)'
-          : p.payload.app
-            ? 'var(--l7)'
-            : p.payload.kind === 'tcp' && p.payload.flags.rst
-              ? 'var(--bad)'
-              : 'var(--l4)';
+          : p.payload.app?.kind === 'tls' || p.payload.app?.kind === 'quic' || p.payload.app?.kind === 'ikev2'
+            ? 'var(--sec)'
+            : p.payload.app
+              ? 'var(--l7)'
+              : p.payload.kind === 'tcp' && p.payload.flags.rst
+                ? 'var(--bad)'
+                : 'var(--l4)';
   const delivery = isBroadcastMac(frame.dst) ? 'broadcast' : flooded ? 'flooded' : 'unicast';
   return { label, colour, delivery };
 }

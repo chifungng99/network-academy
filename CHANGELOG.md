@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4d, milestone 4.18: Module 16 part 2 (IPsec, VPNs, ZTNA and SASE)
+
+- **Site-to-site IPsec in the engine** (`devices/ipsec.ts`), modelled structurally like TLS — real messages, states, SPIs and headers; stand-in ciphertext:
+  - "interesting traffic" (local protected network → remote, out of the tunnel interface) triggers IKEv2; the triggering packet is dropped while the tunnel comes up;
+  - IKEv2 in four messages: IKE_SA_INIT (proposals, Diffie-Hellman, nonces) and the encrypted IKE_AUTH (identities, pre-shared-key authentication, the IPsec SA and traffic selectors), with NO_PROPOSAL_CHOSEN and AUTHENTICATION_FAILED;
+  - ESP tunnel mode: the original packet encrypted inside a new header between the gateways (IP protocol 50), decrypted and routed on at the far end.
+- **On the wire:** ESP (SPI, sequence number, IV, encrypted payload, integrity tag) and IKEv2 (SPIs, exchange, payloads) dissected field by field; ISAKMP and ESP in the packet list.
+- **Device tables:** `show crypto ikev2 sa` / `show crypto ipsec sa` — peer, protected networks, SA state, algorithms, SPIs and packet counters.
+- **`ipsec-tunnel` simulation** (Module 16 flagship, new `vpn-sites` topology): a branch reaches the head-office server across the internet; 5 checkpoints. What-ifs: mismatched proposals, different pre-shared keys, and no VPN (the ISP can't route private addresses).
+- **Module 16 completed (3 more lessons):** IPsec, site-to-site and remote-access VPNs, ZTNA and SASE. 24 questions.
+- **7 glossary terms:** VPN, IPsec, IKE, ESP, Zero Trust, ZTNA, SASE.
+
 ### Added — Phase 4d, milestone 4.17: Module 16 part 1 (Layer 2 security, 802.1X, AAA)
 
 - **Layer 2 attacks and defences in the engine** (`devices/l2-security.ts`):

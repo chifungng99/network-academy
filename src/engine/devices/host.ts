@@ -257,7 +257,7 @@ function handleIpv4(
     return;
   }
   const icmp = ip.payload;
-  if (icmp.kind === 'ospf') return; // hosts don't run OSPF (protocol 89): discarded
+  if (icmp.kind === 'ospf' || icmp.kind === 'esp') return; // hosts don't run OSPF or terminate IPsec here: discarded
   const first = Number(ip.dst.split('.')[0]);
   if (first >= 224 && first <= 239) return; // multicast group the host hasn't joined (e.g. HSRP 224.0.0.2)
   if (nmsInput(ctx, device, ifc, frame, ip)) return;

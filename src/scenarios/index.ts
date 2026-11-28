@@ -7,6 +7,7 @@ import { dhcpDora } from './dhcp-dora';
 import { dnsResolution } from './dns-resolution';
 import { hsrpFailover } from './hsrp-failover';
 import { interVlan } from './inter-vlan';
+import { ipsecTunnel } from './ipsec-tunnel';
 import { multiSubnetJourney } from './multi-subnet-journey';
 import { ospfSpf } from './ospf-spf';
 import { natPat } from './nat-pat';
@@ -54,6 +55,7 @@ export const scenarios: Record<string, ScenarioDef> = {
   [aclFiltering.id]: aclFiltering,
   [statefulVsStateless.id]: statefulVsStateless,
   [arpSpoofing.id]: arpSpoofing,
+  [ipsecTunnel.id]: ipsecTunnel,
 };
 
 export function getScenario(id: string): ScenarioDef {
