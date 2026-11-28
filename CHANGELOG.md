@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4d, milestone 4.16: Module 15 part 2 (stateful firewalls, DMZs, segmentation)
+
+- **A stateful zone-based firewall in the engine** (`behaviours/firewall.ts`), modelled on the IOS zone-based policy firewall:
+  - interfaces in security zones; traffic within a zone flows freely, traffic between zones needs a zone-pair rule (`inspect`, `pass` or `drop`), and no rule means drop;
+  - `inspect` records a session (protocol, initiator, responder), and replies matching it are let back in whatever the reverse policy says;
+  - drops are silent; checked after routing and before NAT, so sessions use inside-local addresses.
+- **Device tables:** zones, zone-pair rules and the session table.
+- **`stateful-vs-stateless` simulation** (Module 15 flagship, new `edge-zones` topology with inside, DMZ and outside): inside users go out, the internet reaches only the DMZ web server, and the DMZ can't reach inside; 4 checkpoints. What-ifs: a stateless inbound ACL instead (browsing breaks), the ACL with `established` (TCP works, ping doesn't), and no filtering at all.
+- **Module 15 completed (4 more lessons):** stateful inspection, next-generation firewalls, DMZ architecture, segmentation and microsegmentation. 32 questions.
+- **4 glossary terms:** stateful firewall, NGFW, DMZ, network segmentation.
+
 ### Added — Phase 4d, milestone 4.15: Module 15 part 1 (IOS access lists)
 
 - **IPv4 access lists in the engine** (`behaviours/acl.ts`), following IOS:

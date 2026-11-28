@@ -1,0 +1,50 @@
+---
+title: Next-generation firewalls
+summary: What NGFWs add to stateful inspection — application identification, user identity, intrusion prevention, URL filtering and TLS inspection — and the trade-offs of each.
+estMinutes: 20
+objectives: [np009:1.2, np009:4.3]
+simulations: []
+glossary: [ngfw, firewall, stateful-firewall, tls]
+sources:
+  - title: 'NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy'
+    url: 'https://csrc.nist.gov/pubs/sp/800/41/r1/final'
+  - title: 'NIST SP 800-94 — Guide to Intrusion Detection and Prevention Systems (IDPS)'
+    url: 'https://csrc.nist.gov/pubs/sp/800/94/final'
+lastReviewed: '2026-11-28'
+---
+
+# Next-generation firewalls
+
+A stateful firewall decides on addresses, ports and connection state. But port 443 now carries almost everything — web browsing, file sharing, remote-access tools, malware command-and-control — so "allow TCP 443 out" says very little. A <Term id="ngfw">next-generation firewall</Term> (NGFW) looks further into the traffic.
+
+| Feature                              | What it adds                                                                                             | Trade-off                                                      |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| **Application identification**       | Recognises the application (Teams, SSH, BitTorrent) whatever the port                                    | Needs signatures; encrypted and new apps can be misidentified  |
+| **User identity**                    | Rules by user or group (from Active Directory, SSO), not just IP address                                 | Depends on reliable identity mapping                           |
+| **Intrusion prevention (IPS)**       | Matches traffic against attack signatures and blocks in line                                             | False positives; throughput drops with more signatures enabled |
+| **URL / DNS filtering**              | Blocks categories and known-malicious sites                                                              | Categorisation is imperfect                                    |
+| **TLS inspection**                   | Decrypts outbound TLS (with the organisation's own CA trusted by managed devices), inspects, re-encrypts | Privacy and legal issues; breaks pinned apps; heavy on CPU     |
+| **Threat intelligence / sandboxing** | Reputation feeds; detonates files in a sandbox                                                           | Delay for unknown files; cost                                  |
+
+Without TLS inspection, an NGFW still sees the server name (SNI), certificate details and traffic patterns — useful, but much less than the content.
+
+## Unified threat management
+
+**UTM** is the small-business packaging of the same ideas: firewall, IPS, antivirus, web filtering and VPN in one box. Same functions, usually less throughput.
+
+## Where they sit
+
+- At the **internet edge**, as the main policy point for traffic in and out.
+- **Internally**, between security zones — user networks, servers, OT, the data centre.
+- In the **cloud**, as virtual appliances or a provider's managed firewall service.
+
+<ConsultantLens>
+  An NGFW is only as good as its rule base and what is switched on. Check: are application rules in use, or is
+  it a stateful firewall with expensive licences? Is IPS in prevent or just detect mode, and when were
+  signatures last updated? Is TLS inspection enabled, and for what — and who reviewed the privacy and legal
+  side? "Any application, any user, port 443" rules undo most of what the box can do.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="15-firewalls/ngfw" />

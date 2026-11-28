@@ -1,0 +1,61 @@
+---
+title: Segmentation and microsegmentation
+summary: Dividing a network so that a compromise in one part can't spread to all of it — VLANs and firewalls between zones, microsegmentation down to the workload, and how to plan and verify it.
+estMinutes: 25
+objectives: [np009:4.1, np009:4.3, np009:1.8]
+simulations: [acl-filtering]
+glossary: [segmentation, vlan, acl, stateful-firewall]
+sources:
+  - title: 'NIST SP 800-207 — Zero Trust Architecture'
+    url: 'https://csrc.nist.gov/pubs/sp/800/207/final'
+  - title: 'NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy'
+    url: 'https://csrc.nist.gov/pubs/sp/800/41/r1/final'
+  - title: 'ACSC — Implementing Network Segmentation and Segregation'
+    url: 'https://www.cyber.gov.au/resources-business-and-government/maintaining-devices-and-systems/system-hardening-and-administration/network-hardening/implementing-network-segmentation-and-segregation'
+lastReviewed: '2026-11-28'
+---
+
+# Segmentation and microsegmentation
+
+In a **flat network**, every device can reach every other one. One compromised laptop can then scan, attack and spread to servers, backups and controllers. <Term id="segmentation">Segmentation</Term> divides the network into parts and controls what may pass between them, so a compromise stays contained and attackers have to work — and get noticed — to move.
+
+## Layers of segmentation
+
+| Approach                 | How                                                                                    | Granularity          |
+| ------------------------ | -------------------------------------------------------------------------------------- | -------------------- |
+| **VLANs and subnets**    | Separate broadcast domains and IP ranges (Module 07)                                   | Groups of devices    |
+| **ACLs between subnets** | Stateless filters on the routing point (the previous lessons)                          | Subnet to subnet     |
+| **Firewall zones**       | Stateful policy between zones (users, servers, OT, guests, management)                 | Zone to zone         |
+| **Microsegmentation**    | Policy enforced at each workload — host firewalls, hypervisor or cloud security groups | Workload to workload |
+
+A VLAN on its own is **separation, not security**: if the router between VLANs routes everything, any host can still reach any other. The filtering between segments is what makes it segmentation.
+
+## Microsegmentation and Zero Trust
+
+Microsegmentation enforces policy right next to each server or virtual machine, often by labels ("web tier", "payments") instead of IP addresses, so policy follows workloads as they move. It's a key part of **Zero Trust** (NIST SP 800-207): no implicit trust from being "inside"; every flow is allowed explicitly.
+
+## Planning it
+
+1. **Inventory and classify:** what systems exist, how sensitive they are, who owns them.
+2. **Map the flows** that are actually needed — from firewall logs or flow data (NetFlow), not from memory.
+3. **Group into zones** by trust level and function: users, servers by tier, management, backups, OT/IoT, guests.
+4. **Write policy** between zones: default deny, explicit allows with owners and justifications.
+5. **Roll out in monitor mode** first, then enforce. Review regularly.
+
+## Try a small version
+
+The guest network in the ACL lesson is segmentation at its simplest — guests cut off from servers, everything else allowed:
+
+<Simulation id="acl-filtering" topic="15-firewalls/segmentation" />
+
+<ConsultantLens>
+  Segmentation is one of the highest-value recommendations in a penetration-test report — and one of the
+  easiest to overclaim. Test it: from a user subnet, can you reach the management interfaces of switches,
+  hypervisors and backup servers? Can the guest Wi-Fi reach anything internal? Can the OT network be reached
+  from the IT network? The Essential Eight and most frameworks expect administrative interfaces to be
+  reachable only from dedicated management networks.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="15-firewalls/segmentation" />

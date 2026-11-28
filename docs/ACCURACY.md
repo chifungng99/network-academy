@@ -205,6 +205,15 @@ Taught in prose with IOS configuration and output; not simulated. The lessons sa
 | No `log` keyword, IPv6 ACLs, reflexive or time-based ACLs, or fragment handling | IOS supports them                                                          | Lessons (prose)        |
 | Hosts print "Communication administratively prohibited." for code 13            | Wording varies by OS (Linux ping: "Packet filtered")                       | Allow/deny/drop lesson |
 
+## Zone-based firewall (`behaviours/firewall.ts`)
+
+| Simplification                                                          | Real behaviour                                                | Disclosed in    |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------- | --------------- |
+| Traffic to and from the router itself (the self zone) is never filtered | The self zone can have its own zone-pair policies             | HANDOVER        |
+| Sessions never time out; TCP sequence numbers aren't validated          | Idle timeouts per protocol; TCP state and sequence checks     | Stateful lesson |
+| One action per matching rule, first match wins                          | Class-maps and policy-maps with inspect/pass/drop per class   | Stateful lesson |
+| ICMP errors related to a session aren't matched to it                   | Firewalls let related ICMP errors (e.g. unreachables) through | ACCURACY only   |
+
 ## TLS 1.3 (`devices/host-apps.ts`)
 
 | Simplification                                                                                | Real behaviour                                                     | Disclosed in                       |
