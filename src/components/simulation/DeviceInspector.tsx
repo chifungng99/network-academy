@@ -518,6 +518,43 @@ function SwitchView({
           <SpanningTree state={state} changed={changes.some((c) => c.table === 'stp')} />
         </Section>
       )}
+      {device.dhcpSnooping && (
+        <Section title="DHCP snooping bindings" hint={`${device.label}# show ip dhcp snooping binding`}>
+          <p className="mb-1 font-mono text-faint">
+            Trusted: {device.dhcpSnooping.trusted.join(', ')} · Dynamic ARP Inspection:{' '}
+            {device.dai ? `on (trusted: ${device.dai.trusted.join(', ')})` : 'off'}
+          </p>
+          {state.dhcpBindings?.length ? (
+            <table className="w-full font-mono">
+              <thead className="text-left text-faint">
+                <tr>
+                  <th className="py-0.5 pr-2 font-normal">IP address</th>
+                  <th className="py-0.5 pr-2 font-normal">MAC address</th>
+                  <th className="py-0.5 pr-2 font-normal">VLAN</th>
+                  <th className="py-0.5 font-normal">Interface</th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.dhcpBindings.map((b) => {
+                  const ch = changes.find((c) => c.table === 'binding' && c.key === b.mac);
+                  return (
+                    <tr key={b.mac} className={cn(ch && 'bg-changed')}>
+                      <td className="py-0.5 pr-2">{b.ip}</td>
+                      <td className="py-0.5 pr-2">{toCiscoMac(b.mac)}</td>
+                      <td className="py-0.5 pr-2">{b.vlan}</td>
+                      <td className="py-0.5">{b.port}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          ) : (
+            <p className="text-faint">
+              No bindings yet — they’re learned from DHCP Acks arriving on a trusted port.
+            </p>
+          )}
+        </Section>
+      )}
       {device.interfaces.some((i) => i.portSecurity) && (
         <Section title="Port security" hint={`${device.label}# show port-security`}>
           <table className="w-full font-mono">

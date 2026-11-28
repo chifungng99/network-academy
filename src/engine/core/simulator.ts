@@ -50,6 +50,8 @@ export type Action =
   | { type: 'traceroute'; to: Ipv4; maxHops?: number }
   /** Start DHCP on a host's DHCP interface (DISCOVER). */
   | { type: 'dhcp-start' }
+  /** Attack: broadcast forged ARP replies claiming `impersonate` is at this host's MAC (ARP poisoning). */
+  | { type: 'arp-spoof'; impersonate: Ipv4; count?: number; intervalMs?: number }
   /** Send `bytes` of data to a tcp-sink service, with TCP flow and congestion control. */
   | {
       type: 'tcp-transfer';
@@ -90,6 +92,8 @@ export type Timer =
   /** TCP bulk transfer: retransmission timeout; the receiving application reads from its buffer. */
   | { type: 'tcp-rto'; localPort: number; since: number }
   | { type: 'tcp-app-read'; localPort: number; remoteIp: Ipv4; remotePort: number }
+  /** ARP spoofing: send the next forged reply. */
+  | { type: 'arp-spoof-next'; impersonate: Ipv4; left: number; intervalMs: number; n: number }
   /** Traceroute: no answer for this hop within the timeout. */
   | { type: 'trace-timeout'; hop: number }
   /** DHCP client: no answer yet — retry, or give up and self-assign (APIPA). */

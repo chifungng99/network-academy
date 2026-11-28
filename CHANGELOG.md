@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4d, milestone 4.17: Module 16 part 1 (Layer 2 security, 802.1X, AAA)
+
+- **Layer 2 attacks and defences in the engine** (`devices/l2-security.ts`):
+  - an `arp-spoof` action: a host broadcasts forged ARP replies claiming the gateway's IP; victims that already know the gateway overwrite their entry (RFC 826 merge);
+  - hosts with `ipForward` read and pass on traffic that isn't theirs — a man in the middle; without it, poisoned traffic is black-holed;
+  - DHCP snooping now builds a **binding table** (MAC, IP, VLAN, port, lease) from the Acks it lets through on trusted ports;
+  - **Dynamic ARP Inspection** (`dai`): ARP on untrusted ports must match a binding for that port and VLAN, or it is dropped.
+- **Device tables:** `show ip dhcp snooping binding` and DAI status on switches.
+- **`arp-spoofing` simulation** (Module 16 flagship, new `l2-attack` topology): MALLORY poisons PC-V and intercepts its intranet traffic; 3 checkpoints. What-ifs: Dynamic ARP Inspection, and an attacker without IP forwarding (denial of service).
+- **Module 16 lessons (3 of 6):** Layer 2 security (DHCP snooping, DAI, storm control, RA Guard and the rest), 802.1X and NAC, AAA with RADIUS and TACACS+. 24 questions.
+- **5 glossary terms:** 802.1X, EAP, AAA, RADIUS, TACACS+.
+
 ### Added — Phase 4d, milestone 4.16: Module 15 part 2 (stateful firewalls, DMZs, segmentation)
 
 - **A stateful zone-based firewall in the engine** (`behaviours/firewall.ts`), modelled on the IOS zone-based policy firewall:
