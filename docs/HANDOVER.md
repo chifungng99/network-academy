@@ -1,12 +1,12 @@
 # Handover notes
 
-_Last updated: 28 Nov 2026, Phase 4d milestone 4.19 (Module 17: threats, attacks and monitoring)._
+_Last updated: 28 Nov 2026, Phase 4d milestone 4.20 (release v0.6.0)._
 
 ## Where things stand
 
 - **Phase 2 (Foundation) is complete.** v0.1.0 is a working vertical slice: the dashboard, the ARP lesson with its simulation, the knowledge check, mastery tracking and progress.
-- **Tests (v0.5.0):** 558 unit tests and 238 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean.
-- **Start-up size:** first load is about 138 kB of JavaScript gzipped, down from 246 kB at v0.5.0 (branch `perf/code-splitting`). The growth came from every question bank and Zod loading at start-up; they now load on demand, and new question banks no longer add to the first load. See ARCHITECTURE, "Start-up budget".
+- **Tests (v0.6.0):** 639 unit tests and 278 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean.
+- **Start-up size:** first load is about 143 kB of JavaScript gzipped (138 kB just after code-splitting, 246 kB at v0.5.0). The small growth is lesson metadata, which every new lesson adds to; question banks, simulations and Zod load on demand. See ARCHITECTURE, "Start-up budget".
 - **Phase 3, milestone 3.1 (routing)** is merged into `main` (PR #1).
 - **Milestone 3.2 (subnetting)** is merged (PR #2).
 - **Milestone 3.3 (transport and services)** is merged (PR #3): TCP, UDP, DNS, HTTP and NAT/PAT, plus the `tcp-handshake`, `dns-resolution` and `nat-pat` simulations.
@@ -32,10 +32,11 @@ _Last updated: 28 Nov 2026, Phase 4d milestone 4.19 (Module 17: threats, attacks
 - **Milestone 4.16 (Module 15 part 2)** is merged (PR #23). Modules 00–15 are fully published.
 - **Milestone 4.17 (Module 16 part 1)** is merged (PR #24).
 - **Milestone 4.18 (Module 16 part 2)** is merged (PR #25).
-- **Milestone 4.19 (Module 17)** is built on branch `phase-4/threats-monitoring`, not yet committed: port scan, SPAN, an IDS sensor and NetFlow in the engine; the `attack-and-defend` simulation; five lessons. Modules 00–17 are fully published: **Phase 4d's curriculum is complete.**
+- **Milestone 4.19 (Module 17)** is merged (PR #26). Modules 00–17 are fully published.
+- **Milestone 4.20 (release v0.6.0)** is built on branch `release/v0.6.0`, not yet committed. Once merged, **Phase 4d is complete**; tag `v0.6.0` on the merge commit.
 - **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.18. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.19. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -64,7 +65,7 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-Milestone **4.20: release v0.6.0** (Phase 4d): review pass over Modules 15–17, version bump, release notes, and the `v0.6.0` tag on the merge commit. Then **Phase 4e** (Modules 18–21: wireless, enterprise architecture, operations and automation, cloud) — CCNA 5.1–5.5 (automation, AI and management approaches) are the main CCNA objectives still uncovered.
+After merging 4.20, tag `v0.6.0` on the merge commit and push the tag. Then **Phase 4e** (see ROADMAP), starting with **4.21: Module 20, network operations and automation** — it carries CCNA 5.1 (agentic AI in network operations), 5.2 (prompting generative AI for network operations) and 5.5 (configuration management with Ansible). The planned flagship is `config-drift`: devices drifting from a standard configuration, detected by comparing against a template and fixed by an Ansible-style run. JSON and REST APIs fit as an explainer.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -76,6 +77,12 @@ Milestone **4.20: release v0.6.0** (Phase 4d): review pass over Modules 15–17,
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.20 — notes (release v0.6.0)
+
+- **Objective coverage at v0.6.0:** 45 of 54 tracked objectives have lessons. Not yet covered: CCNA 1.2 (virtualisation), 1.5 (wireless), 5.1, 5.2, 5.5 (AI and automation); Network+ 2.3 (wireless), 3.1 (organisational processes), 3.3 (DR), 3.5 — all planned for Phase 4e.
+- **Review checks done:** "Module N" cross-references in Modules 15–17 and references to them from earlier modules (all correct); every built flagship exists. Planned but not built: `segmentation-designer` (Module 15) and `dot1x` (Module 16).
+- **Counts:** Modules 15–17 add 19 lessons and 152 questions; 117 lessons and 28 simulations in all.
 
 ## Milestone 4.19 — notes
 
