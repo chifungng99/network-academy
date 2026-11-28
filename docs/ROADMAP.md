@@ -57,9 +57,9 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | **4.10 Module 11 transport: TCP windowing, flow control and retransmission in the engine; tcp-window simulation; 7 lessons**       | ✅ Merged (PR #16) |
 | **4.11 Module 12 DNS, DHCP and NTP: DHCP DORA, relay and snooping in the engine; dhcp-dora and rogue-dhcp simulations; 9 lessons** | ✅ Merged (PR #17) |
-| **4.12 Module 13 application and management protocols: traceroute, syslog and SNMP traps in the engine; 2 simulations; 8 lessons** | Built (on branch)  |
-| 4.13 Module 14 NAT and PAT (lessons on the existing NAT engine)                                                                    | Next               |
-| 4.14 Release v0.5.0 (group 4c)                                                                                                     | Planned            |
+| **4.12 Module 13 application and management protocols: traceroute, syslog and SNMP traps in the engine; 2 simulations; 8 lessons** | ✅ Merged (PR #18) |
+| **4.13 Module 14 NAT and PAT: static NAT and dynamic pools in the engine; nat-types simulation; 6 lessons**                        | Built (on branch)  |
+| 4.14 Release v0.5.0 (group 4c)                                                                                                     | Next               |
 
 ## Phase 3 — plan (detail)
 

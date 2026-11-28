@@ -1,0 +1,58 @@
+---
+title: Inside/outside, local/global
+summary: The four NAT address terms, how to read show ip nat translations, and the order in which a router routes and translates.
+estMinutes: 20
+objectives: [ccna2:4.3]
+simulations: [nat-types]
+glossary: [inside-local-global, nat]
+sources:
+  - title: 'Cisco — Configuring NAT for IP Address Conservation (Cisco IOS XE 17): inside and outside addresses'
+    url: 'https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-addressing/b-ip-addressing/m_iadnat-addr-consv-xe.html'
+  - title: 'RFC 2663 — IP Network Address Translator (NAT) Terminology and Considerations'
+    url: 'https://www.rfc-editor.org/rfc/rfc2663'
+lastReviewed: '2026-11-28'
+---
+
+# Inside/outside, local/global
+
+Cisco describes every address in a translation with two words:
+
+- **Inside / outside** — _whose_ address it is: a host in your network, or a host out there.
+- **Local / global** — _where you're looking from_: as seen on the inside network, or as seen on the outside.
+
+| Term               | Meaning                                         | In the simulation                                                     |
+| ------------------ | ----------------------------------------------- | --------------------------------------------------------------------- |
+| **Inside local**   | An inside host's real (usually private) address | 192.168.10.10                                                         |
+| **Inside global**  | That host as the outside world sees it          | 203.0.113.17                                                          |
+| **Outside global** | An outside host's real address                  | 198.51.100.80 (WEB1)                                                  |
+| **Outside local**  | That outside host as inside hosts see it        | 198.51.100.80 — the same, unless you also translate outside addresses |
+
+Outside local and outside global differ only with "outside NAT" (`ip nat outside source …`), used for overlapping address spaces after mergers. In ordinary NAT they are identical.
+
+## Reading `show ip nat translations`
+
+```
+R1# show ip nat translations
+Pro  Inside global        Inside local         Outside local        Outside global
+---  203.0.113.20         192.168.10.50        ---                  ---
+---  203.0.113.17         192.168.10.10        ---                  ---
+tcp  203.0.113.2:50010    192.168.10.10:50010  198.51.100.80:80     198.51.100.80:80
+```
+
+- `---` in the protocol and outside columns means an **address-only** entry: static NAT, or dynamic NAT from a pool.
+- A protocol and ports mean a **PAT** (extended) entry, one per conversation.
+
+<Simulation id="nat-types" topic="14-nat/nat-terms" />
+
+## Order of operations
+
+Which address does the routing table see? It depends on the direction:
+
+- **Inside → outside:** the router **routes first** — on the destination, which is the outside host's real address — then translates the source from inside local to inside global.
+- **Outside → inside:** the router **translates first** (inside global → inside local), then routes to the real inside address.
+
+That's why an ACL on the outside interface inbound must match the **inside global** address, while one on the inside interface sees the **inside local**.
+
+## Check your understanding
+
+<KnowledgeCheck topic="14-nat/nat-terms" />

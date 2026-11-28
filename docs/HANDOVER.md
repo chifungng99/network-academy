@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 28 Nov 2026, Phase 4c milestone 4.12 (Module 13, application and management protocols)._
+_Last updated: 28 Nov 2026, Phase 4c milestone 4.13 (Module 14, NAT and PAT)._
 
 ## Where things stand
 
@@ -16,22 +16,23 @@ _Last updated: 28 Nov 2026, Phase 4c milestone 4.12 (Module 13, application and 
 - **Milestone 4.2 (Module 06, IPv6)** is merged (PR #8).
 - **Milestone 4.3 (Module 07, switching and VLANs)** is merged (PR #9).
 - **Milestone 4.4 (Module 08, Spanning Tree and EtherChannel)** is merged (PR #10). Modules 00–08 are fully published.
-- **Milestone 4.5 (release v0.3.0)** is merged (PR #11). **Phase 4a is complete.** The git tags (v0.1.0–v0.3.0, none exist yet) and GitHub releases are waiting for the project lead's go-ahead.
+- **Milestone 4.5 (release v0.3.0)** is merged (PR #11). **Phase 4a is complete.** Tags were created later (see below).
 - **Milestone 4.6 (Module 09, IP routing fundamentals)** is merged (PR #12). Modules 00–09 are fully published.
 - **Milestone 4.7 (Module 10 part 1, OSPF)** is merged (PR #13).
 - **Milestone 4.8 (Module 10 part 2)** is merged (PR #14). Modules 00–10 are fully published.
-- **Milestone 4.9 (release v0.4.0)** is merged (PR #15). **Phase 4b is complete.** Git tags (v0.1.0–v0.4.0; none exist yet) and GitHub releases still wait for the project lead's go-ahead.
+- **Milestone 4.9 (release v0.4.0)** is merged (PR #15). **Phase 4b is complete.** Git tags v0.1.0–v0.4.0 were created and pushed on 28 Nov 2026 (annotated, on the release merge commits; v0.2.0 is on PR #6's merge, where package.json still read 0.1.0). No GitHub releases yet.
 - **Milestone 4.10 (Module 11, transport)** is merged (PR #16).
 - **Milestone 4.11 (Module 12, DNS, DHCP and NTP)** is merged (PR #17).
-- **Milestone 4.12 (Module 13, application and management protocols)** is built on branch `phase-4/app-protocols`, not yet committed: traceroute, router syslog and SNMP traps in the engine; the `traceroute` and `syslog-snmp` simulations; eight lessons. Modules 00–13 are fully published.
+- **Milestone 4.12 (Module 13, application and management protocols)** is merged (PR #18).
+- **Milestone 4.13 (Module 14, NAT and PAT)** is built on branch `phase-4/nat`, not yet committed: static NAT and dynamic NAT pools in the engine; the `nat-types` simulation; six lessons. Modules 00–14 are fully published: **Phase 4c's curriculum is complete.**
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.11. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.12. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
 1. Licence: the proposal is MIT for code and CC BY-SA 4.0 for content. Until decided, `package.json` says `UNLICENSED` and there is no LICENSE file.
-2. Certification priority: CCNA v2.0 vs Network+. This is not blocking until Phase 6.
-3. Final project or repository name, and the GitHub account it will live under (Phase 7).
+2. ~~Certification priority~~ — **decided 28 Nov 2026: CCNA v2.0 first.** Network+ stays covered, but where depth or ordering has to be chosen (Phases 4d–4e, Phase 6 mock exams and trackers), CCNA wins.
+3. Final project or repository name, and the GitHub account it will live under (Phase 7). Shortlist from the project lead (28 Nov 2026): "Network Academy Coach", "Network Academy Trainer", "Network Project Coach", "Coach Network Academy", "Trainer Network Academy", "The Network Academy". None is taken as an exact GitHub repository name. Note the closeness of "Network Academy" to Cisco's Networking Academy (NetAcad) programme.
 
 ## How to run
 
@@ -49,12 +50,12 @@ npx playwright install chromium && npm run test:e2e
 - **ESLint is not configured.** TypeScript 7 is very new and tooling compatibility is unverified. Prettier, strict TypeScript and the architecture-boundary test cover for now.
 - **Accessibility:** the axe audit (WCAG 2.1 A/AA) is automated and clean on every main page. It can't judge everything, so a manual screen-reader pass (VoiceOver) is still to do. Keyboard controls, reduced motion and focus rings were checked by hand earlier.
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
-- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12) are modelled. Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, ACLs and firewalls.
+- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), and static, dynamic and PAT NAT (4.13) are modelled. Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, ACLs and firewalls.
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
 ## Where to start next
 
-Milestone **4.13: Module 14 (NAT and PAT)**, on the existing NAT engine and `nat-pat` simulation (CCNA 4.3, Network+ 1.7-style addressing objectives). Candidates for the engine: static NAT and port forwarding (destination NAT) as what-ifs. Then **4.14, release v0.5.0** (Phase 4c).
+Milestone **4.14: release v0.5.0** (Phase 4c): review pass, version bump, release notes, and the `v0.5.0` tag on the release merge commit. Then **Phase 4d, security (Modules 15–17)**, starting with ACLs and stateful filtering in the engine (CCNA 4.6) — CCNA is the priority, so standard and extended IOS ACLs come first.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -66,6 +67,12 @@ Milestone **4.13: Module 14 (NAT and PAT)**, on the existing NAT engine and `nat
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.13 — notes
+
+- **NAT modes** live in `behaviours/nat.ts`: `natOutbound` tries static one-to-one NAT, then a pool without overload (address-only entries, proto `ip`), then PAT on the pool's first address or the outside interface. It returns `null` when a pool is exhausted; the router drops the packet.
+- **Inbound:** address-only entries (static or dynamic) match before PAT entries.
+- **Not modelled:** NAT translation timeouts, the NAT access list as a real ACL (inside interfaces stand in for it), outside NAT (`ip nat outside source`), NAT ALGs, hairpinning, NAT64. The ISP routes the office's public block to R1; IOS's ARP for pool addresses on the outside subnet isn't needed and isn't modelled.
 
 ## Milestone 4.12 — notes
 

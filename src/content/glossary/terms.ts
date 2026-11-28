@@ -926,4 +926,26 @@ export const terms: Term[] = [
       'Discovers the routers on a path by sending probes with TTL 1, 2, 3…: each router that drops one replies with ICMP Time Exceeded. Windows tracert uses ICMP Echo; Linux and IOS use UDP probes.',
     seeAlso: ['icmp', 'ttl'],
   },
+  {
+    id: 'pat',
+    term: 'PAT',
+    expansion: 'Port Address Translation',
+    definition:
+      'NAT “overload”: many inside hosts share one public address, each conversation told apart by its translated source port. What almost every home and office router does.',
+    seeAlso: ['nat', 'port-forwarding'],
+  },
+  {
+    id: 'port-forwarding',
+    term: 'Port forwarding',
+    definition:
+      'A static PAT entry (destination NAT) that sends connections arriving on one public address and port to an inside host and port, publishing that service to the outside.',
+    seeAlso: ['pat', 'nat'],
+  },
+  {
+    id: 'inside-local-global',
+    term: 'Inside local / inside global',
+    definition:
+      'Cisco NAT terms. Inside local: an inside host’s real (usually private) address. Inside global: the address the outside world sees for it. Outside local and outside global describe an outside host the same way.',
+    seeAlso: ['nat'],
+  },
 ];

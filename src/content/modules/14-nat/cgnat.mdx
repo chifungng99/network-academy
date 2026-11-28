@@ -1,0 +1,46 @@
+---
+title: CGNAT
+summary: Carrier-grade NAT — the ISP translating its customers too — the 100.64.0.0/10 shared range, NAT444, and what breaks for the customers behind it.
+estMinutes: 15
+objectives: [np009:1.7, np009:2.1]
+simulations: []
+glossary: [cgnat, nat, private-address]
+sources:
+  - title: 'RFC 6598 — IANA-Reserved IPv4 Prefix for Shared Address Space (100.64.0.0/10)'
+    url: 'https://www.rfc-editor.org/rfc/rfc6598'
+  - title: 'RFC 6888 — Common Requirements for Carrier-Grade NATs (CGNs)'
+    url: 'https://www.rfc-editor.org/rfc/rfc6888'
+  - title: 'RFC 7021 — Assessing the Impact of Carrier-Grade NAT on Network Applications'
+    url: 'https://www.rfc-editor.org/rfc/rfc7021'
+lastReviewed: '2026-11-28'
+---
+
+# CGNAT
+
+When ISPs themselves ran short of IPv4 addresses, they started doing what offices do: translating. With <Term id="cgnat">carrier-grade NAT</Term> (CGN, CGNAT, "large-scale NAT") the customer's router gets an address that isn't public either, and the ISP's NAT translates it — along with thousands of other customers — onto a small pool of public addresses.
+
+```
+PC 192.168.1.10 ─[home router NAT]─ 100.72.14.9 ─[ISP CGNAT]─ 203.0.113.77 ─ internet
+       private                    shared address space              public
+```
+
+That's two layers of IPv4 NAT, sometimes called **NAT444** (private → shared → public, all IPv4).
+
+## 100.64.0.0/10
+
+The link between the customer and the CGN can't use RFC 1918 space: the customer is probably already using 192.168.x.x or 10.x.x.x inside, and the same prefix on both sides of their router would break routing. RFC 6598 reserved **100.64.0.0/10** (100.64.0.0–100.127.255.255) as **shared address space** for exactly this. It isn't private space for your LAN, and it isn't routed on the internet.
+
+A WAN address in 100.64.0.0/10 on a customer router is the quickest way to tell they are behind CGNAT.
+
+## What breaks
+
+- **Inbound connections:** the customer can't port-forward, because they don't control the ISP's NAT. Hosting, remote access to home cameras and some games stop working.
+- **Shared reputation:** hundreds of customers share each public address, so one infected device can get the address blocklisted — or CAPTCHA'd — for everyone.
+- **Attribution:** to identify a customer, the ISP must log which public address **and port range** each one had, at what time. Law enforcement requests need the source port as well as the IP.
+- **Port exhaustion:** each customer gets a limited block of ports; heavy applications can run out.
+
+The long-term fix is IPv6: many mobile and broadband providers run IPv6 natively and keep CGNAT (or NAT64) only for the remaining IPv4 traffic.
+
+## Check your understanding
+
+<KnowledgeCheck topic="14-nat/cgnat" />

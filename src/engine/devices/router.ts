@@ -324,6 +324,7 @@ function forward(
   });
   // NAT happens after routing for inside → outside traffic.
   const out = natOutbound(ctx, device, ingress.id, exit.id, forwarded);
+  if (!out) return; // dynamic NAT pool exhausted: dropped (the step explains)
   const translated = out !== forwarded;
   resolveAndSend(
     ctx,

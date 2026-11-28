@@ -8,6 +8,7 @@ import { interVlan } from './inter-vlan';
 import { multiSubnetJourney } from './multi-subnet-journey';
 import { ospfSpf } from './ospf-spf';
 import { natPat } from './nat-pat';
+import { natTypes } from './nat-types';
 import { portSecurity } from './port-security';
 import { protocolStackElevator } from './protocol-stack-elevator';
 import { remoteDelivery } from './remote-delivery';
@@ -46,6 +47,7 @@ export const scenarios: Record<string, ScenarioDef> = {
   [rogueDhcp.id]: rogueDhcp,
   [traceroute.id]: traceroute,
   [syslogSnmp.id]: syslogSnmp,
+  [natTypes.id]: natTypes,
 };
 
 export function getScenario(id: string): ScenarioDef {
