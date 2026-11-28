@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4d, milestone 4.15: Module 15 part 1 (IOS access lists)
+
+- **IPv4 access lists in the engine** (`behaviours/acl.ts`), following IOS:
+  - standard and extended ACLs, numbered or named; addresses written as on the command line (`any`, `host x`, address and wildcard mask);
+  - extended matching on protocol, source and destination, ports (`eq`, `neq`, `gt`, `lt`, `range`), ICMP type and TCP `established`;
+  - first match wins, then the implicit deny; per-line match counts;
+  - applied per interface and direction (`ip access-group … in|out`): inbound before NAT and routing, outbound after; outbound ACLs don't filter the router's own traffic;
+  - a denied packet is dropped and answered with ICMP unreachable, code 13 (administratively prohibited).
+- **Device tables:** `show access-lists` with match counts, and which ACL is applied where.
+- **`acl-filtering` simulation** (Module 15 flagship): guests must not reach the servers; 5 checkpoints. What-ifs: allow the intranet web site only, lines in the wrong order (a shadowed deny), no permit line (the implicit deny), a standard ACL near the source and near the destination, and the right ACL in the wrong direction.
+- **Module 15 lessons (4 of 8):** packet filtering and ACLs (with wildcard masks), configuring and verifying IOS ACLs (a new topic for CCNA 4.6), rule order/shadowing/implicit deny, and allow/deny/drop. 32 questions.
+- **2 glossary terms:** ACL, implicit deny.
+
 ### Changed — faster first load (code-splitting)
 
 - **Question banks load on demand.** Each lesson's questions are now their own small chunk, loaded when a knowledge check, assessment or the Practice page needs them. Before, all 98 banks (every question in the course) loaded with the dashboard. Which topics have questions is still known up front, so progress badges are unchanged.

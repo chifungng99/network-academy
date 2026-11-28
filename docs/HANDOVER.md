@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 28 Nov 2026, Phase 4c milestone 4.14 (release v0.5.0)._
+_Last updated: 28 Nov 2026, Phase 4d milestone 4.15 (Module 15 part 1, IOS access lists)._
 
 ## Where things stand
 
@@ -26,9 +26,11 @@ _Last updated: 28 Nov 2026, Phase 4c milestone 4.14 (release v0.5.0)._
 - **Milestone 4.11 (Module 12, DNS, DHCP and NTP)** is merged (PR #17).
 - **Milestone 4.12 (Module 13, application and management protocols)** is merged (PR #18).
 - **Milestone 4.13 (Module 14, NAT and PAT)** is merged (PR #19). Modules 00–14 are fully published.
-- **Milestone 4.14 (release v0.5.0)** is built on branch `release/v0.5.0`, not yet committed. Once merged, **Phase 4c is complete**; tag `v0.5.0` on the merge commit.
+- **Milestone 4.14 (release v0.5.0)** is merged (PR #20) and tagged `v0.5.0`. **Phase 4c is complete.**
+- **Code-splitting** is merged (PR #21): question banks load on demand, and lesson frontmatter is validated at build time.
+- **Milestone 4.15 (Module 15 part 1, IOS access lists)** is built on branch `phase-4/acls`, not yet committed: standard and extended ACLs in the engine, the `acl-filtering` simulation, four lessons.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.13. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.14 and the code-splitting change. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -52,12 +54,12 @@ npx playwright install chromium && npm run test:e2e
 - **ESLint is not configured.** TypeScript 7 is very new and tooling compatibility is unverified. Prettier, strict TypeScript and the architecture-boundary test cover for now.
 - **Accessibility:** the axe audit (WCAG 2.1 A/AA) is automated and clean on every main page. It can't judge everything, so a manual screen-reader pass (VoiceOver) is still to do. Keyboard controls, reduced motion and focus rings were checked by hand earlier.
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
-- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), and static, dynamic and PAT NAT (4.13) are modelled. Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, ACLs and firewalls.
+- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), and IPv4 standard and extended ACLs (4.15) are modelled. Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, stateful firewalls.
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
 ## Where to start next
 
-After merging 4.14, tag `v0.5.0` on the merge commit and push the tag. Then **Phase 4d, security (Modules 15–17)** — see ROADMAP. Start with **4.15: standard and extended IPv4 ACLs in the engine** (CCNA 4.6): numbered and named ACLs, wildcard masks, first match and implicit deny, inbound/outbound placement, and hit counts in `show access-lists`. The firewall and segmentation lessons build on it.
+Milestone **4.16: Module 15 part 2** — stateful inspection, next-generation firewalls, DMZs and segmentation (4 lessons). The natural engine addition is a **stateful filter**: a router or firewall that tracks connections opened from the inside and lets only their replies back in (IOS zone-based firewall in concept), contrasted with the stateless ACL from 4.15 (the `established` keyword is the bridge). The flagships `stateful-vs-stateless` and `segmentation-designer` are planned for it.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -69,6 +71,13 @@ After merging 4.14, tag `v0.5.0` on the merge commit and push the tag. Then **Ph
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.15 — notes
+
+- **Where ACLs live:** `behaviours/acl.ts` (matching, `show access-lists` text, the check-and-step function `aclPermits`). `router.ts` checks the inbound ACL in `onFrame` just before NAT and routing, and the outbound ACL in `forward` after NAT. A deny calls `sendIcmpError(…, 3, 13)`.
+- **Authoring:** `DeviceSpec.acls` (name, standard/extended, entries) and `InterfaceSpec.accessGroup` ({in, out}). Addresses are IOS strings: `any`, `host x`, `x wildcard`.
+- **Not modelled:** IPv6 ACLs, time-based and reflexive ACLs, `log` (it would tie neatly into the syslog engine), ACLs on VTY lines (lesson only), fragments, and inbound ACLs filtering OSPF/HSRP/DHCP control traffic (those are handled before the ACL check; the lesson explains the real behaviour).
+- **New topic:** Module 15 gained `acl-config` (Configuring and verifying IOS ACLs) for CCNA 4.6, so it now has 8 topics.
 
 ## Milestone 4.14 — notes (release v0.5.0)
 

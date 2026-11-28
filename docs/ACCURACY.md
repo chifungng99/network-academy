@@ -196,6 +196,15 @@ Taught in prose with IOS configuration and output; not simulated. The lessons sa
 | Pool addresses are routed to the router by the ISP                                       | Also common: pool addresses in the outside subnet, which IOS answers ARP for | Scenario assumptions |
 | No outside NAT, ALGs, hairpinning or NAT64                                               | IOS supports them                                                            | Lessons (prose)      |
 
+## Access lists (`behaviours/acl.ts`)
+
+| Simplification                                                                  | Real behaviour                                                             | Disclosed in           |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------- |
+| Inbound ACLs don't filter OSPF, HSRP or DHCP control traffic                    | They do: an inbound ACL must permit routing protocols, or adjacencies drop | Rule-design lesson     |
+| Every denied packet gets an ICMP unreachable                                    | IOS rate-limits unreachables (by default one per 500 ms)                   | Scenario assumptions   |
+| No `log` keyword, IPv6 ACLs, reflexive or time-based ACLs, or fragment handling | IOS supports them                                                          | Lessons (prose)        |
+| Hosts print "Communication administratively prohibited." for code 13            | Wording varies by OS (Linux ping: "Packet filtered")                       | Allow/deny/drop lesson |
+
 ## TLS 1.3 (`devices/host-apps.ts`)
 
 | Simplification                                                                                | Real behaviour                                                     | Disclosed in                       |

@@ -2,6 +2,9 @@ import { Ipv6Tables } from './Ipv6Tables';
 import { OspfTables } from './OspfTables';
 import type { ReactNode } from 'react';
 import {
+  aclEntryText,
+  aclHeading,
+  seqOf,
   SYSLOG_SEVERITY,
   describeRoute,
   formatPortId,
@@ -751,6 +754,35 @@ function RouterView({
           longest matching prefix first.
         </p>
       </Section>
+      {device.acls?.length ? (
+        <Section title="Access lists" hint={`${device.label}# show access-lists`}>
+          <pre className="rounded bg-canvas p-2 font-mono text-[11px] whitespace-pre-wrap text-text">
+            {device.acls
+              .map((acl) =>
+                [
+                  aclHeading(acl),
+                  ...acl.entries.map((e, i) => {
+                    const n = state.aclHits?.[acl.name]?.[i] ?? 0;
+                    return `    ${seqOf(acl, i)} ${aclEntryText(acl, e)}${n ? ` (${n} match${n === 1 ? '' : 'es'})` : ''}`;
+                  }),
+                ].join('\n'),
+              )
+              .join('\n')}
+          </pre>
+          <p className="mt-1.5 font-mono text-faint">
+            {device.interfaces
+              .filter((i) => i.accessGroup?.in || i.accessGroup?.out)
+              .map(
+                (i) =>
+                  `${i.id}: ${[i.accessGroup?.in && `inbound ${i.accessGroup.in}`, i.accessGroup?.out && `outbound ${i.accessGroup.out}`].filter(Boolean).join(', ')}`,
+              )
+              .join(' · ') || 'Not applied to any interface'}
+          </p>
+          <p className="mt-1 text-faint">
+            Every list ends with an invisible “deny any”, which isn’t shown and isn’t counted.
+          </p>
+        </Section>
+      ) : null}
       {(device.logging || device.snmp) && (
         <Section title="Logging" hint={`${device.label}# show logging`}>
           <p className="mb-1 font-mono text-faint">

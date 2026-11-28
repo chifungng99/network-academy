@@ -1,0 +1,88 @@
+---
+title: Configuring and verifying IOS ACLs
+summary: Numbered and named ACLs, editing with sequence numbers, applying them with ip access-group and access-class, where to place standard and extended ACLs, and the show commands that prove they work.
+estMinutes: 30
+objectives: [ccna2:4.6]
+simulations: [acl-filtering]
+glossary: [acl, wildcard-mask]
+sources:
+  - title: 'Cisco — Security and VPN Configuration Guide (Cisco IOS XE): IP Access List Overview'
+    url: 'https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/security-vpn/security-vpn/m_sec-access-list-ov-0.html'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (4.6 IPv4 access control lists)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-28'
+---
+
+# Configuring and verifying IOS ACLs
+
+## Numbered ACLs
+
+Each line is a global command; the number says which list (and the range says which type):
+
+```
+R1(config)# access-list 20 remark Block guests from the servers
+R1(config)# access-list 20 deny 192.168.20.0 0.0.0.255
+R1(config)# access-list 20 permit any
+R1(config)# access-list 110 deny tcp 192.168.20.0 0.0.0.255 host 192.168.30.10 eq 22
+R1(config)# access-list 110 permit ip any any
+```
+
+New lines are always added **at the end**. On older IOS the only way to change the middle was to delete the whole list and type it again.
+
+## Named ACLs
+
+Named ACLs have their own configuration mode, and every line has a **sequence number** — so you can insert and delete individual lines:
+
+```
+R1(config)# ip access-list extended GUEST-IN
+R1(config-ext-nacl)# 10 deny ip 192.168.20.0 0.0.0.255 192.168.30.0 0.0.0.255
+R1(config-ext-nacl)# 20 permit ip any any
+R1(config-ext-nacl)# 5 permit tcp 192.168.20.0 0.0.0.255 host 192.168.30.10 eq www   ! inserted before 10
+R1(config-ext-nacl)# no 20                                                           ! deletes line 20
+R1(config)# ip access-list resequence GUEST-IN 10 10                                 ! renumber 10, 20, 30…
+```
+
+Numbered ACLs can be edited the same way by entering `ip access-list extended 110`.
+
+## Applying them
+
+An ACL does nothing until it's applied. On an interface, give the direction **from the router's point of view**: `in` checks packets arriving on the interface, `out` checks packets leaving it.
+
+```
+R1(config)# interface GigabitEthernet0/1
+R1(config-if)# ip access-group GUEST-IN in
+```
+
+You can apply **one ACL per interface, per direction, per protocol** (IPv4 and IPv6 are separate). Outbound ACLs don't filter traffic the router itself originates.
+
+To control who can manage the router, apply a standard ACL to the VTY lines with `access-class` — not `access-group`:
+
+```
+R1(config)# access-list 5 permit 192.168.99.0 0.0.0.255
+R1(config)# line vty 0 4
+R1(config-line)# access-class 5 in
+```
+
+## Where to put them
+
+- **Extended ACLs close to the source.** They can name the destination, so they can drop unwanted traffic early without affecting anything else.
+- **Standard ACLs close to the destination.** They only see the source address; near the source they'd block that source from _everything_.
+
+Compare the _standard ACL near the source_ and _near the destination_ what-ifs:
+
+<Simulation id="acl-filtering" topic="15-firewalls/acl-config" />
+
+## Verifying
+
+| Command                                         | Shows                                                                 |
+| ----------------------------------------------- | --------------------------------------------------------------------- |
+| `show access-lists` (or `show ip access-lists`) | Every ACL, its lines and their match counts                           |
+| `show ip interface GigabitEthernet0/1`          | `Inbound access list is GUEST-IN` / `Outgoing access list is not set` |
+| `show running-config \| section access`         | The configuration                                                     |
+| `clear access-list counters`                    | Resets the match counts before a test                                 |
+
+Rising counters on a line prove traffic is hitting it. A line that stays at zero is either unused or shadowed by a line above it.
+
+## Check your understanding
+
+<KnowledgeCheck topic="15-firewalls/acl-config" />

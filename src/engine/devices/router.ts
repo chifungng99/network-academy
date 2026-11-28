@@ -23,6 +23,7 @@ import {
   nicAccepts,
   resolveAndSend,
 } from '../behaviours/ip-node';
+import { aclPermits } from '../behaviours/acl';
 import { natInbound, natOutbound } from '../behaviours/nat';
 import { describeRoute, forwardingAddress, isConnected, lookupRoute } from '../behaviours/routing';
 import type { DeviceBehaviour, SimContext } from '../core/simulator';
@@ -108,6 +109,9 @@ export const routerBehaviour: DeviceBehaviour = {
     }
     if (dhcpRouterInput(ctx, device, ifc, frame, p, (pkt) => routerSend(ctx, device, pkt))) return;
     if (isMulticastIp(p.dst)) return; // other multicast: not routed in this model
+    // An inbound access list is checked first, before NAT and routing.
+    if (!aclPermits(ctx, device, ifc, 'in', p, frame, () => sendIcmpError(ctx, device, ifc, p, 3, 13)))
+      return;
     // NAT: traffic arriving on the outside interface is translated back before anything else.
     const pkt = natInbound(ctx, device, ifc.id, p) ?? p;
     const mine = device.interfaces.find((i) => ipOf(i) === pkt.dst || hsrpOwnsIp(ctx, device, i, pkt.dst));
@@ -325,6 +329,13 @@ function forward(
   // NAT happens after routing for inside → outside traffic.
   const out = natOutbound(ctx, device, ingress.id, exit.id, forwarded);
   if (!out) return; // dynamic NAT pool exhausted: dropped (the step explains)
+  // An outbound access list is checked last, after routing and NAT.
+  if (
+    !aclPermits(ctx, device, exit, 'out', out, undefined, () =>
+      sendIcmpError(ctx, device, ingress, forwarded, 3, 13),
+    )
+  )
+    return;
   const translated = out !== forwarded;
   resolveAndSend(
     ctx,

@@ -1,0 +1,70 @@
+---
+title: Packet filtering and ACLs
+summary: What an access list is, what standard and extended ACLs can match, wildcard masks, and how a router checks a packet against one — first match, then the implicit deny.
+estMinutes: 25
+objectives: [ccna2:4.6, np009:4.3]
+simulations: [acl-filtering]
+glossary: [acl, wildcard-mask, implicit-deny]
+sources:
+  - title: 'Cisco — Security and VPN Configuration Guide (Cisco IOS XE): IP Access List Overview'
+    url: 'https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/security-vpn/security-vpn/m_sec-access-list-ov-0.html'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (4.6 IPv4 access control lists)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-28'
+---
+
+# Packet filtering and ACLs
+
+An <Term id="acl">access control list</Term> (ACL) is an ordered list of **permit** and **deny** statements. Applied to a router interface in one direction, it decides — packet by packet — what may pass. It's the oldest and simplest kind of firewall: it looks at headers only, and it remembers nothing between packets (it is **stateless**).
+
+## Standard and extended
+
+| Type         | Matches                                                                 | Numbers            |
+| ------------ | ----------------------------------------------------------------------- | ------------------ |
+| **Standard** | Source address only                                                     | 1–99, 1300–1999    |
+| **Extended** | Protocol, source and destination addresses, ports, ICMP type, TCP flags | 100–199, 2000–2699 |
+
+Either kind can be **named** instead of numbered (`ip access-list extended GUEST-IN`), which is easier to read and to edit.
+
+## Addresses and wildcard masks
+
+ACLs describe addresses with a <Term id="wildcard-mask">wildcard mask</Term>: a **0** bit means "must match", a **1** bit means "don't care". It is the inverse of the subnet mask.
+
+| You write                 | It matches                              |
+| ------------------------- | --------------------------------------- |
+| `192.168.20.0 0.0.0.255`  | 192.168.20.0/24                         |
+| `10.1.0.0 0.0.255.255`    | 10.1.0.0/16                             |
+| `192.168.16.0 0.0.15.255` | 192.168.16.0/20 (192.168.16.0–31.255)   |
+| `host 192.168.30.10`      | That one address (wildcard 0.0.0.0)     |
+| `any`                     | Every address (0.0.0.0 255.255.255.255) |
+
+To get the wildcard for a prefix, subtract the mask from 255.255.255.255: /20 → 255.255.240.0 → **0.0.15.255**.
+
+## How a packet is checked
+
+1. The router takes the ACL applied to that interface and direction.
+2. It compares the packet with each line **in order**, top to bottom.
+3. The **first line that matches** decides: permit or deny. No later line is looked at.
+4. If no line matches, the packet hits the <Term id="implicit-deny">implicit deny</Term> — an invisible `deny any` at the end of every ACL.
+
+A denied packet is dropped. By default an IOS router also sends the sender ICMP Destination Unreachable, code 13 — "administratively prohibited".
+
+## Try it
+
+The policy: guests (192.168.20.0/24) must not reach the server network (192.168.30.0/24), and everything else should work. R1 has an extended ACL, inbound on the guest interface:
+
+```
+ip access-list extended GUEST-IN
+ 10 deny   ip 192.168.20.0 0.0.0.255 192.168.30.0 0.0.0.255
+ 20 permit ip any any
+interface GigabitEthernet0/1
+ ip access-group GUEST-IN in
+```
+
+<Simulation id="acl-filtering" topic="15-firewalls/packet-filtering" />
+
+Open R1's device tables after the run: `show access-lists` counts how many packets matched each line.
+
+## Check your understanding
+
+<KnowledgeCheck topic="15-firewalls/packet-filtering" />

@@ -1,0 +1,74 @@
+---
+title: Rule order, shadowing and implicit deny
+summary: Why the order of an ACL's lines is the policy, how a broad rule shadows a specific one, what the implicit deny catches, and the habits that keep rule sets correct as they grow.
+estMinutes: 20
+objectives: [ccna2:4.6, np009:4.3, np009:5.3]
+simulations: [acl-filtering]
+glossary: [acl, implicit-deny]
+sources:
+  - title: 'Cisco — Security and VPN Configuration Guide (Cisco IOS XE): IP Access List Overview'
+    url: 'https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/security-vpn/security-vpn/m_sec-access-list-ov-0.html'
+  - title: 'NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy'
+    url: 'https://csrc.nist.gov/pubs/sp/800/41/r1/final'
+lastReviewed: '2026-11-28'
+---
+
+# Rule order, shadowing and implicit deny
+
+Because the **first match wins**, an ACL isn't a set of rules — it's a sequence, and the order is the policy.
+
+## Specific before general
+
+The rule of thumb: **exceptions first, broad rules last.**
+
+```
+ 10 permit tcp 192.168.20.0 0.0.0.255 host 192.168.30.10 eq www   ! the exception
+ 20 deny   ip  192.168.20.0 0.0.0.255 192.168.30.0 0.0.0.255     ! the rule
+ 30 permit ip  any any                                            ! everything else
+```
+
+Swap lines 10 and 20 and the exception never happens: every guest packet to the servers matches the deny first.
+
+## Shadowing
+
+A line is **shadowed** when an earlier line matches everything it would match. It can never be hit, so it does nothing — but anyone reading the configuration thinks it does. The classic case is `permit ip any any` above a deny. Try the _wrong order_ what-if:
+
+<Simulation id="acl-filtering" topic="15-firewalls/rule-design" />
+
+`show access-lists` gives it away: a shadowed line has **no matches**, however long the router has been running.
+
+## The implicit deny
+
+Every ACL ends with an invisible `deny any`. It isn't shown and doesn't count matches. Two consequences:
+
+- **An ACL of only deny lines denies everything.** If the intent is "block X, allow the rest", the last line must be a permit. (See the _no permit line_ what-if.)
+- **To see what's being dropped, make the deny explicit:** `deny ip any any log` as the last line counts matches and generates a syslog message for each (rate-limited) — `%SEC-6-IPACCESSLOGP`.
+
+On an inbound ACL, the implicit deny also catches the router's own control traffic: an ACL on a link to an OSPF neighbour must permit OSPF (`permit ospf any any`), or the adjacency drops.
+
+## ACLs are stateless
+
+An ACL judges each packet alone. If inside hosts open connections out and you filter inbound, the **replies** must be permitted too. The old IOS answer is the `established` keyword, which matches TCP segments with ACK or RST set:
+
+```
+ 10 permit tcp any 192.168.10.0 0.0.0.255 established
+```
+
+It's weak — an attacker can set ACK on a crafted packet — and it does nothing for UDP or ICMP. Stateful firewalls (next lesson) solve this properly.
+
+## Keeping rule sets healthy
+
+- Write a `remark` for every line or block: what it's for, who asked, when.
+- Review match counters: lines with no matches for months are candidates for removal (or are shadowed).
+- Apply changes with a rollback plan — on a remote router, a mistake in an inbound ACL can cut you off. (`reload in 10` before the change, `reload cancel` after it works, is the old safety net.)
+
+<ConsultantLens>
+  In a rule-base review, look for: `permit ip any any` anywhere but last; shadowed rules (zero hit counts);
+  "any" used as a source or destination where a specific range would do; and no explicit logged deny at the
+  end. Ask for the business justification of each permit — rules nobody can explain are usually rules nobody
+  needs.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="15-firewalls/rule-design" />
