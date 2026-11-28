@@ -130,9 +130,9 @@ The integrity tests require every narration entry and every checkpoint to match 
 ## Content pipeline
 
 - **Lessons** live at `src/content/modules/<module-id>/<topic-id>.mdx`.
-  - Frontmatter is loaded eagerly through a custom `?frontmatter` import (`tooling/mdx-frontmatter-plugin.ts`) and validated with Zod.
+  - Frontmatter is loaded eagerly through a custom `?frontmatter` import (`tooling/mdx-frontmatter-plugin.ts`). The plugin validates it with Zod **at build time** (invalid frontmatter fails the build) and emits it with defaults applied, so the app doesn't need Zod at start-up.
   - Lesson bodies are lazy-loaded.
-- **Question banks** live at `<topic-id>.checks.ts` and are validated on load.
+- **Question banks** live at `<topic-id>.checks.ts`. Each is its own chunk, loaded on demand (`loadQuestions`, `useQuestionBanks` in `content/checks.ts`) and validated with Zod when it loads. Which topics have a bank (`hasQuestions`) is known up front without loading any questions, so the dashboard and status badges stay light.
 - **The curriculum registry** (`curriculum.ts`) lists every module and topic. A topic becomes available when its MDX file exists.
 - **Content integrity tests** check that every referenced simulation, objective and glossary term exists, that every `<Term>`, `<Simulation>` and `<KnowledgeCheck>` used in MDX resolves, that question answers are valid, and that each lesson has at least 8 questions.
 
@@ -148,6 +148,8 @@ Export and import go through JSON files. Mastery rules are pure functions in `st
 ## Routing and deployment
 
 React Router uses a browser router with the base path taken from `BASE_URL`. Routes are code-split; only the shell and the dashboard load up front.
+
+**Start-up budget.** First load is the shell, the dashboard, the curriculum and lesson metadata: about 138 kB of JavaScript gzipped (after v0.5.0). The engine, scenarios, simulation workspace, MDX lesson bodies, question banks and Zod all load on demand. Before adding anything to a module the shell imports statically, check it doesn't pull one of those back in (`npx vite build` lists the chunks; `dist/index.html` shows what loads first).
 
 GitHub Pages serves `404.html` (a copy of `index.html`) for deep links.
 

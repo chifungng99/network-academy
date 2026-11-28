@@ -7,11 +7,12 @@ import {
   type Answer,
 } from '@/components/assessment/KnowledgeCheck';
 import { Button } from '@/components/ui/primitives';
-import { isCorrect } from '@/content/checks';
+import { isCorrect, useQuestionBanks } from '@/content/checks';
 import { getModule } from '@/content/curriculum';
 import { lessonIndex } from '@/content/lessons';
 import { cn } from '@/lib/cn';
-import { computeModuleStatus, moduleBanks, moduleStatusLabel } from '@/lib/module-status';
+import type { Question } from '@/content/schema';
+import { computeModuleStatus, moduleQuestionTopics, moduleStatusLabel } from '@/lib/module-status';
 import {
   ASSESSMENT_PASS,
   drawAssessment,
@@ -29,8 +30,14 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 /** A module assessment: questions drawn from every published topic's bank, graded at 80% with a 60% per-topic floor. */
 export function AssessmentPage() {
   const { moduleId = '' } = useParams();
+  const keys = useMemo(() => moduleQuestionTopics(moduleId), [moduleId]);
+  const banks = useQuestionBanks(keys);
+  if (!banks) return <p className="mx-auto max-w-3xl text-muted">Loading questions…</p>;
+  return <Assessment key={moduleId} moduleId={moduleId} banks={banks} />;
+}
+
+function Assessment({ moduleId, banks }: { moduleId: string; banks: Record<string, Question[]> }) {
   const mod = getModule(moduleId);
-  const banks = useMemo(() => moduleBanks(moduleId), [moduleId]);
   const attempts = useProgress((s) => s.assessments[moduleId]);
   const topics = useProgress((s) => s.topics);
   const submitAssessment = useProgress((s) => s.submitAssessment);

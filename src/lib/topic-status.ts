@@ -1,5 +1,5 @@
 import { allTopics } from '@/content/curriculum';
-import { getQuestions } from '@/content/checks';
+import { hasQuestions } from '@/content/checks';
 import { lessonIndex } from '@/content/lessons';
 import { topicStatus, type MasteryStatus, type TopicProgress } from '@/state/mastery';
 
@@ -30,7 +30,7 @@ export function computeTopicRows(progress: Record<string, TopicProgress>, now: n
       title: topic.title,
       available: Boolean(lesson),
       status: lesson
-        ? topicStatus({ simulations: lesson.simulations, hasCheck: getQuestions(key).length > 0 }, p, now)
+        ? topicStatus({ simulations: lesson.simulations, hasCheck: hasQuestions(key) }, p, now)
         : 'not-started',
       nextReviewAt: p?.nextReviewAt,
     };

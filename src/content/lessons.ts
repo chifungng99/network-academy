@@ -1,11 +1,12 @@
 /**
- * Lesson loader. Every MDX file under modules/<module-id>/<topic-id>.mdx is a lesson; its
- * frontmatter is validated against the schema. Lesson bodies are code-split (loaded on demand);
- * frontmatter is loaded eagerly so the dashboard knows each lesson's requirements.
+ * Lesson loader. Every MDX file under modules/<module-id>/<topic-id>.mdx is a lesson. Lesson bodies
+ * are code-split (loaded on demand); frontmatter is loaded eagerly so the dashboard knows each
+ * lesson's requirements. The frontmatter is validated against the schema at build time
+ * (tooling/mdx-frontmatter-plugin.ts), so it arrives here already checked, with defaults applied.
  */
 import { modules } from './curriculum';
 import type { ComponentType } from 'react';
-import { lessonFrontmatter, type LessonFrontmatter } from './schema';
+import type { LessonFrontmatter } from './schema';
 
 type MdxModule = { default: ComponentType; frontmatter: unknown };
 
@@ -34,14 +35,8 @@ const loaders: Record<string, () => Promise<MdxModule>> = {};
 for (const [path, fm] of Object.entries(matter)) {
   const key = keyOf(path);
   if (!key) continue;
-  const parsed = lessonFrontmatter.safeParse(fm);
-  if (!parsed.success) {
-    throw new Error(
-      `Invalid frontmatter in ${path}: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`,
-    );
-  }
   const [moduleId, topicId] = key.split('/') as [string, string];
-  lessonIndex[key] = { ...parsed.data, key, moduleId, topicId };
+  lessonIndex[key] = { ...(fm as LessonFrontmatter), key, moduleId, topicId };
   loaders[key] = bodies[path.replace('?frontmatter', '')]!;
 }
 
