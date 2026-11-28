@@ -1,0 +1,52 @@
+---
+title: Internet and NAT gateways
+summary: How instances reach the internet and are reached from it — the internet gateway's one-to-one public IPs, the NAT gateway's outbound-only translation, and elastic IPs.
+estMinutes: 20
+objectives: [np009:1.3]
+simulations: []
+glossary: [internet-gateway, nat-gateway, nat, pat]
+sources:
+  - title: 'AWS — NAT gateway basics'
+    url: 'https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html'
+  - title: 'Microsoft — What is Azure NAT Gateway?'
+    url: 'https://learn.microsoft.com/en-us/azure/nat-gateway/nat-overview'
+lastReviewed: '2026-11-29'
+---
+
+# Internet and NAT gateways
+
+## Instances never see their public IP
+
+A web server at 10.0.1.10 in a public subnet can be given a public IP, 203.0.113.10. But look at its network interface from inside: only 10.0.1.10 is there. The public address lives in the provider's **internet gateway** (IGW), which translates one-to-one at the edge of the VPC:
+
+- inbound, destination 203.0.113.10 becomes 10.0.1.10;
+- outbound, source 10.0.1.10 becomes 203.0.113.10.
+
+That's **static NAT** (Module 14) done by the cloud. The internet gateway is horizontally scaled and redundant — there's nothing to size or fail over. An instance is reachable from the internet only if all three line up: a **public IP**, a **route** to the IGW in its subnet's route table, and **security group/NACL rules** that allow it.
+
+Public IPs assigned automatically change when an instance stops and starts. An **elastic IP** (AWS) or **static public IP** (Azure) is one you own until you release it — for addresses that DNS records or partners' firewalls depend on.
+
+## NAT gateways: out, not in
+
+Application and database servers belong in **private subnets**, with no public IPs. To fetch updates they use a **NAT gateway**:
+
+1. The private subnet's route table sends 0.0.0.0/0 to the NAT gateway.
+2. The NAT gateway, in a **public subnet**, translates the source to **its own** public IP — every private server shares it (**PAT**, Module 14) — and remembers the mapping.
+3. It forwards through the internet gateway (so its subnet needs the IGW route).
+4. Replies come back to the NAT gateway, which translates them back to the right private server.
+
+Nothing on the internet can **start** a connection through a NAT gateway: there's no mapping to follow. That's the point.
+
+Things to know:
+
+- A NAT gateway lives in one availability zone; for resilience, deploy **one per AZ**, each private subnet routing to its own zone's gateway.
+- It is a managed service charged per hour **and per gigabyte** — large flows to cloud services through a NAT gateway get expensive, which is one reason for private endpoints (later).
+- In Azure, **NAT Gateway** attaches to subnets and takes over their outbound internet traffic in the same way.
+
+## Try it
+
+In the packet walk on the _Subnets and route tables_ lesson, the _App server → update server_ connection goes through the NAT gateway; the _Internet client → app server_ connection fails before it starts — a private address isn't routable on the internet.
+
+## Check your understanding
+
+<KnowledgeCheck topic="21-cloud/gateways" />

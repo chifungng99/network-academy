@@ -1,0 +1,66 @@
+---
+title: VPCs and VNets
+summary: What the cloud is (service and deployment models, elasticity, multitenancy), and the private network you build inside it — an AWS VPC or Azure VNet — mapped piece by piece to the on-premises network you already know.
+estMinutes: 25
+objectives: [np009:1.3]
+simulations: []
+glossary: [vpc, multitenancy, elasticity, iaas-paas-saas]
+sources:
+  - title: 'NIST SP 800-145 — The NIST Definition of Cloud Computing'
+    url: 'https://csrc.nist.gov/pubs/sp/800/145/final'
+  - title: 'AWS — How Amazon VPC works'
+    url: 'https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html'
+  - title: 'Microsoft — What is Azure Virtual Network?'
+    url: 'https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview'
+lastReviewed: '2026-11-29'
+---
+
+# VPCs and VNets
+
+## What "the cloud" means
+
+NIST defines cloud computing by five characteristics: **on-demand self-service**, **broad network access**, **resource pooling** (many customers share the provider's hardware — **multitenancy**), **rapid elasticity** (capacity grows and shrinks with demand, often automatically) and **measured service** (you pay for what you use).
+
+**Service models** — who manages what:
+
+| Model                     | You manage                                      | Provider manages                       | Example                   |
+| ------------------------- | ----------------------------------------------- | -------------------------------------- | ------------------------- |
+| **IaaS** (infrastructure) | OS, applications, data, _network configuration_ | Hardware, hypervisor, physical network | Virtual machines in a VPC |
+| **PaaS** (platform)       | Applications and data                           | Also the OS and runtime                | A managed database        |
+| **SaaS** (software)       | Your data and users                             | Everything else                        | Email, CRM                |
+
+**Deployment models**: **public** cloud (shared provider infrastructure), **private** cloud (dedicated to one organisation, on premises or hosted), **hybrid** (both, connected), and **community** (shared by organisations with common needs).
+
+**Scalability** is the ability to grow; **elasticity** is doing it automatically — adding servers at 9 a.m. and removing them at 6 p.m.
+
+## Your own network inside theirs
+
+In IaaS you build a private network inside the provider's: a **VPC** (virtual private cloud) in AWS or Google Cloud, a **VNet** (virtual network) in Azure. You choose its address range — a private block such as **10.0.0.0/16** — and divide it into **subnets**. Other customers' VPCs may use exactly the same addresses; they are isolated from yours.
+
+A VPC lives in one **region** (a geographic area of data centres). Subnets are placed in **availability zones** (AWS: each subnet sits in one AZ; Azure subnets span the region's zones) — separate data centres within a region, so spreading servers across them survives a data-centre failure.
+
+## Mapping on premises to cloud
+
+| On premises                       | AWS                                   | Azure                                    |
+| --------------------------------- | ------------------------------------- | ---------------------------------------- |
+| The campus or data-centre network | VPC                                   | VNet                                     |
+| A VLAN / subnet                   | Subnet                                | Subnet                                   |
+| A router's routing table          | Route table (per subnet)              | Route table (user-defined routes)        |
+| Host firewall / port ACL          | Security group (per instance)         | Network security group (NSG)             |
+| Router ACL on a subnet            | Network ACL                           | NSG on the subnet                        |
+| Edge router to the ISP            | Internet gateway                      | Built in (public IPs)                    |
+| NAT/PAT router                    | NAT gateway                           | NAT Gateway                              |
+| Site-to-site VPN router           | Virtual private gateway / VPN gateway | VPN Gateway                              |
+| Leased line / MPLS to a provider  | Direct Connect                        | ExpressRoute                             |
+| Load balancer appliance           | Elastic Load Balancing                | Azure Load Balancer, Application Gateway |
+| DNS server                        | Route 53                              | Azure DNS                                |
+
+What's missing from the cloud column is as telling as what's there: there are no switches, no VLAN tags, no STP, no ARP you can watch, no broadcast or multicast by default. The provider's software-defined network delivers every packet directly to the right virtual NIC and enforces your rules there. You configure **policy**, not devices.
+
+## The responsibility line
+
+In IaaS the provider secures the physical network and hypervisor; **you** secure everything you configure — route tables, security groups, which subnets are public. Most cloud breaches are misconfigurations on the customer's side of that line: a storage bucket left public, a database security group open to 0.0.0.0/0.
+
+## Check your understanding
+
+<KnowledgeCheck topic="21-cloud/vpc-vnet" />

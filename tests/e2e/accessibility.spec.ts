@@ -73,6 +73,8 @@ const PAGES = [
   '/learn/19-enterprise/spine-leaf',
   '/learn/19-enterprise/qos',
   '/learn/19-enterprise/high-availability',
+  '/learn/21-cloud/cloud-routing',
+  '/learn/21-cloud/vpc-vnet',
   '/simulations',
   '/simulations/web-request-journey',
   '/practice',

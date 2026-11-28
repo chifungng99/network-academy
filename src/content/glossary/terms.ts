@@ -1505,4 +1505,98 @@ export const terms: Term[] = [
       'A queuing method that serves a strict-priority queue (for voice) first, policed to a limit, and gives other classes guaranteed minimum shares of the link.',
     seeAlso: ['qos', 'dscp'],
   },
+  {
+    id: 'vpc',
+    term: 'VPC',
+    expansion: 'Virtual private cloud',
+    definition:
+      'A private, isolated network you define inside a public cloud, with your own address range divided into subnets. Azure calls it a VNet (virtual network).',
+    seeAlso: ['security-group', 'internet-gateway'],
+  },
+  {
+    id: 'multitenancy',
+    term: 'Multitenancy',
+    definition:
+      'Many customers (tenants) sharing the same provider hardware and infrastructure, each isolated from the others.',
+    seeAlso: ['vpc'],
+  },
+  {
+    id: 'elasticity',
+    term: 'Elasticity',
+    definition:
+      'Cloud capacity growing and shrinking automatically with demand — for example adding servers behind a load balancer when load rises and removing them when it falls.',
+    seeAlso: ['multitenancy', 'load-balancer'],
+  },
+  {
+    id: 'iaas-paas-saas',
+    term: 'IaaS, PaaS, SaaS',
+    expansion: 'Infrastructure, Platform and Software as a Service',
+    definition:
+      'The cloud service models. IaaS provides virtual machines and networks you configure; PaaS adds the operating system and runtime; SaaS delivers a finished application.',
+    seeAlso: ['vpc'],
+  },
+  {
+    id: 'security-group',
+    term: 'Security group',
+    definition:
+      'A stateful, allow-only firewall attached to a cloud instance’s network interface. Replies to allowed connections are permitted automatically; rules can reference other security groups.',
+    seeAlso: ['nacl', 'stateful-firewall'],
+  },
+  {
+    id: 'nacl',
+    term: 'Network ACL',
+    expansion: 'Network access control list',
+    definition:
+      'A stateless filter on a cloud subnet with numbered allow and deny rules, evaluated in order. Because it is stateless, replies must be allowed explicitly, including ephemeral ports.',
+    seeAlso: ['security-group', 'acl'],
+  },
+  {
+    id: 'internet-gateway',
+    term: 'Internet gateway',
+    definition:
+      'The cloud component that connects a VPC to the internet and translates each instance’s private address to its public IP one-to-one. A subnet whose default route points to it is a public subnet.',
+    seeAlso: ['nat-gateway', 'vpc'],
+  },
+  {
+    id: 'nat-gateway',
+    term: 'NAT gateway',
+    definition:
+      'A managed cloud service in a public subnet that lets instances in private subnets start connections to the internet, translating them to its own public IP, while nothing on the internet can start a connection inwards.',
+    seeAlso: ['internet-gateway', 'pat'],
+  },
+  {
+    id: 'vpc-peering',
+    term: 'VPC peering',
+    definition:
+      'A private connection between two VPCs or VNets over the provider’s backbone. Ranges must not overlap, routes are needed on both sides (in AWS), and peering is not transitive.',
+    seeAlso: ['transit-gateway', 'vpc'],
+  },
+  {
+    id: 'transit-gateway',
+    term: 'Transit gateway',
+    definition:
+      'A cloud router service that connects many VPCs, VPNs and dedicated connections in a hub-and-spoke design, with route tables controlling who can reach whom. Azure’s equivalents are hub VNets and Virtual WAN.',
+    seeAlso: ['vpc-peering'],
+  },
+  {
+    id: 'private-endpoint',
+    term: 'Private endpoint',
+    definition:
+      'A network interface with a private IP in your subnet that leads to a cloud service such as storage or a database, so traffic to it never crosses the internet. Needs private DNS so the service’s name resolves to the private address.',
+    seeAlso: ['dns', 'nat-gateway'],
+  },
+  {
+    id: 'direct-connect',
+    term: 'Dedicated cloud connection',
+    definition:
+      'A private circuit between an organisation’s network and a cloud provider — AWS Direct Connect, Azure ExpressRoute — with predictable bandwidth and latency, unlike a VPN over the internet. Not encrypted by default.',
+    seeAlso: ['vpn', 'bgp'],
+  },
+  {
+    id: 'health-check',
+    term: 'Health check',
+    definition:
+      'A regular test — a TCP connection or a request for a status page — that a load balancer or DNS service makes to decide whether a server or site is fit to receive traffic.',
+    seeAlso: ['load-balancer'],
+  },
 ];
