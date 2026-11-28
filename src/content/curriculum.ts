@@ -411,7 +411,7 @@ export const modules: ModuleDef[] = [
       t('ai-netops', 'AI in network operations'),
     ],
     flagships: ['config-drift'],
-    prerequisites: ['19-enterprise'],
+    prerequisites: ['17-threats-monitoring'],
   },
   {
     id: '21-cloud',

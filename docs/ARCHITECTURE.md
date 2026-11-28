@@ -55,7 +55,7 @@ Each **trace step** records:
 
 Values that are random in real life come from a seeded generator, so the same scenario always produces the same trace. This applies to IP IDs today, and will apply to ephemeral ports and TCP initial sequence numbers. The inspector marks such values with an _e.g._ badge.
 
-### Behaviour modules (as of 4.19)
+### Behaviour modules (as of 4.21)
 
 | File                      | Role                                                                                                                                               |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -80,6 +80,7 @@ Values that are random in real life come from a seeded generator, so the same sc
 | `devices/l2-security.ts`  | ARP spoofing and man-in-the-middle forwarding; DHCP snooping bindings; Dynamic ARP Inspection                                                      |
 | `devices/ipsec.ts`        | Site-to-site IPsec: interesting traffic, IKEv2 (IKE_SA_INIT, IKE_AUTH, failures), ESP tunnel-mode encapsulation and decapsulation                  |
 | `devices/monitoring.ts`   | Port scanning; SPAN copies; the IDS sensor (scan and ARP-baseline rules, alerts as syslog); NetFlow v9 caches and export                           |
+| `devices/automation.ts`   | Configuration management: running-config facts, Ansible-style runs (check mode, diff, idempotence) and manual changes                              |
 | `devices/dhcp.ts`         | DHCP client (DORA, retries, APIPA), server (scopes, reservations, leases), relay (giaddr), snooping                                                |
 | `devices/traceroute.ts`   | Windows-style tracert: probes with increasing TTL, Time Exceeded, unreachables, timeouts and the hop limit                                         |
 | `devices/logging.ts`      | Router logging (buffer, syslog to a host by trap level), SNMPv2c linkDown traps, and the `nms` service that receives them                          |

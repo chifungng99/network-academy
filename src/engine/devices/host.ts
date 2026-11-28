@@ -12,6 +12,7 @@ import { appRead, flowInput, rtoExpired, startTransfer } from './tcp-transfer';
 import { dhcpHostInput, dhcpRetry, dhcpStart } from './dhcp';
 import { nmsInput } from './logging';
 import { arpSpoof, mitmForward } from './l2-security';
+import { ansibleRun } from './automation';
 import { idsSee, scanInput, scanNext, scanReport, startScan } from './monitoring';
 import { startTraceroute, traceInput, traceTimeout } from './traceroute';
 import { parseCidr, type Ipv4 } from '../addressing/ipv4';
@@ -67,6 +68,8 @@ export const hostBehaviour: DeviceBehaviour = {
     else if (action.type === 'tcp-transfer') startTransfer(ctx, device, action);
     else if (action.type === 'dhcp-start') dhcpStart(ctx, device);
     else if (action.type === 'traceroute') startTraceroute(ctx, device, action.to, action.maxHops);
+    else if (action.type === 'ansible-run')
+      ansibleRun(ctx, device, action.playbook, action.targets, action.desired, action.check ?? false);
     else if (action.type === 'port-scan')
       startScan(ctx, device, action.to, action.ports, action.intervalMs ?? 20);
     else if (action.type === 'arp-spoof')

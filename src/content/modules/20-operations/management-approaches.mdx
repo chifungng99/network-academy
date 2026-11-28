@@ -1,0 +1,63 @@
+---
+title: Management approaches and IaC
+summary: Device-by-device CLI, controller-based and cloud-managed networks; the management, control and data planes; northbound and southbound APIs; NETCONF, RESTCONF and YANG; and infrastructure as code.
+estMinutes: 25
+objectives: [ccna2:5.3, ccna2:5.5]
+simulations: []
+glossary: [sdn, iac, yang]
+sources:
+  - title: 'RFC 3535 — Overview of the 2002 IAB Network Management Workshop'
+    url: 'https://www.rfc-editor.org/rfc/rfc3535'
+  - title: 'RFC 6241 — Network Configuration Protocol (NETCONF)'
+    url: 'https://www.rfc-editor.org/rfc/rfc6241'
+  - title: 'RFC 8040 — RESTCONF Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc8040'
+  - title: 'RFC 7950 — The YANG 1.1 Data Modeling Language'
+    url: 'https://www.rfc-editor.org/rfc/rfc7950'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (5.3 network management approaches)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-28'
+---
+
+# Management approaches and IaC
+
+## Three planes
+
+Every network device does three jobs:
+
+- **Data plane:** forwarding packets and frames — the switching and routing lookups.
+- **Control plane:** deciding _how_ to forward — OSPF, STP, ARP, building the tables the data plane uses.
+- **Management plane:** how people and systems configure and monitor the device — SSH, SNMP, APIs, syslog.
+
+## Three ways to manage
+
+| Approach                    | How                                                                                                                           | Trade-offs                                                          |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Traditional, per device** | An engineer logs in to each device (SSH) and types CLI commands                                                               | Flexible and universal; slow, error-prone and inconsistent at scale |
+| **Controller-based (SDN)**  | A central **controller** holds the intent and programs devices through APIs (e.g. Cisco Catalyst Center, SD-WAN Manager, ACI) | Consistent and fast; you depend on the controller and its model     |
+| **Cloud-managed**           | Devices phone home to a vendor's cloud dashboard (e.g. Meraki)                                                                | Very easy to run; less control, dependence on the vendor            |
+
+In **software-defined networking**, the controller is a central brain for the control or management plane. It talks to devices through **southbound APIs** (NETCONF, RESTCONF, OpenFlow, vendor APIs) and offers **northbound APIs** (usually REST) to applications, scripts and orchestration tools. **Intent-based networking** goes a step further: you state the outcome ("guests can reach only the internet") and the controller works out and verifies the configuration.
+
+## Model-driven management
+
+CLI output is written for people, so automating it means scraping text — fragile. Model-driven management uses structured data instead:
+
+- **YANG** describes what can be configured or read on a device (interfaces, VLANs, routing…) as a data model.
+- **NETCONF** (over SSH, TCP 830) carries YANG-modelled configuration and state as XML, with transactions: validate, commit, roll back.
+- **RESTCONF** offers the same models over HTTPS using REST verbs, with JSON or XML.
+
+## Infrastructure as code
+
+**IaC** treats network configuration like software:
+
+- the desired configuration lives in files (templates, variables, playbooks) in **version control**;
+- changes go through review (pull requests), and automated tests where possible;
+- tools apply them consistently and idempotently;
+- the repository is the source of truth — devices are brought to match it, and drift is detected against it.
+
+The previous lesson's simulation is a small example: one desired state, enforced on every router.
+
+## Check your understanding
+
+<KnowledgeCheck topic="20-operations/management-approaches" />

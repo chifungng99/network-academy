@@ -196,6 +196,8 @@ export interface DeviceSpec {
   acls?: AclSpec[];
   /** A stateful zone-based firewall (routers). */
   firewall?: FirewallConfig;
+  /** Routers: management-plane settings with no packet-level effect here (shown in show running-config). */
+  mgmt?: { ntpServer?: Ipv4; transportInput?: 'ssh' | 'telnet ssh' | 'telnet' | 'all' };
   /** NetFlow (routers): count flows on every routed packet and export them to a collector (UDP 2055). */
   netflow?: { collector: Ipv4; exportIntervalMs?: number };
   /** SPAN (switches): copy every frame received on `sources` out of `destination` (monitor session, rx). */
@@ -717,6 +719,8 @@ export interface RouterState extends IpNodeState {
   nat: NatEntry[];
   /** IPsec VPN state. */
   ipsec?: IpsecState;
+  /** Running-configuration facts after a change during the run (otherwise read from the spec). */
+  runningConfig?: Record<string, string>;
   /** NetFlow cache (flows not yet exported), export sequence number, and whether an export is scheduled. */
   flows?: FlowRecord[];
   flowSeq?: number;
@@ -891,6 +895,7 @@ export type StepKind =
   | 'attack' // an attacker's action (spoofed messages, intercepted traffic)
   | 'ipsec' // IKE negotiation and ESP encryption/decryption on a VPN gateway
   | 'monitoring' // IDS alerts, SPAN copies, NetFlow exports
+  | 'automation' // configuration management: an automation run or a manual change
   | 'sim-limit'; // the simulation was stopped at its step limit (e.g. a loop without STP)
 
 export interface Transmission {
@@ -921,7 +926,8 @@ export interface StateChange {
     | 'tcp-flow'
     | 'dhcp'
     | 'session'
-    | 'binding';
+    | 'binding'
+    | 'config';
   op: 'add' | 'update' | 'refresh' | 'remove';
   key: string;
   before?: unknown;
