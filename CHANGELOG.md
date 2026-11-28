@@ -4,7 +4,36 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Added — Phase 4d, milestone 4.19: Module 17 (threats, attacks and monitoring)
+## [0.6.0] — 2026-11-28 — Phase 4d: Security
+
+Milestones 4.15–4.19 (PRs #22–#26), plus a performance change (PR #21). The course now covers Modules 00–17 in full: everything from first principles to filtering, secure access, and detecting attacks.
+
+**Highlights**
+
+- **Three new modules:**
+  - 15 Firewalls, ACLs and segmentation;
+  - 16 Secure access: VPN, ZTNA, NAC and Layer 2 security;
+  - 17 Threats, attacks and monitoring.
+
+  That is 19 lessons and 152 original questions, with an assessment for each module.
+
+- **The engine now models:**
+  - IOS standard and extended ACLs: wildcards, first match, the implicit deny, placement and hit counts;
+  - a stateful zone-based firewall with a session table;
+  - ARP spoofing and man-in-the-middle forwarding, DHCP snooping bindings and Dynamic ARP Inspection;
+  - site-to-site IPsec: IKEv2 and ESP tunnel mode, with proposal and authentication failures;
+  - port scanning, SPAN, an IDS sensor, and NetFlow export to a SIEM.
+- **Five new simulations:** `acl-filtering`, `stateful-vs-stateless`, `arp-spoofing`, `ipsec-tunnel`, `attack-and-defend` (28 in all).
+- **New device views:** `show access-lists`, the zone-based firewall's zones and sessions, `show ip dhcp snooping binding`, `show crypto ikev2 sa` / `show crypto ipsec sa`, and the NetFlow cache.
+- **On the wire:** ESP, IKEv2 and NetFlow dissected field by field.
+- **Faster first load:** question banks load on demand and lesson metadata is validated at build time, so the first load fell from 246 kB to 138 kB of JavaScript (143 kB now, with three more modules of lessons).
+- **Coverage:** 45 of the 54 tracked CCNA v2.0 and Network+ N10-009 objectives now have lessons (41 at v0.5.0), adding CCNA 4.5 (IPsec VPNs), 4.6 (ACLs) and 5.3 (network management), and Network+ 1.3.
+
+### Release review fixes
+
+- None needed: the "Module N" cross-references in Modules 15–17, and the references to them from earlier modules (802.1X, DAI, stateful firewalls, ACLs), were checked and are correct. Two flagships stay planned rather than built: `segmentation-designer` and `dot1x` (802.1X is taught in a lesson).
+
+### Phase 4d, milestone 4.19 — Added: Module 17 (threats, attacks and monitoring)
 
 - **Attack and detection in the engine** (`devices/monitoring.ts`):
   - a `port-scan` action: a TCP SYN (half-open) scan, with an nmap-style report of open, closed and filtered ports;
@@ -18,6 +47,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Module 17 lessons (5):** attacks by layer, common misconfigurations, IDS and IPS, NetFlow and IPFIX, syslog and SIEM. 40 questions.
 - **7 glossary terms:** port scan, DoS/DDoS, IDS, IPS, SPAN, NetFlow/IPFIX, SIEM.
 
+## Phase 4d, milestone 4.18 (merged, PR #25)
+
 ### Added — Phase 4d, milestone 4.18: Module 16 part 2 (IPsec, VPNs, ZTNA and SASE)
 
 - **Site-to-site IPsec in the engine** (`devices/ipsec.ts`), modelled structurally like TLS — real messages, states, SPIs and headers; stand-in ciphertext:
@@ -29,6 +60,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - **`ipsec-tunnel` simulation** (Module 16 flagship, new `vpn-sites` topology): a branch reaches the head-office server across the internet; 5 checkpoints. What-ifs: mismatched proposals, different pre-shared keys, and no VPN (the ISP can't route private addresses).
 - **Module 16 completed (3 more lessons):** IPsec, site-to-site and remote-access VPNs, ZTNA and SASE. 24 questions.
 - **7 glossary terms:** VPN, IPsec, IKE, ESP, Zero Trust, ZTNA, SASE.
+
+## Phase 4d, milestone 4.17 (merged, PR #24)
 
 ### Added — Phase 4d, milestone 4.17: Module 16 part 1 (Layer 2 security, 802.1X, AAA)
 
@@ -42,6 +75,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Module 16 lessons (3 of 6):** Layer 2 security (DHCP snooping, DAI, storm control, RA Guard and the rest), 802.1X and NAC, AAA with RADIUS and TACACS+. 24 questions.
 - **5 glossary terms:** 802.1X, EAP, AAA, RADIUS, TACACS+.
 
+## Phase 4d, milestone 4.16 (merged, PR #23)
+
 ### Added — Phase 4d, milestone 4.16: Module 15 part 2 (stateful firewalls, DMZs, segmentation)
 
 - **A stateful zone-based firewall in the engine** (`behaviours/firewall.ts`), modelled on the IOS zone-based policy firewall:
@@ -52,6 +87,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - **`stateful-vs-stateless` simulation** (Module 15 flagship, new `edge-zones` topology with inside, DMZ and outside): inside users go out, the internet reaches only the DMZ web server, and the DMZ can't reach inside; 4 checkpoints. What-ifs: a stateless inbound ACL instead (browsing breaks), the ACL with `established` (TCP works, ping doesn't), and no filtering at all.
 - **Module 15 completed (4 more lessons):** stateful inspection, next-generation firewalls, DMZ architecture, segmentation and microsegmentation. 32 questions.
 - **4 glossary terms:** stateful firewall, NGFW, DMZ, network segmentation.
+
+## Phase 4d, milestone 4.15 (merged, PR #22)
 
 ### Added — Phase 4d, milestone 4.15: Module 15 part 1 (IOS access lists)
 
@@ -65,6 +102,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - **`acl-filtering` simulation** (Module 15 flagship): guests must not reach the servers; 5 checkpoints. What-ifs: allow the intranet web site only, lines in the wrong order (a shadowed deny), no permit line (the implicit deny), a standard ACL near the source and near the destination, and the right ACL in the wrong direction.
 - **Module 15 lessons (4 of 8):** packet filtering and ACLs (with wildcard masks), configuring and verifying IOS ACLs (a new topic for CCNA 4.6), rule order/shadowing/implicit deny, and allow/deny/drop. 32 questions.
 - **2 glossary terms:** ACL, implicit deny.
+
+## Code-splitting (merged, PR #21)
 
 ### Changed — faster first load (code-splitting)
 
