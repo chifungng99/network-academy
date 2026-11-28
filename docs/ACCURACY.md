@@ -233,6 +233,16 @@ Taught in prose with IOS configuration and output; not simulated. The lessons sa
 | No NAT traversal, rekeying, lifetimes or dead-peer detection                           | All standard                                                          | IPsec lesson                         |
 | A failed negotiation is retried on every new interesting packet                        | IOS retries on its own schedule and may back off                      | ACCURACY only                        |
 
+## Monitoring (`devices/monitoring.ts`)
+
+| Simplification                                                                 | Real behaviour                                                                     | Disclosed in         |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- | -------------------- |
+| The IDS has two built-in rules (scan threshold, ARP baseline)                  | Thousands of signatures and protocol analysers (Snort, Suricata, Zeek)             | Scenario assumptions |
+| SPAN copies received frames only (rx), and the IDS also sends on its SPAN port | SPAN can mirror tx/both and VLANs; sensors usually have a separate management port | Scenario assumptions |
+| NetFlow exports on a fixed timer, without templates; 24-byte records           | Exports on flow end and active/inactive timeouts; v9/IPFIX send templates first    | Scenario assumptions |
+| The scanner doesn't send RSTs to close half-open connections                   | The attacker's OS replies RST to unexpected SYN-ACKs                               | ACCURACY only        |
+| The SIEM stores messages; no correlation rules                                 | Correlation, enrichment and alerting are the point of a SIEM                       | Lesson               |
+
 ## TLS 1.3 (`devices/host-apps.ts`)
 
 | Simplification                                                                                | Real behaviour                                                     | Disclosed in                       |

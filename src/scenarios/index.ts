@@ -2,6 +2,7 @@ import type { ScenarioDef } from '@/engine';
 import { aclFiltering } from './acl-filtering';
 import { arpLocal } from './arp-local';
 import { arpSpoofing } from './arp-spoofing';
+import { attackAndDefend } from './attack-and-defend';
 import { broadcastStorm } from './broadcast-storm';
 import { dhcpDora } from './dhcp-dora';
 import { dnsResolution } from './dns-resolution';
@@ -56,6 +57,7 @@ export const scenarios: Record<string, ScenarioDef> = {
   [statefulVsStateless.id]: statefulVsStateless,
   [arpSpoofing.id]: arpSpoofing,
   [ipsecTunnel.id]: ipsecTunnel,
+  [attackAndDefend.id]: attackAndDefend,
 };
 
 export function getScenario(id: string): ScenarioDef {

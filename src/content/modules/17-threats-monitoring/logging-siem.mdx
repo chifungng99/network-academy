@@ -1,0 +1,58 @@
+---
+title: Syslog and SIEM
+summary: Bringing logs, alerts and flows into one place — what a SIEM does with them, which network logs matter most, retention and time, and how detection turns into response.
+estMinutes: 20
+objectives: [np009:3.2, np009:4.1, ccna2:5.6]
+simulations: [attack-and-defend]
+glossary: [siem, syslog, netflow]
+sources:
+  - title: 'NIST SP 800-92 — Guide to Computer Security Log Management'
+    url: 'https://csrc.nist.gov/pubs/sp/800/92/final'
+  - title: 'ACSC — Best practices for event logging and threat detection'
+    url: 'https://www.cyber.gov.au/resources-business-and-government/maintaining-devices-and-systems/system-hardening-and-administration/system-monitoring/best-practices-event-logging-threat-detection'
+lastReviewed: '2026-11-28'
+---
+
+# Syslog and SIEM
+
+Every device in a network produces evidence: syslog messages (Module 13), SNMP traps, IDS alerts, flow records, firewall logs, authentication logs. On their own they're scattered across hundreds of boxes, kept briefly, and read by nobody. A <Term id="siem">SIEM</Term> (security information and event management) brings them together.
+
+## What a SIEM does
+
+1. **Collects** logs, alerts and flows from everything — over syslog, APIs and agents.
+2. **Normalises** them into common fields (time, source, destination, user, action), so a firewall deny and a Windows logon can be compared.
+3. **Correlates**: rules and analytics link events across sources — an IDS scan alert, then a burst of SSH failures on the scanned server, then a successful login from the same source.
+4. **Alerts** analysts, and increasingly triggers automated response (**SOAR**: isolate a host, disable an account, block an address).
+5. **Retains** for investigation and compliance — months to years.
+
+## Which network logs matter
+
+| Source                                    | Most useful for                                             |
+| ----------------------------------------- | ----------------------------------------------------------- |
+| Firewall allow/deny logs                  | What was blocked, what got through, from where              |
+| VPN and authentication logs (AAA, 802.1X) | Who connected, from where, when — and failed attempts       |
+| DNS query logs                            | Malware domains, DNS tunnelling, C2                         |
+| IDS/IPS alerts                            | Known attacks and suspicious behaviour                      |
+| NetFlow / IPFIX                           | All conversations, for hunting and investigation            |
+| Device syslog                             | Configuration changes, interface and routing events, logins |
+| DHCP and NAT logs                         | Which device had which address — essential for attribution  |
+
+## Time matters
+
+Correlation only works if every source agrees on the time. All devices should use **NTP** (Module 12) and log in **UTC**, or the timeline of an incident falls apart.
+
+## Try it
+
+In the default run, IDS1's alerts and R1's flows land on SIEM1. In the _no SIEM_ what-if, the IDS still detects both attacks — and nobody hears about it:
+
+<Simulation id="attack-and-defend" topic="17-threats-monitoring/logging-siem" />
+
+<ConsultantLens>
+  Ask three questions of any logging setup. Coverage: are firewalls, VPN, DNS, AAA and critical servers all
+  sending logs? Retention: could you investigate an incident that started 90 days ago? Use: who looks at the
+  alerts, and how quickly? A SIEM full of data that nobody monitors is a compliance checkbox, not detection.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="17-threats-monitoring/logging-siem" />

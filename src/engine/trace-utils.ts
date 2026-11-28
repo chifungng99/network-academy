@@ -38,6 +38,7 @@ export function protocolOf(frame: EthernetFrame): string {
   if (p.payload.kind === 'esp') return 'ESP';
   const l4 = p.payload;
   if (l4.kind === 'udp' && l4.app?.kind === 'ikev2') return 'ISAKMP';
+  if (l4.kind === 'udp' && l4.app?.kind === 'netflow') return 'CFLOW';
   if (l4.kind === 'udp')
     return l4.app?.kind === 'dns'
       ? 'DNS'
@@ -118,6 +119,7 @@ export function infoOf(frame: EthernetFrame, rel?: RelativeTcp): string {
   if (l4.kind === 'tcp') return tcpInfo(l4, rel);
   if (l4.kind === 'ospf') return ospfInfo(l4);
   if (l4.kind === 'esp') return `ESP (SPI=0x${l4.spi.toString(16).padStart(8, '0')}), seq=${l4.seq}`;
+  if (l4.app?.kind === 'netflow') return `total: ${l4.app.records.length} (v9) records`;
   if (l4.app?.kind === 'ikev2')
     return `${l4.app.exchange} MID=${String(l4.app.messageId).padStart(2, '0')} ${l4.app.fromInitiator ? 'Initiator' : 'Responder'} ${l4.app.response ? 'Response' : 'Request'}${l4.app.notify ? ` (${l4.app.notify})` : ''}`;
   if (l4.app?.kind === 'dns') return dnsInfo(l4.app);

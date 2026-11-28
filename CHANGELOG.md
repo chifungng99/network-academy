@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4d, milestone 4.19: Module 17 (threats, attacks and monitoring)
+
+- **Attack and detection in the engine** (`devices/monitoring.ts`):
+  - a `port-scan` action: a TCP SYN (half-open) scan, with an nmap-style report of open, closed and filtered ports;
+  - **SPAN** on switches (`span`): frames received on source ports are copied to an analysis port;
+  - an **IDS sensor** (`ids` service): inspects mirrored frames, alerts on port scans (a threshold rule) and on ARP replies that contradict its baseline, and forwards alerts to a SIEM as syslog;
+  - **NetFlow v9** on routers (`netflow`): every routed packet updates a flow record (5-tuple and ingress, packets, bytes, times, TCP flags), exported to a collector over UDP 2055;
+  - the management station (`nms`) now also collects NetFlow, so it serves as a simple SIEM.
+- **On the wire:** NetFlow exports dissected record by record (CFLOW in the packet list).
+- **Device tables:** the router's NetFlow cache (`show flow monitor cache`).
+- **`attack-and-defend` simulation** (Module 17 flagship, new `soc-lab` topology): a compromised laptop scans the server network and tries ARP spoofing; 3 checkpoints. What-ifs: no SPAN session (the IDS misses the unicast scan; NetFlow still shows it) and no SIEM (alerts stay on the sensor).
+- **Module 17 lessons (5):** attacks by layer, common misconfigurations, IDS and IPS, NetFlow and IPFIX, syslog and SIEM. 40 questions.
+- **7 glossary terms:** port scan, DoS/DDoS, IDS, IPS, SPAN, NetFlow/IPFIX, SIEM.
+
 ### Added — Phase 4d, milestone 4.18: Module 16 part 2 (IPsec, VPNs, ZTNA and SASE)
 
 - **Site-to-site IPsec in the engine** (`devices/ipsec.ts`), modelled structurally like TLS — real messages, states, SPIs and headers; stand-in ciphertext:

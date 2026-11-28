@@ -26,6 +26,7 @@ import {
 import { aclPermits } from '../behaviours/acl';
 import { firewallPermits } from '../behaviours/firewall';
 import { ipsecInput, ipsecOutbound } from './ipsec';
+import { flowCount, netflowExport } from './monitoring';
 import { natInbound, natOutbound } from '../behaviours/nat';
 import { describeRoute, forwardingAddress, isConnected, lookupRoute } from '../behaviours/routing';
 import type { DeviceBehaviour, SimContext } from '../core/simulator';
@@ -70,6 +71,7 @@ export const routerBehaviour: DeviceBehaviour = {
   onTimer(ctx, device, timer) {
     if (timer.type === 'nd-timeout') return routerNdTimeout(ctx, device, timer.target, timer.attempt);
     if (timer.type === 'ospf-start') return ospfStart(ctx, device);
+    if (timer.type === 'netflow-export') return netflowExport(ctx, device, (p) => routerSend(ctx, device, p));
     if (timer.type === 'ospf-wait') return waitTimerExpired(ctx, device, timer.iface);
     if (timer.type === 'ospf-spf') return runSpf(ctx, device);
     if (timer.type === 'link-down') return linkDown(ctx, device, timer.iface);
@@ -257,6 +259,8 @@ function forward(
   frame: EthernetFrame,
   ip: Ipv4Packet,
 ) {
+  // NetFlow counts every packet the router is asked to route (ip flow ingress).
+  flowCount(ctx, device, ingress, ip);
   // ── TTL ────────────────────────────────────────────────────────────────
   if (ip.ttl <= 1) {
     ctx.step({

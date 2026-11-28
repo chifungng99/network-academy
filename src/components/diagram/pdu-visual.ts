@@ -59,6 +59,7 @@ const LABELS: Record<ReturnType<typeof pduLabel>, string> = {
   'snmp-trap': 'SNMP trap',
   esp: 'ESP',
   ikev2: 'IKEv2',
+  netflow: 'NetFlow',
 };
 
 export function pduVisual(frame: EthernetFrame, flooded = false): PduVisual {

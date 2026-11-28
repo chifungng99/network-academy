@@ -61,7 +61,7 @@ function udp(
 }
 
 /** The source address a router uses towards `dst`: its exit interface (no source-interface configured). */
-function sourceFor(ctx: SimContext, d: DeviceSpec, dst: Ipv4): Ipv4 | null {
+export function sourceFor(ctx: SimContext, d: DeviceSpec, dst: Ipv4): Ipv4 | null {
   const best = lookupRoute(ctx.state<RouterState>(d.id).routes, dst).best;
   if (!best) return null;
   const ifc = d.interfaces.find((i) => i.id === best.iface);
@@ -180,9 +180,30 @@ export function nmsInput(
   ip: Ipv4Packet,
 ): boolean {
   const u = ip.payload;
-  if (u.kind !== 'udp' || (u.app?.kind !== 'syslog' && u.app?.kind !== 'snmp')) return false;
+  if (u.kind !== 'udp' || (u.app?.kind !== 'syslog' && u.app?.kind !== 'snmp' && u.app?.kind !== 'netflow'))
+    return false;
   if (!d.services?.some((s) => s.type === 'nms')) return false;
   const s = ctx.state<HostState>(d.id);
+  if (u.app.kind === 'netflow') {
+    const st0 = ctx.state<HostState>(d.id);
+    const fl = u.app.records;
+    const nline = `netflow ${ip.src}: ${fl.length} flows (${fl.reduce((n, f) => n + f.packets, 0)} packets)`;
+    ctx.setState(d.id, { ...st0, nmsLog: [...(st0.nmsLog ?? []), nline] });
+    printLine(ctx, d, nline);
+    ctx.step({
+      device: d.id,
+      kind: 'app',
+      layer: 7,
+      ingress: ifc.id,
+      frame,
+      summary: `${d.label} stores ${fl.length} flow records from ${ip.src}`,
+      decision: {
+        rule: 'netflow-received',
+        detail: `The collector keeps flow records for weeks or months — far longer than full packet captures could be kept. Analysts query them later: who talked to this server, which host sent the most data out, which source touched dozens of ports.`,
+      },
+    });
+    return true;
+  }
   const line =
     u.app.kind === 'syslog'
       ? `syslog ${ip.src} ${SYSLOG_SEVERITY[u.app.severity]}: ${u.app.text}`

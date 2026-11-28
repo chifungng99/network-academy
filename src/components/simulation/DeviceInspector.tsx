@@ -239,14 +239,16 @@ function HostView({
                     : sv.type === 'tcp-listener'
                       ? `${sv.name} — listening on TCP ${sv.port}`
                       : sv.type === 'nms'
-                        ? 'Network management station — syslog (UDP 514) and SNMP traps (UDP 162)'
-                        : sv.type === 'dhcp-server'
-                          ? `DHCP server — UDP 67 (${sv.scopes.length} scope${sv.scopes.length === 1 ? '' : 's'}: ${sv.scopes.map((x) => x.network).join(', ')})`
-                          : sv.type === 'tcp-sink'
-                            ? `File receiver — listening on TCP ${sv.port} (receive buffer ${sv.bufferBytes ?? 65535} bytes)`
-                            : sv.type === 'dns-recursive'
-                              ? 'Recursive DNS resolver — UDP 53'
-                              : `Authoritative DNS for “${sv.zone || '.'}” — UDP 53 (${sv.records.length} records)`}
+                        ? 'Network management station — syslog (UDP 514), SNMP traps (UDP 162) and NetFlow (UDP 2055)'
+                        : sv.type === 'ids'
+                          ? `IDS sensor — inspects every frame mirrored to it${sv.siem ? `; alerts go to ${sv.siem} as syslog` : ''}`
+                          : sv.type === 'dhcp-server'
+                            ? `DHCP server — UDP 67 (${sv.scopes.length} scope${sv.scopes.length === 1 ? '' : 's'}: ${sv.scopes.map((x) => x.network).join(', ')})`
+                            : sv.type === 'tcp-sink'
+                              ? `File receiver — listening on TCP ${sv.port} (receive buffer ${sv.bufferBytes ?? 65535} bytes)`
+                              : sv.type === 'dns-recursive'
+                                ? 'Recursive DNS resolver — UDP 53'
+                                : `Authoritative DNS for “${sv.zone || '.'}” — UDP 53 (${sv.records.length} records)`}
               </li>
             ))}
           </ul>
@@ -792,6 +794,58 @@ function RouterView({
           longest matching prefix first.
         </p>
       </Section>
+      {device.netflow && (
+        <Section title="NetFlow cache" hint={`${device.label}# show flow monitor MON cache`}>
+          <p className="mb-1 font-mono text-faint">
+            Exporting to {device.netflow.collector} (UDP 2055) every{' '}
+            {(device.netflow.exportIntervalMs ?? 5000) / 1000} s · {state.flowSeq ?? 0} export
+            {(state.flowSeq ?? 0) === 1 ? '' : 's'} sent
+          </p>
+          {state.flows?.length ? (
+            <table className="w-full font-mono">
+              <thead className="text-left text-faint">
+                <tr>
+                  <th className="py-0.5 pr-2 font-normal">Source</th>
+                  <th className="py-0.5 pr-2 font-normal">Destination</th>
+                  <th className="py-0.5 pr-2 font-normal">Pr</th>
+                  <th className="py-0.5 pr-2 font-normal">Pkts</th>
+                  <th className="py-0.5 font-normal">Flags</th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.flows.map((f) => (
+                  <tr key={`${f.src}:${f.srcPort}-${f.dst}:${f.dstPort}-${f.protocol}-${f.inputIf}`}>
+                    <td className="py-0.5 pr-2">
+                      {f.src}
+                      {f.srcPort ? `:${f.srcPort}` : ''}
+                    </td>
+                    <td className="py-0.5 pr-2">
+                      {f.dst}
+                      {f.dstPort && f.protocol !== 1 ? `:${f.dstPort}` : ''}
+                    </td>
+                    <td className="py-0.5 pr-2">{f.protocol}</td>
+                    <td className="py-0.5 pr-2">{f.packets}</td>
+                    <td className="py-0.5">
+                      {f.protocol === 6
+                        ? [
+                            f.tcpFlags & 2 && 'S',
+                            f.tcpFlags & 16 && 'A',
+                            f.tcpFlags & 1 && 'F',
+                            f.tcpFlags & 4 && 'R',
+                          ]
+                            .filter(Boolean)
+                            .join('')
+                        : ''}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="text-faint">The cache is empty — no traffic since the last export.</p>
+          )}
+        </Section>
+      )}
       {device.ipsec && (
         <Section title="IPsec VPN" hint={`${device.label}# show crypto ikev2 sa · show crypto ipsec sa`}>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 font-mono">

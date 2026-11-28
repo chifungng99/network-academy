@@ -1,0 +1,64 @@
+---
+title: IDS and IPS
+summary: How intrusion detection and prevention work — signatures and anomalies, out-of-band sensors on SPAN ports and TAPs versus inline prevention — and the trade-offs of each.
+estMinutes: 25
+objectives: [np009:4.3, np009:3.2, np009:1.2]
+simulations: [attack-and-defend]
+glossary: [ids, ips, span]
+sources:
+  - title: 'NIST SP 800-94 — Guide to Intrusion Detection and Prevention Systems (IDPS)'
+    url: 'https://csrc.nist.gov/pubs/sp/800/94/final'
+  - title: 'MITRE ATT&CK — Enterprise tactics and techniques'
+    url: 'https://attack.mitre.org/'
+lastReviewed: '2026-11-28'
+---
+
+# IDS and IPS
+
+An <Term id="ids">IDS</Term> (intrusion detection system) watches traffic and **alerts**. An <Term id="ips">IPS</Term> (intrusion prevention system) sits **inline** and can also **block**. Same detection engine, different position.
+
+## How they detect
+
+| Method                  | Looks for                                                  | Strength                     | Weakness                               |
+| ----------------------- | ---------------------------------------------------------- | ---------------------------- | -------------------------------------- |
+| **Signature**           | Known patterns: an exploit's bytes, a malware C2 string    | Precise, few false positives | Blind to new attacks; needs updates    |
+| **Anomaly / behaviour** | Deviations: a scan's fan-out, unusual volumes or protocols | Can catch the unknown        | More false positives; needs a baseline |
+| **Protocol analysis**   | Traffic that breaks a protocol's rules                     | Catches evasion tricks       | Needs deep protocol knowledge          |
+
+The simulation's IDS uses two simple rules: a **threshold** rule for scans (5+ ports, one target, 10 seconds) and a **baseline** rule for ARP (the gateway's IP must stay on the gateway's MAC). Open-source engines such as Snort, Suricata and Zeek ship thousands.
+
+## Where the sensor sits
+
+- **Out of band (IDS):** the sensor receives a **copy** of traffic, from a <Term id="span">SPAN</Term> session on a switch or a network **TAP** (a passive device that copies everything on a link, errors included). It can't slow or break the network — and it can't stop anything.
+- **Inline (IPS):** traffic passes **through** the device, which can drop malicious packets or reset connections. It must keep up with line rate, and if it fails or misfires, legitimate traffic suffers — so IPSs usually have fail-open options and are tuned carefully.
+- **Host-based (HIDS/HIPS, EDR):** agents on servers and endpoints see what network sensors can't, including encrypted traffic after decryption.
+
+```
+SW1(config)# monitor session 1 source interface GigabitEthernet1/0/1 - 2 rx
+SW1(config)# monitor session 1 destination interface GigabitEthernet1/0/3
+```
+
+Watch what the IDS catches with and without the SPAN session:
+
+<Simulation id="attack-and-defend" topic="17-threats-monitoring/ids-ips" />
+
+## False positives and negatives
+
+- **False positive:** an alert with no attack — a backup server that looks like a scan. Too many and analysts stop reading alerts.
+- **False negative:** an attack with no alert — the dangerous one, and invisible by definition.
+
+Tuning trades one against the other. An IPS has to lean towards fewer false positives, because a false positive drops real traffic.
+
+## Encryption
+
+Most traffic is now TLS. Network IDSs see metadata (addresses, SNI, certificates, sizes, timing) but not content, unless TLS is decrypted at a proxy. This is pushing detection towards endpoints (EDR) and towards metadata analysis — which brings us to NetFlow.
+
+<ConsultantLens>
+  An IDS that nobody watches is a cost, not a control. Ask: where are the sensors, and what do they see (which
+  SPAN sessions, which links)? How many alerts a day, and who triages them? When were the rules last updated?
+  "We have an IPS" often means "we have an IPS in detect-only mode with default rules".
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="17-threats-monitoring/ids-ips" />

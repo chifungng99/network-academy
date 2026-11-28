@@ -1,0 +1,55 @@
+---
+title: Common misconfigurations
+summary: The network weaknesses that turn up in assessment after assessment — defaults, flat networks, clear-text management, unused services and missing logging — and why they persist.
+estMinutes: 20
+objectives: [np009:4.1, np009:4.3, np009:5.3]
+simulations: []
+glossary: [segmentation, aaa]
+sources:
+  - title: 'NSA and CISA — Top Ten Cybersecurity Misconfigurations (AA23-278A)'
+    url: 'https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-278a'
+  - title: 'ACSC — Best practices for event logging and threat detection'
+    url: 'https://www.cyber.gov.au/resources-business-and-government/maintaining-devices-and-systems/system-hardening-and-administration/system-monitoring/best-practices-event-logging-threat-detection'
+lastReviewed: '2026-11-28'
+---
+
+# Common misconfigurations
+
+Most network compromises don't need exotic exploits. They use settings nobody changed, services nobody turned off, and networks nobody divided. The NSA and CISA red and blue teams published their top ten after years of assessments — and every item on it has appeared somewhere in this course.
+
+| Misconfiguration                                       | Why it matters                                                            | Fix (and where it was covered)                         |
+| ------------------------------------------------------ | ------------------------------------------------------------------------- | ------------------------------------------------------ |
+| **Default credentials and settings**                   | The first thing an attacker tries; lists are public                       | Change on deployment; central AAA (Module 16)          |
+| **Flat network, no segmentation**                      | One compromised laptop reaches everything                                 | Zones and filtering (Module 15)                        |
+| **Clear-text management**: Telnet, HTTP, SNMPv1/2c     | Passwords and community strings visible on the network                    | SSH, HTTPS, SNMPv3 (Module 13)                         |
+| **Management interfaces reachable from user networks** | Admin portals exposed to every compromised host                           | Management network, `access-class` on VTYs (Module 15) |
+| **Unused services and open ports**                     | Every listener is attack surface (the scan in this module)                | Disable what isn't needed; filter the rest             |
+| **Weak or shared admin accounts, no MFA**              | Credential reuse; no accountability                                       | Named accounts, MFA, TACACS+ (Module 16)               |
+| **No Layer 2 protections**                             | ARP spoofing, rogue DHCP, VLAN hopping from any wall port                 | Snooping, DAI, port security (Modules 07, 16)          |
+| **Insufficient logging and monitoring**                | Attacks go unseen; incidents can't be investigated                        | Syslog/SNMP/NetFlow to a SIEM (this module)            |
+| **Unpatched devices**                                  | Known vulnerabilities in VPN headends and firewalls are exploited quickly | Patch management, especially internet-facing devices   |
+| **Overly permissive firewall rules**                   | `permit ip any any` and stale rules undo segmentation                     | Rule reviews, hit counts (Module 15)                   |
+
+## Why they persist
+
+- **"It works"** — the default configuration passes traffic, so nobody revisits it.
+- **Fear of breaking things** — old rules stay because nobody knows what depends on them.
+- **No ownership** — a switch installed years ago by a contractor has no owner today.
+- **Configuration drift** — devices start from a standard and diverge with every quick fix.
+
+Configuration management (Module 20) — templates, automated compliance checks, version-controlled configurations — attacks the root cause rather than the symptoms.
+
+<Callout type="info" title="Not simulated here">
+  Each of these appears in a simulation elsewhere in the course; this lesson brings them together as a
+  checklist.
+</Callout>
+
+<ConsultantLens>
+  This table is a ready-made assessment checklist. For each finding, record the evidence (a config excerpt, a
+  scan result), the attack it enables, and the fix — and lead the report with the two or three that open the
+  most doors, usually flat networks, clear-text or default credentials, and missing monitoring.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="17-threats-monitoring/misconfigurations" />
