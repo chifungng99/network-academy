@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import {
   aclEntryText,
   aclHeading,
+  ruleText,
   seqOf,
   SYSLOG_SEVERITY,
   describeRoute,
@@ -754,6 +755,59 @@ function RouterView({
           longest matching prefix first.
         </p>
       </Section>
+      {device.firewall && (
+        <Section
+          title="Zone-based firewall"
+          hint={`${device.label}# show zone security · show policy-firewall sessions`}
+        >
+          <p className="mb-1 font-mono text-faint">
+            {Object.entries(device.firewall.zones)
+              .map(([i, z]) => `${i}: ${z}`)
+              .join(' · ')}
+          </p>
+          <ul className="mb-2 space-y-0.5 font-mono">
+            {device.firewall.rules.map((r, i) => (
+              <li key={i}>
+                <span className="text-muted">
+                  {r.from} → {r.to}:
+                </span>{' '}
+                {ruleText(r)}
+              </li>
+            ))}
+            <li className="text-faint">Any other zone pair, or no matching rule: drop</li>
+          </ul>
+          {state.fwSessions?.length ? (
+            <table className="w-full font-mono">
+              <thead className="text-left text-faint">
+                <tr>
+                  <th className="py-0.5 pr-2 font-normal">Pro</th>
+                  <th className="py-0.5 pr-2 font-normal">Initiator</th>
+                  <th className="py-0.5 pr-2 font-normal">Responder</th>
+                  <th className="py-0.5 pr-2 font-normal">Zones</th>
+                  <th className="py-0.5 font-normal">State</th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.fwSessions.map((x) => {
+                  const key = `${x.initiator} ↔ ${x.responder}`;
+                  const ch = changes.find((c) => c.table === 'session' && c.key === key);
+                  return (
+                    <tr key={key} className={cn(ch && 'bg-changed')}>
+                      <td className="py-0.5 pr-2">{x.proto}</td>
+                      <td className="py-0.5 pr-2">{x.initiator}</td>
+                      <td className="py-0.5 pr-2">{x.responder}</td>
+                      <td className="py-0.5 pr-2">{x.zones}</td>
+                      <td className="py-0.5">{x.state}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          ) : (
+            <p className="text-faint">No sessions yet.</p>
+          )}
+        </Section>
+      )}
       {device.acls?.length ? (
         <Section title="Access lists" hint={`${device.label}# show access-lists`}>
           <pre className="rounded bg-canvas p-2 font-mono text-[11px] whitespace-pre-wrap text-text">

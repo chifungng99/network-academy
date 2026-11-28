@@ -963,4 +963,34 @@ export const terms: Term[] = [
       'The invisible “deny any” at the end of every ACL (and the default of most firewall policies): a packet that matches no rule is dropped. It isn’t shown and doesn’t count matches.',
     seeAlso: ['acl'],
   },
+  {
+    id: 'stateful-firewall',
+    term: 'Stateful firewall',
+    definition:
+      'A firewall that tracks connections in a session table, so replies to traffic it allowed out are let back in automatically and nothing else is. Contrast a stateless ACL, which judges every packet on its own.',
+    seeAlso: ['firewall', 'acl', 'ngfw'],
+  },
+  {
+    id: 'ngfw',
+    term: 'NGFW',
+    expansion: 'Next-generation firewall',
+    definition:
+      'A stateful firewall that also identifies applications and users, and adds intrusion prevention, URL filtering and often TLS inspection.',
+    seeAlso: ['stateful-firewall', 'firewall'],
+  },
+  {
+    id: 'dmz',
+    term: 'DMZ',
+    expansion: 'Demilitarised zone (perimeter network)',
+    definition:
+      'A separate network zone for servers that accept connections from the internet, with firewall policy that lets the internet reach only the published services and stops the DMZ reaching the internal network.',
+    seeAlso: ['stateful-firewall', 'segmentation'],
+  },
+  {
+    id: 'segmentation',
+    term: 'Network segmentation',
+    definition:
+      'Dividing a network into zones with controlled traffic between them, so a compromise in one part can’t spread freely. Microsegmentation applies the same idea to individual workloads.',
+    seeAlso: ['vlan', 'acl', 'dmz'],
+  },
 ];

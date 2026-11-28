@@ -1,0 +1,54 @@
+---
+title: DMZ architecture
+summary: Why public-facing servers go in a separate zone, single- and dual-firewall DMZ designs, what traffic should cross each boundary, and the mistakes that defeat the design.
+estMinutes: 20
+objectives: [np009:4.3, np009:1.6]
+simulations: [stateful-vs-stateless]
+glossary: [dmz, stateful-firewall]
+sources:
+  - title: 'NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy'
+    url: 'https://csrc.nist.gov/pubs/sp/800/41/r1/final'
+  - title: 'NIST SP 800-44 Version 2 — Guidelines on Securing Public Web Servers'
+    url: 'https://csrc.nist.gov/pubs/sp/800/44/ver2/final'
+lastReviewed: '2026-11-28'
+---
+
+# DMZ architecture
+
+Some servers must accept connections from the internet: a public web site, a mail gateway, a VPN concentrator, a reverse proxy. If one of them is compromised, the attacker should land somewhere **without a path into the internal network**. That somewhere is the <Term id="dmz">DMZ</Term> (demilitarised zone, or perimeter network).
+
+## Designs
+
+- **Three-legged (single firewall):** one firewall with inside, DMZ and outside interfaces, and a policy for each pair. Simple and common — the simulation's design.
+- **Back-to-back (dual firewall):** an outer firewall between the internet and the DMZ, an inner one between the DMZ and the inside — ideally from different vendors, so one vulnerability doesn't open both.
+
+## What should cross each boundary
+
+| From → to        | Typical policy                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| Outside → DMZ    | Only the published services (TCP 443 to the web server, TCP 25 to the mail relay)  |
+| Inside → DMZ     | Management (SSH, RDP from admin hosts only) and the services users need            |
+| DMZ → Inside     | **Nothing**, or the narrowest exceptions (a web server reaching one database port) |
+| DMZ → Outside    | Only what servers need — updates through a proxy, DNS through the resolver         |
+| Outside → Inside | Nothing (replies to inside-initiated sessions only)                                |
+
+<Simulation id="stateful-vs-stateless" topic="15-firewalls/dmz" />
+
+In the default run, the DMZ server can't reach PC-A. In the stateless and no-filtering what-ifs it can — exactly the path an attacker would use after compromising the web server.
+
+## Common mistakes
+
+- **DMZ → inside rules that grew.** "The web server needs the database" becomes "the DMZ may reach the server VLAN".
+- **Servers that should be in the DMZ, inside** — published by static NAT straight to an internal address.
+- **Shared credentials or domain membership:** a DMZ server joined to the internal Active Directory, with cached admin credentials.
+- **Unrestricted outbound from the DMZ**, so a compromised server can download tools and call home.
+
+<ConsultantLens>
+  The questions that find real issues: can anything in the DMZ initiate connections to the inside, and why?
+  Are DMZ servers domain-joined? What can the DMZ reach outbound? A DMZ that can talk to the inside network
+  freely is just an internal network with a public IP.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="15-firewalls/dmz" />

@@ -24,6 +24,7 @@ import {
   resolveAndSend,
 } from '../behaviours/ip-node';
 import { aclPermits } from '../behaviours/acl';
+import { firewallPermits } from '../behaviours/firewall';
 import { natInbound, natOutbound } from '../behaviours/nat';
 import { describeRoute, forwardingAddress, isConnected, lookupRoute } from '../behaviours/routing';
 import type { DeviceBehaviour, SimContext } from '../core/simulator';
@@ -326,6 +327,8 @@ function forward(
       },
     },
   });
+  // A zone-based firewall checks traffic between zones once the exit interface is known (before NAT).
+  if (!firewallPermits(ctx, device, ingress, exit, forwarded, frame)) return;
   // NAT happens after routing for inside → outside traffic.
   const out = natOutbound(ctx, device, ingress.id, exit.id, forwarded);
   if (!out) return; // dynamic NAT pool exhausted: dropped (the step explains)

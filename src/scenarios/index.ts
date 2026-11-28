@@ -17,6 +17,7 @@ import { rogueDhcp } from './rogue-dhcp';
 import { rootElection } from './root-election';
 import { routerDecision } from './router-decision';
 import { slaacNdp } from './slaac-ndp';
+import { statefulVsStateless } from './stateful-vs-stateless';
 import { syslogSnmp } from './syslog-snmp';
 import { tcpWeb } from './tcp-web';
 import { tcpWindow } from './tcp-window';
@@ -50,6 +51,7 @@ export const scenarios: Record<string, ScenarioDef> = {
   [syslogSnmp.id]: syslogSnmp,
   [natTypes.id]: natTypes,
   [aclFiltering.id]: aclFiltering,
+  [statefulVsStateless.id]: statefulVsStateless,
 };
 
 export function getScenario(id: string): ScenarioDef {

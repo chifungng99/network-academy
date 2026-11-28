@@ -194,6 +194,8 @@ export interface DeviceSpec {
   nat?: NatConfig;
   /** IPv4 access lists (routers), applied to interfaces with `accessGroup`. */
   acls?: AclSpec[];
+  /** A stateful zone-based firewall (routers). */
+  firewall?: FirewallConfig;
   /** Spanning tree (switches). */
   stp?: StpConfig;
   /** OSPF (routers). */
@@ -285,6 +287,42 @@ export interface AclSpec {
   name: string;
   type: 'standard' | 'extended';
   entries: AclEntry[];
+}
+
+/** One rule of a zone-pair policy. The first rule whose match covers the packet decides. */
+export interface ZoneRule {
+  /** Source and destination zones (the zone pair). */
+  from: string;
+  to: string;
+  /** inspect = allow and track (replies come back automatically); pass = allow one way, stateless; drop. */
+  action: 'inspect' | 'pass' | 'drop';
+  /** What the rule matches (as in an extended ACL); omitted = any traffic. */
+  match?: {
+    protocol?: 'ip' | 'tcp' | 'udp' | 'icmp';
+    src?: AclAddress;
+    dst?: AclAddress;
+    dstPort?: AclPort;
+    icmpType?: AclEntry['icmpType'];
+  };
+  /** A label, like a class-map name. */
+  name?: string;
+}
+
+/** Zone-based firewall: interface → zone, plus zone-pair rules. Unmatched inter-zone traffic is dropped. */
+export interface FirewallConfig {
+  zones: Record<InterfaceId, string>;
+  rules: ZoneRule[];
+}
+
+/** A connection the firewall is tracking ("ip:port" endpoints; plain ip for non-TCP/UDP/ICMP). */
+export interface FwSession {
+  proto: 'tcp' | 'udp' | 'icmp' | 'ip';
+  initiator: string;
+  responder: string;
+  /** "INSIDE → OUTSIDE" */
+  zones: string;
+  state: 'open' | 'closing';
+  packets: number;
 }
 
 export interface NatConfig {
@@ -621,6 +659,8 @@ export interface RouterState extends IpNodeState {
   kind: 'router';
   routes: Route[];
   nat: NatEntry[];
+  /** Zone-based firewall session table. */
+  fwSessions?: FwSession[];
   /** Access-list hit counts: ACL name → matches per entry (in entry order). */
   aclHits?: Record<string, number[]>;
   /** Interfaces whose link has failed during the scenario. */
@@ -773,6 +813,7 @@ export type StepKind =
   | 'link-loss' // a frame is lost on a link (injected loss)
   | 'dhcp' // DHCP client, server, relay and snooping
   | 'acl' // a router checks a packet against an access list
+  | 'firewall' // a zone-based firewall inspects, passes or drops traffic between zones
   | 'sim-limit'; // the simulation was stopped at its step limit (e.g. a loop without STP)
 
 export interface Transmission {
@@ -801,7 +842,8 @@ export interface StateChange {
     | 'route'
     | 'hsrp'
     | 'tcp-flow'
-    | 'dhcp';
+    | 'dhcp'
+    | 'session';
   op: 'add' | 'update' | 'refresh' | 'remove';
   key: string;
   before?: unknown;
