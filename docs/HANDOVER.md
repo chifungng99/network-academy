@@ -1,11 +1,11 @@
 # Handover notes
 
-_Last updated: 28 Nov 2026, Phase 4c milestone 4.13 (Module 14, NAT and PAT)._
+_Last updated: 28 Nov 2026, Phase 4c milestone 4.14 (release v0.5.0)._
 
 ## Where things stand
 
 - **Phase 2 (Foundation) is complete.** v0.1.0 is a working vertical slice: the dashboard, the ARP lesson with its simulation, the knowledge check, mastery tracking and progress.
-- **Tests (v0.4.0):** 479 unit tests and 196 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean. The main bundle is about 170 kB gzipped (94 kB at v0.1.0); code-splitting the engine per scenario is the obvious next step.
+- **Tests (v0.5.0):** 558 unit tests and 238 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean. The main bundle is about 201 kB gzipped (170 kB at v0.4.0, 94 kB at v0.1.0) and growing by roughly 8 kB per milestone; code-splitting the engine and scenarios so each loads with its lesson should come before Phase 4d grows it further.
 - **Phase 3, milestone 3.1 (routing)** is merged into `main` (PR #1).
 - **Milestone 3.2 (subnetting)** is merged (PR #2).
 - **Milestone 3.3 (transport and services)** is merged (PR #3): TCP, UDP, DNS, HTTP and NAT/PAT, plus the `tcp-handshake`, `dns-resolution` and `nat-pat` simulations.
@@ -24,9 +24,10 @@ _Last updated: 28 Nov 2026, Phase 4c milestone 4.13 (Module 14, NAT and PAT)._
 - **Milestone 4.10 (Module 11, transport)** is merged (PR #16).
 - **Milestone 4.11 (Module 12, DNS, DHCP and NTP)** is merged (PR #17).
 - **Milestone 4.12 (Module 13, application and management protocols)** is merged (PR #18).
-- **Milestone 4.13 (Module 14, NAT and PAT)** is built on branch `phase-4/nat`, not yet committed: static NAT and dynamic NAT pools in the engine; the `nat-types` simulation; six lessons. Modules 00–14 are fully published: **Phase 4c's curriculum is complete.**
+- **Milestone 4.13 (Module 14, NAT and PAT)** is merged (PR #19). Modules 00–14 are fully published.
+- **Milestone 4.14 (release v0.5.0)** is built on branch `release/v0.5.0`, not yet committed. Once merged, **Phase 4c is complete**; tag `v0.5.0` on the merge commit.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.12. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.13. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -55,7 +56,7 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-Milestone **4.14: release v0.5.0** (Phase 4c): review pass, version bump, release notes, and the `v0.5.0` tag on the release merge commit. Then **Phase 4d, security (Modules 15–17)**, starting with ACLs and stateful filtering in the engine (CCNA 4.6) — CCNA is the priority, so standard and extended IOS ACLs come first.
+After merging 4.14, tag `v0.5.0` on the merge commit and push the tag. Then **Phase 4d, security (Modules 15–17)** — see ROADMAP. Start with **4.15: standard and extended IPv4 ACLs in the engine** (CCNA 4.6): numbered and named ACLs, wildcard masks, first match and implicit deny, inbound/outbound placement, and hit counts in `show access-lists`. The firewall and segmentation lessons build on it. Consider code-splitting first (see Tests above).
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -67,6 +68,12 @@ Milestone **4.14: release v0.5.0** (Phase 4c): review pass, version bump, releas
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.14 — notes (release v0.5.0)
+
+- **Objective coverage at v0.5.0:** 41 of 54 tracked objectives have lessons. Not yet covered: CCNA 1.2, 1.5, 4.5, 4.6, 5.1, 5.2, 5.3, 5.5; Network+ 1.3, 2.3, 3.1, 3.3, 3.5 — planned for Phases 4d–4f (CCNA 4.5 and 4.6 in Phase 4d).
+- **Review checks done:** "Module N" cross-references in Modules 11–14 and forward references to them from earlier modules (all correct); every Module 11–14 flagship simulation exists. Flagships listed for other modules that are interactive explainers rather than engine scenarios (e.g. `subnet-explorer`) still show as "planned" on the Simulations page, as at v0.4.0.
+- **Tags:** v0.1.0–v0.4.0 were tagged retrospectively on 28 Nov 2026; from now on each release milestone ends with its tag.
 
 ## Milestone 4.13 — notes
 
