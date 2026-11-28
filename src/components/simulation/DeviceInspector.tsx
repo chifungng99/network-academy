@@ -2,6 +2,7 @@ import { Ipv6Tables } from './Ipv6Tables';
 import { OspfTables } from './OspfTables';
 import type { ReactNode } from 'react';
 import {
+  SYSLOG_SEVERITY,
   describeRoute,
   formatPortId,
   parseCidr,
@@ -233,13 +234,15 @@ function HostView({
                     ? `HTTPS server for ${sv.site} — TCP ${sv.port} (TLS 1.3, HTTP/2)${sv.http3 ? ` and UDP ${sv.port} (QUIC, HTTP/3)` : ''}`
                     : sv.type === 'tcp-listener'
                       ? `${sv.name} — listening on TCP ${sv.port}`
-                      : sv.type === 'dhcp-server'
-                        ? `DHCP server — UDP 67 (${sv.scopes.length} scope${sv.scopes.length === 1 ? '' : 's'}: ${sv.scopes.map((x) => x.network).join(', ')})`
-                        : sv.type === 'tcp-sink'
-                          ? `File receiver — listening on TCP ${sv.port} (receive buffer ${sv.bufferBytes ?? 65535} bytes)`
-                          : sv.type === 'dns-recursive'
-                            ? 'Recursive DNS resolver — UDP 53'
-                            : `Authoritative DNS for “${sv.zone || '.'}” — UDP 53 (${sv.records.length} records)`}
+                      : sv.type === 'nms'
+                        ? 'Network management station — syslog (UDP 514) and SNMP traps (UDP 162)'
+                        : sv.type === 'dhcp-server'
+                          ? `DHCP server — UDP 67 (${sv.scopes.length} scope${sv.scopes.length === 1 ? '' : 's'}: ${sv.scopes.map((x) => x.network).join(', ')})`
+                          : sv.type === 'tcp-sink'
+                            ? `File receiver — listening on TCP ${sv.port} (receive buffer ${sv.bufferBytes ?? 65535} bytes)`
+                            : sv.type === 'dns-recursive'
+                              ? 'Recursive DNS resolver — UDP 53'
+                              : `Authoritative DNS for “${sv.zone || '.'}” — UDP 53 (${sv.records.length} records)`}
               </li>
             ))}
           </ul>
@@ -735,6 +738,22 @@ function RouterView({
           longest matching prefix first.
         </p>
       </Section>
+      {(device.logging || device.snmp) && (
+        <Section title="Logging" hint={`${device.label}# show logging`}>
+          <p className="mb-1 font-mono text-faint">
+            Trap logging: level {SYSLOG_SEVERITY[device.logging?.trapLevel ?? 6]}
+            {device.logging?.host ? `, host ${device.logging.host} (udp port 514)` : ', no logging host'}
+            {device.snmp ? ` · SNMP traps to ${device.snmp.trapHost}` : ''}
+          </p>
+          <pre className="min-h-8 rounded bg-canvas p-2 font-mono text-[11px] whitespace-pre-wrap text-text">
+            {state.log?.length ? (
+              state.log.join('\n')
+            ) : (
+              <span className="text-faint">(log buffer empty)</span>
+            )}
+          </pre>
+        </Section>
+      )}
       {device.nat && (
         <Section title="NAT translations" hint={`${device.label}# show ip nat translations`}>
           {state.nat.length === 0 ? (

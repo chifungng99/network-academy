@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 26 Nov 2026, Phase 4c milestone 4.11 (Module 12, DNS, DHCP and NTP)._
+_Last updated: 28 Nov 2026, Phase 4c milestone 4.12 (Module 13, application and management protocols)._
 
 ## Where things stand
 
@@ -22,9 +22,10 @@ _Last updated: 26 Nov 2026, Phase 4c milestone 4.11 (Module 12, DNS, DHCP and NT
 - **Milestone 4.8 (Module 10 part 2)** is merged (PR #14). Modules 00–10 are fully published.
 - **Milestone 4.9 (release v0.4.0)** is merged (PR #15). **Phase 4b is complete.** Git tags (v0.1.0–v0.4.0; none exist yet) and GitHub releases still wait for the project lead's go-ahead.
 - **Milestone 4.10 (Module 11, transport)** is merged (PR #16).
-- **Milestone 4.11 (Module 12, DNS, DHCP and NTP)** is built on branch `phase-4/dns-dhcp`, not yet committed: DHCP clients, servers, relay and snooping in the engine; run-time configuration; the `dhcp-dora` and `rogue-dhcp` simulations; nine lessons. Modules 00–12 are fully published.
+- **Milestone 4.11 (Module 12, DNS, DHCP and NTP)** is merged (PR #17).
+- **Milestone 4.12 (Module 13, application and management protocols)** is built on branch `phase-4/app-protocols`, not yet committed: traceroute, router syslog and SNMP traps in the engine; the `traceroute` and `syslog-snmp` simulations; eight lessons. Modules 00–13 are fully published.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.10. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.11. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -48,12 +49,12 @@ npx playwright install chromium && npm run test:e2e
 - **ESLint is not configured.** TypeScript 7 is very new and tooling compatibility is unverified. Prettier, strict TypeScript and the architecture-boundary test cover for now.
 - **Accessibility:** the axe audit (WCAG 2.1 A/AA) is automated and clean on every main page. It can't judge everything, so a manual screen-reader pass (VoiceOver) is still to do. Keyboard controls, reduced motion and focus rings were checked by hand earlier.
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
-- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10) and DHCP (4.11) are modelled. Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, ACLs and firewalls.
+- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12) are modelled. Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, ACLs and firewalls.
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
 ## Where to start next
 
-Milestone **4.12: Modules 13–14** (application and management protocols; NAT). Much is already in the engine (HTTP, TLS, QUIC, NAT/PAT with the `nat-pat` simulation). New candidates: SSH vs Telnet as a capture comparison, SNMP and syslog messages (CCNA 5.4, 5.6), and NAT lessons on the existing engine (CCNA 4.3). Consider splitting into 4.12 (Module 13) and 4.13 (Module 14), with the v0.5.0 release after.
+Milestone **4.13: Module 14 (NAT and PAT)**, on the existing NAT engine and `nat-pat` simulation (CCNA 4.3, Network+ 1.7-style addressing objectives). Candidates for the engine: static NAT and port forwarding (destination NAT) as what-ifs. Then **4.14, release v0.5.0** (Phase 4c).
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -65,6 +66,14 @@ Milestone **4.12: Modules 13–14** (application and management protocols; NAT).
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.12 — notes
+
+- **Traceroute** lives in `devices/traceroute.ts`; `host.ts` offers ICMP to `traceInput` before ping handling. Probes use echo identifier 0x7472 so they don't collide with ping. A router with `suppressTimeExceeded` drops expired packets silently.
+- **ICMP error source** changed to the interface the error leaves by (RFC 1812), not the ingress interface. No existing scenario changed; the traceroute loop variant shows the difference.
+- **Logging** lives in `devices/logging.ts`. Only routers with `logging` or `snmp` configured log anything, so existing link-down scenarios are unchanged. A host with the `nms` service records syslog and traps in `HostState.nmsLog` (and its console).
+- **Module 13 flagships** are now `traceroute` and `syslog-snmp`; TLS and HTTP lessons reuse `web-request-journey` (the planned `tls-handshake` flagship was dropped as redundant).
+- **Not modelled:** UDP-based (Linux/IOS) traceroute, SNMP polling and SNMPv3, management sessions (SSH/Telnet), file transfer and email protocols (lessons only).
 
 ## Milestone 4.11 — notes
 

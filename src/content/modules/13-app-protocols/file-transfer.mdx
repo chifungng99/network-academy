@@ -1,0 +1,70 @@
+---
+title: FTP, SFTP, SCP and TFTP
+summary: Four ways to move files — how FTP's two connections work and why firewalls struggle with them, what TFTP is still used for, and copying IOS configurations and images securely with SCP and SFTP.
+estMinutes: 20
+objectives: [ccna2:4.2, np009:1.4]
+simulations: []
+glossary: [ftp, sftp, tftp, ssh]
+sources:
+  - title: 'RFC 959 — File Transfer Protocol (FTP)'
+    url: 'https://www.rfc-editor.org/rfc/rfc959'
+  - title: 'RFC 4217 — Securing FTP with TLS'
+    url: 'https://www.rfc-editor.org/rfc/rfc4217'
+  - title: 'RFC 1350 — The TFTP Protocol (Revision 2)'
+    url: 'https://www.rfc-editor.org/rfc/rfc1350'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (4.2 SFTP/SCP)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-28'
+---
+
+# FTP, SFTP, SCP and TFTP
+
+| Protocol | Transport and port                       | Authentication                   | Encryption | Typical use today                          |
+| -------- | ---------------------------------------- | -------------------------------- | ---------- | ------------------------------------------ |
+| FTP      | TCP 21 (control) + a data connection     | Username, password               | None       | Legacy systems; anonymous downloads        |
+| FTPS     | FTP + TLS (explicit on 21, implicit 990) | Username, password, certificates | TLS        | Where FTP clients must be kept             |
+| SFTP     | SSH, TCP 22                              | SSH (password or key)            | SSH        | General secure file transfer               |
+| SCP      | SSH, TCP 22                              | SSH                              | SSH        | Quick copies; device images and configs    |
+| TFTP     | UDP 69                                   | **None**                         | None       | PXE boot, IP phone and device provisioning |
+
+Note that **SFTP is not FTP over TLS** — that's FTPS. SFTP is a separate protocol that runs as a subsystem of SSH.
+
+## FTP's two connections
+
+FTP keeps commands (`USER`, `PASS`, `RETR`, `STOR`) on a control connection to TCP 21 and moves each file on a **separate data connection**:
+
+- **Active mode** — the client tells the server an address and port (`PORT`), and the server connects **back** to the client, from port 20. Client-side firewalls and NAT break this.
+- **Passive mode** — the client asks (`PASV`/`EPSV`), the server names a port, and the client connects to it. This is the usual mode now; the server's firewall must allow its passive port range.
+
+Firewalls and NAT devices handle FTP with an "FTP helper" (application inspection) that reads the control channel to open the right data port — which stops working once the control channel is encrypted with FTPS.
+
+## TFTP
+
+TFTP has no login and no directory listing: a client asks for a file by name (read request) or sends one (write request), in 512-byte blocks, each acknowledged. It is tiny enough to live in a boot ROM, which is why PXE boot and phone provisioning use it. Anyone who can reach a TFTP server and guess a file name can read it — including configuration files with credentials.
+
+## Moving IOS files securely
+
+CCNA expects you to copy configurations and software images with SCP or SFTP rather than TFTP or FTP:
+
+```
+R1# copy running-config scp://netadmin@10.0.99.20/backups/R1.cfg
+R1# copy sftp://netadmin@10.0.99.20/images/<image>.bin flash:
+R1# verify /md5 flash:<image>.bin <expected-hash>       ! check the image before using it
+```
+
+To let an administrator push files **to** the router, enable its SCP server (it uses the SSH configuration and AAA): `ip scp server enable`. Check free space with `dir flash:` before copying an image.
+
+<Callout type="info" title="Not simulated here">
+  The simulator doesn't model file transfer protocols. The bulk TCP behaviour underneath — windows, congestion
+  control and loss recovery — is in Module 11's windowing lab.
+</Callout>
+
+<ConsultantLens>
+  Look for TFTP servers holding device configurations (often left after a migration) and FTP used for backups:
+  both put credentials and configs on the wire or in reach of anyone. Configuration backups are sensitive —
+  treat the backup server as part of the management plane.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="13-app-protocols/file-transfer" />

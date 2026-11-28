@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4c, milestone 4.12: Module 13 (application and management protocols)
+
+- **Traceroute in the engine** (`devices/traceroute.ts`): Windows-style tracert with TTL 1, 2, 3… probes, Time Exceeded, `*` timeouts, "reports: Destination net unreachable" and the hop limit.
+- **Router logging, syslog and SNMP traps** (`devices/logging.ts`): link-down events produce `%LINK-3-UPDOWN`, `%LINEPROTO-5-UPDOWN` and `%OSPF-5-ADJCHG` messages in the log buffer (`show logging`), sent to a syslog server by trap level (UDP 514), plus SNMPv2c linkDown traps (UDP 162). A management-station service (`nms`) records what arrives.
+- **On the wire:** syslog messages with their priority field, and SNMPv2c trap PDUs in BER, dissected field by field. ICMP errors are labelled in the packet list.
+- **ICMP errors** are now sourced from the interface they leave by (RFC 1812); routers can be set not to send Time Exceeded.
+- **Device tables:** a Logging section (`show logging`) on routers.
+- **`traceroute` simulation** (flagship): 3 checkpoints. What-ifs: a hop that doesn't answer, a missing route, a routing loop.
+- **`syslog-snmp` simulation** (flagship): a link failure that only one router can report; 3 checkpoints. What-ifs: logging trap warnings, no logging host.
+- **Module 13 lessons (8):** HTTP/1.1–3, TLS 1.3, SSH (with IOS configuration and AAA), FTP/SFTP/SCP/TFTP, email, SNMP and syslog, ICMP/ping/traceroute, and a well-known ports reference. 64 questions.
+- **12 glossary terms:** HTTP, SSH, Telnet, FTP, SFTP, TFTP, SMTP, IMAP, SNMP, MIB, syslog, traceroute.
+
+## Phase 4c, milestone 4.11 (merged, PR #17)
+
 ### Added — Phase 4c, milestone 4.11: Module 12 (DNS, DHCP and NTP)
 
 - **DHCP in the engine** (`devices/dhcp.ts`):

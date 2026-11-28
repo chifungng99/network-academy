@@ -10,6 +10,8 @@
  */
 import { appRead, flowInput, rtoExpired, startTransfer } from './tcp-transfer';
 import { dhcpHostInput, dhcpRetry, dhcpStart } from './dhcp';
+import { nmsInput } from './logging';
+import { startTraceroute, traceInput, traceTimeout } from './traceroute';
 import { parseCidr, type Ipv4 } from '../addressing/ipv4';
 import { BROADCAST_MAC } from '../addressing/mac';
 import { handleArp, handleArpTimeout, ipOf, nicAccepts, transmit } from '../behaviours/ip-node';
@@ -62,6 +64,7 @@ export const hostBehaviour: DeviceBehaviour = {
       sendDoubleTagged(ctx, device, action.to, action.outerVlan, action.innerVlan);
     else if (action.type === 'tcp-transfer') startTransfer(ctx, device, action);
     else if (action.type === 'dhcp-start') dhcpStart(ctx, device);
+    else if (action.type === 'traceroute') startTraceroute(ctx, device, action.to, action.maxHops);
     else if (action.type === 'send-ra') {
       const ifc = device.interfaces.find((i) => i.ipv6);
       if (ifc) sendRouterAdvertisement(ctx, device, ifc, undefined, true);
@@ -71,6 +74,7 @@ export const hostBehaviour: DeviceBehaviour = {
   onTimer(ctx, device, timer) {
     if (timer.type === 'tcp-rto') return rtoExpired(ctx, device, timer.localPort, timer.since);
     if (timer.type === 'dhcp-retry') return dhcpRetry(ctx, device, timer.xid, timer.attempt);
+    if (timer.type === 'trace-timeout') return traceTimeout(ctx, device, timer.hop);
     if (timer.type === 'tcp-app-read')
       return appRead(ctx, device, timer.localPort, timer.remoteIp, timer.remotePort);
     if (timer.type === 'dad-done') return onDadDone(ctx, device, timer.address);
@@ -250,6 +254,7 @@ function handleIpv4(
   if (icmp.kind === 'ospf') return; // hosts don't run OSPF (protocol 89): discarded
   const first = Number(ip.dst.split('.')[0]);
   if (first >= 224 && first <= 239) return; // multicast group the host hasn't joined (e.g. HSRP 224.0.0.2)
+  if (nmsInput(ctx, device, ifc, frame, ip)) return;
   if (icmp.kind === 'udp') return handleUdp(ctx, device, ifc, frame, ip, icmp);
   if (icmp.kind === 'tcp') {
     if (flowInput(ctx, device, ifc, frame, ip, icmp)) return;
@@ -273,6 +278,7 @@ function handleIpv4(
     return;
   }
 
+  if (traceInput(ctx, device, ifc, frame, ip, icmp)) return;
   const s = hostState(ctx, device);
   if (icmp.type === 0) {
     if (!s.awaiting.some((a) => a.seq === icmp.sequence)) return; // late or unexpected reply

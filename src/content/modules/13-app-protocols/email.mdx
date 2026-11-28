@@ -1,0 +1,68 @@
+---
+title: SMTP, IMAP and POP3
+summary: How an email travels from a sender's client to a recipient's mailbox — submission, relay, retrieval — the ports involved, and the DNS records that fight spoofing.
+estMinutes: 20
+objectives: [np009:1.4, np009:4.1]
+simulations: []
+glossary: [smtp, imap, dns]
+sources:
+  - title: 'RFC 5321 — Simple Mail Transfer Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc5321'
+  - title: 'RFC 6409 — Message Submission for Mail'
+    url: 'https://www.rfc-editor.org/rfc/rfc6409'
+  - title: 'RFC 8314 — Cleartext Considered Obsolete: Use of TLS for Email Submission and Access'
+    url: 'https://www.rfc-editor.org/rfc/rfc8314'
+  - title: 'RFC 7489 — Domain-based Message Authentication, Reporting, and Conformance (DMARC)'
+    url: 'https://www.rfc-editor.org/rfc/rfc7489'
+lastReviewed: '2026-11-28'
+---
+
+# SMTP, IMAP and POP3
+
+Email uses different protocols for **sending** and **reading**:
+
+1. **Submission** — your mail client hands the message to your provider's server with <Term id="smtp">SMTP</Term>, authenticated, on **587** (STARTTLS) or **465** (TLS from the start).
+2. **Relay** — your provider looks up the recipient domain's **MX** records in DNS and delivers to that server with SMTP on **TCP 25**, server to server.
+3. **Retrieval** — the recipient reads it with <Term id="imap">IMAP</Term> (**143**, or **993** with TLS), which keeps mail on the server and syncs folders across devices, or POP3 (**110**/**995**), which downloads it and usually deletes it from the server.
+
+Webmail and hosted services such as Microsoft 365 use HTTPS between the user and the provider, but servers still exchange mail with SMTP on port 25.
+
+## A short SMTP conversation
+
+```
+S: 220 mx1.example.net ESMTP
+C: EHLO mail.example.com
+S: 250-mx1.example.net  250-STARTTLS  250 SIZE 52428800
+C: STARTTLS            (… the rest is encrypted …)
+C: MAIL FROM:<alice@example.com>
+C: RCPT TO:<bob@example.net>
+C: DATA
+C: From: Alice <alice@example.com>   Subject: Agenda   …   .
+S: 250 OK queued
+```
+
+Two "from" addresses: the **envelope** sender in `MAIL FROM`, and the `From:` **header** the user sees. Nothing in SMTP itself checks either — which is why spoofing is easy.
+
+## Fighting spoofing: SPF, DKIM and DMARC
+
+All three are published as DNS TXT records by the domain owner:
+
+- **SPF** lists the servers allowed to send for the envelope domain.
+- **DKIM** adds a signature to each message; receivers verify it with a public key published in DNS.
+- **DMARC** ties them to the visible `From:` domain, tells receivers what to do on failure (`p=none`, `quarantine`, `reject`) and where to send reports.
+
+STARTTLS between servers is opportunistic: an attacker in the path can strip the `STARTTLS` offer. MTA-STS and DANE let a domain demand TLS.
+
+<Callout type="info" title="Not simulated here">
+  The simulator doesn't model email. The DNS lookups involved (MX and TXT records) are in Module 12.
+</Callout>
+
+<ConsultantLens>
+  `p=none` on a DMARC record means "monitor only" — spoofed mail from the domain is still delivered. Check the
+  client's SPF, DKIM and DMARC records in every external assessment, and test whether their mail server relays
+  mail for anyone (an open relay) or accepts unauthenticated submission.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="13-app-protocols/email" />

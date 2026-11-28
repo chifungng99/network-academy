@@ -129,6 +129,8 @@ function shortName(l: DissectedLayer) {
     ospf: 'OSPF',
     hsrp: 'HSRP',
     dhcp: 'DHCP',
+    syslog: 'Syslog',
+    snmp: 'SNMP',
     arp: 'ARP',
     ipv4: 'IPv4',
     ipv6: 'IPv6',

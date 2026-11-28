@@ -1,0 +1,65 @@
+---
+title: TLS 1.3
+summary: What TLS protects and what it doesn't, the 1-RTT handshake message by message, certificates and the chain of trust, and the versions and settings to look for.
+estMinutes: 25
+objectives: [np009:1.4, np009:4.1]
+simulations: [web-request-journey]
+glossary: [tls, https, certificate, sni]
+sources:
+  - title: 'RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3'
+    url: 'https://www.rfc-editor.org/rfc/rfc8446'
+  - title: 'RFC 8996 — Deprecating TLS 1.0 and TLS 1.1'
+    url: 'https://www.rfc-editor.org/rfc/rfc8996'
+  - title: 'RFC 5280 — Internet X.509 Public Key Infrastructure Certificate and CRL Profile'
+    url: 'https://www.rfc-editor.org/rfc/rfc5280'
+lastReviewed: '2026-11-28'
+---
+
+# TLS 1.3
+
+<Term id="tls">TLS</Term> gives a connection three properties: **confidentiality** (nobody on the path can
+read it), **integrity** (nobody can change it unnoticed) and **authentication** of the server (and optionally
+the client) with a <Term id="certificate">certificate</Term>. It runs on top of TCP — HTTPS is HTTP inside TLS
+on port 443 — and is built into QUIC.
+
+What it does **not** hide: the IP addresses and ports, the size and timing of traffic, and — unless Encrypted Client Hello is used — the server name in the <Term id="sni">SNI</Term> field of the ClientHello.
+
+## The handshake (one round trip)
+
+1. **ClientHello** — supported versions and cipher suites, a random value, the server name (SNI), the protocols it can speak next (ALPN: `h2`, `http/1.1`), and a **key share**: the client's half of an (EC)DHE key exchange, guessed in advance.
+2. **ServerHello** — the chosen suite and the server's key share. Both sides can now compute the same secret; **everything after this is encrypted**.
+3. **EncryptedExtensions, Certificate, CertificateVerify, Finished** — the server's certificate chain, a signature proving it holds the certificate's private key, and a MAC over the whole handshake so far.
+4. Client **Finished** — and application data can flow.
+
+Compare TLS 1.2, which needed two round trips and sent the certificate in clear. TLS 1.3 also removed RSA key exchange, so every connection has **forward secrecy**: stealing the server's private key later doesn't decrypt recorded traffic. **0-RTT** resumption lets a returning client send data in its first flight — at the cost of possible replay, so it should only carry requests that are safe to repeat.
+
+<Simulation id="web-request-journey" topic="13-app-protocols/tls" />
+
+## Certificates and trust
+
+The server's certificate binds a name (in the Subject Alternative Name) to a public key and is signed by a certificate authority. The client checks:
+
+- the chain leads to a **root CA it already trusts** (in its trust store), via any intermediates the server sends;
+- the name it asked for matches a SAN entry;
+- the certificate is within its validity dates (one reason clocks matter — see NTP) and not revoked.
+
+Organisations that inspect TLS (a "break and inspect" proxy) install their own root CA on managed devices, and the proxy issues certificates on the fly. That works only for devices that trust that root — and pinned or mutually authenticated applications break.
+
+## What to look for
+
+| Setting           | Good                                                | Finding                                 |
+| ----------------- | --------------------------------------------------- | --------------------------------------- |
+| Protocol versions | TLS 1.3, TLS 1.2                                    | SSL 3.0, TLS 1.0, TLS 1.1 enabled       |
+| Key exchange      | ECDHE (forward secrecy)                             | Static RSA key exchange (TLS 1.2)       |
+| Certificates      | Trusted chain, correct names, 2048-bit RSA or ECDSA | Self-signed, expired, wrong name, SHA-1 |
+| HSTS              | `Strict-Transport-Security` set                     | Missing on an HTTPS site                |
+
+<ConsultantLens>
+  An expired or self-signed certificate on an internal management interface is common and easy to report, but
+  ask the bigger question: if users click through certificate warnings every day, they will click through the
+  one an attacker in the middle presents too.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="13-app-protocols/tls" />

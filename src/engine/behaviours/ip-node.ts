@@ -149,6 +149,8 @@ export function describeFrame(frame: EthernetFrame): string {
     return `a DNS ${l4.app.qr ? 'response' : 'query'} for ${inner.dst}:${l4.dstPort}`;
   if (l4.app?.kind === 'hsrp') return `an HSRP ${l4.app.opcode} to ${inner.dst}`;
   if (l4.app?.kind === 'dhcp') return `a DHCP ${l4.app.type} to ${inner.dst}`;
+  if (l4.app?.kind === 'syslog') return `a syslog message to ${inner.dst}`;
+  if (l4.app?.kind === 'snmp') return `an SNMP trap to ${inner.dst}`;
   if (l4.app?.kind === 'quic')
     return `a QUIC datagram (${l4.app.packets.map((p) => p.type).join(' + ')}) for ${inner.dst}:${l4.dstPort}`;
   return `an IPv4 packet for ${inner.dst}`;
