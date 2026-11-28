@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 28 Nov 2026, Phase 4e milestone 4.21 (Module 20: network operations and automation)._
+_Last updated: 29 Nov 2026, Phase 4e milestone 4.22 (Module 18: wireless)._
 
 ## Where things stand
 
@@ -34,10 +34,11 @@ _Last updated: 28 Nov 2026, Phase 4e milestone 4.21 (Module 20: network operatio
 - **Milestone 4.18 (Module 16 part 2)** is merged (PR #25).
 - **Milestone 4.19 (Module 17)** is merged (PR #26). Modules 00–17 are fully published.
 - **Milestone 4.20 (release v0.6.0)** is merged (PR #27) and tagged `v0.6.0`. **Phase 4d is complete.**
-- **Milestone 4.21 (Module 20)** is built on branch `phase-4/operations-automation`, not yet committed: configuration management in the engine, the `config-drift` simulation, seven lessons. Modules 00–17 and 20 are published; 18, 19 and 21 come next.
+- **Milestone 4.21 (Module 20)** is merged (PR #28).
+- **Milestone 4.22 (Module 18, wireless)** is built on branch `phase-4/wireless`, not yet committed: the channel planner and WPA handshake explainers, seven lessons. Modules 00–18 and 20 are published; 19 and 21 come next.
 - **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.20 (v0.6.0). CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.21. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -66,7 +67,7 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-Milestone **4.22: Module 18, wireless** (CCNA 1.5, Network+ 2.3): RF, bands and channels, standards, WLAN architectures, WPA2/WPA3, roaming, wireless attacks. Candidate engine and interactive work: the `wpa-handshake` flagship (the 4-way handshake modelled structurally, with a wrong passphrase and a deauthentication what-if) and a `channel-planner` explainer for 2.4 GHz overlap. Then 4.23 (Module 19, enterprise and virtualisation, CCNA 1.2), 4.24 (Module 21, cloud), 4.25 (release v0.7.0).
+Milestone **4.23: Module 19, enterprise and data-centre architecture** (CCNA 1.2: hypervisors, VMs and containers): three-tier and spine-leaf designs, WAN/SD-WAN, load balancers, proxies, high availability, virtualisation and containers, QoS. Candidate interactive work: a QoS explainer (queues and marking under congestion) and the planned `failover` / `enterprise-reference` flagships. Then 4.24 (Module 21, cloud) and 4.25 (release v0.7.0).
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -78,6 +79,12 @@ Milestone **4.22: Module 18, wireless** (CCNA 1.5, Network+ 2.3): RF, bands and 
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.22 — notes
+
+- **Wireless isn't in the engine.** Modelling 802.11 frames would mean a new medium throughout the packet pipeline; Module 18 uses two explainers instead, with their logic in pure, tested modules (`wifi-channels.ts`, `wpa.ts`) like EtherChannel's. The flagship ids `channel-planner` and `wpa-handshake` are explainers, so they stay listed as planned on the Simulations page.
+- **WPA values are stand-ins:** nonces and MICs are deterministic pseudo-hex; the message order and outcomes follow 802.11.
+- **Tooling:** the question-bank generator (`gen_checks.py` in the session scratchpad) was cleared by a scratchpad clean-up and recreated from its earlier source; re-running the Module 20 script reproduced the committed files exactly.
 
 ## Milestone 4.21 — notes
 

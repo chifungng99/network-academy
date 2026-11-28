@@ -78,13 +78,13 @@ CCNA v2.0 is the priority, so IOS access lists come first. Between 4.14 and 4.15
 
 Ordered by CCNA v2.0 priority: Module 20 carries three of the five CCNA objectives still uncovered at v0.6.0.
 
-| Milestone                                                                                                                                                                                        | Status            |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
-| **4.21 Module 20: configuration management (drift, check mode, idempotent playbooks) in the engine; config-drift simulation; 7 lessons including AI in network operations (CCNA 5.1, 5.2, 5.5)** | Built (on branch) |
-| 4.22 Module 18: wireless — RF, bands and channels, Wi-Fi standards, WLAN architectures, WPA2/WPA3, roaming, wireless attacks (CCNA 1.5; Network+ 2.3)                                            | Next              |
-| 4.23 Module 19: enterprise and data-centre architecture — three-tier, spine-leaf, WAN/SD-WAN, load balancers, proxies, HA, virtualisation and containers, QoS (CCNA 1.2)                         | Planned           |
-| 4.24 Module 21: cloud networking — VPCs/VNets, route tables, security groups, gateways, peering, private endpoints, hybrid connectivity                                                          | Planned           |
-| 4.25 Release v0.7.0 (group 4e)                                                                                                                                                                   | Planned           |
+| Milestone                                                                                                                                                                                        | Status             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| **4.21 Module 20: configuration management (drift, check mode, idempotent playbooks) in the engine; config-drift simulation; 7 lessons including AI in network operations (CCNA 5.1, 5.2, 5.5)** | ✅ Merged (PR #28) |
+| **4.22 Module 18: wireless — channel planner and WPA handshake explainers; 7 lessons (CCNA 1.5, Network+ 2.3)**                                                                                  | Built (on branch)  |
+| 4.23 Module 19: enterprise and data-centre architecture — three-tier, spine-leaf, WAN/SD-WAN, load balancers, proxies, HA, virtualisation and containers, QoS (CCNA 1.2)                         | Next               |
+| 4.24 Module 21: cloud networking — VPCs/VNets, route tables, security groups, gateways, peering, private endpoints, hybrid connectivity                                                          | Planned            |
+| 4.25 Release v0.7.0 (group 4e)                                                                                                                                                                   | Planned            |
 
 ## Phase 3 — plan (detail)
 

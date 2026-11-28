@@ -1227,4 +1227,126 @@ export const terms: Term[] = [
       'AI that pursues a goal by planning steps, calling tools (show commands, APIs, monitoring) and acting on the results in a loop. In network operations it needs least privilege, logging and human approval for changes.',
     seeAlso: ['llm'],
   },
+  {
+    id: 'dbm',
+    term: 'dBm',
+    definition:
+      'Power relative to 1 milliwatt on a logarithmic scale: 0 dBm = 1 mW, +3 dB doubles, +10 dB multiplies by ten. Received Wi-Fi signals are negative — around −67 dBm is a common design minimum.',
+    seeAlso: ['snr'],
+  },
+  {
+    id: 'snr',
+    term: 'SNR',
+    expansion: 'Signal-to-noise ratio',
+    definition:
+      'How far a signal stands above the background noise, in dB (signal dBm − noise floor dBm). Higher SNR allows faster, more reliable data rates.',
+    seeAlso: ['dbm'],
+  },
+  {
+    id: 'ssid',
+    term: 'SSID',
+    expansion: 'Service set identifier',
+    definition:
+      'The name of a wireless network. One AP radio and its clients form a BSS (identified by the BSSID, a MAC address); several APs sharing an SSID form an ESS.',
+    seeAlso: ['wlc'],
+  },
+  {
+    id: 'co-channel-interference',
+    term: 'Co-channel and adjacent-channel interference',
+    definition:
+      'Neighbouring APs on the same channel must share the airtime (co-channel contention); on overlapping channels they corrupt each other’s frames (adjacent-channel interference), which is worse. In 2.4 GHz, use channels 1, 6 and 11.',
+    seeAlso: ['dfs'],
+  },
+  {
+    id: 'dfs',
+    term: 'DFS',
+    expansion: 'Dynamic frequency selection',
+    definition:
+      'A requirement on many 5 GHz channels: APs must detect radar and move off the channel, which can briefly disconnect clients.',
+    seeAlso: ['co-channel-interference'],
+  },
+  {
+    id: 'mimo',
+    term: 'MIMO',
+    expansion: 'Multiple input, multiple output',
+    definition:
+      'Using several antennas to send several spatial streams at once (Wi-Fi 4 onwards). MU-MIMO serves several clients simultaneously.',
+    seeAlso: ['ofdma'],
+  },
+  {
+    id: 'ofdma',
+    term: 'OFDMA',
+    expansion: 'Orthogonal frequency-division multiple access',
+    definition:
+      'Wi-Fi 6’s way of dividing a channel’s subcarriers among several clients in one transmission — a large efficiency gain in busy networks.',
+    seeAlso: ['mimo'],
+  },
+  {
+    id: 'wlc',
+    term: 'WLC',
+    expansion: 'Wireless LAN controller',
+    definition:
+      'Centrally manages lightweight APs: configuration, authentication, roaming and RF management. In local mode, client traffic is tunnelled from the APs to the WLC over CAPWAP.',
+    seeAlso: ['capwap', 'ssid'],
+  },
+  {
+    id: 'capwap',
+    term: 'CAPWAP',
+    expansion: 'Control and Provisioning of Wireless Access Points',
+    definition:
+      'The tunnel protocol between lightweight APs and a WLC: UDP 5246 for (DTLS-encrypted) control and UDP 5247 for client data.',
+    seeAlso: ['wlc'],
+  },
+  {
+    id: 'wpa',
+    term: 'WPA2 / WPA3',
+    expansion: 'Wi-Fi Protected Access',
+    definition:
+      'Wi-Fi security standards. WPA2 uses AES (CCMP) with a shared passphrase (Personal) or 802.1X (Enterprise); WPA3 adds SAE, mandatory PMF and stronger options. WEP and WPA/TKIP are obsolete.',
+    seeAlso: ['sae', 'pmf'],
+  },
+  {
+    id: 'sae',
+    term: 'SAE',
+    expansion: 'Simultaneous Authentication of Equals',
+    definition:
+      'WPA3-Personal’s password-authenticated key exchange. A captured exchange can’t be used to test passphrase guesses offline, and it gives forward secrecy.',
+    seeAlso: ['wpa'],
+  },
+  {
+    id: 'pmf',
+    term: 'PMF',
+    expansion: 'Protected Management Frames (802.11w)',
+    definition:
+      'Integrity protection for management frames such as deauthentication, so they can’t be forged to disconnect clients. Optional in WPA2, mandatory in WPA3.',
+    seeAlso: ['wpa'],
+  },
+  {
+    id: 'roaming',
+    term: 'Roaming',
+    definition:
+      'A client moving from one AP to another in the same ESS. 802.11r (fast transition), 802.11k (neighbour reports) and 802.11v (network suggestions) make it quick enough for voice.',
+    seeAlso: ['site-survey'],
+  },
+  {
+    id: 'site-survey',
+    term: 'Site survey',
+    definition:
+      'Planning or verifying wireless coverage and capacity: predictive (modelled from floor plans), passive (listening) or active (connected testing).',
+    seeAlso: ['roaming'],
+  },
+  {
+    id: 'evil-twin',
+    term: 'Evil twin',
+    definition:
+      'An attacker’s access point broadcasting a legitimate SSID to lure clients; with PEAP and no server-certificate validation, it can capture credentials.',
+    seeAlso: ['rogue-ap'],
+  },
+  {
+    id: 'rogue-ap',
+    term: 'Rogue AP',
+    definition:
+      'An unauthorised access point connected to the wired network, often by a staff member, opening a back door around the network’s controls.',
+    seeAlso: ['evil-twin'],
+  },
 ];

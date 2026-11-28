@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4e, milestone 4.22: Module 18 (wireless)
+
+- **Channel planner** explainer (`ChannelPlanner`, `wifi-channels.ts`): six access points with overlapping coverage; choose each one's channel in 2.4 or 5 GHz (20, 40 or 80 MHz) and see co-channel contention and adjacent-channel interference between neighbours. Presets: every AP on channel 6, channels 1-2-3, the 1/6/11 pattern, and a 5 GHz plan at 20 and 80 MHz.
+- **WPA handshake** explainer (`WpaHandshake`, `wpa.ts`): a client joining a WPA2- or WPA3-Personal network message by message — probe, open authentication or SAE, association, the 4-way handshake. What-ifs: a wrong passphrase (fails at message 2 in WPA2, at SAE Confirm in WPA3), an attacker nearby (forged deauthentication, a captured handshake usable offline — or not, with WPA3), and Protected Management Frames.
+- **Module 18 lessons (7):** RF fundamentals, bands/channels/interference, Wi-Fi standards, WLAN architectures (autonomous, WLC and CAPWAP, cloud), WPA2 and WPA3, enterprise Wi-Fi and roaming, wireless attacks. 56 questions.
+- **16 glossary terms:** dBm, SNR, SSID, channel interference, DFS, MIMO, OFDMA, WLC, CAPWAP, WPA2/WPA3, SAE, PMF, roaming, site survey, evil twin, rogue AP.
+
 ### Added — Phase 4e, milestone 4.21: Module 20 (network operations and automation)
 
 - **Configuration management in the engine** (`devices/automation.ts`):

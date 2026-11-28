@@ -1,0 +1,42 @@
+---
+title: Wi-Fi standards
+summary: From 802.11b to Wi-Fi 7 — bands, peak rates and the techniques each generation added (OFDM, MIMO, channel bonding, MU-MIMO, OFDMA, MLO), and why real throughput is far lower than the label.
+estMinutes: 20
+objectives: [np009:2.3, ccna2:1.5]
+simulations: []
+glossary: [mimo, ofdma]
+sources:
+  - title: 'Wi-Fi Alliance — Wi-Fi CERTIFIED 6'
+    url: 'https://www.wi-fi.org/discover-wi-fi/wi-fi-certified-6'
+  - title: 'Wi-Fi Alliance — Wi-Fi CERTIFIED 7'
+    url: 'https://www.wi-fi.org/discover-wi-fi/wi-fi-certified-7'
+lastReviewed: '2026-11-29'
+---
+
+# Wi-Fi standards
+
+| Standard | Wi-Fi name   | Bands              | Max channel | Peak rate (theoretical) | Key additions                                                        |
+| -------- | ------------ | ------------------ | ----------- | ----------------------- | -------------------------------------------------------------------- |
+| 802.11b  | —            | 2.4 GHz            | 22 MHz      | 11 Mb/s                 | DSSS                                                                 |
+| 802.11a  | —            | 5 GHz              | 20 MHz      | 54 Mb/s                 | OFDM                                                                 |
+| 802.11g  | —            | 2.4 GHz            | 20 MHz      | 54 Mb/s                 | OFDM in 2.4 GHz                                                      |
+| 802.11n  | Wi-Fi 4      | 2.4 and 5 GHz      | 40 MHz      | 600 Mb/s                | **MIMO** (up to 4 spatial streams), channel bonding                  |
+| 802.11ac | Wi-Fi 5      | 5 GHz              | 160 MHz     | ~6.9 Gb/s               | Wider channels, 256-QAM, downlink **MU-MIMO**                        |
+| 802.11ax | Wi-Fi 6 / 6E | 2.4, 5 (and 6) GHz | 160 MHz     | ~9.6 Gb/s               | **OFDMA**, uplink MU-MIMO, 1024-QAM, target wake time; 6E adds 6 GHz |
+| 802.11be | Wi-Fi 7      | 2.4, 5 and 6 GHz   | 320 MHz     | ~46 Gb/s                | 4096-QAM, **multi-link operation** (MLO)                             |
+
+## What the techniques do
+
+- **OFDM** splits a channel into many narrow subcarriers, resisting interference and multipath.
+- **MIMO** uses several antennas to send several **spatial streams** at once; **MU-MIMO** serves several clients simultaneously.
+- **OFDMA** (Wi-Fi 6) divides a channel's subcarriers among several clients in one transmission — a big gain in crowded networks of small frames, not just in peak speed.
+- **Higher-order QAM** packs more bits into each symbol, but needs excellent SNR — close to the AP.
+- **MLO** (Wi-Fi 7) lets a device use links in several bands at once, for speed or resilience.
+
+## Real-world throughput
+
+The headline rate assumes the widest channel, the most spatial streams and perfect SNR. Real throughput is usually well under half of the link rate: Wi-Fi is half-duplex, airtime is shared by every client on the channel, there is protocol overhead (acknowledgements, back-off), and clients rarely have as many antennas as the AP. Old, slow clients also consume airtime that faster ones could use.
+
+## Check your understanding
+
+<KnowledgeCheck topic="18-wireless/standards" />

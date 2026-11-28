@@ -1,0 +1,51 @@
+---
+title: Bands, channels and interference
+summary: Why 2.4 GHz has only three usable channels, how 5 and 6 GHz differ, what channel width costs, and how to plan channels so neighbouring access points don't fight.
+estMinutes: 25
+objectives: [ccna2:1.5, np009:2.3]
+simulations: []
+glossary: [co-channel-interference, dfs]
+sources:
+  - title: 'ACMA — Low Interference Potential Devices (LIPD) class licence (Australian Wi-Fi bands and power limits)'
+    url: 'https://www.acma.gov.au/licences/low-interference-potential-devices-lipd-class-licence'
+  - title: 'NIST SP 800-153 — Guidelines for Securing Wireless Local Area Networks (WLANs)'
+    url: 'https://csrc.nist.gov/pubs/sp/800/153/final'
+lastReviewed: '2026-11-29'
+---
+
+# Bands, channels and interference
+
+## 2.4 GHz
+
+The 2.4 GHz band has channels **1 to 13** in most of the world (1 to 11 in North America), **5 MHz apart** — but each transmission is about **20 MHz wide**. Neighbouring channels therefore overlap. Only channels at least five apart are clear of each other, which leaves **three non-overlapping channels: 1, 6 and 11**.
+
+## 5 GHz
+
+5 GHz channels are **20 MHz apart** (36, 40, 44, 48, … 149, 153, 157, 161) and don't overlap. There are many of them, in blocks known as UNII-1, UNII-2, UNII-2 Extended and UNII-3. Several blocks require **DFS** (dynamic frequency selection): APs must listen for radar and move off a channel if they hear it — which can briefly disconnect clients.
+
+## 6 GHz
+
+Wi-Fi 6E and 7 add the **6 GHz** band: dozens of further 20 MHz channels with no older devices to share them, and **WPA3 required**. (How much of the band is available varies by country.)
+
+## Channel width
+
+Adjacent 20 MHz channels can be **bonded** into 40, 80, 160 or (Wi-Fi 7) 320 MHz channels. Wider means faster — but uses up the band: in the four UNII-1 channels there is just **one** 80 MHz channel. In a dense office, many 20 or 40 MHz channels usually beat a few 80 MHz ones.
+
+## Two kinds of interference
+
+- **Co-channel contention (CCI):** neighbouring APs on the **same** channel hear each other and must take turns. Both work, but share the airtime.
+- **Adjacent-channel interference (ACI):** APs on **overlapping** channels (2.4 GHz channels 1 and 3) don't recognise each other's transmissions as Wi-Fi to wait for — each is just noise to the other, corrupting frames. Worse than CCI.
+
+Non-Wi-Fi sources add to it: microwave ovens (2.4 GHz), Bluetooth, cordless phones, video senders.
+
+## Try it
+
+Six access points whose coverage overlaps their neighbours'. Try the presets, then plan your own:
+
+<ChannelPlanner />
+
+Transmit power is the other lever: lower power makes smaller cells, so the same channel can be reused closer by. Controllers adjust channels and power automatically (Cisco calls it **RRM**, radio resource management), but a good **site survey** comes first.
+
+## Check your understanding
+
+<KnowledgeCheck topic="18-wireless/bands-channels" />

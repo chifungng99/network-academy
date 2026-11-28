@@ -252,6 +252,16 @@ Taught in prose with IOS configuration and output; not simulated. The lessons sa
 | One task per run; Ansible output is abbreviated           | Playbooks have many tasks, handlers, facts gathering and richer output   | Lesson               |
 | NTP server and VTY transport change only what's displayed | They change time sync and which protocols can log in                     | Scenario assumptions |
 
+## Wireless explainers (`components/explainers/wifi-channels.ts`, `wpa.ts`)
+
+| Simplification                                                                       | Real behaviour                                                       | Disclosed in   |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------- | -------------- |
+| Six APs in a grid; neighbours are only the horizontally and vertically adjacent ones | Interference depends on signal strength, walls and every AP in range | Explainer text |
+| 5 GHz offers UNII-1 and UNII-3 channels only (no DFS channels)                       | UNII-2 and UNII-2 Extended add many channels, with radar detection   | Bands lesson   |
+| Bonded 5 GHz channels in the same block count as co-channel, whatever the primary    | Overlapping wide channels contend in more complex ways               | ACCURACY only  |
+| Nonces and MICs in the WPA explainer are illustrative values                         | Real PBKDF2, PRF and HMAC/AES-CMAC outputs                           | Explainer text |
+| Open authentication and association each shown as one step                           | Separate request and response frames                                 | ACCURACY only  |
+
 ## TLS 1.3 (`devices/host-apps.ts`)
 
 | Simplification                                                                                | Real behaviour                                                     | Disclosed in                       |
