@@ -1,0 +1,52 @@
+---
+title: Load balancers
+summary: How a load balancer spreads clients across a pool of servers behind one virtual IP — Layer 4 versus Layer 7, balancing methods, health checks, persistence and TLS offload.
+estMinutes: 20
+objectives: [np009:1.2]
+simulations: []
+glossary: [load-balancer, vip, reverse-proxy, tls]
+sources:
+  - title: 'RFC 7239 — Forwarded HTTP Extension'
+    url: 'https://datatracker.ietf.org/doc/html/rfc7239'
+lastReviewed: '2026-11-29'
+---
+
+# Load balancers
+
+One web server has a limit, and when it fails the service is down. A **load balancer** puts a **pool** of identical servers behind a single address — the **virtual IP (VIP)** — that clients connect to. DNS points `shop.example.com` at the VIP, say 203.0.113.80; the servers sit behind it on 10.20.0.11 to 10.20.0.14.
+
+## What it gives you
+
+- **Scale**: add servers to the pool as demand grows.
+- **Availability**: **health checks** — from a TCP connect to a request for a status page — take a failed server out of the pool automatically, and bring it back when it recovers.
+- **Maintenance**: drain a server (no new connections, existing ones finish), patch it, return it — no outage.
+
+## Layer 4 or Layer 7
+
+- A **Layer 4** load balancer looks only at IP addresses and ports. It picks a server per TCP connection or UDP flow and forwards packets — fast and protocol-agnostic, but blind to what's inside.
+- A **Layer 7** load balancer terminates the client's connection and reads the request — HTTP headers, URL path, cookies. It can send `/api/` to one pool and `/images/` to another. It's a **reverse proxy** (next lesson), with a choice of server on every request.
+
+## Choosing a server
+
+| Method                   | How it chooses                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| **Round robin**          | Each server in turn                                                             |
+| **Weighted round robin** | In turn, but bigger servers get more                                            |
+| **Least connections**    | Whichever has the fewest active connections — good when requests vary in length |
+| **Source-IP hash**       | The client's address always maps to the same server                             |
+
+## Persistence
+
+Some applications keep a user's session (a shopping basket) in one server's memory. **Session persistence** ("sticky sessions") sends a client back to the same server — by source-IP hash, or by a cookie the load balancer sets. The better fix is to keep session state in a shared store, so any server can serve anyone.
+
+## TLS offload and the client's address
+
+A Layer 7 load balancer usually **terminates TLS**: it holds the certificate, decrypts, chooses a server and forwards the request — over a fresh TLS connection or, inside a trusted network, plain HTTP. Because the server now sees the load balancer as the client, the real client address is passed on in a header: `X-Forwarded-For` or the standard `Forwarded` (RFC 7239). Servers should trust that header only when it comes from their own load balancer — anyone can write one.
+
+## The load balancer is a single point of failure too
+
+So it's deployed as a pair: **active–standby**, sharing the VIP much as HSRP shares a gateway address, or **active–active**. Across data centres, **global server load balancing (GSLB)** uses DNS to send each client to a healthy, nearby site.
+
+## Check your understanding
+
+<KnowledgeCheck topic="19-enterprise/load-balancers" />

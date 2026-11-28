@@ -1349,4 +1349,160 @@ export const terms: Term[] = [
       'An unauthorised access point connected to the wired network, often by a staff member, opening a back door around the network’s controls.',
     seeAlso: ['evil-twin'],
   },
+  {
+    id: 'three-tier',
+    term: 'Three-tier design',
+    definition:
+      'A hierarchical campus network of access switches (where devices connect), distribution switches (which aggregate them and route between VLANs) and a core (which joins distribution blocks at high speed).',
+    seeAlso: ['collapsed-core', 'spine-leaf'],
+  },
+  {
+    id: 'collapsed-core',
+    term: 'Collapsed core',
+    definition:
+      'A two-tier campus design in which one pair of switches performs both the distribution and core roles — common in a single building.',
+    seeAlso: ['three-tier'],
+  },
+  {
+    id: 'spine-leaf',
+    term: 'Spine-leaf',
+    definition:
+      'A data-centre fabric in which every leaf switch (connecting servers) links to every spine switch, so any two servers on different leaves are three switches apart with one equal-cost path per spine. Also called a Clos fabric.',
+    seeAlso: ['ecmp', 'oversubscription', 'east-west'],
+  },
+  {
+    id: 'ecmp',
+    term: 'ECMP',
+    expansion: 'Equal-cost multipath',
+    definition:
+      'Spreading traffic across several routes to the same destination that have the same cost. Each flow is hashed onto one path so its packets stay in order.',
+    seeAlso: ['spine-leaf'],
+  },
+  {
+    id: 'oversubscription',
+    term: 'Oversubscription',
+    definition:
+      'The ratio of the bandwidth a switch’s ports can receive to the bandwidth of its uplinks — for example 3:1. A ratio of 1:1 is non-blocking.',
+    seeAlso: ['spine-leaf', 'bandwidth'],
+  },
+  {
+    id: 'east-west',
+    term: 'East-west traffic',
+    definition:
+      'Traffic between servers inside a data centre, as opposed to north-south traffic between the data centre and its users or the internet.',
+    seeAlso: ['spine-leaf'],
+  },
+  {
+    id: 'mpls',
+    term: 'MPLS',
+    expansion: 'Multiprotocol Label Switching',
+    definition:
+      'A provider technology that forwards packets by short labels added at the network edge; MPLS VPNs carry many customers’ private networks, kept apart with VRFs, over one provider network. Defined in RFC 3031.',
+    seeAlso: ['vrf', 'wan'],
+  },
+  {
+    id: 'sd-wan',
+    term: 'SD-WAN',
+    expansion: 'Software-defined wide area network',
+    definition:
+      'A WAN that builds encrypted tunnels over several transports (MPLS, broadband, 5G) and steers each application over the best path according to central policy and continuous measurements of loss, latency and jitter.',
+    seeAlso: ['wan', 'mpls', 'sase'],
+  },
+  {
+    id: 'load-balancer',
+    term: 'Load balancer',
+    definition:
+      'A device or service that presents one virtual IP for a pool of servers and spreads client connections or requests across the healthy ones.',
+    seeAlso: ['vip', 'reverse-proxy'],
+  },
+  {
+    id: 'vip',
+    term: 'VIP',
+    expansion: 'Virtual IP address',
+    definition:
+      'An IP address not tied to one physical device — for example a load balancer’s service address, or the shared gateway address of an FHRP group.',
+    seeAlso: ['load-balancer', 'fhrp'],
+  },
+  {
+    id: 'forward-proxy',
+    term: 'Forward proxy',
+    definition:
+      'A proxy that makes requests on behalf of clients — used for web filtering, caching and TLS inspection, and hiding clients’ addresses from the sites they visit.',
+    seeAlso: ['reverse-proxy'],
+  },
+  {
+    id: 'reverse-proxy',
+    term: 'Reverse proxy',
+    definition:
+      'A proxy in front of servers that receives clients’ requests on their behalf — used for TLS termination, load balancing, caching and web application firewalls, and hiding the servers.',
+    seeAlso: ['forward-proxy', 'load-balancer'],
+  },
+  {
+    id: 'high-availability',
+    term: 'High availability',
+    definition:
+      'Designing a service to keep running when components fail, by removing single points of failure and making failover to redundant components automatic.',
+    seeAlso: ['single-point-of-failure', 'fhrp'],
+  },
+  {
+    id: 'single-point-of-failure',
+    term: 'Single point of failure',
+    definition:
+      'Any one component — a device, link, power feed or site — whose failure on its own stops the service.',
+    seeAlso: ['high-availability'],
+  },
+  {
+    id: 'hypervisor',
+    term: 'Hypervisor',
+    definition:
+      'Software that divides a physical computer’s CPU, memory, storage and network among virtual machines. Type 1 runs directly on the hardware; type 2 runs as an application on a desktop operating system.',
+    seeAlso: ['virtual-machine', 'container'],
+  },
+  {
+    id: 'virtual-machine',
+    term: 'Virtual machine',
+    expansion: 'VM',
+    definition:
+      'A software computer with its own virtual hardware and a complete operating system, running on a hypervisor alongside other VMs on the same physical server.',
+    seeAlso: ['hypervisor', 'container'],
+  },
+  {
+    id: 'container',
+    term: 'Container',
+    definition:
+      'An application packaged with its libraries that shares the host operating system’s kernel rather than running its own — much lighter than a virtual machine, with weaker isolation.',
+    seeAlso: ['virtual-machine', 'hypervisor'],
+  },
+  {
+    id: 'vrf',
+    term: 'VRF',
+    expansion: 'Virtual routing and forwarding',
+    definition:
+      'A separate routing table on a router; interfaces in different VRFs are routed independently and can’t reach each other unless routes are deliberately leaked between them.',
+    seeAlso: ['mpls', 'vlan'],
+  },
+  {
+    id: 'qos',
+    term: 'QoS',
+    expansion: 'Quality of Service',
+    definition:
+      'Mechanisms that decide which traffic waits and which is dropped when a link is congested: classifying and marking, queuing and scheduling, dropping, and policing or shaping.',
+    seeAlso: ['dscp', 'llq'],
+  },
+  {
+    id: 'dscp',
+    term: 'DSCP',
+    expansion: 'Differentiated Services Code Point',
+    definition:
+      'A 6-bit value in the IP header marking a packet’s traffic class, such as EF (46) for voice. Defined in RFC 2474.',
+    seeAlso: ['qos'],
+  },
+  {
+    id: 'llq',
+    term: 'LLQ',
+    expansion: 'Low-latency queuing',
+    definition:
+      'A queuing method that serves a strict-priority queue (for voice) first, policed to a limit, and gives other classes guaranteed minimum shares of the link.',
+    seeAlso: ['qos', 'dscp'],
+  },
 ];

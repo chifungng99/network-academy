@@ -1,0 +1,67 @@
+---
+title: Quality of Service
+summary: When a link is full, something waits or is dropped. QoS decides what — classifying and marking traffic with DSCP, queuing with a priority queue and guaranteed shares, and policing or shaping to a rate.
+estMinutes: 30
+objectives: [np009:2.1]
+simulations: []
+glossary: [qos, dscp, llq, jitter]
+sources:
+  - title: 'RFC 4594 — Configuration Guidelines for DiffServ Service Classes'
+    url: 'https://www.rfc-editor.org/info/rfc4594/'
+  - title: 'RFC 2474 — Definition of the Differentiated Services Field (DS Field)'
+    url: 'https://www.rfc-editor.org/info/rfc2474/'
+lastReviewed: '2026-11-29'
+---
+
+# Quality of Service
+
+A link carries one packet at a time. When more arrives than it can send, packets **queue** — adding delay and jitter — and when the queue is full, they're **dropped**. Web pages and file transfers cope: TCP resends and slows down. A voice call doesn't: speech needs roughly **under 150 ms one way, under 30 ms of jitter and under 1% loss**, and a resent packet arrives too late to play.
+
+**QoS** doesn't add bandwidth. It decides, during congestion, **who waits and who is dropped**.
+
+## 1. Classify and mark
+
+At the edge — the access switch, or an IP phone — traffic is identified by port, address or application and **marked**, so devices further on needn't inspect it again.
+
+- **DSCP** (Differentiated Services Code Point): 6 bits in the IP header's DS field (RFC 2474), giving 64 values. Common markings (RFC 4594):
+
+| Traffic                      | DSCP                          | Value |
+| ---------------------------- | ----------------------------- | ----- |
+| Voice                        | **EF** (Expedited Forwarding) | 46    |
+| Interactive video            | **AF41**                      | 34    |
+| Business data                | **AF21**                      | 18    |
+| Best effort                  | **Default** (DF)              | 0     |
+| Scavenger (backups, updates) | **CS1**                       | 8     |
+
+- **CoS**: 3 bits in the 802.1Q tag's priority field — Layer 2 only, lost when a router removes the tag. Voice is CoS 5.
+
+The network decides where marking is trusted: the **trust boundary**. Usually the access port trusts an IP phone's marking but re-marks a PC's — otherwise anyone could mark their downloads EF.
+
+## 2. Queue and schedule
+
+Each class gets a queue on the congested interface, and a scheduler picks the next packet:
+
+- **FIFO**: one queue, first come first served. No QoS.
+- **CBWFQ** (class-based weighted fair queuing): each class is guaranteed a minimum share of the link; unused share goes to whoever needs it.
+- **LLQ** (low-latency queuing): CBWFQ plus a **strict-priority queue** for voice, always served first. To stop it starving the others, the priority queue is **policed** to a limit during congestion.
+
+## Try it
+
+A 100 Mb/s branch link carries voice, video, business apps, general traffic and a backup. Switch between FIFO and LLQ, and try the presets:
+
+<QosLab />
+
+With FIFO, the backup that fills the link takes voice down with it. With LLQ, voice is untouched and the backup gets what's left. And in the last preset, even LLQ can't help when there are simply too many calls: the policer drops the excess across _all_ calls — which is why voice systems use **call admission control** to refuse a call rather than degrade every call.
+
+## 3. Drop smartly
+
+When a queue fills, **tail drop** discards every arriving packet — and all the TCP flows back off at once, then speed up at once (**TCP global synchronisation**). **WRED** (weighted random early detection) drops a few packets _before_ the queue is full, lower-priority markings first, so flows back off one at a time.
+
+## 4. Police or shape to a rate
+
+- **Policing** enforces a rate by **dropping** (or re-marking) the excess. Providers police what customers send into their network.
+- **Shaping** enforces a rate by **buffering** the excess and sending it later — smoothing bursts. A customer **shapes** to the provider's contracted rate so the provider's policer has nothing to drop. Shaping adds delay; policing adds loss.
+
+## Check your understanding
+
+<KnowledgeCheck topic="19-enterprise/qos" />

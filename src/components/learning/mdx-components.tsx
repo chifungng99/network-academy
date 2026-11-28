@@ -6,6 +6,8 @@ import { CablePicker } from '@/components/explainers/CablePicker';
 import { EtherChannelLab } from '@/components/explainers/EtherChannelLab';
 import { ChannelPlanner } from '@/components/explainers/ChannelPlanner';
 import { WpaHandshake } from '@/components/explainers/WpaHandshake';
+import { SpineLeafExplorer } from '@/components/explainers/SpineLeafExplorer';
+import { QosLab } from '@/components/explainers/QosLab';
 import { CastTypeExplorer } from '@/components/explainers/CastTypeExplorer';
 import { DuplexMismatch } from '@/components/explainers/DuplexMismatch';
 import { InterfaceCounterReader } from '@/components/explainers/InterfaceCounterReader';
@@ -85,6 +87,8 @@ export const mdxComponents = {
   EtherChannelLab,
   ChannelPlanner,
   WpaHandshake,
+  SpineLeafExplorer,
+  QosLab,
   InterfaceCounterReader,
   Ipv6Anatomy,
   Ipv6CompressionDrill,

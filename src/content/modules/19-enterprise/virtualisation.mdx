@@ -1,0 +1,59 @@
+---
+title: 'Virtualisation: hypervisors, containers, VRFs'
+summary: How one physical server runs many virtual machines or containers, how their traffic reaches the network through virtual switches, and how VRFs split one router into several separate routing tables.
+estMinutes: 25
+objectives: [ccna2:1.2, np009:1.2]
+simulations: []
+glossary: [hypervisor, virtual-machine, container, vrf]
+sources:
+  - title: 'NIST SP 800-125 — Guide to Security for Full Virtualization Technologies'
+    url: 'https://csrc.nist.gov/pubs/sp/800/125/final'
+  - title: 'NIST SP 800-190 — Application Container Security Guide'
+    url: 'https://csrc.nist.gov/pubs/sp/800/190/final'
+  - title: 'RFC 4364 — BGP/MPLS IP Virtual Private Networks (VPNs)'
+    url: 'https://www.rfc-editor.org/info/rfc4364/'
+lastReviewed: '2026-11-29'
+---
+
+# Virtualisation: hypervisors, containers, VRFs
+
+Most servers spend most of their time idle. **Virtualisation** runs many isolated workloads on one physical machine, so the hardware is used — and so a new "server" takes minutes to create, not weeks to order.
+
+## Hypervisors and virtual machines
+
+A **hypervisor** divides a physical server's CPU, memory, storage and network among several **virtual machines (VMs)**. Each VM has its own virtual hardware and runs its own complete operating system — Windows in one, Linux in the next — unaware that it shares the box.
+
+- **Type 1 (bare-metal)**: the hypervisor _is_ the operating system of the server (VMware ESXi, Microsoft Hyper-V, KVM). Used in data centres.
+- **Type 2 (hosted)**: an application on a normal desktop OS (VirtualBox, VMware Workstation, Parallels). Used for labs and testing.
+
+Because a VM is just files, it can be snapshotted, copied, and even **moved to another host while running** (live migration) — which is why VMs need to keep their IP addresses wherever they land.
+
+## Containers
+
+A **container** packages an application with its libraries, but shares the host's operating-system **kernel** instead of bringing its own. Containers are far lighter than VMs — megabytes not gigabytes, starting in a second — so one host can run hundreds of them, and the same image runs identically on a laptop and in production. The trade: all containers on a host share its kernel, so isolation is weaker than between VMs, and a container must suit the host's OS (Linux containers need a Linux kernel). In practice containers often run inside VMs, managed by an orchestrator such as **Kubernetes**.
+
+|                   | Virtual machine                  | Container                         |
+| ----------------- | -------------------------------- | --------------------------------- |
+| Contains          | A whole OS plus the application  | The application and its libraries |
+| Shares            | The hardware, via the hypervisor | The host OS kernel                |
+| Size and start-up | Gigabytes; a minute or so        | Megabytes; about a second         |
+| Isolation         | Strong                           | Weaker                            |
+
+## The network inside the server
+
+VMs and containers have **virtual NICs** connected to a **virtual switch** inside the host. The virtual switch can tag frames with VLANs and passes them out through the host's physical NICs — so the physical switch port facing a virtualisation host is usually an **802.1Q trunk** carrying every VLAN the VMs use. Traffic between two VMs on the same host and VLAN never leaves the server at all — invisible to the physical network's monitoring and firewalls unless the virtual switch has its own.
+
+**Network functions** can be virtual too (**NFV**): routers, firewalls and load balancers as VMs or containers rather than appliances — this is how cloud networks and SD-WAN edges are built.
+
+## VRFs: virtual routers
+
+**VRF** (virtual routing and forwarding) splits one router into several, each with its **own routing table**. An interface belongs to one VRF, and a packet is routed only with that VRF's table — so traffic in different VRFs can't reach each other unless you deliberately leak routes between them.
+
+- **Service providers** keep each customer in its own VRF (the basis of MPLS VPNs), so two customers can both use 10.1.0.0/16.
+- **Enterprises** separate guest, corporate and building-management networks through the same routers, or keep a separate **management VRF** for device administration.
+
+VLANs separate Layer 2 domains; VRFs separate Layer 3 routing. Together they give each tenant its own network on shared hardware.
+
+## Check your understanding
+
+<KnowledgeCheck topic="19-enterprise/virtualisation" />

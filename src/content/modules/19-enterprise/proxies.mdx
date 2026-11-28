@@ -1,0 +1,56 @@
+---
+title: Forward and reverse proxies
+summary: A proxy makes requests on someone else's behalf. Forward proxies act for clients — filtering, caching, inspection — and reverse proxies act for servers — hiding, protecting and accelerating them.
+estMinutes: 20
+objectives: [np009:1.2]
+simulations: []
+glossary: [forward-proxy, reverse-proxy, load-balancer, tls]
+sources:
+  - title: 'RFC 9110 — HTTP Semantics (intermediaries: proxies, gateways and tunnels)'
+    url: 'https://www.rfc-editor.org/rfc/rfc9110.html'
+  - title: 'RFC 7239 — Forwarded HTTP Extension'
+    url: 'https://datatracker.ietf.org/doc/html/rfc7239'
+lastReviewed: '2026-11-29'
+---
+
+# Forward and reverse proxies
+
+A **proxy** sits between client and server and makes the request itself. The server talks to the proxy, not the client. Which side the proxy works for decides what it's called.
+
+## Forward proxy: on the clients' side
+
+An organisation's users browse the web through a **forward proxy**. The client asks the proxy for `https://news.example.net/`, and the proxy fetches it.
+
+- **Filtering**: block categories of site, or allow only approved ones; log who visited what.
+- **Caching**: a page or update fetched once is served from the proxy to everyone else, saving WAN bandwidth.
+- **Inspection**: with **TLS inspection**, the proxy decrypts HTTPS — it presents its own certificate, signed by a company CA that every managed device trusts — scans for malware and data leaving the organisation, then re-encrypts.
+- **Hiding clients**: sites see the proxy's address, not the users'.
+
+Clients find the proxy by **explicit** configuration (browser settings, a PAC file, or WPAD auto-discovery), or the network sends web traffic to it without the client knowing — a **transparent** proxy. For HTTPS through an explicit proxy, the browser sends `CONNECT news.example.net:443` and the proxy opens a tunnel; without TLS inspection, it sees only the destination name, not the content.
+
+Cloud **secure web gateways** (part of SASE, Module 16) are forward proxies run as a service, so they protect users wherever they work.
+
+## Reverse proxy: on the servers' side
+
+A **reverse proxy** sits in front of servers, usually in the DMZ. Clients think it _is_ the website.
+
+- **Hiding servers**: only the proxy is reachable from the internet; the servers' addresses and software stay private.
+- **TLS termination**: certificates live in one place.
+- **Load balancing**: a reverse proxy that picks between servers is a Layer 7 load balancer.
+- **Caching and compression**: static content served from the proxy, near the client — a **CDN** is a worldwide network of reverse proxies.
+- **Protection**: a **web application firewall (WAF)** is a reverse proxy that inspects requests for attacks such as SQL injection before they reach the application.
+
+## Side by side
+
+|               | Forward proxy                          | Reverse proxy                         |
+| ------------- | -------------------------------------- | ------------------------------------- |
+| Works for     | Clients                                | Servers                               |
+| Configured by | The clients' organisation              | The servers' owner                    |
+| Hides         | Who the client is                      | Which servers exist                   |
+| Typical uses  | Web filtering, caching, TLS inspection | Load balancing, TLS offload, WAF, CDN |
+
+Both lose the original client address (the server sees the proxy), which is why they add a `Forwarded` or `X-Forwarded-For` header — and why a server must only trust those headers from its own proxies.
+
+## Check your understanding
+
+<KnowledgeCheck topic="19-enterprise/proxies" />

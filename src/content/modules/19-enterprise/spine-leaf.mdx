@@ -1,0 +1,50 @@
+---
+title: Spine-leaf
+summary: Why data centres moved from three tiers to a spine-leaf (Clos) fabric — east-west traffic, equal-cost paths, oversubscription, and why losing a spine costs capacity rather than connectivity.
+estMinutes: 25
+objectives: [np009:1.6, np009:1.8]
+simulations: []
+glossary: [spine-leaf, ecmp, oversubscription, east-west]
+sources:
+  - title: 'RFC 7938 — Use of BGP for Routing in Large-Scale Data Centers'
+    url: 'https://www.rfc-editor.org/info/rfc7938/'
+lastReviewed: '2026-11-29'
+---
+
+# Spine-leaf
+
+## Traffic changed direction
+
+The three-tier design suits **north-south** traffic: users at the edge reaching servers or the internet through the core. In a modern data centre most traffic is **east-west** — server to server: a web front end calling an API, which calls a database, which replicates to storage. Up a tree and back down again, that traffic crosses a different number of switches depending on where the two servers sit, and it queues at the few links near the top.
+
+## The fabric
+
+A **spine-leaf** fabric (a _Clos_ network, after the telephone engineer who described it) has only two layers:
+
+- **Leaf** switches connect the servers (often one or two leaves at the _top of each rack_).
+- **Spine** switches connect only to leaves. **Every leaf connects to every spine**; leaves don't connect to each other, and nor do spines.
+
+Two consequences:
+
+1. Any two servers on different leaves are always **three switches apart** — leaf, spine, leaf. Latency is predictable.
+2. There are as many paths between two leaves as there are spines, all the same length. The leaves use **ECMP** (equal-cost multipath) to spread flows across all of them: each flow is hashed onto one path, so its packets stay in order. There's no STP — the links between leaves and spines are **routed**, typically with BGP or OSPF.
+
+To grow, add leaves (until the spines run out of ports) for more servers, or add spines for more bandwidth between leaves.
+
+## Oversubscription
+
+A leaf with 48 servers at 25 Gb/s can receive 1,200 Gb/s from its servers. With four 100 Gb/s uplinks it can send 400 Gb/s into the fabric: an **oversubscription ratio** of 3:1. That's normal — servers rarely all transmit at full speed at once — but storage or AI training clusters, which do, are built **non-blocking** (1:1).
+
+## Try it
+
+<SpineLeafExplorer />
+
+Fail a spine and watch what happens: every leaf loses one path out of four — a quarter of its bandwidth — but nothing becomes unreachable. Compare a three-tier design, where losing a distribution switch halves a whole block's uplinks and triggers STP or FHRP failover.
+
+## Overlays
+
+A routed fabric can't stretch a VLAN between racks by itself. When virtual machines need to keep their addresses as they move between racks, data centres run an **overlay** — usually **VXLAN**, which wraps Ethernet frames in UDP so they can cross the routed fabric — on top of the routed **underlay**.
+
+## Check your understanding
+
+<KnowledgeCheck topic="19-enterprise/spine-leaf" />
