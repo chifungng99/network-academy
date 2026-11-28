@@ -10,6 +10,7 @@ import {
   type DnsMessage,
   type EthernetFrame,
   type OspfPacket,
+  SYSLOG_SEVERITY,
   type TcpSegment,
 } from './pdu/types';
 
@@ -44,7 +45,11 @@ export function protocolOf(frame: EthernetFrame): string {
           ? 'HSRP'
           : l4.app?.kind === 'dhcp'
             ? 'DHCP'
-            : 'UDP';
+            : l4.app?.kind === 'syslog'
+              ? 'Syslog'
+              : l4.app?.kind === 'snmp'
+                ? 'SNMP'
+                : 'UDP';
   if (l4.kind === 'tcp') return l4.app?.kind === 'http' ? 'HTTP' : l4.app?.kind === 'tls' ? 'TLSv1.3' : 'TCP';
   return 'IPv4';
 }
@@ -101,6 +106,9 @@ export function infoOf(frame: EthernetFrame, rel?: RelativeTcp): string {
   if (p.kind === 'ipv6') return icmpv6Info(p.payload, p.hopLimit);
   const l4 = p.payload;
   if (l4.kind === 'icmp') {
+    if (l4.type === 11) return 'Time-to-live exceeded (Time to live exceeded in transit)';
+    if (l4.type === 3)
+      return `Destination unreachable (${['Network unreachable', 'Host unreachable', 'Protocol unreachable', 'Port unreachable'][l4.code] ?? `code ${l4.code}`})`;
     const name =
       l4.type === 8 ? 'Echo (ping) request' : l4.type === 0 ? 'Echo (ping) reply' : `Type ${l4.type}`;
     return `${name}  id=0x${l4.identifier.toString(16).padStart(4, '0')}, seq=${l4.sequence}, ttl=${p.ttl}`;
@@ -108,6 +116,13 @@ export function infoOf(frame: EthernetFrame, rel?: RelativeTcp): string {
   if (l4.kind === 'tcp') return tcpInfo(l4, rel);
   if (l4.kind === 'ospf') return ospfInfo(l4);
   if (l4.app?.kind === 'dns') return dnsInfo(l4.app);
+  if (l4.app?.kind === 'syslog')
+    return `LOCAL7.${SYSLOG_SEVERITY[l4.app.severity]!.toUpperCase()}: ${l4.app.text}`;
+  if (l4.app?.kind === 'snmp')
+    return `snmpV2-trap ${l4.app.varbinds
+      .map((v) => (v.type === 'oid' ? v.value : ''))
+      .filter(Boolean)
+      .join(' ')}`;
   if (l4.app?.kind === 'dhcp')
     return `DHCP ${l4.app.type[0]}${l4.app.type.slice(1).toLowerCase()}  - Transaction ID 0x${l4.app.xid.toString(16)}${l4.app.yiaddr !== '0.0.0.0' ? `, your address ${l4.app.yiaddr}` : ''}`;
   if (l4.app?.kind === 'hsrp')

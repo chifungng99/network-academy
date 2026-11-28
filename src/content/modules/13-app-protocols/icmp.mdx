@@ -1,0 +1,83 @@
+---
+title: ICMP, ping and traceroute
+summary: The messages IP uses to report problems, how ping and traceroute use them, how to read a trace that ends in stars, unreachables or a loop — and which ICMP you must not block.
+estMinutes: 30
+objectives: [ccna2:2.4, ccna2:3.2, np009:5.5, np009:1.4]
+simulations: [traceroute]
+glossary: [icmp, ttl, traceroute, routing-loop]
+sources:
+  - title: 'RFC 792 — Internet Control Message Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc792'
+  - title: 'RFC 1812 — Requirements for IP Version 4 Routers (§4.3 ICMP)'
+    url: 'https://www.rfc-editor.org/rfc/rfc1812'
+  - title: 'RFC 1191 — Path MTU Discovery'
+    url: 'https://www.rfc-editor.org/rfc/rfc1191'
+  - title: 'RFC 4890 — Recommendations for Filtering ICMPv6 Messages in Firewalls'
+    url: 'https://www.rfc-editor.org/rfc/rfc4890'
+lastReviewed: '2026-11-28'
+---
+
+# ICMP, ping and traceroute
+
+<Term id="icmp">ICMP</Term> (IP protocol 1) is how IP reports problems and answers diagnostics. An ICMP error
+is a **new packet** sent back to the source, carrying the IP header and first 8 bytes of the packet that
+failed — enough for the sender to match it to the right connection or probe.
+
+| Type | Name                    | Codes worth knowing                                                                          |
+| ---- | ----------------------- | -------------------------------------------------------------------------------------------- |
+| 0    | Echo Reply              |                                                                                              |
+| 3    | Destination Unreachable | 0 net, 1 host, 3 port, **4 fragmentation needed and DF set**, 13 administratively prohibited |
+| 5    | Redirect                | "Use a better gateway on this subnet"                                                        |
+| 8    | Echo Request            |                                                                                              |
+| 11   | Time Exceeded           | 0 TTL exceeded in transit, 1 fragment reassembly time exceeded                               |
+
+ICMPv6 does all of this and more: Neighbor Discovery (Module 06) and Packet Too Big are ICMPv6, so blocking ICMPv6 breaks IPv6 outright.
+
+## ping
+
+`ping` sends Echo Requests and times the replies. What the output means:
+
+| Output                                               | Meaning                                                    |
+| ---------------------------------------------------- | ---------------------------------------------------------- |
+| `Reply from 192.168.30.10: … TTL=125`                | Works; TTL hints at the distance (128 − 125 = 3 routers)   |
+| `Request timed out.`                                 | No answer: down, filtered, no route back, or ARP failed    |
+| `Reply from 10.0.12.2: Destination net unreachable.` | That router has no route — look at its table               |
+| `General failure` / `transmit failed`                | The local host couldn't send at all (no address, no route) |
+
+On IOS, `!` is a reply, `.` a timeout, `U` an unreachable; extended ping (`ping` with no arguments) lets you choose source interface, size and the DF bit.
+
+## traceroute
+
+traceroute deliberately sends packets that will expire: TTL 1, then 2, then 3. Each router that has to drop one replies with **Time Exceeded**, revealing its address; the destination finally answers.
+
+| Tool                              | Probes                              | Destination answers with  |
+| --------------------------------- | ----------------------------------- | ------------------------- |
+| Windows `tracert`                 | ICMP Echo Request                   | Echo Reply                |
+| Linux and IOS `traceroute`        | UDP to high ports (33434 and up)    | ICMP **Port Unreachable** |
+| `traceroute -T` / `tcptraceroute` | TCP SYN to a chosen port (e.g. 443) | SYN-ACK or RST            |
+
+Each line is the address the router **sent the error from** — the interface towards you (RFC 1812), not necessarily the one the probe came in on.
+
+<Simulation id="traceroute" topic="13-app-protocols/icmp" />
+
+### Reading a trace
+
+- **`*` in the middle, later hops answer** — that hop doesn't send (or is rate-limiting) Time Exceeded. Traffic is getting through.
+- **Stars to the end** — something drops traffic beyond the last answering hop, or the destination ignores the probe type. Try another probe type before concluding.
+- **`reports: Destination net unreachable`** (IOS: `!N`; `!H` host, `!A` administratively prohibited) — that router has no route, or an ACL rejected the probe.
+- **Two addresses repeating** — a routing loop. The TTL is what stops the packets circling forever.
+- **Latency jumps at one hop and stays high** — real delay there; a jump at one hop that **doesn't** persist is usually just a busy router answering ICMP slowly.
+
+## Don't block all ICMP
+
+**Path MTU discovery** relies on ICMP type 3 code 4 (IPv6: Packet Too Big): a router that can't forward a packet with DF set reports the MTU that fits. Block it and connections hang when large packets are sent — the classic "the web page loads half-way over the VPN" problem, a **PMTUD black hole**. Filter by type: allow Echo for diagnostics as policy allows, Time Exceeded and Destination Unreachable (including code 4) inbound to clients; don't answer redirects from untrusted networks.
+
+<ConsultantLens>
+  During an external assessment, ICMP answers from the perimeter help map the network (and TTLs fingerprint
+  operating systems). Rate-limiting and filtering Echo from the internet is reasonable; blocking all ICMP
+  inbound is a common over-correction that breaks PMTUD and makes the client's own troubleshooting harder.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="13-app-protocols/icmp" />

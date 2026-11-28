@@ -1,0 +1,70 @@
+---
+title: Well-known ports reference
+summary: The ports and protocols worth knowing by heart for CCNA and Network+, grouped by what they do, with the secure replacement for each clear-text protocol.
+estMinutes: 15
+objectives: [np009:1.4]
+simulations: []
+glossary: [port, tcp, udp]
+sources:
+  - title: 'IANA — Service Name and Transport Protocol Port Number Registry'
+    url: 'https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml'
+  - title: 'RFC 6335 — IANA Procedures for the Management of the Service Name and Transport Protocol Port Number Registry'
+    url: 'https://www.rfc-editor.org/rfc/rfc6335'
+lastReviewed: '2026-11-28'
+---
+
+# Well-known ports reference
+
+Ports 0–1023 are **well-known** (system) ports, 1024–49151 **registered**, and 49152–65535 **dynamic** (ephemeral) — the range clients pick their source ports from. A port identifies a service by convention only: anything can listen anywhere, so a firewall rule that allows "port 443" allows whatever answers there.
+
+## Management and remote access
+
+| Port        | Protocol                 | Transport     | Secure alternative / note             |
+| ----------- | ------------------------ | ------------- | ------------------------------------- |
+| 22          | SSH, SFTP, SCP           | TCP           | —                                     |
+| 23          | Telnet                   | TCP           | Replace with SSH (22)                 |
+| 161 / 162   | SNMP / SNMP traps        | UDP           | Use SNMPv3 (same ports)               |
+| 514         | Syslog                   | UDP           | Syslog over TLS on TCP 6514           |
+| 3389        | RDP                      | TCP (and UDP) | Never expose directly to the internet |
+| 49          | TACACS+                  | TCP           | —                                     |
+| 1812 / 1813 | RADIUS auth / accounting | UDP           | —                                     |
+
+## Web, file and mail
+
+| Port      | Protocol                                  | Transport | Note                           |
+| --------- | ----------------------------------------- | --------- | ------------------------------ |
+| 80        | HTTP                                      | TCP       | Should only redirect to 443    |
+| 443       | HTTPS; HTTP/3 (QUIC)                      | TCP; UDP  |                                |
+| 20 / 21   | FTP data / control                        | TCP       | Replace with SFTP (22) or FTPS |
+| 69        | TFTP                                      | UDP       | No authentication              |
+| 25        | SMTP (server to server)                   | TCP       |                                |
+| 587 / 465 | SMTP submission (STARTTLS / implicit TLS) | TCP       |                                |
+| 143 / 993 | IMAP / IMAPS                              | TCP       |                                |
+| 110 / 995 | POP3 / POP3S                              | TCP       |                                |
+| 445       | SMB (file sharing)                        | TCP       | Never expose to the internet   |
+
+## Network services
+
+| Port        | Protocol             | Transport      | Note                                 |
+| ----------- | -------------------- | -------------- | ------------------------------------ |
+| 53          | DNS                  | UDP and TCP    | 853 for DNS over TLS                 |
+| 67 / 68     | DHCP server / client | UDP            | DHCPv6: 546 client, 547 server       |
+| 123         | NTP                  | UDP            |                                      |
+| 389 / 636   | LDAP / LDAPS         | TCP            | Directory lookups (Active Directory) |
+| 88          | Kerberos             | TCP and UDP    |                                      |
+| 179         | BGP                  | TCP            |                                      |
+| 1433        | Microsoft SQL Server | TCP            |                                      |
+| 3306        | MySQL                | TCP            |                                      |
+| 5060 / 5061 | SIP / SIP over TLS   | UDP, TCP / TCP |                                      |
+
+Some protocols have **no port** because they aren't carried in TCP or UDP: ICMP is IP protocol 1, OSPF 89, ESP (IPsec) 50, AH 51, GRE 47.
+
+<ConsultantLens>
+  When you read a firewall rulebase or a scan, translate ports into questions: why is 23 open on a switch, 445
+  reachable from the guest network, 3389 open to the internet, or 161 answering with a default community? The
+  port table is the starting point for each of those findings.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="13-app-protocols/ports-reference" />

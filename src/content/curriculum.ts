@@ -286,7 +286,7 @@ export const modules: ModuleDef[] = [
       t('icmp', 'ICMP, ping and traceroute'),
       t('ports-reference', 'Well-known ports reference'),
     ],
-    flagships: ['tls-handshake', 'traceroute'],
+    flagships: ['traceroute', 'syslog-snmp'],
     prerequisites: ['12-dns-dhcp'],
   },
   {

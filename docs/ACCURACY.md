@@ -63,19 +63,19 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 
 ## Routers (`devices/router.ts`)
 
-| Simplification                                                                     | Real behaviour                                                              | Disclosed in                            |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------- |
-| No ICMP rate limiting; unreachables are always sent                                | IOS rate-limits ICMP errors and may have `no ip unreachables` configured    | Local-vs-remote lesson `ProductionNote` |
-| An ICMP error's source is the ingress interface address                            | Implementations vary (IOS typically uses the interface the error leaves by) | — (not observable in current scenarios) |
-| ARP failure on the exit interface drops silently                                   | Matches IOS (incomplete ARP entry; packets dropped)                         | Router ARP-failed step explanation      |
-| Equal-cost routes are all installed, but the first is always used                  | Equal-cost routes are load-shared (CEF per destination by default)          | Engine step text; LPM lesson            |
-| Links fail only via a scripted `link-down` action; they never come back up         | Links flap and recover                                                      | Scenario assumptions                    |
-| "Learned" OSPF/EIGRP/RIP/BGP routes are configured, not learned                    | Learned and aged by the protocol; shown with an age (e.g. 00:04:12)         | Scenario assumptions                    |
-| Next-hop-only statics resolve recursively through any route, including the default | IOS (IPv4) behaves this way; NX-OS and IPv6 differ                          | Static-routes lesson; HANDOVER          |
-| No proxy ARP on routers                                                            | IOS enables proxy ARP by default on many platforms; often disabled          | Exit-interface what-if text             |
-| No Null0 routes, summary discard routes or object tracking                         | Common in production                                                        | —                                       |
-| IPv6: no ICMPv6 Destination Unreachable or Time Exceeded                           | Routers send them                                                           | Engine step text                        |
-| No SVIs / Layer 3 switches in the engine                                           | Multilayer switches route between SVIs in hardware                          | Inter-VLAN lesson (prose)               |
+| Simplification                                                                     | Real behaviour                                                           | Disclosed in                            |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------- |
+| No ICMP rate limiting; unreachables are always sent                                | IOS rate-limits ICMP errors and may have `no ip unreachables` configured | Local-vs-remote lesson `ProductionNote` |
+| An ICMP error is sourced from the interface it leaves by (RFC 1812 §4.3.2.4)       | Matches IOS; some platforms use the ingress interface or a loopback      | Traceroute step text and lesson         |
+| ARP failure on the exit interface drops silently                                   | Matches IOS (incomplete ARP entry; packets dropped)                      | Router ARP-failed step explanation      |
+| Equal-cost routes are all installed, but the first is always used                  | Equal-cost routes are load-shared (CEF per destination by default)       | Engine step text; LPM lesson            |
+| Links fail only via a scripted `link-down` action; they never come back up         | Links flap and recover                                                   | Scenario assumptions                    |
+| "Learned" OSPF/EIGRP/RIP/BGP routes are configured, not learned                    | Learned and aged by the protocol; shown with an age (e.g. 00:04:12)      | Scenario assumptions                    |
+| Next-hop-only statics resolve recursively through any route, including the default | IOS (IPv4) behaves this way; NX-OS and IPv6 differ                       | Static-routes lesson; HANDOVER          |
+| No proxy ARP on routers                                                            | IOS enables proxy ARP by default on many platforms; often disabled       | Exit-interface what-if text             |
+| No Null0 routes, summary discard routes or object tracking                         | Common in production                                                     | —                                       |
+| IPv6: no ICMPv6 Destination Unreachable or Time Exceeded                           | Routers send them                                                        | Engine step text                        |
+| No SVIs / Layer 3 switches in the engine                                           | Multilayer switches route between SVIs in hardware                       | Inter-VLAN lesson (prose)               |
 
 ## OSPF (`devices/ospf.ts`)
 
@@ -102,6 +102,25 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | No option 82; snooping doesn't insert it                                                       | Cisco snooping inserts option 82 by default                    | Lesson (troubleshooting note) |
 | Routers are relays only, not DHCP servers                                                      | IOS can be a DHCP server (`ip dhcp pool`)                      | Lesson (configuration shown)  |
 | The DNS lessons reuse the existing DNS engine; NTP, DNSSEC and encrypted DNS are not simulated | —                                                              | Lessons                       |
+
+## Traceroute (`devices/traceroute.ts`)
+
+| Simplification                               | Real behaviour                                                           | Disclosed in         |
+| -------------------------------------------- | ------------------------------------------------------------------------ | -------------------- |
+| Windows-style ICMP probes only, one per hop  | tracert sends three per hop; Linux/IOS traceroute uses UDP to high ports | Scenario assumptions |
+| Times printed as `<1 ms`                     | Real round-trip times per probe                                          | Scenario assumptions |
+| No name lookups (as `tracert -d`)            | tracert resolves each hop's address by default                           | Scenario assumptions |
+| `suppressTimeExceeded` models a filtered hop | Done with ACLs, firewalls or ICMP rate limiting                          | What-if text         |
+
+## Syslog and SNMP (`devices/logging.ts`)
+
+| Simplification                                                                          | Real behaviour                                                         | Disclosed in         |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------- |
+| Only link-down events are logged (LINK-3, LINEPROTO-5, OSPF-5-ADJCHG)                   | IOS logs many events (configuration, ACL hits, restarts…)              | Lesson               |
+| Classic BSD-style syslog (`<PRI>seq: timestamp: text`), facility local7, UDP            | Matches IOS defaults; RFC 5424 format and TLS transport are optional   | Lesson               |
+| SNMPv2c linkDown traps only; no polling (Get/Set), no informs, no SNMPv3 on the wire    | Managers poll agents on UDP 161; v3 adds authentication and encryption | Lesson               |
+| Minimal BER encoding of the trap PDU                                                    | Same structure; real agents add more varbinds (ifAlias, etc.)          | ACCURACY only        |
+| Timestamps on an illustrative date; console logging and `terminal monitor` not modelled | Real clocks (NTP); logging to console and VTY sessions                 | Scenario assumptions |
 
 ## TCP bulk transfers (`devices/tcp-transfer.ts`)
 

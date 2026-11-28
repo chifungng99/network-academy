@@ -24,7 +24,12 @@ import {
   IP_PROTO_UDP,
   hsrpBytes,
   dhcpBytes,
+  snmpBytes,
+  syslogText,
+  SYSLOG_SEVERITY,
   type DhcpMessage,
+  type SnmpMessage,
+  type SyslogMessage,
   type HsrpMessage,
   type ArpPacket,
   type BpduPacket,
@@ -72,6 +77,8 @@ export type LayerId =
   | 'ospf'
   | 'hsrp'
   | 'dhcp'
+  | 'syslog'
+  | 'snmp'
   | 'arp'
   | 'ipv4'
   | 'icmp'
@@ -961,6 +968,8 @@ function appBytes(app: AppMessage): number[] {
   if (app.kind === 'tls') return app.records.flatMap((r, i) => tlsRecordBytes(r, i));
   if (app.kind === 'hsrp') return hsrpBytes(app);
   if (app.kind === 'dhcp') return dhcpBytes(app);
+  if (app.kind === 'syslog') return Array.from(syslogText(app), (c) => c.charCodeAt(0) & 0xff);
+  if (app.kind === 'snmp') return snmpBytes(app);
   return app.packets.flatMap((p, i) => quicPacketBytes(p, app.dcid, i));
 }
 
@@ -1235,7 +1244,61 @@ function writeApp(w: Writer, app: AppMessage, bytes: number[]) {
   else if (app.kind === 'tls') writeTls(w, app, bytes);
   else if (app.kind === 'hsrp') writeHsrp(w, app, bytes);
   else if (app.kind === 'dhcp') writeDhcp(w, app, bytes);
+  else if (app.kind === 'syslog') writeSyslog(w, app, bytes);
+  else if (app.kind === 'snmp') writeSnmp(w, app, bytes);
   else writeQuic(w, app, bytes);
+}
+
+function writeSyslog(w: Writer, m: SyslogMessage, bytes: number[]) {
+  const pri = m.facility * 8 + m.severity;
+  const priLen = String(pri).length + 2;
+  w.begin('syslog', 7, 'Syslog message', m.text);
+  w.field(
+    {
+      id: 'syslog.pri',
+      name: 'Priority',
+      value: `<${pri}> = facility ${m.facility}${m.facility === 23 ? ' (local7)' : ''} × 8 + severity ${m.severity} (${SYSLOG_SEVERITY[m.severity]})`,
+      meaning:
+        'PRI encodes the facility (who logged it; Cisco devices use local7 by default) and the severity, 0 (emergencies) to 7 (debugging). Lower is more severe.',
+    },
+    bytes.slice(0, priLen),
+  );
+  w.field(
+    {
+      id: 'syslog.msg',
+      name: 'Message',
+      value: `${m.seq}: ${m.timestamp}: ${m.text}`,
+      meaning:
+        'Sequence number (service sequence-numbers), timestamp (service timestamps log datetime msec — it is only useful if the clock is synchronised by NTP), then %FACILITY-SEVERITY-MNEMONIC: description. Syslog over UDP 514 is unacknowledged and unencrypted.',
+    },
+    bytes.slice(priLen),
+  );
+  w.end();
+}
+
+function writeSnmp(w: Writer, m: SnmpMessage, bytes: number[]) {
+  w.begin('snmp', 7, 'Simple Network Management Protocol', `${m.version} trap, community "${m.community}"`);
+  w.field(
+    {
+      id: 'snmp.header',
+      name: 'Version / community',
+      value: `SNMPv2c, community "${m.community}"`,
+      meaning:
+        'SNMPv2c identifies the sender only by the community string, sent in clear text — effectively a shared password anyone capturing traffic can read. SNMPv3 adds authentication and encryption (authPriv).',
+    },
+    bytes.slice(0, 4 + m.community.length + 2),
+  );
+  w.field(
+    {
+      id: 'snmp.varbinds',
+      name: 'SNMPv2-Trap PDU',
+      value: m.varbinds.map((v) => `${v.name} = ${v.value}`).join('; '),
+      meaning:
+        'A trap is unsolicited: the agent tells the manager that something happened, without being asked. The variable bindings carry MIB objects as OIDs — here sysUpTime, the trap type (snmpTrapOID) and details from the IF-MIB about the interface.',
+    },
+    bytes.slice(4 + m.community.length + 2),
+  );
+  w.end();
 }
 
 function writeDhcp(w: Writer, m: DhcpMessage, bytes: number[]) {

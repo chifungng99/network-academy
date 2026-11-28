@@ -194,6 +194,12 @@ export interface DeviceSpec {
   stp?: StpConfig;
   /** OSPF (routers). */
   ospf?: OspfConfig;
+  /** Routers: logging host (syslog over UDP 514) and the trap level (default 6, informational). */
+  logging?: { host?: Ipv4; trapLevel?: number };
+  /** Routers: SNMP traps (snmp-server host <ip> version 2c <community>). */
+  snmp?: { trapHost: Ipv4; community: string };
+  /** Routers: an ACL/policy stops the router sending ICMP Time Exceeded (traceroute shows *). */
+  suppressTimeExceeded?: boolean;
   /** DHCP snooping (switches): DHCP server messages are only accepted on trusted ports. */
   dhcpSnooping?: { trusted: InterfaceId[] };
   /** Diagram position (ignored by the engine). */
@@ -238,6 +244,8 @@ export type ServiceSpec =
   | { type: 'tcp-sink'; port: number; bufferBytes?: number; readBytes?: number; readEveryMs?: number }
   /** A DHCP server (UDP 67) with one or more scopes. */
   | { type: 'dhcp-server'; scopes: DhcpScope[] }
+  /** Network management station: receives syslog (UDP 514) and SNMP traps (UDP 162). */
+  | { type: 'nms' }
   | { type: 'dns-recursive'; rootHints: Ipv4[] }
   | { type: 'dns-authoritative'; zone: string; records: DnsRecord[] };
 
@@ -449,6 +457,10 @@ export interface HostState extends IpNodeState {
   flows?: TcpFlow[];
   /** DHCP client state. */
   dhcp?: DhcpClientState;
+  /** A traceroute in progress (or finished). */
+  trace?: { to: Ipv4; hop: number; maxHops: number; done: boolean };
+  /** Network management station: syslog messages and SNMP traps received. */
+  nmsLog?: string[];
   /** DHCP server: leases handed out. */
   leases?: DhcpLease[];
 }
@@ -568,6 +580,8 @@ export interface RouterState extends IpNodeState {
   ospf?: OspfState;
   /** HSRP state per interface. */
   hsrp?: Record<InterfaceId, HsrpIfState>;
+  /** Local log buffer (show logging). */
+  log?: string[];
 }
 
 export type OspfIfState = 'Down' | 'Loopback' | 'Waiting' | 'P2P' | 'DR' | 'BDR' | 'DROTHER' | 'Passive';

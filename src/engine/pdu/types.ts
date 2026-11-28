@@ -343,7 +343,122 @@ export interface QuicDatagram {
   packets: QuicPacket[];
 }
 
-export type AppMessage = DnsMessage | HttpMessage | TlsMessage | QuicDatagram | HsrpMessage | DhcpMessage;
+export type AppMessage =
+  | DnsMessage
+  | HttpMessage
+  | TlsMessage
+  | QuicDatagram
+  | HsrpMessage
+  | DhcpMessage
+  | SyslogMessage
+  | SnmpMessage;
+
+export const SYSLOG_PORT = 514;
+export const SNMP_TRAP_PORT = 162;
+
+export const SYSLOG_SEVERITY = [
+  'emergencies',
+  'alerts',
+  'critical',
+  'errors',
+  'warnings',
+  'notifications',
+  'informational',
+  'debugging',
+] as const;
+
+/** A BSD syslog message (RFC 3164 style, as Cisco IOS sends it). */
+export interface SyslogMessage {
+  kind: 'syslog';
+  /** Facility number (Cisco default local7 = 23). */
+  facility: number;
+  severity: number;
+  /** Sequence number and timestamp as IOS prints them. */
+  seq: number;
+  timestamp: string;
+  /** e.g. "%LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down". */
+  text: string;
+}
+
+export function syslogText(m: SyslogMessage): string {
+  return `<${m.facility * 8 + m.severity}>${m.seq}: ${m.timestamp}: ${m.text}`;
+}
+
+/** An SNMPv2c trap (RFC 3416). */
+export interface SnmpMessage {
+  kind: 'snmp';
+  version: 'v2c';
+  community: string;
+  pdu: 'trap';
+  requestId: number;
+  /** Variable bindings: OID and a typed value. */
+  varbinds: {
+    oid: string;
+    name: string;
+    type: 'timeticks' | 'oid' | 'integer' | 'string';
+    value: string | number;
+  }[];
+}
+
+// ── Minimal BER (ASN.1) encoding for SNMP ──
+function berLen(n: number): number[] {
+  if (n < 0x80) return [n];
+  const b: number[] = [];
+  for (let x = n; x > 0; x >>= 8) b.unshift(x & 0xff);
+  return [0x80 | b.length, ...b];
+}
+const tlv = (tag: number, body: number[]) => [tag, ...berLen(body.length), ...body];
+function berInt(n: number): number[] {
+  const b: number[] = [];
+  let x = n;
+  do {
+    b.unshift(x & 0xff);
+    x >>= 8;
+  } while (x > 0);
+  if (b[0]! & 0x80) b.unshift(0);
+  return b;
+}
+function berOid(oid: string): number[] {
+  const p = oid.split('.').map(Number);
+  const out = [p[0]! * 40 + p[1]!];
+  for (const n of p.slice(2)) {
+    const b = [n & 0x7f];
+    for (let x = n >> 7; x > 0; x >>= 7) b.unshift((x & 0x7f) | 0x80);
+    out.push(...b);
+  }
+  return out;
+}
+
+export function snmpBytes(m: SnmpMessage): number[] {
+  const vb = m.varbinds.map((v) => {
+    const value =
+      v.type === 'timeticks'
+        ? tlv(0x43, berInt(Number(v.value)))
+        : v.type === 'oid'
+          ? tlv(0x06, berOid(String(v.value)))
+          : v.type === 'integer'
+            ? tlv(0x02, berInt(Number(v.value)))
+            : tlv(
+                0x04,
+                Array.from(String(v.value), (c) => c.charCodeAt(0)),
+              );
+    return tlv(0x30, [...tlv(0x06, berOid(v.oid)), ...value]);
+  });
+  const pdu = tlv(0xa7, [
+    ...tlv(0x02, berInt(m.requestId)),
+    ...tlv(0x02, [0]),
+    ...tlv(0x02, [0]),
+    ...tlv(0x30, vb.flat()),
+  ]);
+  return tlv(0x30, [
+    ...tlv(0x02, [1]),
+    ...tlv(
+      0x04,
+      Array.from(m.community, (c) => c.charCodeAt(0)),
+    ),
+    ...pdu,
+  ]);
+}
 
 export const DHCP_SERVER_PORT = 67;
 export const DHCP_CLIENT_PORT = 68;
@@ -517,7 +632,9 @@ export type PduLabel =
   | 'dhcp-request'
   | 'dhcp-ack'
   | 'dhcp-nak'
-  | 'dhcp-release';
+  | 'dhcp-release'
+  | 'syslog'
+  | 'snmp-trap';
 
 export const OSPF_TYPE_NAME: Record<1 | 2 | 3 | 4 | 5, string> = {
   1: 'Hello',
@@ -558,6 +675,8 @@ export function pduLabel(frame: EthernetFrame): PduLabel {
     if (l4.app?.kind === 'quic') return 'quic';
     if (l4.app?.kind === 'hsrp') return 'hsrp';
     if (l4.app?.kind === 'dhcp') return `dhcp-${l4.app.type.toLowerCase()}` as PduLabel;
+    if (l4.app?.kind === 'syslog') return 'syslog';
+    if (l4.app?.kind === 'snmp') return 'snmp-trap';
     return 'udp';
   }
   if (l4.kind === 'tcp') {
@@ -586,6 +705,8 @@ export function appLength(app: AppMessage | undefined): number {
   if (app.kind === 'tls') return app.records.reduce((n, r) => n + 5 + r.length, 0);
   if (app.kind === 'hsrp') return 20;
   if (app.kind === 'dhcp') return dhcpBytes(app).length;
+  if (app.kind === 'syslog') return syslogText(app).length;
+  if (app.kind === 'snmp') return snmpBytes(app).length;
   return app.packets.reduce((n, p) => n + p.length, 0);
 }
 

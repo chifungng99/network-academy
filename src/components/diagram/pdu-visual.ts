@@ -55,6 +55,8 @@ const LABELS: Record<ReturnType<typeof pduLabel>, string> = {
   'dhcp-ack': 'DHCP ACK',
   'dhcp-nak': 'DHCP NAK',
   'dhcp-release': 'DHCP Release',
+  syslog: 'Syslog',
+  'snmp-trap': 'SNMP trap',
 };
 
 export function pduVisual(frame: EthernetFrame, flooded = false): PduVisual {

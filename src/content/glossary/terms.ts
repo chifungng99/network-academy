@@ -833,4 +833,97 @@ export const terms: Term[] = [
       'A switch feature that only accepts DHCP server messages on trusted ports, stopping rogue DHCP servers, and builds a binding table (MAC, IP, port, VLAN) used by Dynamic ARP Inspection and IP Source Guard.',
     seeAlso: ['dhcp', 'dai'],
   },
+  {
+    id: 'http',
+    term: 'HTTP',
+    expansion: 'Hypertext Transfer Protocol',
+    definition:
+      'The request–response protocol of the web: methods (GET, POST…), status codes (200, 404…) and headers. HTTP/1.1 and HTTP/2 run over TCP (80, or 443 with TLS); HTTP/3 runs over QUIC on UDP 443.',
+    seeAlso: ['https', 'quic'],
+  },
+  {
+    id: 'ssh',
+    term: 'SSH',
+    expansion: 'Secure Shell',
+    definition:
+      'Encrypted, authenticated remote command-line access on TCP 22. The server proves its identity with a host key; users log in with a password or a public key. Also carries SFTP and SCP.',
+    seeAlso: ['telnet', 'sftp'],
+  },
+  {
+    id: 'telnet',
+    term: 'Telnet',
+    definition:
+      'Remote command-line access on TCP 23 with no encryption: usernames, passwords and everything typed cross the network in clear text. Replaced by SSH.',
+    seeAlso: ['ssh'],
+  },
+  {
+    id: 'ftp',
+    term: 'FTP',
+    expansion: 'File Transfer Protocol',
+    definition:
+      'File transfer with a control connection on TCP 21 and a separate data connection per transfer (active mode from port 20, or passive mode). No encryption; FTPS adds TLS.',
+    seeAlso: ['sftp', 'tftp'],
+  },
+  {
+    id: 'sftp',
+    term: 'SFTP',
+    expansion: 'SSH File Transfer Protocol',
+    definition:
+      'File transfer and management as a subsystem of SSH, on TCP 22. Not to be confused with FTPS (FTP over TLS).',
+    seeAlso: ['ssh', 'ftp'],
+  },
+  {
+    id: 'tftp',
+    term: 'TFTP',
+    expansion: 'Trivial File Transfer Protocol',
+    definition:
+      'A minimal file transfer protocol on UDP 69 with no authentication or directory listing. Used for PXE boot and device provisioning.',
+    seeAlso: ['ftp'],
+  },
+  {
+    id: 'smtp',
+    term: 'SMTP',
+    expansion: 'Simple Mail Transfer Protocol',
+    definition:
+      'Sends and relays email: server to server on TCP 25, client submission on 587 (STARTTLS) or 465 (implicit TLS). Reading mail uses IMAP or POP3.',
+    seeAlso: ['imap'],
+  },
+  {
+    id: 'imap',
+    term: 'IMAP',
+    expansion: 'Internet Message Access Protocol',
+    definition:
+      'Reads email kept on the server and syncs folders across devices: TCP 143, or 993 with TLS. POP3 (110/995) downloads mail instead.',
+    seeAlso: ['smtp'],
+  },
+  {
+    id: 'snmp',
+    term: 'SNMP',
+    expansion: 'Simple Network Management Protocol',
+    definition:
+      'Lets a management station read (and set) values on devices — the agent listens on UDP 161 — and receive traps and informs on UDP 162. v1/v2c use clear-text community strings; v3 adds authentication and encryption.',
+    seeAlso: ['mib', 'syslog'],
+  },
+  {
+    id: 'mib',
+    term: 'MIB',
+    expansion: 'Management Information Base',
+    definition:
+      'The tree of objects an SNMP agent exposes, each named by an OID (e.g. 1.3.6.1.2.1.2.2.1.8, ifOperStatus in the IF-MIB).',
+    seeAlso: ['snmp'],
+  },
+  {
+    id: 'syslog',
+    term: 'Syslog',
+    definition:
+      'The standard way devices report events: messages with a facility and a severity (0 emergencies to 7 debugging), kept locally and/or sent to a server on UDP 514. Lower numbers are more severe.',
+    seeAlso: ['snmp'],
+  },
+  {
+    id: 'traceroute',
+    term: 'Traceroute',
+    definition:
+      'Discovers the routers on a path by sending probes with TTL 1, 2, 3…: each router that drops one replies with ICMP Time Exceeded. Windows tracert uses ICMP Echo; Linux and IOS use UDP probes.',
+    seeAlso: ['icmp', 'ttl'],
+  },
 ];

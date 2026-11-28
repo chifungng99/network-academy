@@ -46,6 +46,8 @@ export type Action =
   | { type: 'send-ra' }
   /** Attack: send a double-tagged ICMP echo (802.1Q outer + inner tag) to hop into another VLAN. */
   | { type: 'send-double-tagged'; to: Ipv4; outerVlan: number; innerVlan: number }
+  /** Windows tracert: probes with TTL 1, 2, 3… until the destination answers or maxHops. */
+  | { type: 'traceroute'; to: Ipv4; maxHops?: number }
   /** Start DHCP on a host's DHCP interface (DISCOVER). */
   | { type: 'dhcp-start' }
   /** Send `bytes` of data to a tcp-sink service, with TCP flow and congestion control. */
@@ -88,6 +90,8 @@ export type Timer =
   /** TCP bulk transfer: retransmission timeout; the receiving application reads from its buffer. */
   | { type: 'tcp-rto'; localPort: number; since: number }
   | { type: 'tcp-app-read'; localPort: number; remoteIp: Ipv4; remotePort: number }
+  /** Traceroute: no answer for this hop within the timeout. */
+  | { type: 'trace-timeout'; hop: number }
   /** DHCP client: no answer yet — retry, or give up and self-assign (APIPA). */
   | { type: 'dhcp-retry'; xid: number; attempt: number };
 

@@ -42,6 +42,7 @@ export const ROUTER_TTL = 255;
 
 import { routerIpv6Input, routerNdTimeout } from './router-ipv6';
 import { dhcpRouterInput } from './dhcp';
+import { longIfName, routerLog } from './logging';
 import {
   hsrpArpReply,
   hsrpHelloTimer,
@@ -146,6 +147,22 @@ function linkDown(ctx: SimContext, device: DeviceSpec, iface: string) {
       before: r,
     })),
   });
+  if (!device.logging && !device.snmp) return;
+  const name = longIfName(iface);
+  routerLog(
+    ctx,
+    device,
+    [
+      { severity: 3, text: `%LINK-3-UPDOWN: Interface ${name}, changed state to down` },
+      { severity: 5, text: `%LINEPROTO-5-UPDOWN: Line protocol on Interface ${name}, changed state to down` },
+      ...lost.map((rid) => ({
+        severity: 5,
+        text: `%OSPF-5-ADJCHG: Process 1, Nbr ${rid} on ${name} from FULL to DOWN, Neighbor Down: Interface down or detached`,
+      })),
+    ],
+    (p) => routerSend(ctx, device, p),
+    { ifIndex: device.interfaces.findIndex((i) => i.id === iface) + 1, iface },
+  );
 }
 
 function receiveForMe(
@@ -232,10 +249,14 @@ function forward(
       summary: `${device.label} discards the packet: its TTL is ${ip.ttl}, and forwarding would take it to 0`,
       decision: {
         rule: 'ttl-expired',
-        detail: `Every router decrements TTL by 1 and must not forward a packet whose TTL would reach 0. This stops packets circling forever in a routing loop. ${device.label} reports it to the sender with ICMP Time Exceeded — the same message traceroute uses to discover each hop.`,
+        detail: `Every router decrements TTL by 1 and must not forward a packet whose TTL would reach 0. This stops packets circling forever in a routing loop. ${
+          device.suppressTimeExceeded
+            ? `Normally it would report this with ICMP Time Exceeded, but ${device.label} is set up not to: a security policy filters ICMP Time Exceeded at this hop, so the sender hears nothing.`
+            : `${device.label} reports it to the sender with ICMP Time Exceeded — the same message traceroute uses to discover each hop.`
+        }`,
       },
     });
-    sendIcmpError(ctx, device, ingress, ip, 11, 0);
+    if (!device.suppressTimeExceeded) sendIcmpError(ctx, device, ingress, ip, 11, 0);
     return;
   }
 
@@ -370,7 +391,10 @@ function sendIcmpError(
   code: number,
 ) {
   if (original.payload.kind === 'icmp' && isIcmpError(original.payload.type)) return;
-  const src = ipOf(ingress) ?? ipOf(device.interfaces.find((i) => i.ip)!)!;
+  // RFC 1812 4.3.2.4: source the error from the interface it is sent out of (towards the sender).
+  const back = lookupRoute(routerState(ctx, device).routes, original.src).best;
+  const exit = back && device.interfaces.find((i) => i.id === back.iface);
+  const src = (exit && ipOf(exit)) ?? ipOf(ingress) ?? ipOf(device.interfaces.find((i) => i.ip)!)!;
   const data = ipv4Bytes(original).slice(0, 28);
   ctx.step({
     device: device.id,
@@ -379,7 +403,7 @@ function sendIcmpError(
     summary: `${device.label} sends ICMP ${type === 11 ? 'Time Exceeded' : 'Destination Unreachable'} back to ${original.src}`,
     decision: {
       rule: type === 11 ? 'icmp-time-exceeded' : 'icmp-unreachable',
-      detail: `The error is a brand-new packet from ${src} (the interface the bad packet arrived on) to ${original.src}. It carries the original IP header and first 8 bytes, so the sender can match it to the packet that failed.`,
+      detail: `The error is a brand-new packet from ${src} — the interface it leaves by, towards ${original.src}${exit && exit.id !== ingress.id ? ` (not ${ipOf(ingress)}, where the bad packet arrived)` : ', which here is also where the bad packet arrived'}. It carries the original IP header and first 8 bytes, so the sender can match it to the packet that failed.`,
     },
   });
   originate(ctx, device, src, original.src, { kind: 'icmp', type, code, identifier: 0, sequence: 0, data });
