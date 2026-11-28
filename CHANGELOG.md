@@ -4,7 +4,36 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Added — Phase 4c, milestone 4.13: Module 14 (NAT and PAT)
+## [0.5.0] — 2026-11-28 — Phase 4c: Services
+
+Milestones 4.10–4.13 (PRs #16–#19). The course now covers Modules 00–14 in full: everything from first principles to the services a network runs — transport, DNS and DHCP, application and management protocols, and NAT.
+
+**Highlights**
+
+- **Four new modules:**
+  - 11 The transport layer;
+  - 12 DNS, DHCP and NTP;
+  - 13 Application and management protocols;
+  - 14 NAT and PAT.
+
+  That is 30 lessons and 240 original questions, with an assessment for each module.
+
+- **The engine now models:**
+  - bulk TCP with flow control, slow start and congestion avoidance, fast retransmit and timeouts, with loss injection on links;
+  - DHCP clients, servers, relay agents and snooping, and devices that configure themselves during a run;
+  - traceroute, ICMP errors sourced as RFC 1812 requires, and routers that log events to a buffer, a syslog server and SNMP traps;
+  - static NAT and dynamic NAT pools alongside PAT.
+- **Six new simulations:** `tcp-window`, `dhcp-dora`, `rogue-dhcp`, `traceroute`, `syslog-snmp`, `nat-types`.
+- **New device views:** TCP transfer state, `ipconfig /all` with the DHCP lease, a DHCP server's lease table, `show logging`, and a management station's received messages; `show ip nat translations` now shows address-only entries.
+- **On the wire:** DHCP, syslog and SNMP traps are dissected field by field.
+- **Coverage:** 41 of the 54 tracked CCNA v2.0 and Network+ N10-009 objectives now have lessons (35 at v0.4.0), adding CCNA 1.7 (DHCP), 4.1 (SSH and AAA), 4.2 (SFTP/SCP), 4.3 (NAT), 5.4 (SNMP) and 5.6 (syslog).
+- **Decisions:** CCNA v2.0 is the priority certification; the releases v0.1.0–v0.4.0 are now tagged in git.
+
+### Release review fixes
+
+- None needed: the "Module N" cross-references in Modules 11–14, and forward references to them from earlier modules, were all checked and are correct; every Module 11–14 flagship simulation exists.
+
+### Phase 4c, milestone 4.13 — Added: Module 14 (NAT and PAT)
 
 - **Static and dynamic NAT in the engine** (`behaviours/nat.ts`), alongside the existing PAT:
   - static one-to-one NAT (`staticNat`): address-only translation in both directions, so a published server is reachable from outside on every port;

@@ -2,15 +2,15 @@
 
 The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.md#14-roadmap). This file tracks status.
 
-| Phase                             | Status                | Notes                                                                                    |
-| --------------------------------- | --------------------- | ---------------------------------------------------------------------------------------- |
-| **1 · Discovery & planning**      | ✅ Done (23 Nov 2026) | Specification approved                                                                   |
-| **2 · Foundation**                | ✅ Done (23 Nov 2026) | v0.1.0. Vertical slice: the ARP lesson, end to end                                       |
-| **3 · First complete experience** | ✅ Done (24 Nov 2026) | v0.2.0. Modules 00–03, assessments, labs, sandbox                                        |
-| **4 · Expand curriculum**         | 🚧 In progress        | 4a (Modules 04–08) v0.3.0; 4b (Modules 09–10) v0.4.0. Next: 4c, services (Modules 11–14) |
-| 5 · Labs & assessment depth       | Planned               |                                                                                          |
-| 6 · Certification pathways        | Planned               | Re-verify blueprints first                                                               |
-| 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0                                                    |
+| Phase                             | Status                | Notes                                                                                                               |
+| --------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **1 · Discovery & planning**      | ✅ Done (23 Nov 2026) | Specification approved                                                                                              |
+| **2 · Foundation**                | ✅ Done (23 Nov 2026) | v0.1.0. Vertical slice: the ARP lesson, end to end                                                                  |
+| **3 · First complete experience** | ✅ Done (24 Nov 2026) | v0.2.0. Modules 00–03, assessments, labs, sandbox                                                                   |
+| **4 · Expand curriculum**         | 🚧 In progress        | 4a (Modules 04–08) v0.3.0; 4b (Modules 09–10) v0.4.0; 4c (Modules 11–14) v0.5.0. Next: 4d, security (Modules 15–17) |
+| 5 · Labs & assessment depth       | Planned               |                                                                                                                     |
+| 6 · Certification pathways        | Planned               | Re-verify blueprints first                                                                                          |
+| 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0                                                                               |
 
 ## Phase 2 — exit criteria
 
@@ -51,15 +51,27 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 | **4.8 Module 10 part 2 — HSRP in the engine, hsrp-failover simulation; FHRP, OSPFv3 and BGP lessons**                      | ✅ Merged (PR #14) |
 | **4.9 Release v0.4.0 (group 4b): review pass, version bump, release notes**                                                | ✅ Merged (PR #15) |
 
-## Phase 4c — services (Modules 11–14), proposed
+## Phase 4c — services (Modules 11–14)
 
 | Milestone                                                                                                                          | Status             |
 | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | **4.10 Module 11 transport: TCP windowing, flow control and retransmission in the engine; tcp-window simulation; 7 lessons**       | ✅ Merged (PR #16) |
 | **4.11 Module 12 DNS, DHCP and NTP: DHCP DORA, relay and snooping in the engine; dhcp-dora and rogue-dhcp simulations; 9 lessons** | ✅ Merged (PR #17) |
 | **4.12 Module 13 application and management protocols: traceroute, syslog and SNMP traps in the engine; 2 simulations; 8 lessons** | ✅ Merged (PR #18) |
-| **4.13 Module 14 NAT and PAT: static NAT and dynamic pools in the engine; nat-types simulation; 6 lessons**                        | Built (on branch)  |
-| 4.14 Release v0.5.0 (group 4c)                                                                                                     | Next               |
+| **4.13 Module 14 NAT and PAT: static NAT and dynamic pools in the engine; nat-types simulation; 6 lessons**                        | ✅ Merged (PR #19) |
+| **4.14 Release v0.5.0 (group 4c): review pass, version bump, release notes, tag**                                                  | Built (on branch)  |
+
+## Phase 4d — security (Modules 15–17), proposed
+
+CCNA v2.0 is the priority, so IOS access lists come first.
+
+| Milestone                                                                                                                                        | Status  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| 4.15 Module 15 part 1: standard and extended IPv4 ACLs in the engine (wildcards, implicit deny, placement, `show access-lists` hit counts)       | Next    |
+| 4.16 Module 15 part 2: stateful filtering (zone-based firewall), NGFW concepts, DMZs and segmentation                                            | Planned |
+| 4.17 Module 16: secure access — ARP spoofing and Dynamic ARP Inspection in the engine, 802.1X and AAA, IPsec site-to-site and remote-access VPNs | Planned |
+| 4.18 Module 17: threats, attacks and monitoring — IDS/IPS, NetFlow, SIEM                                                                         | Planned |
+| 4.19 Release v0.6.0 (group 4d)                                                                                                                   | Planned |
 
 ## Phase 3 — plan (detail)
 
