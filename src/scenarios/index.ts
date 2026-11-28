@@ -1,6 +1,7 @@
 import type { ScenarioDef } from '@/engine';
 import { aclFiltering } from './acl-filtering';
 import { arpLocal } from './arp-local';
+import { arpSpoofing } from './arp-spoofing';
 import { broadcastStorm } from './broadcast-storm';
 import { dhcpDora } from './dhcp-dora';
 import { dnsResolution } from './dns-resolution';
@@ -52,6 +53,7 @@ export const scenarios: Record<string, ScenarioDef> = {
   [natTypes.id]: natTypes,
   [aclFiltering.id]: aclFiltering,
   [statefulVsStateless.id]: statefulVsStateless,
+  [arpSpoofing.id]: arpSpoofing,
 };
 
 export function getScenario(id: string): ScenarioDef {

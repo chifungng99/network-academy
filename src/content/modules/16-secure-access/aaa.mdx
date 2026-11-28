@@ -1,0 +1,72 @@
+---
+title: 'AAA: RADIUS and TACACS+'
+summary: Authentication, authorisation and accounting for network access and device administration — RADIUS vs TACACS+, configuring an IOS device as an AAA client with a local fallback, and why central AAA matters.
+estMinutes: 25
+objectives: [ccna2:4.1, np009:4.1, np009:4.3]
+simulations: []
+glossary: [aaa, radius, tacacs]
+sources:
+  - title: 'RFC 2865 — Remote Authentication Dial In User Service (RADIUS)'
+    url: 'https://www.rfc-editor.org/rfc/rfc2865'
+  - title: 'RFC 8907 — The Terminal Access Controller Access-Control System Plus (TACACS+) Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc8907'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (4.1 local usernames and AAA client)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-28'
+---
+
+# AAA: RADIUS and TACACS+
+
+<Term id="aaa">AAA</Term> splits access control into three questions:
+
+- **Authentication** — who are you? (password, certificate, token)
+- **Authorisation** — what may you do? (which VLAN; which commands on a router)
+- **Accounting** — what did you do? (session start/stop, commands entered, for audit)
+
+Doing this centrally means one place to create and remove accounts, enforce MFA, and see who did what — instead of local usernames on hundreds of devices, never removed when people leave.
+
+## RADIUS and TACACS+
+
+|               | <Term id="radius">RADIUS</Term>           | <Term id="tacacs">TACACS+</Term>                                            |
+| ------------- | ----------------------------------------- | --------------------------------------------------------------------------- |
+| Transport     | UDP 1812 (auth), 1813 (accounting)        | TCP 49                                                                      |
+| Encryption    | Only the password attribute               | The whole body                                                              |
+| AAA functions | Authentication and authorisation combined | Separate — authorisation per command possible                               |
+| Typical use   | **Network access**: 802.1X, Wi-Fi, VPN    | **Device administration**: who may log in to routers and run which commands |
+
+Older RADIUS deployments use UDP 1645/1646. RADIUS over TLS (RadSec) adds full encryption.
+
+## An IOS device as an AAA client
+
+```
+R1(config)# username fallback-admin privilege 15 secret <strong-password>   ! local fallback
+R1(config)# aaa new-model
+R1(config)# tacacs server ISE1
+R1(config-server-tacacs)# address ipv4 10.0.50.20
+R1(config-server-tacacs)# key <shared-secret>
+R1(config)# aaa authentication login default group tacacs+ local
+R1(config)# aaa authorization exec default group tacacs+ local
+R1(config)# aaa accounting commands 15 default start-stop group tacacs+
+R1(config)# line vty 0 4
+R1(config-line)# login authentication default
+R1(config-line)# transport input ssh
+```
+
+`group tacacs+ local` means: ask the TACACS+ server; **only if it doesn't answer** fall back to the local user database. A server that answers "wrong password" is final. Keep the local fallback account, with a strong password stored securely, for when the network to the AAA server is down.
+
+Be careful with `aaa new-model`: it changes how every line authenticates immediately. Configure a local user and test from a second session before you close the first.
+
+<Callout type="info" title="Not simulated here">
+  The simulator doesn't model AAA. The SSH lesson (Module 13) covers local users and VTY configuration.
+</Callout>
+
+<ConsultantLens>
+  In configuration reviews, look for: shared admin accounts instead of named users; local accounts on every
+  device with the same password; no command accounting; RADIUS/TACACS+ keys reused everywhere; and AAA servers
+  reachable from user networks. Central AAA with MFA for device administration is a quick, high-value
+  recommendation.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="16-secure-access/aaa" />

@@ -208,6 +208,10 @@ export interface DeviceSpec {
   suppressTimeExceeded?: boolean;
   /** DHCP snooping (switches): DHCP server messages are only accepted on trusted ports. */
   dhcpSnooping?: { trusted: InterfaceId[] };
+  /** Dynamic ARP Inspection (switches): ARP on untrusted ports must match the DHCP snooping bindings. */
+  dai?: { trusted: InterfaceId[] };
+  /** Hosts: forward IP packets not addressed to them (as an attacker in the middle would). */
+  ipForward?: boolean;
   /** Diagram position (ignored by the engine). */
   position: { x: number; y: number };
 }
@@ -725,6 +729,17 @@ export interface SwitchState {
   violations: Record<InterfaceId, number>;
   /** Spanning tree (absent when disabled or not yet started). */
   stp?: StpState;
+  /** DHCP snooping binding table, learned from the Acks that pass through a trusted port. */
+  dhcpBindings?: DhcpBinding[];
+}
+
+/** One row of show ip dhcp snooping binding. */
+export interface DhcpBinding {
+  mac: MacAddr;
+  ip: Ipv4;
+  vlan: number;
+  port: InterfaceId;
+  leaseSeconds: number;
 }
 
 /** Bridge ID: priority (including the VLAN, the extended system ID) and MAC address. */
@@ -814,6 +829,8 @@ export type StepKind =
   | 'dhcp' // DHCP client, server, relay and snooping
   | 'acl' // a router checks a packet against an access list
   | 'firewall' // a zone-based firewall inspects, passes or drops traffic between zones
+  | 'l2-security' // a switch security feature acts (DHCP snooping bindings, Dynamic ARP Inspection)
+  | 'attack' // an attacker's action (spoofed messages, intercepted traffic)
   | 'sim-limit'; // the simulation was stopped at its step limit (e.g. a loop without STP)
 
 export interface Transmission {
@@ -843,7 +860,8 @@ export interface StateChange {
     | 'hsrp'
     | 'tcp-flow'
     | 'dhcp'
-    | 'session';
+    | 'session'
+    | 'binding';
   op: 'add' | 'update' | 'refresh' | 'remove';
   key: string;
   before?: unknown;

@@ -214,6 +214,15 @@ Taught in prose with IOS configuration and output; not simulated. The lessons sa
 | One action per matching rule, first match wins                          | Class-maps and policy-maps with inspect/pass/drop per class   | Stateful lesson |
 | ICMP errors related to a session aren't matched to it                   | Firewalls let related ICMP errors (e.g. unreachables) through | ACCURACY only   |
 
+## Layer 2 security (`devices/l2-security.ts`)
+
+| Simplification                                                                                | Real behaviour                                                                | Disclosed in         |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------- |
+| The attacker poisons only the victim, so interception is one-way                              | Tools usually poison both the victim and the gateway (full man in the middle) | Scenario assumptions |
+| Forged replies are broadcast                                                                  | Often unicast to each victim                                                  | Scenario assumptions |
+| DAI checks only against DHCP snooping bindings; no ARP ACLs, rate limits or `validate` checks | IOS supports all three                                                        | Lesson               |
+| Bindings never expire                                                                         | They last as long as the lease, and are removed on release                    | ACCURACY only        |
+
 ## TLS 1.3 (`devices/host-apps.ts`)
 
 | Simplification                                                                                | Real behaviour                                                     | Disclosed in                       |

@@ -993,4 +993,43 @@ export const terms: Term[] = [
       'Dividing a network into zones with controlled traffic between them, so a compromise in one part can’t spread freely. Microsegmentation applies the same idea to individual workloads.',
     seeAlso: ['vlan', 'acl', 'dmz'],
   },
+  {
+    id: 'dot1x',
+    term: '802.1X',
+    definition:
+      'Port-based network access control: a switch port or Wi-Fi association passes only authentication (EAP) traffic until the device proves its identity to a RADIUS server. Roles: supplicant, authenticator, authentication server.',
+    seeAlso: ['eap', 'radius', 'aaa'],
+  },
+  {
+    id: 'eap',
+    term: 'EAP',
+    expansion: 'Extensible Authentication Protocol',
+    definition:
+      'The authentication framework 802.1X carries: EAP-TLS (certificates on both sides), PEAP (a password inside a TLS tunnel) and others. Carried as EAPoL between device and switch, and inside RADIUS from switch to server.',
+    seeAlso: ['dot1x', 'radius'],
+  },
+  {
+    id: 'aaa',
+    term: 'AAA',
+    expansion: 'Authentication, authorisation and accounting',
+    definition:
+      'Central control of who can access a network or device (authentication), what they may do (authorisation) and a record of what they did (accounting), usually with RADIUS or TACACS+ servers.',
+    seeAlso: ['radius', 'tacacs'],
+  },
+  {
+    id: 'radius',
+    term: 'RADIUS',
+    expansion: 'Remote Authentication Dial-In User Service',
+    definition:
+      'An AAA protocol on UDP 1812/1813 that encrypts only the password and combines authentication with authorisation. The usual choice for network access: 802.1X, Wi-Fi and VPNs.',
+    seeAlso: ['aaa', 'tacacs', 'dot1x'],
+  },
+  {
+    id: 'tacacs',
+    term: 'TACACS+',
+    expansion: 'Terminal Access Controller Access-Control System Plus',
+    definition:
+      'A Cisco-originated AAA protocol on TCP 49 that encrypts the whole message and separates authentication, authorisation and accounting — so it can authorise individual commands. The usual choice for device administration.',
+    seeAlso: ['aaa', 'radius'],
+  },
 ];

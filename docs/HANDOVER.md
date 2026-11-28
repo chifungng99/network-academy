@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 28 Nov 2026, Phase 4d milestone 4.16 (Module 15 part 2: stateful firewalls, DMZs, segmentation)._
+_Last updated: 28 Nov 2026, Phase 4d milestone 4.17 (Module 16 part 1: Layer 2 security, 802.1X, AAA)._
 
 ## Where things stand
 
@@ -29,9 +29,11 @@ _Last updated: 28 Nov 2026, Phase 4d milestone 4.16 (Module 15 part 2: stateful 
 - **Milestone 4.14 (release v0.5.0)** is merged (PR #20) and tagged `v0.5.0`. **Phase 4c is complete.**
 - **Code-splitting** is merged (PR #21): question banks load on demand, and lesson frontmatter is validated at build time.
 - **Milestone 4.15 (Module 15 part 1, IOS access lists)** is merged (PR #22).
-- **Milestone 4.16 (Module 15 part 2)** is built on branch `phase-4/stateful-firewall`, not yet committed: a stateful zone-based firewall in the engine, the `stateful-vs-stateless` simulation, four lessons. Modules 00–15 are fully published.
+- **Milestone 4.16 (Module 15 part 2)** is merged (PR #23). Modules 00–15 are fully published.
+- **Milestone 4.17 (Module 16 part 1)** is built on branch `phase-4/l2-security`, not yet committed: ARP spoofing, DHCP snooping bindings and Dynamic ARP Inspection in the engine; the `arp-spoofing` simulation; three lessons.
+- **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.15. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.16. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -55,12 +57,12 @@ npx playwright install chromium && npm run test:e2e
 - **ESLint is not configured.** TypeScript 7 is very new and tooling compatibility is unverified. Prettier, strict TypeScript and the architecture-boundary test cover for now.
 - **Accessibility:** the axe audit (WCAG 2.1 A/AA) is automated and clean on every main page. It can't judge everything, so a manual screen-reader pass (VoiceOver) is still to do. Keyboard controls, reduced motion and focus rings were checked by hand earlier.
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
-- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), and a stateful zone-based firewall (4.16) are modelled. Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
+- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), and ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17) are modelled. Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
 ## Where to start next
 
-Milestone **4.17: Module 16, secure access** (CCNA 4.5 and 4.7): ARP spoofing and **Dynamic ARP Inspection** in the engine (DHCP snooping's binding table from 4.11 is already there to build on), 802.1X and AAA, and IPsec site-to-site and remote-access VPNs (IPsec as structure, like TLS). Then 4.18 (Module 17, threats and monitoring) and 4.19 (release v0.6.0).
+Milestone **4.18: Module 16 part 2** (CCNA 4.5): IPsec, site-to-site and remote-access VPNs, ZTNA and SASE. The `ipsec-tunnel` flagship would model IPsec structurally, like TLS: IKEv2 SA setup, then ESP tunnel mode (outer header between the peers, inner packet encrypted), with what-ifs for a mismatched proposal and for NAT traversal (UDP 4500). Then 4.19 (Module 17) and 4.20 (release v0.6.0).
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -72,6 +74,12 @@ Milestone **4.17: Module 16, secure access** (CCNA 4.5 and 4.7): ARP spoofing an
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.17 — notes
+
+- **Where it lives:** `devices/l2-security.ts` — `arpSpoof` (action and repeat timer), `mitmForward` (hosts with `ipForward`), `snoopingLearn` (called by the switch after MAC learning) and `daiBlocks` (called after DHCP snooping's own check).
+- **Module 16 split:** part 1 (this milestone) is Layer 2 security, 802.1X and AAA; part 2 (4.18) is IPsec, VPNs and ZTNA/SASE. 802.1X and AAA are lesson-only; the `dot1x` flagship stays planned.
+- **Not modelled:** ARP ACLs for static hosts, DAI rate limiting and err-disable, the optional `validate` checks, IP Source Guard, storm control, poisoning the router's side (so interception is one-way), and binding expiry.
 
 ## Milestone 4.16 — notes
 

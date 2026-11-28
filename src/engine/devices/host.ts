@@ -11,6 +11,7 @@
 import { appRead, flowInput, rtoExpired, startTransfer } from './tcp-transfer';
 import { dhcpHostInput, dhcpRetry, dhcpStart } from './dhcp';
 import { nmsInput } from './logging';
+import { arpSpoof, mitmForward } from './l2-security';
 import { startTraceroute, traceInput, traceTimeout } from './traceroute';
 import { parseCidr, type Ipv4 } from '../addressing/ipv4';
 import { BROADCAST_MAC } from '../addressing/mac';
@@ -65,6 +66,8 @@ export const hostBehaviour: DeviceBehaviour = {
     else if (action.type === 'tcp-transfer') startTransfer(ctx, device, action);
     else if (action.type === 'dhcp-start') dhcpStart(ctx, device);
     else if (action.type === 'traceroute') startTraceroute(ctx, device, action.to, action.maxHops);
+    else if (action.type === 'arp-spoof')
+      arpSpoof(ctx, device, action.impersonate, action.count ?? 1, action.intervalMs ?? 2000, 1);
     else if (action.type === 'send-ra') {
       const ifc = device.interfaces.find((i) => i.ipv6);
       if (ifc) sendRouterAdvertisement(ctx, device, ifc, undefined, true);
@@ -75,6 +78,8 @@ export const hostBehaviour: DeviceBehaviour = {
     if (timer.type === 'tcp-rto') return rtoExpired(ctx, device, timer.localPort, timer.since);
     if (timer.type === 'dhcp-retry') return dhcpRetry(ctx, device, timer.xid, timer.attempt);
     if (timer.type === 'trace-timeout') return traceTimeout(ctx, device, timer.hop);
+    if (timer.type === 'arp-spoof-next')
+      return arpSpoof(ctx, device, timer.impersonate, timer.left, timer.intervalMs, timer.n);
     if (timer.type === 'tcp-app-read')
       return appRead(ctx, device, timer.localPort, timer.remoteIp, timer.remotePort);
     if (timer.type === 'dad-done') return onDadDone(ctx, device, timer.address);
@@ -235,6 +240,7 @@ function handleIpv4(
   // DHCP works before the host has an address (and with broadcasts), so it comes first.
   if (dhcpHostInput(ctx, device, ifc, frame, ip)) return;
   const me = ipOf(ifc);
+  if (ip.dst !== me && mitmForward(ctx, device, ifc, frame, ip)) return;
   if (ip.dst !== me) {
     ctx.step({
       device: device.id,

@@ -65,13 +65,14 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 
 CCNA v2.0 is the priority, so IOS access lists come first. Between 4.14 and 4.15, a code-splitting change (PR #21) cut first-load JavaScript from 246 kB to 138 kB.
 
-| Milestone                                                                                                                                             | Status             |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| **4.15 Module 15 part 1: standard and extended IPv4 ACLs in the engine (wildcards, implicit deny, placement, `show access-lists` hit counts)**        | ✅ Merged (PR #22) |
-| **4.16 Module 15 part 2: stateful zone-based firewall in the engine; stateful-vs-stateless simulation; stateful, NGFW, DMZ and segmentation lessons** | Built (on branch)  |
-| 4.17 Module 16: secure access — ARP spoofing and Dynamic ARP Inspection in the engine, 802.1X and AAA, IPsec site-to-site and remote-access VPNs      | Next               |
-| 4.18 Module 17: threats, attacks and monitoring — IDS/IPS, NetFlow, SIEM                                                                              | Planned            |
-| 4.19 Release v0.6.0 (group 4d)                                                                                                                        | Planned            |
+| Milestone                                                                                                                                                                   | Status             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| **4.15 Module 15 part 1: standard and extended IPv4 ACLs in the engine (wildcards, implicit deny, placement, `show access-lists` hit counts)**                              | ✅ Merged (PR #22) |
+| **4.16 Module 15 part 2: stateful zone-based firewall in the engine; stateful-vs-stateless simulation; stateful, NGFW, DMZ and segmentation lessons**                       | ✅ Merged (PR #23) |
+| **4.17 Module 16 part 1: ARP spoofing, DHCP snooping bindings and Dynamic ARP Inspection in the engine; arp-spoofing simulation; Layer 2 security, 802.1X and AAA lessons** | Built (on branch)  |
+| 4.18 Module 16 part 2: IPsec, site-to-site and remote-access VPNs, ZTNA and SASE (CCNA 4.5)                                                                                 | Next               |
+| 4.19 Module 17: threats, attacks and monitoring — IDS/IPS, NetFlow, SIEM                                                                                                    | Planned            |
+| 4.20 Release v0.6.0 (group 4d)                                                                                                                                              | Planned            |
 
 ## Phase 3 — plan (detail)
 

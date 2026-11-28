@@ -1,0 +1,77 @@
+---
+title: 802.1X and NAC
+summary: Port-based network access control — supplicant, authenticator and authentication server, EAP methods, what happens to devices that can't authenticate, and how NAC adds posture checks.
+estMinutes: 25
+objectives: [np009:4.3, ccna2:4.1, ccna2:4.7]
+simulations: []
+glossary: [dot1x, eap, radius]
+sources:
+  - title: 'IEEE 802.1X-2020 — Port-Based Network Access Control'
+    url: 'https://standards.ieee.org/ieee/802.1X/7345/'
+  - title: 'RFC 3748 — Extensible Authentication Protocol (EAP)'
+    url: 'https://www.rfc-editor.org/rfc/rfc3748'
+  - title: 'RFC 3580 — IEEE 802.1X RADIUS Usage Guidelines'
+    url: 'https://www.rfc-editor.org/rfc/rfc3580'
+lastReviewed: '2026-11-28'
+---
+
+# 802.1X and NAC
+
+Port security and DAI limit what a device can do once it's connected. <Term id="dot1x">802.1X</Term> decides whether it gets connected at all: until a device proves who it is, the switch port (or Wi-Fi association) passes nothing but authentication messages.
+
+## Three roles
+
+| Role                      | Who                                                                  | Does                                                                              |
+| ------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **Supplicant**            | The laptop, phone or printer                                         | Proves its identity, with <Term id="eap">EAP</Term> carried over Ethernet (EAPoL) |
+| **Authenticator**         | The switch port or wireless controller                               | Relays EAP between the supplicant and the server; opens the port on success       |
+| **Authentication server** | A <Term id="radius">RADIUS</Term> server (Cisco ISE, Microsoft NPS…) | Checks the credentials and decides — can also return a VLAN or ACL                |
+
+The supplicant never talks to the server directly: the switch wraps EAP in RADIUS. The server can tell the switch to put the device in a specific VLAN or apply a downloadable ACL — the basis of **dynamic segmentation**.
+
+## EAP methods
+
+| Method                  | Credentials                               | Notes                                                                |
+| ----------------------- | ----------------------------------------- | -------------------------------------------------------------------- |
+| **EAP-TLS**             | Certificates on both sides                | Strongest; needs a PKI to issue device or user certificates          |
+| **PEAP (MSCHAPv2)**     | Username and password inside a TLS tunnel | Common; only as safe as the client's check of the server certificate |
+| **EAP-TEAP / EAP-FAST** | Tunnelled, can chain machine and user     | Newer and vendor-backed alternatives                                 |
+
+If clients don't validate the server's certificate, an attacker with a fake access point or authenticator can capture PEAP credentials — a frequent wireless finding.
+
+## Devices that can't do 802.1X
+
+Printers, cameras and IoT devices often have no supplicant. Options:
+
+- **MAB** (MAC Authentication Bypass): the switch sends the device's MAC address as its identity. Easy, but a MAC is trivially spoofed — combine it with profiling and a restricted VLAN.
+- **Guest/restricted VLAN** for devices that fail or don't answer.
+
+```
+SW1(config)# aaa new-model
+SW1(config)# aaa authentication dot1x default group radius
+SW1(config)# dot1x system-auth-control
+SW1(config)# interface GigabitEthernet1/0/5
+SW1(config-if)# authentication port-control auto
+SW1(config-if)# dot1x pae authenticator
+SW1(config-if)# mab
+```
+
+## NAC
+
+**Network access control** adds questions beyond identity: is the device managed, patched, running endpoint protection? **Posture** checks (with an agent) can place non-compliant devices in a remediation VLAN until fixed.
+
+<Callout type="info" title="Not simulated here">
+  The simulator doesn't model EAP or 802.1X. The idea to take away: no successful authentication, no traffic
+  beyond EAPoL — so the ARP-spoofing attack in the previous lesson would never get started from an unknown
+  laptop.
+</Callout>
+
+<ConsultantLens>
+  Test 802.1X by plugging in an unmanaged laptop, then a printer's MAC address on that laptop (MAB bypass),
+  then look for ports in "multi-host" mode where one authenticated device opens the port for everything behind
+  it. On Wi-Fi, check whether clients validate the RADIUS server certificate.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="16-secure-access/dot1x" />

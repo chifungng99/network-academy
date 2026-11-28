@@ -1,0 +1,85 @@
+---
+title: 'Layer 2 security: DHCP snooping, DAI, storm control and RA Guard'
+summary: The attacks that work on any access LAN — rogue DHCP, ARP spoofing, MAC flooding, broadcast storms and rogue IPv6 routers — and the switch features that stop each one.
+estMinutes: 30
+objectives: [ccna2:4.7, np009:4.2, np009:4.3]
+simulations: [arp-spoofing]
+glossary: [dai, dhcp-snooping, arp-spoofing, port-security, ra-guard]
+sources:
+  - title: 'Cisco — Configuring Dynamic ARP Inspection (Catalyst 9300, IOS XE 17.17)'
+    url: 'https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-17/configuration_guide/sec/b_1717_sec_9300_cg/configuring_dynamic_arp_inspection.html'
+  - title: 'RFC 826 — An Ethernet Address Resolution Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc826'
+  - title: 'RFC 6105 — IPv6 Router Advertisement Guard'
+    url: 'https://www.rfc-editor.org/rfc/rfc6105'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (4.7 Layer 2 security features)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-28'
+---
+
+# Layer 2 security
+
+Access switches trust whatever is plugged into them. Anyone who can connect a laptop to a wall port — a visitor, a contractor, malware on a staff PC — is on the same LAN as everyone else, and several protocols on that LAN believe whatever they hear. Switches have a feature for each.
+
+| Attack                         | How it works                                                      | Defence on the switch                        |
+| ------------------------------ | ----------------------------------------------------------------- | -------------------------------------------- |
+| **Rogue DHCP**                 | A fake server answers first, handing out itself as gateway or DNS | **DHCP snooping** (Module 12)                |
+| **ARP spoofing / poisoning**   | Forged ARP replies redirect traffic through the attacker          | **Dynamic ARP Inspection** (DAI)             |
+| **IP/MAC spoofing**            | Sending with someone else's address                               | **IP Source Guard** (uses the same bindings) |
+| **MAC flooding**               | Thousands of fake MACs fill the MAC table, so the switch floods   | **Port security** (Module 07)                |
+| **Broadcast/multicast storms** | A loop or a faulty NIC floods the VLAN                            | **Storm control**, plus STP and BPDU guard   |
+| **Rogue IPv6 router**          | Fake Router Advertisements make hosts use the attacker as gateway | **RA Guard** (Module 06)                     |
+| **VLAN hopping**               | Double tagging or DTP to reach other VLANs                        | Unused native VLAN, DTP off (Module 07)      |
+
+## ARP spoofing
+
+<Term id="arp-spoofing">ARP spoofing</Term> needs no special access: the attacker just sends an ARP reply
+nobody asked for, saying "the gateway's IP is at my MAC". Hosts that already know the gateway update their
+entry. From then on their off-subnet traffic goes to the attacker, who can read it and pass it on (a man in
+the middle) or drop it (a denial of service).
+
+<Simulation id="arp-spoofing" topic="16-secure-access/l2-security" />
+
+## Dynamic ARP Inspection
+
+<Term id="dai">DAI</Term> checks every ARP message arriving on an **untrusted** port: the sender's IP and MAC
+must match an entry in the **DHCP snooping binding table** for that port and VLAN. Forgeries are dropped and
+logged. Ports towards routers and other switches are **trusted**.
+
+```
+SW1(config)# ip dhcp snooping
+SW1(config)# ip dhcp snooping vlan 10
+SW1(config)# ip arp inspection vlan 10
+SW1(config)# interface GigabitEthernet1/0/24          ! uplink
+SW1(config-if)# ip dhcp snooping trust
+SW1(config-if)# ip arp inspection trust
+SW1(config)# interface range GigabitEthernet1/0/1 - 23   ! access ports
+SW1(config-if-range)# ip arp inspection limit rate 15     ! err-disable a port flooding ARP
+```
+
+Hosts with **static** addresses have no DHCP binding, so DAI would drop their ARP too: give them an ARP ACL (`arp access-list`, applied with `ip arp inspection filter`). Check with `show ip dhcp snooping binding` and `show ip arp inspection statistics`. Optional extra checks (`ip arp inspection validate src-mac dst-mac ip`) compare the ARP fields with the Ethernet header.
+
+## Storm control
+
+Storm control measures broadcast, multicast or unknown-unicast traffic on a port and drops it — or shuts the port, or sends a trap — above a threshold:
+
+```
+SW1(config-if)# storm-control broadcast level 1.00      ! % of port bandwidth
+SW1(config-if)# storm-control action trap
+```
+
+It limits the damage of a loop or a misbehaving device; it doesn't replace spanning tree.
+
+## Putting it together
+
+A typical secure access-port configuration combines several features: access mode, a voice VLAN if needed, PortFast with **BPDU guard**, **port security**, and DHCP snooping/DAI/IP Source Guard on the VLAN. Unused ports are shut down and placed in an unused VLAN.
+
+<ConsultantLens>
+  On an internal test, ARP spoofing from a spare wall port is one of the quickest ways to capture credentials
+  — and DAI is rarely enabled. Check for DHCP snooping and DAI on user VLANs, live but unused wall ports, and
+  whether 802.1X (next lesson) stops an unknown laptop getting on the network at all.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="16-secure-access/l2-security" />
