@@ -1,5 +1,6 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router';
-import { allQuestionBanks } from '@/content/checks';
+import { questionTopics, useQuestionBanks } from '@/content/checks';
 import { modules } from '@/content/curriculum';
 import { computeModuleStatus, hasAssessment, moduleStatusLabel } from '@/lib/module-status';
 import { useProgress } from '@/state/progress';
@@ -7,7 +8,8 @@ import { lessonIndex } from '@/content/lessons';
 import { Tag } from '@/components/ui/primitives';
 
 export function PracticePage() {
-  const banks = Object.entries(allQuestionBanks());
+  const keys = useMemo(() => questionTopics(), []);
+  const loaded = useQuestionBanks(keys);
   const topics = useProgress((s) => s.topics);
   const assessments = useProgress((s) => s.assessments);
   const assessable = modules.filter((m) => hasAssessment(m.id));
@@ -53,7 +55,8 @@ export function PracticePage() {
         Knowledge checks
       </h2>
       <ul className="space-y-2">
-        {banks.map(([key, qs]) => {
+        {keys.map((key) => {
+          const qs = loaded?.[key];
           const l = lessonIndex[key];
           return (
             <li key={key}>
@@ -62,7 +65,7 @@ export function PracticePage() {
                 className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3 hover:border-border-strong"
               >
                 <span className="font-medium">{l?.title ?? key}</span>
-                <Tag>{qs.length} questions</Tag>
+                <Tag>{qs ? `${qs.length} questions` : '…'}</Tag>
               </Link>
             </li>
           );

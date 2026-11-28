@@ -1,27 +1,20 @@
-import { getQuestions } from '@/content/checks';
+import { hasQuestions } from '@/content/checks';
 import { getModule } from '@/content/curriculum';
 import { lessonIndex } from '@/content/lessons';
-import type { Question } from '@/content/schema';
 import { moduleStatus, type AssessmentAttempt, type ModuleStatus as CoreStatus } from '@/state/assessment';
 import type { TopicProgress } from '@/state/mastery';
 import { computeTopicRows } from './topic-status';
 
-/** The question banks of a module's published lessons, keyed by topic. */
-export function moduleBanks(moduleId: string): Record<string, Question[]> {
+/** The topics of a module's published lessons that have question banks (load them with loadQuestionBanks). */
+export function moduleQuestionTopics(moduleId: string): string[] {
   const mod = getModule(moduleId);
-  if (!mod) return {};
-  return Object.fromEntries(
-    mod.topics
-      .map((t) => `${moduleId}/${t.id}`)
-      .filter((key) => lessonIndex[key])
-      .map((key) => [key, getQuestions(key)] as const)
-      .filter(([, qs]) => qs.length > 0),
-  );
+  if (!mod) return [];
+  return mod.topics.map((t) => `${moduleId}/${t.id}`).filter((key) => lessonIndex[key] && hasQuestions(key));
 }
 
 /** Whether a module has any published lessons with questions, so an assessment can be offered. */
 export function hasAssessment(moduleId: string): boolean {
-  return Object.keys(moduleBanks(moduleId)).length > 0;
+  return moduleQuestionTopics(moduleId).length > 0;
 }
 
 /** Module status for display: like the core status, but a module with lessons still to come can't be complete. */

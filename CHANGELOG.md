@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed — faster first load (code-splitting)
+
+- **Question banks load on demand.** Each lesson's questions are now their own small chunk, loaded when a knowledge check, assessment or the Practice page needs them. Before, all 98 banks (every question in the course) loaded with the dashboard. Which topics have questions is still known up front, so progress badges are unchanged.
+- **Lesson metadata is validated at build time.** The frontmatter plugin checks each lesson (and lab) against the schema while building — invalid frontmatter now fails the build with a clear message — so the validation library (Zod) no longer loads at start-up.
+- **Result:** JavaScript on first load drops from 246 kB to 138 kB gzipped (−44%), and adding lessons and questions no longer grows it.
+
 ## [0.5.0] — 2026-11-28 — Phase 4c: Services
 
 Milestones 4.10–4.13 (PRs #16–#19). The course now covers Modules 00–14 in full: everything from first principles to the services a network runs — transport, DNS and DHCP, application and management protocols, and NAT.

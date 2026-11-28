@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, CheckCircle2, XCircle } from 'lucide-react';
-import { getQuestions, isCorrect } from '@/content/checks';
+import { isCorrect, useQuestionBanks } from '@/content/checks';
 import { lessonIndex } from '@/content/lessons';
 import type { Question } from '@/content/schema';
 import { Button, StatusPill } from '@/components/ui/primitives';
@@ -25,7 +25,13 @@ function shuffled<T>(items: T[], seed: string): T[] {
 }
 
 export function KnowledgeCheck({ topic }: { topic: string }) {
-  const questions = useMemo(() => getQuestions(topic), [topic]);
+  const keys = useMemo(() => [topic], [topic]);
+  const banks = useQuestionBanks(keys);
+  if (!banks) return <p className="text-muted">Loading questions…</p>;
+  return <KnowledgeCheckBody key={topic} topic={topic} questions={banks[topic] ?? []} />;
+}
+
+function KnowledgeCheckBody({ topic, questions }: { topic: string; questions: Question[] }) {
   const [answers, setAnswers] = useState<Record<string, Answer>>(() => initialAnswers(questions));
   const [submitted, setSubmitted] = useState<{ score: number; correct: Record<string, boolean> } | null>(
     null,

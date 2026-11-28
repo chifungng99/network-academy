@@ -3,7 +3,7 @@ import { getModule } from '@/content/curriculum';
 import { lessonIndex } from '@/content/lessons';
 import type { AssessmentAttempt } from '@/state/assessment';
 import type { TopicProgress } from '@/state/mastery';
-import { computeModuleStatus, hasAssessment, moduleBanks, withUnpublished } from './module-status';
+import { computeModuleStatus, hasAssessment, moduleQuestionTopics, withUnpublished } from './module-status';
 
 const now = Date.UTC(2026, 10, 24);
 const practised = (key: string): TopicProgress => ({
@@ -17,7 +17,7 @@ const practised = (key: string): TopicProgress => ({
 const passed = { passed: true } as AssessmentAttempt;
 
 function allPractised(moduleId: string) {
-  return Object.fromEntries(Object.keys(moduleBanks(moduleId)).map((k) => [k, practised(k)]));
+  return Object.fromEntries(moduleQuestionTopics(moduleId).map((k) => [k, practised(k)]));
 }
 
 describe('module status', () => {
@@ -28,7 +28,7 @@ describe('module status', () => {
 
   it('a fully published module completes when its topics are practised and the assessment is passed', () => {
     const mod = getModule('02-models')!;
-    expect(Object.keys(moduleBanks(mod.id))).toHaveLength(mod.topics.length);
+    expect(moduleQuestionTopics(mod.id)).toHaveLength(mod.topics.length);
     expect(computeModuleStatus(mod.id, {}, [], now)).toBe('not-started');
     expect(computeModuleStatus(mod.id, allPractised(mod.id), [], now)).toBe('ready');
     expect(computeModuleStatus(mod.id, allPractised(mod.id), [passed], now)).toBe('complete');

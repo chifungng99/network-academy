@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { allQuestionBanks } from '@/content/checks';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { hasQuestions, loadAllQuestionBanks, questionTopics } from '@/content/checks';
+import type { Question } from '@/content/schema';
 import { allTopics, modules } from '@/content/curriculum';
 import { getTerm, glossary } from '@/content/glossary';
 import { labs } from '@/content/labs';
@@ -10,6 +11,12 @@ import { getObjective } from '@/content/objectives';
 import { scenarios } from '@/scenarios';
 
 const root = join(__dirname, '../../src');
+
+// Question banks are code-split in the app; load them all once for the checks below.
+let banks: Record<string, Question[]> = {};
+beforeAll(async () => {
+  banks = await loadAllQuestionBanks();
+});
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -61,9 +68,7 @@ describe('lessons', () => {
       for (const [, id] of src.matchAll(/<Simulation id="([^"]+)"/g))
         expect(scenarios[id!], `${rel}: <Simulation id="${id}">`).toBeDefined();
       for (const [, key] of src.matchAll(/<KnowledgeCheck topic="([^"]+)"/g))
-        expect(allQuestionBanks()[key!]?.length, `${rel}: <KnowledgeCheck topic="${key}">`).toBeGreaterThan(
-          0,
-        );
+        expect(banks[key!]?.length, `${rel}: <KnowledgeCheck topic="${key}">`).toBeGreaterThan(0);
     }
   });
 
@@ -79,7 +84,7 @@ describe('lessons', () => {
   });
 
   it('every lesson has a knowledge check of at least 8 questions', () => {
-    for (const l of lessons) expect(allQuestionBanks()[l.key]?.length ?? 0, l.key).toBeGreaterThanOrEqual(8);
+    for (const l of lessons) expect(banks[l.key]?.length ?? 0, l.key).toBeGreaterThanOrEqual(8);
   });
 });
 
@@ -106,9 +111,15 @@ describe('labs', () => {
 });
 
 describe('question banks', () => {
+  it('the up-front index of topics with questions matches the banks themselves', () => {
+    expect(questionTopics().sort()).toEqual(Object.keys(banks).sort());
+    for (const key of Object.keys(banks)) expect(hasQuestions(key)).toBe(true);
+    expect(hasQuestions('20-operations/automation')).toBe(false);
+  });
+
   it('answers reference real options, and ids are unique', () => {
     const ids = new Set<string>();
-    for (const qs of Object.values(allQuestionBanks())) {
+    for (const qs of Object.values(banks)) {
       for (const q of qs) {
         expect(ids.has(q.id), `duplicate question id ${q.id}`).toBe(false);
         ids.add(q.id);

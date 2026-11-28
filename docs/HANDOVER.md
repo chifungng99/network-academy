@@ -5,7 +5,8 @@ _Last updated: 28 Nov 2026, Phase 4c milestone 4.14 (release v0.5.0)._
 ## Where things stand
 
 - **Phase 2 (Foundation) is complete.** v0.1.0 is a working vertical slice: the dashboard, the ARP lesson with its simulation, the knowledge check, mastery tracking and progress.
-- **Tests (v0.5.0):** 558 unit tests and 238 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean. The main bundle is about 201 kB gzipped (170 kB at v0.4.0, 94 kB at v0.1.0) and growing by roughly 8 kB per milestone; code-splitting the engine and scenarios so each loads with its lesson should come before Phase 4d grows it further.
+- **Tests (v0.5.0):** 558 unit tests and 238 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean.
+- **Start-up size:** first load is about 138 kB of JavaScript gzipped, down from 246 kB at v0.5.0 (branch `perf/code-splitting`). The growth came from every question bank and Zod loading at start-up; they now load on demand, and new question banks no longer add to the first load. See ARCHITECTURE, "Start-up budget".
 - **Phase 3, milestone 3.1 (routing)** is merged into `main` (PR #1).
 - **Milestone 3.2 (subnetting)** is merged (PR #2).
 - **Milestone 3.3 (transport and services)** is merged (PR #3): TCP, UDP, DNS, HTTP and NAT/PAT, plus the `tcp-handshake`, `dns-resolution` and `nat-pat` simulations.
@@ -56,7 +57,7 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-After merging 4.14, tag `v0.5.0` on the merge commit and push the tag. Then **Phase 4d, security (Modules 15–17)** — see ROADMAP. Start with **4.15: standard and extended IPv4 ACLs in the engine** (CCNA 4.6): numbered and named ACLs, wildcard masks, first match and implicit deny, inbound/outbound placement, and hit counts in `show access-lists`. The firewall and segmentation lessons build on it. Consider code-splitting first (see Tests above).
+After merging 4.14, tag `v0.5.0` on the merge commit and push the tag. Then **Phase 4d, security (Modules 15–17)** — see ROADMAP. Start with **4.15: standard and extended IPv4 ACLs in the engine** (CCNA 4.6): numbered and named ACLs, wildcard masks, first match and implicit deny, inbound/outbound placement, and hit counts in `show access-lists`. The firewall and segmentation lessons build on it.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -119,7 +120,7 @@ After merging 4.14, tag `v0.5.0` on the merge commit and push the tag. Then **Ph
 - **Hellos:** sent at start and when something changes, not every 10 s; dead-interval expiry isn't simulated (failures are seen as link-down). Periodic Hellos would make the traces far longer; if a scenario ever needs a silent-neighbour failure, add a `hello` timer with a quiet step.
 - **Database exchange** is compressed to one DBD each way; the master/slave negotiation is described in the step text.
 - **Not modelled:** multi-area (Type 3/5 LSAs), LSA ageing and MaxAge flushing, authentication, OSPFv3.
-- **Bundle size:** the main bundle passed 160 kB gzipped; code-splitting the engine per scenario would help.
+- **Bundle size:** the main bundle passed 160 kB gzipped. (Resolved after v0.5.0: the engine was already split out; the growth was the question banks — see "Start-up size" above.)
 
 ## Milestone 4.6 — notes
 
