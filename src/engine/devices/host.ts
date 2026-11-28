@@ -12,6 +12,7 @@ import { appRead, flowInput, rtoExpired, startTransfer } from './tcp-transfer';
 import { dhcpHostInput, dhcpRetry, dhcpStart } from './dhcp';
 import { nmsInput } from './logging';
 import { arpSpoof, mitmForward } from './l2-security';
+import { idsSee, scanInput, scanNext, scanReport, startScan } from './monitoring';
 import { startTraceroute, traceInput, traceTimeout } from './traceroute';
 import { parseCidr, type Ipv4 } from '../addressing/ipv4';
 import { BROADCAST_MAC } from '../addressing/mac';
@@ -66,6 +67,8 @@ export const hostBehaviour: DeviceBehaviour = {
     else if (action.type === 'tcp-transfer') startTransfer(ctx, device, action);
     else if (action.type === 'dhcp-start') dhcpStart(ctx, device);
     else if (action.type === 'traceroute') startTraceroute(ctx, device, action.to, action.maxHops);
+    else if (action.type === 'port-scan')
+      startScan(ctx, device, action.to, action.ports, action.intervalMs ?? 20);
     else if (action.type === 'arp-spoof')
       arpSpoof(ctx, device, action.impersonate, action.count ?? 1, action.intervalMs ?? 2000, 1);
     else if (action.type === 'send-ra') {
@@ -78,6 +81,8 @@ export const hostBehaviour: DeviceBehaviour = {
     if (timer.type === 'tcp-rto') return rtoExpired(ctx, device, timer.localPort, timer.since);
     if (timer.type === 'dhcp-retry') return dhcpRetry(ctx, device, timer.xid, timer.attempt);
     if (timer.type === 'trace-timeout') return traceTimeout(ctx, device, timer.hop);
+    if (timer.type === 'scan-next') return scanNext(ctx, device, timer.i, timer.intervalMs);
+    if (timer.type === 'scan-report') return scanReport(ctx, device);
     if (timer.type === 'arp-spoof-next')
       return arpSpoof(ctx, device, timer.impersonate, timer.left, timer.intervalMs, timer.n);
     if (timer.type === 'tcp-app-read')
@@ -126,6 +131,7 @@ export const hostBehaviour: DeviceBehaviour = {
 
   onFrame(ctx, device, ingress, frame) {
     const ifc = ctx.iface(device.id, ingress);
+    if (idsSee(ctx, device, ifc, frame)) return; // a frame mirrored to an IDS sensor: inspected, not for it
     if (!nicAccepts(ctx, device, ifc, frame)) return;
     const p = frame.payload;
     if (p.kind === 'bpdu') return;
@@ -263,6 +269,7 @@ function handleIpv4(
   if (nmsInput(ctx, device, ifc, frame, ip)) return;
   if (icmp.kind === 'udp') return handleUdp(ctx, device, ifc, frame, ip, icmp);
   if (icmp.kind === 'tcp') {
+    if (scanInput(ctx, device, ip, icmp)) return;
     if (flowInput(ctx, device, ifc, frame, ip, icmp)) return;
     return handleTcp(ctx, device, ifc, frame, ip, icmp);
   }

@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 28 Nov 2026, Phase 4d milestone 4.18 (Module 16 part 2: IPsec, VPNs, ZTNA and SASE)._
+_Last updated: 28 Nov 2026, Phase 4d milestone 4.19 (Module 17: threats, attacks and monitoring)._
 
 ## Where things stand
 
@@ -31,10 +31,11 @@ _Last updated: 28 Nov 2026, Phase 4d milestone 4.18 (Module 16 part 2: IPsec, VP
 - **Milestone 4.15 (Module 15 part 1, IOS access lists)** is merged (PR #22).
 - **Milestone 4.16 (Module 15 part 2)** is merged (PR #23). Modules 00–15 are fully published.
 - **Milestone 4.17 (Module 16 part 1)** is merged (PR #24).
-- **Milestone 4.18 (Module 16 part 2)** is built on branch `phase-4/ipsec`, not yet committed: site-to-site IPsec in the engine, the `ipsec-tunnel` simulation, three lessons. Modules 00–16 are fully published.
+- **Milestone 4.18 (Module 16 part 2)** is merged (PR #25).
+- **Milestone 4.19 (Module 17)** is built on branch `phase-4/threats-monitoring`, not yet committed: port scan, SPAN, an IDS sensor and NetFlow in the engine; the `attack-and-defend` simulation; five lessons. Modules 00–17 are fully published: **Phase 4d's curriculum is complete.**
 - **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.17. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.18. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -58,12 +59,12 @@ npx playwright install chromium && npm run test:e2e
 - **ESLint is not configured.** TypeScript 7 is very new and tooling compatibility is unverified. Prettier, strict TypeScript and the architecture-boundary test cover for now.
 - **Accessibility:** the axe audit (WCAG 2.1 A/AA) is automated and clean on every main page. It can't judge everything, so a manual screen-reader pass (VoiceOver) is still to do. Keyboard controls, reduced motion and focus rings were checked by hand earlier.
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
-- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), and site-to-site IPsec (4.18) are modelled. Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
+- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), and port scanning, SPAN, an IDS sensor and NetFlow (4.19) are modelled. Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
 ## Where to start next
 
-Milestone **4.19: Module 17, threats, attacks and monitoring.** Candidate engine work: an IDS sensor on a SPAN/mirror port that raises alerts on known patterns (a port scan, the ARP spoofing from 4.17), and NetFlow-style flow records exported from a router — both building on the existing syslog/SNMP plumbing (4.12). Then **4.20, release v0.6.0** (Phase 4d), with its tag.
+Milestone **4.20: release v0.6.0** (Phase 4d): review pass over Modules 15–17, version bump, release notes, and the `v0.6.0` tag on the merge commit. Then **Phase 4e** (Modules 18–21: wireless, enterprise architecture, operations and automation, cloud) — CCNA 5.1–5.5 (automation, AI and management approaches) are the main CCNA objectives still uncovered.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -75,6 +76,12 @@ Milestone **4.19: Module 17, threats, attacks and monitoring.** Candidate engine
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.19 — notes
+
+- **Where it lives:** `devices/monitoring.ts` — the scanner (`startScan`, `scanNext`, `scanInput`, `scanReport`), the IDS (`idsSee`, called first in the host's `onFrame`; it returns true for mirrored frames so they go no further), NetFlow (`flowCount` at the start of the router's `forward`, `netflowExport` on a timer) and SPAN (`spanCopy`, first thing in the switch's `onFrame`). `nmsInput` in `logging.ts` now also accepts NetFlow.
+- **PDU:** `NetflowMessage` is a new UDP app (port 2055); records are 24 bytes each in this model.
+- **Not modelled:** an inline IPS, network TAPs, SPAN of transmitted traffic (tx/both), NetFlow templates and timeouts (exports are periodic), sFlow, a SIEM's correlation rules (SIEM1 just stores), real IDS rule languages.
 
 ## Milestone 4.18 — notes
 

@@ -1086,4 +1086,58 @@ export const terms: Term[] = [
       'Networking and security delivered together from the cloud: SD-WAN plus ZTNA, secure web gateway, CASB and firewall as a service. SSE is the security part without SD-WAN.',
     seeAlso: ['ztna', 'zero-trust'],
   },
+  {
+    id: 'port-scan',
+    term: 'Port scan',
+    definition:
+      'Probing a host’s ports to find which services are listening. A SYN scan sends one SYN per port: SYN-ACK means open, RST closed, no answer filtered. Usually an early step of an attack.',
+    seeAlso: ['ids', 'netflow'],
+  },
+  {
+    id: 'ddos',
+    term: 'DoS / DDoS',
+    expansion: 'Denial of service / distributed denial of service',
+    definition:
+      'Exhausting a finite resource — bandwidth, connection tables, CPU — so legitimate users can’t be served. Distributed attacks use many machines (often a botnet); amplification attacks abuse open servers that send large replies to spoofed requests.',
+    seeAlso: ['ids'],
+  },
+  {
+    id: 'ids',
+    term: 'IDS',
+    expansion: 'Intrusion detection system',
+    definition:
+      'Watches a copy of network (or host) traffic and alerts on known attack signatures or anomalous behaviour. Out of band: it can’t block. Fed by a SPAN session or a network TAP.',
+    seeAlso: ['ips', 'span', 'siem'],
+  },
+  {
+    id: 'ips',
+    term: 'IPS',
+    expansion: 'Intrusion prevention system',
+    definition:
+      'An IDS placed inline, so traffic passes through it and malicious packets can be dropped or connections reset. Must keep up with line rate, and a false positive blocks real traffic.',
+    seeAlso: ['ids', 'ngfw'],
+  },
+  {
+    id: 'span',
+    term: 'SPAN',
+    expansion: 'Switched Port Analyzer (port mirroring)',
+    definition:
+      'A switch feature that copies traffic from source ports or VLANs to a destination port, where an IDS or packet analyser listens. Configured as a monitor session.',
+    seeAlso: ['ids'],
+  },
+  {
+    id: 'netflow',
+    term: 'NetFlow / IPFIX',
+    definition:
+      'Flow records exported by routers and switches: for each conversation (addresses, protocol, ports, ingress interface), packet and byte counts, times and TCP flags — but no payload. Sent to a collector over UDP; IPFIX is the IETF standard.',
+    seeAlso: ['siem', 'ids'],
+  },
+  {
+    id: 'siem',
+    term: 'SIEM',
+    expansion: 'Security information and event management',
+    definition:
+      'A platform that collects logs, alerts and flows from across the network, normalises and correlates them, alerts analysts, and retains them for investigation.',
+    seeAlso: ['syslog', 'netflow', 'ids'],
+  },
 ];

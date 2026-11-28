@@ -5,7 +5,7 @@
 import type { Ipv4 } from '../addressing/ipv4';
 import type { MacAddr } from '../addressing/mac';
 import type { OsiLayer } from '../pdu/dissect';
-import type { DnsRecord, DnsType, EthernetFrame, IpsecProposal } from '../pdu/types';
+import type { DnsRecord, DnsType, EthernetFrame, FlowRecord, IpsecProposal } from '../pdu/types';
 
 export type DeviceId = string;
 export type InterfaceId = string;
@@ -196,6 +196,10 @@ export interface DeviceSpec {
   acls?: AclSpec[];
   /** A stateful zone-based firewall (routers). */
   firewall?: FirewallConfig;
+  /** NetFlow (routers): count flows on every routed packet and export them to a collector (UDP 2055). */
+  netflow?: { collector: Ipv4; exportIntervalMs?: number };
+  /** SPAN (switches): copy every frame received on `sources` out of `destination` (monitor session, rx). */
+  span?: { sources: InterfaceId[]; destination: InterfaceId };
   /** A site-to-site IPsec VPN (routers): IKEv2 plus ESP tunnel mode. */
   ipsec?: IpsecConfig;
   /** Spanning tree (switches). */
@@ -258,6 +262,12 @@ export type ServiceSpec =
   | { type: 'dhcp-server'; scopes: DhcpScope[] }
   /** Network management station: receives syslog (UDP 514) and SNMP traps (UDP 162). */
   | { type: 'nms' }
+  /**
+   * A network IDS sensor (on a SPAN destination port): inspects every frame it sees, alerts on port
+   * scans and on ARP replies that contradict its baseline (`watch`: IP → known MAC), and sends
+   * alerts to a SIEM as syslog.
+   */
+  | { type: 'ids'; siem?: Ipv4; watch?: Record<Ipv4, MacAddr>; scanThreshold?: number }
   | { type: 'dns-recursive'; rootHints: Ipv4[] }
   | { type: 'dns-authoritative'; zone: string; records: DnsRecord[] };
 
@@ -584,6 +594,15 @@ export interface HostState extends IpNodeState {
   nmsLog?: string[];
   /** DHCP server: leases handed out. */
   leases?: DhcpLease[];
+  /** IDS sensor: per-source SYN tracking, alerts raised, and what has already been alerted. */
+  ids?: { syns: Record<string, { ports: number[]; first: number }>; alerts: string[]; alerted: string[] };
+  /** Port scan in progress: target, ports, results so far. */
+  scan?: {
+    to: Ipv4;
+    ports: number[];
+    srcPort: number;
+    results: Record<number, 'open' | 'closed' | 'filtered'>;
+  };
 }
 
 export interface DhcpLeaseInfo {
@@ -698,6 +717,10 @@ export interface RouterState extends IpNodeState {
   nat: NatEntry[];
   /** IPsec VPN state. */
   ipsec?: IpsecState;
+  /** NetFlow cache (flows not yet exported), export sequence number, and whether an export is scheduled. */
+  flows?: FlowRecord[];
+  flowSeq?: number;
+  flowExportPending?: boolean;
   /** Zone-based firewall session table. */
   fwSessions?: FwSession[];
   /** Access-list hit counts: ACL name → matches per entry (in entry order). */
@@ -867,6 +890,7 @@ export type StepKind =
   | 'l2-security' // a switch security feature acts (DHCP snooping bindings, Dynamic ARP Inspection)
   | 'attack' // an attacker's action (spoofed messages, intercepted traffic)
   | 'ipsec' // IKE negotiation and ESP encryption/decryption on a VPN gateway
+  | 'monitoring' // IDS alerts, SPAN copies, NetFlow exports
   | 'sim-limit'; // the simulation was stopped at its step limit (e.g. a loop without STP)
 
 export interface Transmission {

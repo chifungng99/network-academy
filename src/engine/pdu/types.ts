@@ -91,6 +91,36 @@ export interface Ipv4Packet {
   payload: IcmpMessage | UdpDatagram | TcpSegment | OspfPacket | EspPacket;
 }
 
+export const NETFLOW_PORT = 2055;
+
+/** One flow: packets sharing source, destination, protocol and ports, as a router counted them. */
+export interface FlowRecord {
+  src: Ipv4;
+  dst: Ipv4;
+  protocol: number;
+  srcPort: number;
+  dstPort: number;
+  packets: number;
+  bytes: number;
+  /** Ingress interface (SNMP ifIndex). */
+  inputIf: number;
+  /** ms since the router started: first and last packet. */
+  first: number;
+  last: number;
+  /** TCP flags seen (OR of all packets): 0x02 SYN, 0x10 ACK, 0x04 RST, 0x01 FIN. */
+  tcpFlags: number;
+}
+
+/** A NetFlow version 9 export packet (RFC 3954), data records only (the template is implied). */
+export interface NetflowMessage {
+  kind: 'netflow';
+  version: 9;
+  sysUptime: number;
+  sequence: number;
+  sourceId: number;
+  records: FlowRecord[];
+}
+
 export const IP_PROTO_ESP = 50;
 export const IKE_PORT = 500;
 
@@ -401,7 +431,8 @@ export type AppMessage =
   | DhcpMessage
   | SyslogMessage
   | SnmpMessage
-  | IkeMessage;
+  | IkeMessage
+  | NetflowMessage;
 
 export const SYSLOG_PORT = 514;
 export const SNMP_TRAP_PORT = 162;
@@ -686,7 +717,8 @@ export type PduLabel =
   | 'syslog'
   | 'snmp-trap'
   | 'esp'
-  | 'ikev2';
+  | 'ikev2'
+  | 'netflow';
 
 export const OSPF_TYPE_NAME: Record<1 | 2 | 3 | 4 | 5, string> = {
   1: 'Hello',
@@ -731,6 +763,7 @@ export function pduLabel(frame: EthernetFrame): PduLabel {
     if (l4.app?.kind === 'syslog') return 'syslog';
     if (l4.app?.kind === 'snmp') return 'snmp-trap';
     if (l4.app?.kind === 'ikev2') return 'ikev2';
+    if (l4.app?.kind === 'netflow') return 'netflow';
     return 'udp';
   }
   if (l4.kind === 'tcp') {
@@ -762,6 +795,7 @@ export function appLength(app: AppMessage | undefined): number {
   if (app.kind === 'syslog') return syslogText(app).length;
   if (app.kind === 'snmp') return snmpBytes(app).length;
   if (app.kind === 'ikev2') return ikeBytes(app).length;
+  if (app.kind === 'netflow') return netflowBytes(app).length;
   return app.packets.reduce((n, p) => n + p.length, 0);
 }
 
@@ -871,5 +905,44 @@ export function ikeBytes(m: IkeMessage): number[] {
     ...u32(m.messageId),
     ...u32(len),
     ...body,
+  ];
+}
+
+// ── NetFlow v9 bytes ─────────────────────────────────────────────────────
+
+const ipb = (ip: Ipv4) => ip.split('.').map(Number);
+const u16 = (n: number) => [(n >>> 8) & 0xff, n & 0xff];
+
+/** 24 bytes per record: addresses, ports, protocol, flags, counters, ifIndex, timestamps. */
+export function flowRecordBytes(r: FlowRecord): number[] {
+  return [
+    ...ipb(r.src),
+    ...ipb(r.dst),
+    ...u16(r.srcPort),
+    ...u16(r.dstPort),
+    r.protocol,
+    r.tcpFlags & 0xff,
+    ...u16(r.inputIf),
+    ...u32(r.packets),
+    ...u32(r.bytes),
+    ...u16(Math.round(r.first) & 0xffff),
+    ...u16(Math.round(r.last) & 0xffff),
+  ];
+}
+
+export function netflowBytes(m: NetflowMessage): number[] {
+  const records = m.records.flatMap(flowRecordBytes);
+  const pad = (4 - ((4 + records.length) % 4)) % 4;
+  return [
+    ...u16(9),
+    ...u16(m.records.length),
+    ...u32(m.sysUptime),
+    ...u32(Math.floor(m.sysUptime / 1000) + 1795000000),
+    ...u32(m.sequence),
+    ...u32(m.sourceId),
+    ...u16(256),
+    ...u16(4 + records.length + pad),
+    ...records,
+    ...new Array(pad).fill(0),
   ];
 }

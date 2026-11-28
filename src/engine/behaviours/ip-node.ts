@@ -146,6 +146,7 @@ export function describeFrame(frame: EthernetFrame): string {
   }
   if (l4.kind === 'ospf') return `an OSPF ${OSPF_TYPE_NAME[l4.type]} to ${inner.dst}`;
   if (l4.kind === 'esp') return `an ESP packet (IPsec, SPI 0x${l4.spi.toString(16)}) to ${inner.dst}`;
+  if (l4.app?.kind === 'netflow') return `a NetFlow export (${l4.app.records.length} flows) to ${inner.dst}`;
   if (l4.app?.kind === 'ikev2')
     return `an IKEv2 ${l4.app.exchange} ${l4.app.response ? 'response' : 'request'} to ${inner.dst}`;
   if (l4.app?.kind === 'dns')

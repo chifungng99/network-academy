@@ -29,6 +29,7 @@ import { STP_MAC, type EthernetFrame } from '../pdu/types';
 import { forwardDelayExpired, portForwards, portLearns, receiveBpdu, startStp } from './stp';
 import { dhcpSnoopingBlocks } from './dhcp';
 import { daiBlocks, snoopingLearn } from './l2-security';
+import { spanCopy } from './monitoring';
 
 const isTrunk = (p: InterfaceSpec) => p.mode === 'trunk';
 const nativeOf = (p: InterfaceSpec) => p.nativeVlan ?? 1;
@@ -192,6 +193,7 @@ export const switchBehaviour: DeviceBehaviour = {
   onFrame(ctx, device, ingress, rawFrame) {
     const port = ctx.iface(device.id, ingress);
     const base: Base = { device: device.id, ingress, frame: rawFrame };
+    spanCopy(ctx, device, ingress, rawFrame);
     if (ctx.state<SwitchState>(device.id).errDisabled.includes(ingress)) {
       ctx.step({
         ...base,

@@ -50,6 +50,8 @@ export type Action =
   | { type: 'traceroute'; to: Ipv4; maxHops?: number }
   /** Start DHCP on a host's DHCP interface (DISCOVER). */
   | { type: 'dhcp-start' }
+  /** Attack: a TCP SYN (half-open) scan of `ports` on `to`, one probe every `intervalMs`. */
+  | { type: 'port-scan'; to: Ipv4; ports: number[]; intervalMs?: number }
   /** Attack: broadcast forged ARP replies claiming `impersonate` is at this host's MAC (ARP poisoning). */
   | { type: 'arp-spoof'; impersonate: Ipv4; count?: number; intervalMs?: number }
   /** Send `bytes` of data to a tcp-sink service, with TCP flow and congestion control. */
@@ -92,6 +94,11 @@ export type Timer =
   /** TCP bulk transfer: retransmission timeout; the receiving application reads from its buffer. */
   | { type: 'tcp-rto'; localPort: number; since: number }
   | { type: 'tcp-app-read'; localPort: number; remoteIp: Ipv4; remotePort: number }
+  /** Port scan: send the next probe; report results when the scan is done. */
+  | { type: 'scan-next'; i: number; intervalMs: number }
+  | { type: 'scan-report' }
+  /** NetFlow: export the flow cache to the collector. */
+  | { type: 'netflow-export' }
   /** ARP spoofing: send the next forged reply. */
   | { type: 'arp-spoof-next'; impersonate: Ipv4; left: number; intervalMs: number; n: number }
   /** Traceroute: no answer for this hop within the timeout. */

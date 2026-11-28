@@ -1,0 +1,59 @@
+---
+title: Attacks by layer
+summary: A tour of network attacks from the cable up — what each one exploits, where it has appeared in this course, and the control that answers it.
+estMinutes: 25
+objectives: [np009:4.2, np009:4.1]
+simulations: [attack-and-defend]
+glossary: [port-scan, arp-spoofing, ddos]
+sources:
+  - title: 'MITRE ATT&CK — Enterprise tactics and techniques'
+    url: 'https://attack.mitre.org/'
+  - title: 'NIST SP 800-94 — Guide to Intrusion Detection and Prevention Systems (IDPS)'
+    url: 'https://csrc.nist.gov/pubs/sp/800/94/final'
+lastReviewed: '2026-11-28'
+---
+
+# Attacks by layer
+
+Every protocol in this course trusts something — that a MAC address is genuine, that a DHCP server is the real one, that a reply comes from whoever it claims. Attacks exploit those trusts. Organising them by layer shows where each one lives and which control answers it.
+
+| Layer       | Attack                                          | Exploits                            | Control                               | Seen in           |
+| ----------- | ----------------------------------------------- | ----------------------------------- | ------------------------------------- | ----------------- |
+| 1 Physical  | Wiretap, rogue device in a wall port, cable cut | Physical access                     | Locked closets, 802.1X, port shutdown | Modules 04, 16    |
+| 2 Data link | MAC flooding                                    | Finite MAC table → flooding         | Port security                         | Module 07         |
+| 2           | ARP spoofing / poisoning                        | ARP has no authentication           | Dynamic ARP Inspection                | Module 16         |
+| 2           | VLAN hopping                                    | DTP, native VLAN tagging            | Static trunks, unused native VLAN     | Module 07         |
+| 2           | Rogue DHCP / rogue RA                           | First answer wins                   | DHCP snooping, RA Guard               | Modules 06, 12    |
+| 2           | STP manipulation                                | BPDUs accepted from anywhere        | BPDU guard, root guard                | Module 08         |
+| 3           | IP spoofing                                     | Source addresses aren't checked     | Ingress filtering (BCP 38), uRPF      | Module 15         |
+| 3           | Route injection / BGP hijack                    | Routing protocols trust neighbours  | Authentication, RPKI                  | Module 10         |
+| 4           | Port scanning                                   | Every open port answers             | Fewer services, filtering, IDS        | **This module**   |
+| 4           | SYN flood                                       | Half-open connections use resources | SYN cookies, rate limits              | Module 11         |
+| 7           | DNS spoofing, cache poisoning                   | Unauthenticated answers             | DNSSEC, protective DNS                | Module 12         |
+| 7           | Credential theft in clear text                  | Telnet, HTTP, SNMPv1/2c, FTP        | SSH, TLS, SNMPv3, SFTP                | Module 13         |
+| All         | Denial of service (DoS/DDoS)                    | Finite bandwidth or capacity        | Upstream scrubbing, rate limits, CDNs | —                 |
+| Human       | Phishing, social engineering                    | People                              | Training, MFA, email controls         | Module 13 (email) |
+
+## Attack chains
+
+Real attacks combine steps. A typical internal one: phish a user → the laptop runs malware → **scan** the internal network → spoof ARP or abuse weak services to **capture credentials** → move laterally to servers → steal or encrypt data. MITRE ATT&CK catalogues these tactics (reconnaissance, credential access, lateral movement…) and the techniques used for each.
+
+## Try it
+
+A compromised laptop scans the server network, then tries ARP spoofing. Watch what it learns — and what sees it:
+
+<Simulation id="attack-and-defend" topic="17-threats-monitoring/attacks-by-layer" />
+
+## DoS and DDoS
+
+A **denial of service** exhausts something finite: bandwidth, connection tables, CPU. A **distributed** DoS uses thousands of machines (often a botnet). **Amplification** attacks send small spoofed requests to open DNS, NTP or memcached servers, which send large replies to the victim — another reason to close open resolvers and filter spoofed sources. Volumetric DDoS can only be absorbed upstream, by the ISP or a scrubbing service.
+
+<ConsultantLens>
+  In a report, link each finding to the step of an attack chain it enables: "SNMP v2c with a default community
+  (credential access) on a flat network (lateral movement)" lands harder than a list of misconfigurations.
+  MITRE ATT&CK technique IDs give that language to both sides.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="17-threats-monitoring/attacks-by-layer" />

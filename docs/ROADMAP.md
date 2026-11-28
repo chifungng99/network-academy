@@ -70,9 +70,9 @@ CCNA v2.0 is the priority, so IOS access lists come first. Between 4.14 and 4.15
 | **4.15 Module 15 part 1: standard and extended IPv4 ACLs in the engine (wildcards, implicit deny, placement, `show access-lists` hit counts)**                              | ✅ Merged (PR #22) |
 | **4.16 Module 15 part 2: stateful zone-based firewall in the engine; stateful-vs-stateless simulation; stateful, NGFW, DMZ and segmentation lessons**                       | ✅ Merged (PR #23) |
 | **4.17 Module 16 part 1: ARP spoofing, DHCP snooping bindings and Dynamic ARP Inspection in the engine; arp-spoofing simulation; Layer 2 security, 802.1X and AAA lessons** | ✅ Merged (PR #24) |
-| **4.18 Module 16 part 2: site-to-site IPsec (IKEv2, ESP tunnel mode) in the engine; ipsec-tunnel simulation; IPsec, VPN types and ZTNA/SASE lessons**                       | Built (on branch)  |
-| 4.19 Module 17: threats, attacks and monitoring — IDS/IPS, NetFlow, SIEM                                                                                                    | Next               |
-| 4.20 Release v0.6.0 (group 4d)                                                                                                                                              | Planned            |
+| **4.18 Module 16 part 2: site-to-site IPsec (IKEv2, ESP tunnel mode) in the engine; ipsec-tunnel simulation; IPsec, VPN types and ZTNA/SASE lessons**                       | ✅ Merged (PR #25) |
+| **4.19 Module 17: port scan, SPAN, IDS sensor and NetFlow in the engine; attack-and-defend simulation; 5 lessons**                                                          | Built (on branch)  |
+| 4.20 Release v0.6.0 (group 4d): review pass, version bump, release notes, tag                                                                                               | Next               |
 
 ## Phase 3 — plan (detail)
 

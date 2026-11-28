@@ -37,6 +37,8 @@ import {
   type EthernetFrame,
   type IkeMessage,
   ikeBytes,
+  netflowBytes,
+  type NetflowMessage,
   pseudoBytes,
   dnsBytes,
   encodeName,
@@ -81,6 +83,7 @@ export type LayerId =
   | 'ospf'
   | 'esp'
   | 'ikev2'
+  | 'netflow'
   | 'hsrp'
   | 'dhcp'
   | 'syslog'
@@ -980,6 +983,7 @@ function appBytes(app: AppMessage): number[] {
   if (app.kind === 'syslog') return Array.from(syslogText(app), (c) => c.charCodeAt(0) & 0xff);
   if (app.kind === 'snmp') return snmpBytes(app);
   if (app.kind === 'ikev2') return ikeBytes(app);
+  if (app.kind === 'netflow') return netflowBytes(app);
   return app.packets.flatMap((p, i) => quicPacketBytes(p, app.dcid, i));
 }
 
@@ -1257,6 +1261,7 @@ function writeApp(w: Writer, app: AppMessage, bytes: number[]) {
   else if (app.kind === 'syslog') writeSyslog(w, app, bytes);
   else if (app.kind === 'snmp') writeSnmp(w, app, bytes);
   else if (app.kind === 'ikev2') writeIke(w, app, bytes);
+  else if (app.kind === 'netflow') writeNetflow(w, app, bytes);
   else writeQuic(w, app, bytes);
 }
 
@@ -1869,5 +1874,39 @@ function writeDns(w: Writer, m: DnsMessage, bytes: number[]) {
     'Additional',
     'Helpful extras — here the IP addresses of the referred name servers (“glue”), so the resolver doesn’t need another lookup to reach them.',
   );
+  w.end();
+}
+
+const PROTO_SHORT: Record<number, string> = { 1: 'ICMP', 6: 'TCP', 17: 'UDP', 50: 'ESP', 89: 'OSPF' };
+
+function writeNetflow(w: Writer, m: NetflowMessage, bytes: number[]) {
+  w.begin(
+    'netflow',
+    7,
+    'Cisco NetFlow v9',
+    `${m.records.length} flow record${m.records.length === 1 ? '' : 's'}, sequence ${m.sequence}`,
+  );
+  w.field(
+    {
+      id: 'netflow.header',
+      name: 'Header',
+      value: `version 9, ${m.records.length} records, uptime ${m.sysUptime} ms, sequence ${m.sequence}, source ID ${m.sourceId}`,
+      meaning:
+        'The sequence number counts export packets, so the collector can spot lost exports (NetFlow runs over UDP and is not retransmitted).',
+    },
+    bytes.slice(0, 20),
+  );
+  m.records.forEach((r, i) => {
+    w.field(
+      {
+        id: `netflow.record.${i}`,
+        name: `Flow ${i + 1}`,
+        value: `${PROTO_SHORT[r.protocol] ?? r.protocol} ${r.src}${r.srcPort ? `:${r.srcPort}` : ''} → ${r.dst}${r.dstPort ? `:${r.dstPort}` : ''} — ${r.packets} packet${r.packets === 1 ? '' : 's'}, ${r.bytes} bytes${r.protocol === 6 ? `, flags ${[r.tcpFlags & 2 && 'SYN', r.tcpFlags & 16 && 'ACK', r.tcpFlags & 1 && 'FIN', r.tcpFlags & 4 && 'RST'].filter(Boolean).join('/') || '—'}` : ''}`,
+        meaning:
+          'Who talked to whom, with what protocol and ports, how much, and when — but not what was said. Flow records are metadata: cheap to keep for months, and enough to spot scans, beaconing and large transfers.',
+      },
+      bytes.slice(24 + i * 24, 24 + (i + 1) * 24),
+    );
+  });
   w.end();
 }
