@@ -1,0 +1,65 @@
+---
+title: Allow, deny and drop
+summary: What really happens to a blocked packet — dropped silently, or rejected with an ICMP error or a TCP reset — what the sender sees in each case, and which to use where.
+estMinutes: 15
+objectives: [np009:4.3, np009:5.5, ccna2:4.6]
+simulations: [acl-filtering]
+glossary: [acl, icmp]
+sources:
+  - title: 'RFC 1812 — Requirements for IP Version 4 Routers (§5.2.7.1, Destination Unreachable)'
+    url: 'https://www.rfc-editor.org/rfc/rfc1812'
+  - title: 'IANA — ICMP Parameters (type 3 code 13: Communication Administratively Prohibited)'
+    url: 'https://www.iana.org/assignments/icmp-parameters'
+  - title: 'NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy'
+    url: 'https://csrc.nist.gov/pubs/sp/800/41/r1/final'
+lastReviewed: '2026-11-28'
+---
+
+# Allow, deny and drop
+
+"Deny" sounds final, but there are two ways to refuse a packet, and the sender experiences them very differently.
+
+| Action                 | What the device does                                    | What the sender sees                                                             |
+| ---------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Allow / permit**     | Forwards it                                             | A normal reply                                                                   |
+| **Drop** (silent deny) | Discards it and says nothing                            | Nothing: a timeout, after several retries (tens of seconds for a TCP connection) |
+| **Reject**             | Discards it and answers: ICMP unreachable, or a TCP RST | An immediate error: "administratively prohibited", "connection refused"          |
+
+## What an IOS ACL does
+
+A `deny` in an IOS ACL drops the packet **and**, by default, sends ICMP Destination Unreachable with code 13 (communication administratively prohibited), rate-limited. That's what PC-G sees in the simulation — a reply from its own gateway:
+
+```
+Reply from 192.168.20.1: Communication administratively prohibited.
+```
+
+(The exact wording depends on the operating system; Linux `ping` reports `Packet filtered`.) `no ip unreachables` on the interface turns these messages off, making the router drop silently.
+
+<Simulation id="acl-filtering" topic="15-firewalls/allow-deny-drop" />
+
+## Which to use
+
+- **Facing the internet: drop.** Rejects confirm that a device exists and is filtering, help scanners map you, and cost resources an attacker can make you spend. Silent drops make a scan slow and uninformative.
+- **Inside the network: reject is often kinder.** Users and applications fail fast with a clear reason instead of hanging, and troubleshooting is quicker: "administratively prohibited" points straight at a filter.
+- **Either way: log it.** A blocked attempt that leaves no trace can't be investigated.
+
+## Reading the symptoms
+
+When something "doesn't work", the response tells you where to look:
+
+| Symptom                                     | Likely cause                                          |
+| ------------------------------------------- | ----------------------------------------------------- |
+| "Administratively prohibited" from a router | An ACL on that router                                 |
+| "Connection refused" (TCP RST) instantly    | A firewall reject — or nothing listening on that port |
+| A timeout                                   | A silent drop, a routing problem, or the host is down |
+| "Destination net unreachable"               | A router without a route — not a filter               |
+
+<ConsultantLens>
+  During an external test, the difference between "filtered" (no answer) and "closed" (RST) in a port scan is
+  exactly this drop-versus-reject behaviour. A perimeter that answers every blocked port with a reset or ICMP
+  error tells you more about itself than it should.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="15-firewalls/allow-deny-drop" />

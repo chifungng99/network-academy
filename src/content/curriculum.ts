@@ -314,6 +314,7 @@ export const modules: ModuleDef[] = [
     summary: 'Stateless vs stateful filtering, rule design, DMZs and segmentation.',
     topics: [
       t('packet-filtering', 'Packet filtering and ACLs'),
+      t('acl-config', 'Configuring and verifying IOS ACLs'),
       t('stateful', 'Stateful inspection'),
       t('ngfw', 'Next-generation firewalls'),
       t('rule-design', 'Rule order, shadowing and implicit deny'),
@@ -321,7 +322,7 @@ export const modules: ModuleDef[] = [
       t('dmz', 'DMZ architecture'),
       t('segmentation', 'Segmentation and microsegmentation'),
     ],
-    flagships: ['firewall-rule-lab', 'stateful-vs-stateless', 'segmentation-designer'],
+    flagships: ['acl-filtering', 'stateful-vs-stateless', 'segmentation-designer'],
     prerequisites: ['14-nat'],
   },
   {

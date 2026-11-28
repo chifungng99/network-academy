@@ -948,4 +948,19 @@ export const terms: Term[] = [
       'Cisco NAT terms. Inside local: an inside host’s real (usually private) address. Inside global: the address the outside world sees for it. Outside local and outside global describe an outside host the same way.',
     seeAlso: ['nat'],
   },
+  {
+    id: 'acl',
+    term: 'ACL',
+    expansion: 'Access control list',
+    definition:
+      'An ordered list of permit and deny statements applied to an interface in one direction. Each packet is checked top-down; the first matching line decides, and anything unmatched hits the implicit deny. Standard ACLs match the source only; extended ACLs match protocol, addresses and ports.',
+    seeAlso: ['wildcard-mask', 'implicit-deny', 'firewall'],
+  },
+  {
+    id: 'implicit-deny',
+    term: 'Implicit deny',
+    definition:
+      'The invisible “deny any” at the end of every ACL (and the default of most firewall policies): a packet that matches no rule is dropped. It isn’t shown and doesn’t count matches.',
+    seeAlso: ['acl'],
+  },
 ];

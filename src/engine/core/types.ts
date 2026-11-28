@@ -44,6 +44,8 @@ export interface InterfaceSpec {
   dhcp?: boolean;
   /** Router interfaces: DHCP relay (ip helper-address) — forward DHCP broadcasts to this server. */
   helperAddress?: Ipv4;
+  /** Router interfaces: IPv4 access lists applied here (ip access-group <name> in|out). */
+  accessGroup?: { in?: string; out?: string };
   /** IPv6 configuration (absent = IPv6 disabled on this interface). */
   ipv6?: Ipv6IfConfig;
 }
@@ -190,6 +192,8 @@ export interface DeviceSpec {
   services?: ServiceSpec[];
   /** NAT/PAT configuration (routers). */
   nat?: NatConfig;
+  /** IPv4 access lists (routers), applied to interfaces with `accessGroup`. */
+  acls?: AclSpec[];
   /** Spanning tree (switches). */
   stp?: StpConfig;
   /** OSPF (routers). */
@@ -248,6 +252,40 @@ export type ServiceSpec =
   | { type: 'nms' }
   | { type: 'dns-recursive'; rootHints: Ipv4[] }
   | { type: 'dns-authoritative'; zone: string; records: DnsRecord[] };
+
+/**
+ * An IOS access-list address, written as on the command line: "any", "host 192.0.2.1", or an
+ * address and wildcard mask, "192.168.20.0 0.0.0.255".
+ */
+export type AclAddress = string;
+
+export type AclPort =
+  { op: 'eq' | 'neq' | 'gt' | 'lt'; port: number } | { op: 'range'; from: number; to: number };
+
+/** One access-control entry. Standard ACLs use only `action` and `src`. */
+export interface AclEntry {
+  /** Sequence number (default 10, 20, 30… in order). */
+  seq?: number;
+  action: 'permit' | 'deny';
+  /** Extended ACLs: the protocol matched (default ip = any IPv4 packet). */
+  protocol?: 'ip' | 'tcp' | 'udp' | 'icmp';
+  src: AclAddress;
+  srcPort?: AclPort;
+  /** Extended ACLs: destination (default any). */
+  dst?: AclAddress;
+  dstPort?: AclPort;
+  /** Extended ACLs, ICMP: match one message type. */
+  icmpType?: 'echo' | 'echo-reply' | 'unreachable' | 'time-exceeded';
+  /** Extended ACLs, TCP: match only segments with ACK or RST set (replies to connections opened from the other side). */
+  established?: boolean;
+}
+
+/** An IPv4 access list: numbered (1–99 standard, 100–199 extended) or named. */
+export interface AclSpec {
+  name: string;
+  type: 'standard' | 'extended';
+  entries: AclEntry[];
+}
 
 export interface NatConfig {
   inside: InterfaceId[];
@@ -583,6 +621,8 @@ export interface RouterState extends IpNodeState {
   kind: 'router';
   routes: Route[];
   nat: NatEntry[];
+  /** Access-list hit counts: ACL name → matches per entry (in entry order). */
+  aclHits?: Record<string, number[]>;
   /** Interfaces whose link has failed during the scenario. */
   linkDown?: InterfaceId[];
   /** OSPF (absent until OSPF starts). */
@@ -732,6 +772,7 @@ export type StepKind =
   | 'fhrp' // first-hop redundancy (HSRP): Hellos, election, failover
   | 'link-loss' // a frame is lost on a link (injected loss)
   | 'dhcp' // DHCP client, server, relay and snooping
+  | 'acl' // a router checks a packet against an access list
   | 'sim-limit'; // the simulation was stopped at its step limit (e.g. a loop without STP)
 
 export interface Transmission {

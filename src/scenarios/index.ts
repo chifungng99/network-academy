@@ -1,4 +1,5 @@
 import type { ScenarioDef } from '@/engine';
+import { aclFiltering } from './acl-filtering';
 import { arpLocal } from './arp-local';
 import { broadcastStorm } from './broadcast-storm';
 import { dhcpDora } from './dhcp-dora';
@@ -48,6 +49,7 @@ export const scenarios: Record<string, ScenarioDef> = {
   [traceroute.id]: traceroute,
   [syslogSnmp.id]: syslogSnmp,
   [natTypes.id]: natTypes,
+  [aclFiltering.id]: aclFiltering,
 };
 
 export function getScenario(id: string): ScenarioDef {
