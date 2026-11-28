@@ -254,6 +254,14 @@ export interface NatConfig {
   outside: InterfaceId;
   /** Static port forwards: outside TCP port → inside host and port. */
   staticTcp?: { globalPort: number; insideIp: Ipv4; insidePort: number }[];
+  /** Static one-to-one NAT (ip nat inside source static <local> <global>). */
+  staticNat?: { insideIp: Ipv4; globalIp: Ipv4 }[];
+  /**
+   * A pool of inside global addresses (ip nat pool … / ip nat inside source list … pool …).
+   * Without `overload`, each inside host takes a whole address (dynamic NAT); with it, hosts share
+   * the first address, told apart by port (PAT). No pool: PAT on the outside interface address.
+   */
+  pool?: { name: string; addresses: Ipv4[]; overload?: boolean };
 }
 
 export interface PortRef {
@@ -562,7 +570,8 @@ export interface Route {
 }
 
 export interface NatEntry {
-  proto: 'tcp' | 'udp' | 'icmp';
+  /** 'ip': an address-only translation (static or dynamic NAT), shown with --- for ports. */
+  proto: 'tcp' | 'udp' | 'icmp' | 'ip';
   /** "ip:port" strings, as in `show ip nat translations`. */
   insideLocal: string;
   insideGlobal: string;

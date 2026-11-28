@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4c, milestone 4.13: Module 14 (NAT and PAT)
+
+- **Static and dynamic NAT in the engine** (`behaviours/nat.ts`), alongside the existing PAT:
+  - static one-to-one NAT (`staticNat`): address-only translation in both directions, so a published server is reachable from outside on every port;
+  - dynamic NAT from a pool (`pool`): one public address per inside host until the pool runs out, then packets are dropped silently;
+  - PAT on a pool (`pool.overload`) as well as on the outside interface.
+- **Device tables:** NAT translations show address-only entries with `---`, as `show ip nat translations` does, and a summary of the NAT configuration.
+- **`nat-types` simulation** (flagship, new `office-nat-pool` topology): three PCs share a two-address pool and a customer reaches the company web server by static NAT; 3 checkpoints. What-ifs: overload on the pool, PAT on the outside interface, the server connecting out.
+- **Module 14 lessons (6):** why NAT exists, static/dynamic/PAT with IOS configuration, inside/outside and local/global, port forwarding, CGNAT, and NAT is not a firewall. 48 questions. The existing `nat-pat` simulation is now embedded in the lessons.
+- **3 glossary terms:** PAT, port forwarding, inside local/global.
+
+## Phase 4c, milestone 4.12 (merged, PR #18)
+
 ### Added — Phase 4c, milestone 4.12: Module 13 (application and management protocols)
 
 - **Traceroute in the engine** (`devices/traceroute.ts`): Windows-style tracert with TTL 1, 2, 3… probes, Time Exceeded, `*` timeouts, "reports: Destination net unreachable" and the hop limit.

@@ -1,0 +1,47 @@
+---
+title: NAT is not a firewall
+summary: Why NAT happens to block unsolicited inbound traffic, why that isn't a security control you can rely on, and what to do instead — especially with IPv6.
+estMinutes: 15
+objectives: [np009:4.1, np009:4.3, ccna2:4.3]
+simulations: [nat-pat]
+glossary: [nat, firewall, ipv6]
+sources:
+  - title: 'RFC 4864 — Local Network Protection for IPv6'
+    url: 'https://www.rfc-editor.org/rfc/rfc4864'
+  - title: 'RFC 2993 — Architectural Implications of NAT'
+    url: 'https://www.rfc-editor.org/rfc/rfc2993'
+lastReviewed: '2026-11-28'
+---
+
+# NAT is not a firewall
+
+People often say "we're behind NAT, so we're safe from the internet". There is a grain of truth in it: a PAT router drops an unsolicited inbound packet because there's no translation telling it which inside host it is for. Watch it happen in the _someone on the internet tries to connect in_ what-if:
+
+<Simulation id="nat-pat" topic="14-nat/nat-security" />
+
+But that is a **side effect**, not a policy:
+
+- **Anything that creates a translation opens a path.** Port forwards, static NAT, UPnP, and every outbound connection — the reply path is open to whatever answers, including malware's command-and-control traffic, which simply connects _out_.
+- **NAT doesn't inspect anything.** It can't tell a legitimate reply from an attack inside an allowed connection, and it doesn't stop inside hosts reaching anywhere they like.
+- **NAT doesn't apply to IPv6.** The same office with IPv6 enabled gives every device a global address. If the edge has no IPv6 firewall policy, devices that were "protected by NAT" over IPv4 are directly reachable over IPv6.
+- **It provides no logging of what was blocked**, and no rules you can audit.
+
+What NAT really adds is **topology hiding**: outsiders can't see inside addressing. That has some value, but it is the same protection a stateful firewall gives — and the firewall does it on purpose, with rules, logs and inspection.
+
+## What to do instead
+
+- Put a **stateful firewall** policy at the edge: default deny inbound, allow established/related replies, explicit rules for anything published. Most NAT routers can do this (IOS zone-based firewall, any firewall appliance).
+- Apply the **same policy to IPv6**.
+- **Filter outbound** too: workstations rarely need to reach the internet on anything but web ports and DNS through the company's resolvers.
+
+Module 15 covers firewalls and ACLs properly.
+
+<ConsultantLens>
+  "We don't need a firewall, we have NAT" is a finding in itself. Two quick checks: is IPv6 enabled on the WAN
+  with no inbound policy, and is UPnP turned on on the edge router? Either one undoes whatever NAT seemed to
+  provide.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="14-nat/nat-security" />

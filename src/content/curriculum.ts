@@ -303,7 +303,7 @@ export const modules: ModuleDef[] = [
       t('cgnat', 'CGNAT'),
       t('nat-security', 'NAT is not a firewall'),
     ],
-    flagships: ['nat-pat'],
+    flagships: ['nat-types', 'nat-pat'],
     prerequisites: ['11-transport'],
   },
   {

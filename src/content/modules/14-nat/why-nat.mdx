@@ -1,0 +1,47 @@
+---
+title: Why NAT exists
+summary: IPv4 ran out; private addresses and NAT let whole organisations share a handful of public ones — at the cost of breaking end-to-end addressing.
+estMinutes: 15
+objectives: [ccna2:4.3, np009:1.7, np009:2.1]
+simulations: [nat-pat]
+glossary: [nat, private-address, pat]
+sources:
+  - title: 'RFC 1918 — Address Allocation for Private Internets'
+    url: 'https://www.rfc-editor.org/rfc/rfc1918'
+  - title: 'RFC 3022 — Traditional IP Network Address Translator (Traditional NAT)'
+    url: 'https://www.rfc-editor.org/rfc/rfc3022'
+  - title: 'RFC 2993 — Architectural Implications of NAT'
+    url: 'https://www.rfc-editor.org/rfc/rfc2993'
+lastReviewed: '2026-11-28'
+---
+
+# Why NAT exists
+
+IPv4 has about 4.3 billion addresses, and the regional registries handed out their last free blocks between 2011 and 2019. Long before then it was clear there would never be one public address per device. Two ideas kept IPv4 going:
+
+1. **Private addresses** (RFC 1918) — `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16` — that anyone can use inside their own network, and that routers on the internet don't route.
+2. **<Term id="nat">NAT</Term>** — a router at the edge rewrites private source addresses to public ones on the way out, and back again on the way in, keeping a table of who is who.
+
+With <Term id="pat">PAT</Term> (port address translation, "NAT overload"), one public address can be shared by thousands of inside hosts, told apart by port number. That is what nearly every home and office router does.
+
+<Simulation id="nat-pat" topic="14-nat/why-nat" />
+
+## What it costs
+
+NAT works so well that it's easy to forget it is a workaround:
+
+- **No more end-to-end addressing.** Devices inside can't be reached from outside unless someone configures it (static NAT or a port forward), so peer-to-peer applications, VoIP and VPNs need NAT-traversal tricks (STUN, keepalives, UDP encapsulation for IPsec).
+- **Protocols that carry addresses inside their payload** — FTP's `PORT` command, SIP — need an application-aware helper on the NAT device.
+- **Attribution gets harder.** A server log showing one public address may mean any of hundreds of users. Without NAT logs (who had which port, when), an incident can't be traced to a person.
+- **State.** The NAT device has to remember every conversation; if it reboots or fails over without sharing that table, connections break.
+
+IPv6 has enough addresses to give every device a global one, so NAT is not part of normal IPv6 design — security comes from a firewall instead (see _NAT is not a firewall_).
+
+<ConsultantLens>
+  When a client's incident log says "the attack came from our office", the first question is whether NAT
+  translation logs exist to map that public IP and port back to an inside host. Many small sites keep none.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="14-nat/why-nat" />

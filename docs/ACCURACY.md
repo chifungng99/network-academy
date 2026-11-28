@@ -186,11 +186,15 @@ Taught in prose with IOS configuration and output; not simulated. The lessons sa
 
 ## NAT (`behaviours/nat.ts`)
 
-| Simplification                                              | Real behaviour                                                             | Disclosed in         |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------- |
-| Clashing ports are reallocated from 1024 upwards            | IOS allocates from the same port range class (0–511, 512–1023, 1024–65535) | Scenario assumptions |
-| Translations never time out                                 | TCP ~24 h, UDP ~5 min (IOS defaults), and are removed after a FIN/RST      | Scenario assumptions |
-| ICMP errors are not translated (embedded headers unchanged) | NAT rewrites the embedded packet too                                       | —                    |
+| Simplification                                                                           | Real behaviour                                                               | Disclosed in         |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | -------------------- |
+| Clashing ports are reallocated from 1024 upwards                                         | IOS allocates from the same port range class (0–511, 512–1023, 1024–65535)   | Scenario assumptions |
+| Translations never time out                                                              | TCP ~24 h, UDP ~5 min (IOS defaults), and are removed after a FIN/RST        | Scenario assumptions |
+| ICMP errors are not translated (embedded headers unchanged)                              | NAT rewrites the embedded packet too                                         | —                    |
+| The NAT access list is implied: everything arriving on an inside interface is translated | `ip nat inside source list N` translates only what the ACL permits           | Scenario assumptions |
+| A dynamic pool without overload drops packets silently once exhausted                    | Matches IOS (counted as misses in `show ip nat statistics`)                  | Step text; lesson    |
+| Pool addresses are routed to the router by the ISP                                       | Also common: pool addresses in the outside subnet, which IOS answers ARP for | Scenario assumptions |
+| No outside NAT, ALGs, hairpinning or NAT64                                               | IOS supports them                                                            | Lessons (prose)      |
 
 ## TLS 1.3 (`devices/host-apps.ts`)
 

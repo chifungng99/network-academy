@@ -552,6 +552,19 @@ function SwitchView({
   );
 }
 
+function natMode(n: NonNullable<DeviceSpec['nat']>): string {
+  const parts = [];
+  if (n.staticNat?.length) parts.push(`static NAT for ${n.staticNat.map((m) => m.insideIp).join(', ')}`);
+  if (n.pool)
+    parts.push(
+      `${n.pool.overload ? 'PAT on pool' : 'dynamic NAT from pool'} ${n.pool.name} (${n.pool.addresses.join(', ')})`,
+    );
+  else parts.push('PAT on the outside interface address');
+  if (n.staticTcp?.length)
+    parts.push(`${n.staticTcp.length} port forward${n.staticTcp.length > 1 ? 's' : ''}`);
+  return parts.join(' · ');
+}
+
 const ROLE: Record<string, string> = { root: 'Root', designated: 'Desg', alternate: 'Altn', backup: 'Back' };
 const STS: Record<string, string> = {
   blocking: 'BLK',
@@ -756,9 +769,10 @@ function RouterView({
       )}
       {device.nat && (
         <Section title="NAT translations" hint={`${device.label}# show ip nat translations`}>
+          <p className="mb-1 text-faint">{natMode(device.nat)}</p>
           {state.nat.length === 0 ? (
             <p className="text-faint">
-              No translations yet. Inside {device.nat.inside.join(', ')} → outside {device.nat.outside} (PAT).
+              No translations yet. Inside {device.nat.inside.join(', ')} → outside {device.nat.outside}.
             </p>
           ) : (
             <table className="w-full font-mono">
@@ -775,7 +789,7 @@ function RouterView({
                   const ch = changes.find((x) => x.table === 'nat' && x.key === e.insideGlobal);
                   return (
                     <tr key={`${e.proto}-${e.insideGlobal}`} className={cn(ch && 'bg-changed')}>
-                      <td className="py-0.5 pr-2">{e.proto}</td>
+                      <td className="py-0.5 pr-2">{e.proto === 'ip' ? '---' : e.proto}</td>
                       <td className="py-0.5 pr-2">{e.insideGlobal}</td>
                       <td className="py-0.5 pr-2">{e.insideLocal}</td>
                       <td className="py-0.5">{e.outside}</td>

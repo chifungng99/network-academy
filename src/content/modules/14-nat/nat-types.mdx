@@ -1,0 +1,76 @@
+---
+title: Static, dynamic and PAT
+summary: The three kinds of NAT on an IOS router — what each is for, how to configure it, and what happens when a dynamic pool runs out.
+estMinutes: 25
+objectives: [ccna2:4.3, np009:2.1]
+simulations: [nat-types]
+glossary: [nat, pat]
+sources:
+  - title: 'RFC 3022 — Traditional IP Network Address Translator (Traditional NAT)'
+    url: 'https://www.rfc-editor.org/rfc/rfc3022'
+  - title: 'Cisco — Configuring NAT for IP Address Conservation (Cisco IOS XE 17)'
+    url: 'https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-addressing/b-ip-addressing/m_iadnat-addr-consv-xe.html'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (4.3 NAT/PAT)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-28'
+---
+
+# Static, dynamic and PAT
+
+| Type               | Mapping                                                  | Typical use                                      |
+| ------------------ | -------------------------------------------------------- | ------------------------------------------------ |
+| **Static NAT**     | One inside address ↔ one public address, permanently     | Servers that must be reachable from outside      |
+| **Dynamic NAT**    | Inside hosts borrow an address from a **pool**, one each | Rare today; when each host needs its own address |
+| **PAT** (overload) | Many inside hosts share one address, told apart by port  | Almost everything: homes, offices, branches      |
+
+## Configuring each on IOS
+
+Every NAT configuration starts by marking the interfaces:
+
+```
+R1(config)# interface GigabitEthernet0/0
+R1(config-if)# ip nat inside
+R1(config)# interface GigabitEthernet0/1
+R1(config-if)# ip nat outside
+```
+
+**Static NAT** needs no access list:
+
+```
+R1(config)# ip nat inside source static 192.168.10.50 203.0.113.20
+```
+
+**Dynamic NAT** needs an access list (which inside addresses to translate) and a pool:
+
+```
+R1(config)# access-list 1 permit 192.168.10.0 0.0.0.255
+R1(config)# ip nat pool OFFICE 203.0.113.17 203.0.113.18 prefix-length 28
+R1(config)# ip nat inside source list 1 pool OFFICE
+```
+
+**PAT** is the same with `overload` — on a pool, or (most commonly) on the outside interface:
+
+```
+R1(config)# ip nat inside source list 1 pool OFFICE overload
+R1(config)# ip nat inside source list 1 interface GigabitEthernet0/1 overload
+```
+
+The access list only selects traffic for translation; it doesn't filter anything. Check with `show ip nat translations`, `show ip nat statistics`, and `debug ip nat`; empty the table with `clear ip nat translation *`.
+
+## Try it
+
+Three PCs browse out through a pool of **two** addresses, and a customer on the internet reaches the company web server through a static mapping. Then try _overload_ and _PAT on the outside interface_:
+
+<Simulation id="nat-types" topic="14-nat/nat-types" />
+
+The pool runs out after two hosts, and the third is dropped **silently** — its browser simply waits. That's the signature of an exhausted dynamic pool: some users work, others don't, and nobody gets an error. Dynamic entries last 24 hours by default, so the pool doesn't refill when users stop browsing.
+
+<ConsultantLens>
+  Static NAT maps every port. A server published with `ip nat inside source static` but no ACL or firewall in
+  front exposes everything listening on it — RDP, SMB, management interfaces. When reviewing an edge router,
+  list every static entry and ask what filters it.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="14-nat/nat-types" />
