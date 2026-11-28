@@ -1,0 +1,70 @@
+---
+title: WPA2 and WPA3
+summary: From broken WEP to WPA3 — how a client joins a protected network, the 4-way handshake, why WPA2-Personal can be cracked offline and WPA3's SAE can't, and Protected Management Frames.
+estMinutes: 30
+objectives: [ccna2:1.5, np009:2.3, np009:4.3]
+simulations: []
+glossary: [wpa, sae, pmf]
+sources:
+  - title: 'Wi-Fi Alliance — Wi-Fi security (WPA3)'
+    url: 'https://www.wi-fi.org/discover-wi-fi/security'
+  - title: 'NIST SP 800-97 — Establishing Wireless Robust Security Networks: A Guide to IEEE 802.11i'
+    url: 'https://csrc.nist.gov/pubs/sp/800/97/final'
+  - title: 'NIST SP 800-153 — Guidelines for Securing Wireless Local Area Networks (WLANs)'
+    url: 'https://csrc.nist.gov/pubs/sp/800/153/final'
+lastReviewed: '2026-11-29'
+---
+
+# WPA2 and WPA3
+
+Radio goes through walls, so anyone nearby can receive every frame. Wi-Fi security has to provide what a locked network closet gives a cable: only authorised devices connect, and nobody else can read or alter the traffic.
+
+## A short history
+
+| Generation | Encryption               | Status                                      |
+| ---------- | ------------------------ | ------------------------------------------- |
+| **WEP**    | RC4, static key          | Broken — recoverable in minutes. Never use. |
+| **WPA**    | TKIP (RC4-based)         | Interim fix; deprecated.                    |
+| **WPA2**   | **CCMP (AES)**           | The long-time standard; still widespread.   |
+| **WPA3**   | CCMP/GCMP (AES), **SAE** | Current. Required on 6 GHz.                 |
+
+Each comes in two flavours:
+
+- **Personal:** one shared passphrase (WPA2-PSK, or SAE in WPA3). Simple, for homes and small sites.
+- **Enterprise:** each user or device authenticates individually with **802.1X/EAP** against a RADIUS server (Module 16). For organisations: no shared secret, individual revocation, per-user VLANs and policy.
+
+## Joining a WPA2-Personal network
+
+1. The client finds the network (Beacons, or a Probe Request and Response).
+2. **Open-system authentication** and **association** — formalities that always succeed.
+3. The **4-way handshake**: both sides already hold the **PMK** (derived from the passphrase and SSID). The AP sends a random **ANonce** (message 1); the client derives the session keys (**PTK**) and replies with its **SNonce** and a **MIC** (message 2). The AP derives the same keys and checks the MIC — proof the client knows the passphrase, which never crosses the air. Messages 3 and 4 deliver the group key and confirm; keys are installed.
+
+## WPA3-Personal
+
+WPA3 replaces the PSK with **SAE** (Simultaneous Authentication of Equals), a password-authenticated key exchange done before association:
+
+- An eavesdropper who records the exchange gets **nothing to guess against offline** — each guess needs a live exchange with the AP.
+- **Forward secrecy:** learning the passphrase later doesn't decrypt recorded traffic.
+- **Protected Management Frames** (802.11w) are mandatory.
+
+**WPA3-Enterprise 192-bit** mode adds stronger cryptography for high-security sites, and **OWE** (Enhanced Open) encrypts open guest networks without a password. **Transition mode** lets WPA2 and WPA3 clients share an SSID during migration — and keeps WPA2's weaknesses while it lasts.
+
+## Try it
+
+Step through a client joining, then try a wrong passphrase, an attacker nearby, and WPA3:
+
+<WpaHandshake />
+
+## Protected Management Frames
+
+Management frames — beacons, deauthentication, disassociation — were originally unprotected, so anyone could forge a **deauthentication** "from" the AP and knock clients off. **PMF (802.11w)** protects them once a client is associated. Optional in WPA2, mandatory in WPA3.
+
+<ConsultantLens>
+  On a wireless assessment, capturing a WPA2-Personal handshake and testing it against a wordlist is routine.
+  A short or guessable passphrase — or one printed on the wall and shared for years — is a finding. Recommend
+  WPA3 (or WPA2/WPA3 transition with PMF), Enterprise mode for staff, and a separate, isolated guest network.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="18-wireless/wpa" />

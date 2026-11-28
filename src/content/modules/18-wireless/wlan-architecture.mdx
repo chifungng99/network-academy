@@ -1,0 +1,54 @@
+---
+title: Autonomous, controller-based and cloud APs
+summary: Three ways to run a wireless network — standalone APs, lightweight APs managed by a WLC over CAPWAP, and cloud-managed APs — how SSIDs map to VLANs, and where client traffic actually goes.
+estMinutes: 25
+objectives: [ccna2:1.5, np009:2.3]
+simulations: []
+glossary: [wlc, capwap, ssid]
+sources:
+  - title: 'RFC 5415 — Control And Provisioning of Wireless Access Points (CAPWAP) Protocol Specification'
+    url: 'https://www.rfc-editor.org/rfc/rfc5415'
+  - title: 'RFC 5416 — CAPWAP Protocol Binding for IEEE 802.11'
+    url: 'https://www.rfc-editor.org/rfc/rfc5416'
+lastReviewed: '2026-11-29'
+---
+
+# Autonomous, controller-based and cloud APs
+
+An access point bridges between the wireless side (802.11) and the wired side (Ethernet). How it's managed — and where its client traffic goes — depends on the architecture.
+
+## Autonomous APs
+
+Each AP is configured and managed on its own, like a switch. Each **SSID** maps to a **VLAN**, so the AP's switch port is a **trunk** carrying those VLANs. Fine for a few APs; at scale, keeping dozens consistent (channels, power, security) by hand is the configuration-drift problem from Module 20.
+
+## Controller-based: lightweight APs and a WLC
+
+**Lightweight APs** are managed by a **wireless LAN controller** (WLC). The work is split (**split-MAC**):
+
+- The AP handles real-time radio tasks: beacons, acknowledgements, encryption.
+- The WLC handles everything else: configuration, authentication, roaming, RF management (channel and power), rogue detection.
+
+AP and WLC talk over <Term id="capwap">CAPWAP</Term> tunnels: **UDP 5246** for control (encrypted with DTLS) and **UDP 5247** for client data. In **local mode**, client traffic is tunnelled to the WLC and enters the wired network there, so the AP's switch port can be a simple **access port**. In **FlexConnect** mode (branch offices), client traffic is switched locally at the AP, and only control goes back to a central WLC.
+
+The WLC itself connects to the network with trunks carrying the client VLANs, and maps each WLAN (SSID) to an interface/VLAN.
+
+## Cloud-managed
+
+APs connect out to the vendor's cloud dashboard for configuration and monitoring; client traffic is switched locally. Very easy to run at many sites — at the cost of depending on the vendor's cloud for management (not usually for forwarding).
+
+## Comparing them
+
+|                | Autonomous        | Controller-based (local mode) | Cloud-managed     |
+| -------------- | ----------------- | ----------------------------- | ----------------- |
+| Management     | Per AP            | Central WLC                   | Vendor cloud      |
+| Client traffic | Bridged at the AP | Tunnelled to the WLC (CAPWAP) | Bridged at the AP |
+| AP switch port | Trunk             | Access                        | Trunk (usually)   |
+| Scales to      | A handful of APs  | Thousands                     | Thousands         |
+
+<Callout type="info" title="Not simulated here">
+  The simulator models wired Ethernet; Wi-Fi is taught with the interactive explainers in this module.
+</Callout>
+
+## Check your understanding
+
+<KnowledgeCheck topic="18-wireless/wlan-architecture" />

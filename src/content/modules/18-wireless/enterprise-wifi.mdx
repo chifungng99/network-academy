@@ -1,0 +1,55 @@
+---
+title: Enterprise Wi-Fi and roaming
+summary: Designing wireless for an organisation — 802.1X with RADIUS, SSIDs and VLANs, site surveys and capacity, and how clients roam between access points without dropping calls.
+estMinutes: 25
+objectives: [np009:2.3, ccna2:1.5]
+simulations: []
+glossary: [dot1x, roaming, site-survey]
+sources:
+  - title: 'NIST SP 800-153 — Guidelines for Securing Wireless Local Area Networks (WLANs)'
+    url: 'https://csrc.nist.gov/pubs/sp/800/153/final'
+  - title: 'NIST SP 800-97 — Establishing Wireless Robust Security Networks: A Guide to IEEE 802.11i'
+    url: 'https://csrc.nist.gov/pubs/sp/800/97/final'
+lastReviewed: '2026-11-29'
+---
+
+# Enterprise Wi-Fi and roaming
+
+## Authentication: WPA2/WPA3-Enterprise
+
+Instead of a shared passphrase, each user or device authenticates with <Term id="dot1x">802.1X</Term>: the client (supplicant) talks EAP to the AP or controller (authenticator), which relays it to a **RADIUS** server. Module 16 covered the methods — **EAP-TLS** with certificates is strongest; **PEAP** needs clients to validate the server's certificate, or they can be tricked by a fake AP.
+
+Benefits: no shared secret to leak; individual revocation; the RADIUS server can assign a **VLAN** or policy per user or device type; logs show who connected.
+
+## SSIDs and VLANs
+
+Keep SSIDs few — each one adds beacons and management overhead on every channel. A common design:
+
+| SSID  | Who                          | Security                                         | VLAN / policy                     |
+| ----- | ---------------------------- | ------------------------------------------------ | --------------------------------- |
+| Corp  | Staff devices                | WPA3/WPA2-Enterprise (802.1X)                    | Assigned by RADIUS per user/group |
+| Guest | Visitors                     | Captive portal, OWE or PSK                       | Internet only, client isolation   |
+| IoT   | Devices that can't do 802.1X | WPA3/WPA2-Personal, per-device keys if supported | Segmented, minimal access         |
+
+## Planning coverage and capacity
+
+A **site survey** decides AP placement:
+
+- **Predictive:** modelled in software from floor plans and wall materials.
+- **Passive / active:** measured on site — listening to existing signals, or connecting and testing throughput.
+
+Design targets usually include about **−67 dBm** minimum signal and **20–25 dB SNR** where voice and video are used, **15–20 %** cell overlap so roaming works, and enough APs for the number of clients (capacity), not just coverage. Lower AP power and more APs often beat fewer, louder ones.
+
+## Roaming
+
+The **client** decides when to roam — usually when the signal drops — and reassociates with a better AP in the same ESS (same SSID).
+
+- **Without help**, a full 802.1X re-authentication can take hundreds of milliseconds — audible on a call.
+- **802.11r** (fast BSS transition) pre-establishes keys with the next AP; **802.11k** gives the client a list of neighbouring APs; **802.11v** lets the network suggest a better AP.
+- **Layer 2 roaming** keeps the client's IP address (the same VLAN everywhere). Across subnets, controllers anchor the client to keep its address (**Layer 3 roaming**).
+
+A **sticky client** clings to a distant AP with a weak signal instead of roaming — poor design or old client drivers.
+
+## Check your understanding
+
+<KnowledgeCheck topic="18-wireless/enterprise-wifi" />
