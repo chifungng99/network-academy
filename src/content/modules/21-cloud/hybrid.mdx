@@ -1,0 +1,56 @@
+---
+title: VPN gateways, Direct Connect and ExpressRoute
+summary: Joining on-premises networks to the cloud — site-to-site IPsec VPNs over the internet versus private dedicated connections, BGP route exchange, and designing for redundancy.
+estMinutes: 25
+objectives: [np009:1.3]
+simulations: []
+glossary: [vpn, ipsec, direct-connect, bgp]
+sources:
+  - title: 'AWS — What is AWS Site-to-Site VPN?'
+    url: 'https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html'
+  - title: 'Microsoft — Azure ExpressRoute overview'
+    url: 'https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction'
+lastReviewed: '2026-11-29'
+---
+
+# VPN gateways, Direct Connect and ExpressRoute
+
+A **hybrid** network joins on-premises sites to the cloud so that servers in both talk with private addresses. There are two ways to build the connection.
+
+## Site-to-site VPN
+
+A **VPN gateway** in the cloud (AWS virtual private gateway or transit gateway; Azure VPN Gateway) builds **IPsec tunnels** (Module 16) over the internet to a firewall or router on premises — the **customer gateway**.
+
+- Quick to set up (minutes to hours) and cheap.
+- Encrypted, but it crosses the internet: throughput, latency and jitter are best-effort. A standard AWS tunnel carries up to about 1.25 Gb/s.
+- AWS gives every VPN connection **two tunnels** to different endpoints; configure both on your device, or a routine maintenance on one end will cut you off.
+
+## Dedicated connections: Direct Connect and ExpressRoute
+
+**AWS Direct Connect** and **Azure ExpressRoute** are private circuits from your network to the provider — a cross-connect in a shared colocation facility, or a circuit from a connectivity partner (often an MPLS provider). Traffic never touches the internet.
+
+- **Predictable** bandwidth (from under 1 Gb/s through partners, to dedicated ports of 100 Gb/s or more) and latency, with SLAs, and cheaper per gigabyte for large transfers.
+- Weeks to provision, and a monthly port charge.
+- **Not encrypted by default** — it's private, not secret. Run IPsec over it or MACsec where supported if the data requires encryption.
+
+|             | Site-to-site VPN                    | Direct Connect / ExpressRoute   |
+| ----------- | ----------------------------------- | ------------------------------- |
+| Path        | Internet, encrypted                 | Private circuit                 |
+| Set-up time | Minutes                             | Weeks                           |
+| Bandwidth   | About 1.25 Gb/s per standard tunnel | Up to 100 Gb/s or more per port |
+| Performance | Best-effort                         | Predictable, with SLA           |
+| Encryption  | Always (IPsec)                      | Add it yourself                 |
+
+## Routes: BGP
+
+Both connection types normally exchange routes with **BGP** (Module 10): the cloud learns your on-premises prefixes (say 172.16.0.0/16), you learn the VPC's (10.0.0.0/16), and **route propagation** writes them into the VPC route tables automatically. Static routes are possible for simple VPNs, but BGP is what makes failover automatic.
+
+## Redundancy
+
+The classic design is a dedicated connection for performance **with a VPN as backup**: when the circuit fails, BGP withdraws its routes and traffic moves to the tunnels. For critical workloads, use **two dedicated connections at two different locations** — a single circuit, a single router or a single colocation facility is a single point of failure (Module 19).
+
+Addresses matter here too: on-premises and cloud ranges **must not overlap**, so cloud address plans belong in the enterprise IP plan from day one.
+
+## Check your understanding
+
+<KnowledgeCheck topic="21-cloud/hybrid" />

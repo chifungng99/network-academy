@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 29 Nov 2026, Phase 4e milestone 4.23 (Module 19: enterprise and data-centre architecture)._
+_Last updated: 29 Nov 2026, Phase 4e milestone 4.24 (Module 21: cloud networking)._
 
 ## Where things stand
 
@@ -36,10 +36,11 @@ _Last updated: 29 Nov 2026, Phase 4e milestone 4.23 (Module 19: enterprise and d
 - **Milestone 4.20 (release v0.6.0)** is merged (PR #27) and tagged `v0.6.0`. **Phase 4d is complete.**
 - **Milestone 4.21 (Module 20)** is merged (PR #28).
 - **Milestone 4.22 (Module 18, wireless)** is merged (PR #29).
-- **Milestone 4.23 (Module 19, enterprise and data-centre architecture)** is built on branch `phase-4/enterprise`, not yet committed: the spine-leaf explorer and QoS lab explainers, eight lessons. Modules 00–20 are published; Module 21 (cloud) comes next, then release v0.7.0.
+- **Milestone 4.23 (Module 19)** is merged (PR #30).
+- **Milestone 4.24 (Module 21, cloud networking)** is built on branch `phase-4/cloud`, not yet committed: the VPC packet walk explainer, eight lessons. Modules 00–21 are published; release v0.7.0 (4.25) comes next, then Phase 4f (Modules 22 and 23).
 - **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.22. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.23. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -80,6 +81,11 @@ Milestone **4.23: Module 19, enterprise and data-centre architecture** (CCNA 1.2
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.24 — notes
+
+- **The VPC packet walk is an explainer, not an engine scenario.** Cloud networks have no frames, ARP or switches to show — the interesting part is policy (route tables, NACLs, security groups, gateway translation), which `vpc-walk.ts` evaluates directly for six connections, request and reply. AWS names are used; the lessons give Azure's equivalents. The flagship id `vpc-packet-walk` is an explainer, so it stays listed as planned on the Simulations page; `onprem-cloud-map` is a table in the VPCs and VNets lesson.
+- **Cloud facts that change:** Azure's default outbound access is being retired, and VPN/dedicated-connection bandwidths grow; the lessons state these carefully. Re-check at the next review.
 
 ## Milestone 4.23 — notes
 

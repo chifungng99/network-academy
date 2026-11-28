@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4e, milestone 4.24: Module 21 (cloud networking)
+
+- **VPC packet walk** explainer (`VpcPacketWalk`, `vpc-walk.ts`): a VPC with public and private subnets, a NAT gateway, a peered VPC and a site-to-site VPN to on premises. Pick a connection and follow the request and its reply through route tables (longest prefix match), stateless network ACLs, stateful security groups, and the internet and NAT gateways' translations. Untick one piece of configuration (the public or private default route, the peering return route, a security-group rule, the NACL's ephemeral-port rule, the VPN tunnel) and see whether the request or the reply dies, and where.
+- **Module 21 lessons (8):** VPCs and VNets (service and deployment models, and an on-premises-to-AWS-and-Azure map), subnets and route tables, security groups/NACLs/NSGs, internet and NAT gateways, peering and transit gateways, private endpoints and their DNS, VPN gateways versus Direct Connect/ExpressRoute, and cloud load balancing and DNS. 64 questions.
+- **13 glossary terms:** VPC, multitenancy, elasticity, IaaS/PaaS/SaaS, security group, network ACL, internet gateway, NAT gateway, VPC peering, transit gateway, private endpoint, dedicated cloud connection, health check.
+- Tests that used Module 21 as an example of an unpublished module now use Module 22.
+
+## Phase 4e, milestone 4.23 (merged, PR #30)
+
 ### Added — Phase 4e, milestone 4.23: Module 19 (enterprise and data-centre architecture)
 
 - **Spine-leaf explorer** (`SpineLeafExplorer`, `fabric.ts`): size a fabric — spines, leaves, uplink and server port speeds — and see the oversubscription ratio, the equal-cost paths between leaves, the three-switch path, the cabling and spine ports needed; fail spines to see capacity drop while connectivity stays.

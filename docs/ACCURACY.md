@@ -252,6 +252,17 @@ Taught in prose with IOS configuration and output; not simulated. The lessons sa
 | One task per run; Ansible output is abbreviated           | Playbooks have many tasks, handlers, facts gathering and richer output   | Lesson               |
 | NTP server and VTY transport change only what's displayed | They change time sync and which protocols can log in                     | Scenario assumptions |
 
+## VPC packet walk (`components/explainers/vpc-walk.ts`)
+
+| Simplification                                                                                    | Real behaviour                                                                             | Disclosed in   |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------- |
+| One fixed topology and six connections; settings switch single pieces of configuration on or off  | Real VPCs have many subnets, route tables and rules                                        | Explainer text |
+| The client's source port is always 49152                                                          | Operating systems choose ephemeral ports from their own ranges                             | ACCURACY only  |
+| Only the private subnet has a custom NACL; the public subnet keeps the default allow-all NACL     | Any subnet can have a custom NACL                                                          | Explainer text |
+| The VPN gateway, peering and on-premises router are single steps; IPsec and BGP aren't shown      | Tunnels negotiate IKE and exchange routes with BGP (Modules 10 and 16)                     | ACCURACY only  |
+| The internet gateway delivers inbound traffic to a public IP without consulting the route table   | Matches AWS: the subnet's route table governs outbound traffic, so the reply is what fails | Lesson         |
+| AWS model only; Azure differs (system routes, stateful NSGs, no separate internet gateway object) | See the lessons for Azure's behaviour                                                      | Lesson         |
+
 ## Enterprise explainers (`components/explainers/fabric.ts`, `qos.ts`)
 
 | Simplification                                                               | Real behaviour                                                                           | Disclosed in   |
