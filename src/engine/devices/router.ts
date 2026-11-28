@@ -27,6 +27,7 @@ import { aclPermits } from '../behaviours/acl';
 import { firewallPermits } from '../behaviours/firewall';
 import { ipsecInput, ipsecOutbound } from './ipsec';
 import { flowCount, netflowExport } from './monitoring';
+import { manualChange } from './automation';
 import { natInbound, natOutbound } from '../behaviours/nat';
 import { describeRoute, forwardingAddress, isConnected, lookupRoute } from '../behaviours/routing';
 import type { DeviceBehaviour, SimContext } from '../core/simulator';
@@ -68,6 +69,9 @@ import { ospfInput, ospfLinkDown, ospfStart, rebuildRoutes, runSpf, waitTimerExp
 const routerState = (ctx: SimContext, device: DeviceSpec) => ctx.state<RouterState>(device.id);
 
 export const routerBehaviour: DeviceBehaviour = {
+  onAction(ctx, device, action) {
+    if (action.type === 'set-config') manualChange(ctx, device, action.facts, action.who, action.why);
+  },
   onTimer(ctx, device, timer) {
     if (timer.type === 'nd-timeout') return routerNdTimeout(ctx, device, timer.target, timer.attempt);
     if (timer.type === 'ospf-start') return ospfStart(ctx, device);

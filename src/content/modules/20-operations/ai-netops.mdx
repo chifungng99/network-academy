@@ -1,0 +1,78 @@
+---
+title: AI in network operations
+summary: What generative and agentic AI can and can't do for network operations, how to write a prompt that gets a useful answer, and the guardrails that keep an AI agent from making things worse.
+estMinutes: 25
+objectives: [ccna2:5.1, ccna2:5.2]
+simulations: []
+glossary: [agentic-ai, llm]
+sources:
+  - title: 'NIST — AI Risk Management Framework'
+    url: 'https://www.nist.gov/itl/ai-risk-management-framework'
+  - title: 'OWASP — Top 10 for Large Language Model Applications'
+    url: 'https://genai.owasp.org/llm-top-10/'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (5.1 agentic AI, 5.2 prompts)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-28'
+---
+
+# AI in network operations
+
+## Generative AI
+
+A <Term id="llm">large language model</Term> (LLM) generates text — explanations, configurations, summaries, scripts — from a prompt. For network engineers it's useful for:
+
+- explaining unfamiliar output, protocols or error messages;
+- drafting configurations, templates, scripts and documentation;
+- summarising long logs or change records;
+- suggesting troubleshooting steps.
+
+It also **confidently produces wrong answers**: commands that don't exist on that platform, plausible but incorrect explanations, configurations that would cause an outage. Everything it produces must be checked before it touches a device.
+
+## Choosing a good prompt
+
+The answer is only as good as the prompt. A strong prompt gives:
+
+1. **Context:** the platform and version, the topology or role, what's normal.
+2. **The task:** exactly what you want — explain, diagnose, draft, review.
+3. **The evidence:** the relevant output (`show ip ospf neighbor`, the log lines, the config section) — not a vague description of it.
+4. **Constraints:** what must not change, standards to follow, the format you want (a numbered list, a config snippet, a table).
+
+Compare:
+
+- Weak: _"OSPF isn't working, how do I fix it?"_
+- Strong: _"Two Cisco IOS XE routers on a /30 link should form an OSPF adjacency in area 0, but `show ip ospf neighbor` on R1 shows R2 stuck in EXSTART. Here is `show ip ospf interface Gi0/1` from both routers: … List the likely causes in order of probability and the command that would confirm each. Don't suggest changes to other interfaces."_
+
+The strong prompt names the platform, the symptom, the evidence and the output format, so the model can reason about the real cause (here, likely an MTU mismatch).
+
+**Never paste secrets** — passwords, keys, SNMP communities, customer data — into a public AI service. Redact them, or use a service approved by your organisation that keeps data private.
+
+## Agentic AI
+
+An **AI agent** goes further than answering: given a goal, it plans steps, uses **tools** — read-only show commands, APIs, monitoring data, ticket systems — observes the results, and decides what to do next, in a loop. In network operations, <Term id="agentic-ai">agentic AI</Term> can:
+
+- **triage**: when an alert fires, gather interface counters, logs and recent changes, and write up a likely cause;
+- **troubleshoot**: run a sequence of diagnostic commands across devices and narrow down a fault;
+- **check compliance**: compare configurations with standards and propose fixes;
+- **assist changes**: draft a change, test it in a lab or digital twin, and present it for approval.
+
+Because agents act, guardrails matter:
+
+- **Least privilege:** read-only access by default; changes only through the normal automation and change process.
+- **Human in the loop:** a person approves anything that changes the network.
+- **Scoped tools and logging:** the agent can only use defined tools, and everything it does is recorded.
+- **Treat inputs as untrusted:** log messages, device descriptions or tickets can contain text that tries to steer the agent (**prompt injection**).
+
+<Callout type="info" title="Not simulated here">
+  AI tools are fast-moving and vendor-specific; this lesson covers the concepts and judgement the CCNA expects
+  rather than any one product.
+</Callout>
+
+<ConsultantLens>
+  When a client introduces AI agents into operations, review them like any privileged account: what can the
+  agent access, what can it change, who approves its actions, and is everything it does logged? An agent with
+  write access to every device is a single point of compromise.
+</ConsultantLens>
+
+## Check your understanding
+
+<KnowledgeCheck topic="20-operations/ai-netops" />

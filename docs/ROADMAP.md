@@ -2,15 +2,15 @@
 
 The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.md#14-roadmap). This file tracks status.
 
-| Phase                             | Status                | Notes                                                                                                |
-| --------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
-| **1 · Discovery & planning**      | ✅ Done (23 Nov 2026) | Specification approved                                                                               |
-| **2 · Foundation**                | ✅ Done (23 Nov 2026) | v0.1.0. Vertical slice: the ARP lesson, end to end                                                   |
-| **3 · First complete experience** | ✅ Done (24 Nov 2026) | v0.2.0. Modules 00–03, assessments, labs, sandbox                                                    |
-| **4 · Expand curriculum**         | 🚧 In progress        | 4a (Modules 04–08) v0.3.0; 4b (09–10) v0.4.0; 4c (11–14) v0.5.0; 4d (15–17) v0.6.0. Next: 4e (18–21) |
-| 5 · Labs & assessment depth       | Planned               |                                                                                                      |
-| 6 · Certification pathways        | Planned               | Re-verify blueprints first                                                                           |
-| 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0                                                                |
+| Phase                             | Status                | Notes                                                                                               |
+| --------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------- |
+| **1 · Discovery & planning**      | ✅ Done (23 Nov 2026) | Specification approved                                                                              |
+| **2 · Foundation**                | ✅ Done (23 Nov 2026) | v0.1.0. Vertical slice: the ARP lesson, end to end                                                  |
+| **3 · First complete experience** | ✅ Done (24 Nov 2026) | v0.2.0. Modules 00–03, assessments, labs, sandbox                                                   |
+| **4 · Expand curriculum**         | 🚧 In progress        | 4a (Modules 04–08) v0.3.0; 4b (09–10) v0.4.0; 4c (11–14) v0.5.0; 4d (15–17) v0.6.0. Now: 4e (18–21) |
+| 5 · Labs & assessment depth       | Planned               |                                                                                                     |
+| 6 · Certification pathways        | Planned               | Re-verify blueprints first                                                                          |
+| 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0                                                               |
 
 ## Phase 2 — exit criteria
 
@@ -72,19 +72,19 @@ CCNA v2.0 is the priority, so IOS access lists come first. Between 4.14 and 4.15
 | **4.17 Module 16 part 1: ARP spoofing, DHCP snooping bindings and Dynamic ARP Inspection in the engine; arp-spoofing simulation; Layer 2 security, 802.1X and AAA lessons** | ✅ Merged (PR #24) |
 | **4.18 Module 16 part 2: site-to-site IPsec (IKEv2, ESP tunnel mode) in the engine; ipsec-tunnel simulation; IPsec, VPN types and ZTNA/SASE lessons**                       | ✅ Merged (PR #25) |
 | **4.19 Module 17: port scan, SPAN, IDS sensor and NetFlow in the engine; attack-and-defend simulation; 5 lessons**                                                          | ✅ Merged (PR #26) |
-| **4.20 Release v0.6.0 (group 4d): review pass, version bump, release notes, tag**                                                                                           | Built (on branch)  |
+| **4.20 Release v0.6.0 (group 4d): review pass, version bump, release notes, tag**                                                                                           | ✅ Merged (PR #27) |
 
 ## Phase 4e — operations, wireless, enterprise and cloud (Modules 18–21), proposed
 
 Ordered by CCNA v2.0 priority: Module 20 carries three of the five CCNA objectives still uncovered at v0.6.0.
 
-| Milestone                                                                                                                                                                                                                             | Status  |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 4.21 Module 20: network operations and automation — documentation, configuration management, availability metrics, management approaches and IaC, APIs/JSON/Ansible, AI in network operations (CCNA 5.1, 5.2, 5.5; Network+ 3.1, 3.3) | Next    |
-| 4.22 Module 18: wireless — RF, bands and channels, Wi-Fi standards, WLAN architectures, WPA2/WPA3, roaming, wireless attacks (CCNA 1.5; Network+ 2.3)                                                                                 | Planned |
-| 4.23 Module 19: enterprise and data-centre architecture — three-tier, spine-leaf, WAN/SD-WAN, load balancers, proxies, HA, virtualisation and containers, QoS (CCNA 1.2)                                                              | Planned |
-| 4.24 Module 21: cloud networking — VPCs/VNets, route tables, security groups, gateways, peering, private endpoints, hybrid connectivity                                                                                               | Planned |
-| 4.25 Release v0.7.0 (group 4e)                                                                                                                                                                                                        | Planned |
+| Milestone                                                                                                                                                                                        | Status            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| **4.21 Module 20: configuration management (drift, check mode, idempotent playbooks) in the engine; config-drift simulation; 7 lessons including AI in network operations (CCNA 5.1, 5.2, 5.5)** | Built (on branch) |
+| 4.22 Module 18: wireless — RF, bands and channels, Wi-Fi standards, WLAN architectures, WPA2/WPA3, roaming, wireless attacks (CCNA 1.5; Network+ 2.3)                                            | Next              |
+| 4.23 Module 19: enterprise and data-centre architecture — three-tier, spine-leaf, WAN/SD-WAN, load balancers, proxies, HA, virtualisation and containers, QoS (CCNA 1.2)                         | Planned           |
+| 4.24 Module 21: cloud networking — VPCs/VNets, route tables, security groups, gateways, peering, private endpoints, hybrid connectivity                                                          | Planned           |
+| 4.25 Release v0.7.0 (group 4e)                                                                                                                                                                   | Planned           |
 
 ## Phase 3 — plan (detail)
 

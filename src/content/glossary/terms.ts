@@ -1140,4 +1140,91 @@ export const terms: Term[] = [
       'A platform that collects logs, alerts and flows from across the network, normalises and correlates them, alerts analysts, and retains them for investigation.',
     seeAlso: ['syslog', 'netflow', 'ids'],
   },
+  {
+    id: 'baseline',
+    term: 'Baseline',
+    definition:
+      'A record of normal behaviour — utilisation, errors, CPU, traffic patterns by time of day — or of a standard configuration, used to recognise what is abnormal.',
+    seeAlso: ['telemetry', 'config-drift'],
+  },
+  {
+    id: 'config-drift',
+    term: 'Configuration drift',
+    definition:
+      'Devices slowly diverging from their standard configuration through manual changes, quick fixes and forgotten tests. Found by comparing running configurations with the standard.',
+    seeAlso: ['idempotence', 'baseline'],
+  },
+  {
+    id: 'idempotence',
+    term: 'Idempotence',
+    definition:
+      'The property that applying the same automation again changes nothing once the target already matches the desired state — so it is safe to run repeatedly.',
+    seeAlso: ['config-drift', 'iac'],
+  },
+  {
+    id: 'telemetry',
+    term: 'Streaming telemetry',
+    definition:
+      'Devices pushing chosen data (often defined by YANG models) at short intervals or on change, over gRPC/gNMI or NETCONF — instead of being polled by SNMP.',
+    seeAlso: ['snmp', 'yang'],
+  },
+  {
+    id: 'rpo-rto',
+    term: 'RPO and RTO',
+    expansion: 'Recovery point objective / recovery time objective',
+    definition:
+      'RPO: how much data (in time) you can afford to lose. RTO: how long you can afford to be down. They drive backup frequency and the choice of hot, warm or cold recovery sites.',
+  },
+  {
+    id: 'sdn',
+    term: 'SDN',
+    expansion: 'Software-defined networking',
+    definition:
+      'Separating network control into a central controller that programs devices through southbound APIs (NETCONF, RESTCONF, OpenFlow) and offers northbound APIs (usually REST) to applications.',
+    seeAlso: ['yang', 'rest-api'],
+  },
+  {
+    id: 'iac',
+    term: 'Infrastructure as code',
+    definition:
+      'Managing configuration as files in version control — reviewed, tested and applied by automation — so the repository is the source of truth and drift can be detected against it.',
+    seeAlso: ['idempotence', 'config-drift'],
+  },
+  {
+    id: 'yang',
+    term: 'YANG',
+    definition:
+      'A data modelling language that describes what can be configured and read on a device. NETCONF (XML over SSH, port 830) and RESTCONF (JSON or XML over HTTPS) carry YANG-modelled data.',
+    seeAlso: ['sdn', 'telemetry'],
+  },
+  {
+    id: 'rest-api',
+    term: 'REST API',
+    definition:
+      'An HTTP-based interface where resources live at URLs and are read and changed with GET, POST, PUT, PATCH and DELETE, usually exchanging JSON.',
+    seeAlso: ['json', 'sdn'],
+  },
+  {
+    id: 'json',
+    term: 'JSON',
+    expansion: 'JavaScript Object Notation',
+    definition:
+      'A text data format of objects ({"key": value}) and arrays ([...]) holding strings, numbers, booleans and null. The usual format for REST API data.',
+    seeAlso: ['rest-api'],
+  },
+  {
+    id: 'llm',
+    term: 'LLM',
+    expansion: 'Large language model',
+    definition:
+      'A generative AI model that produces text — explanations, configurations, scripts — from a prompt. Useful, but its output can be confidently wrong and must be checked.',
+    seeAlso: ['agentic-ai'],
+  },
+  {
+    id: 'agentic-ai',
+    term: 'Agentic AI',
+    definition:
+      'AI that pursues a goal by planning steps, calling tools (show commands, APIs, monitoring) and acting on the results in a loop. In network operations it needs least privilege, logging and human approval for changes.',
+    seeAlso: ['llm'],
+  },
 ];

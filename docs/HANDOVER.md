@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 28 Nov 2026, Phase 4d milestone 4.20 (release v0.6.0)._
+_Last updated: 28 Nov 2026, Phase 4e milestone 4.21 (Module 20: network operations and automation)._
 
 ## Where things stand
 
@@ -33,10 +33,11 @@ _Last updated: 28 Nov 2026, Phase 4d milestone 4.20 (release v0.6.0)._
 - **Milestone 4.17 (Module 16 part 1)** is merged (PR #24).
 - **Milestone 4.18 (Module 16 part 2)** is merged (PR #25).
 - **Milestone 4.19 (Module 17)** is merged (PR #26). Modules 00–17 are fully published.
-- **Milestone 4.20 (release v0.6.0)** is built on branch `release/v0.6.0`, not yet committed. Once merged, **Phase 4d is complete**; tag `v0.6.0` on the merge commit.
+- **Milestone 4.20 (release v0.6.0)** is merged (PR #27) and tagged `v0.6.0`. **Phase 4d is complete.**
+- **Milestone 4.21 (Module 20)** is built on branch `phase-4/operations-automation`, not yet committed: configuration management in the engine, the `config-drift` simulation, seven lessons. Modules 00–17 and 20 are published; 18, 19 and 21 come next.
 - **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.19. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.20 (v0.6.0). CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -60,12 +61,12 @@ npx playwright install chromium && npm run test:e2e
 - **ESLint is not configured.** TypeScript 7 is very new and tooling compatibility is unverified. Prettier, strict TypeScript and the architecture-boundary test cover for now.
 - **Accessibility:** the axe audit (WCAG 2.1 A/AA) is automated and clean on every main page. It can't judge everything, so a manual screen-reader pass (VoiceOver) is still to do. Keyboard controls, reduced motion and focus rings were checked by hand earlier.
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
-- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), and port scanning, SPAN, an IDS sensor and NetFlow (4.19) are modelled. Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
+- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), port scanning, SPAN, an IDS sensor and NetFlow (4.19), and configuration management with drift and idempotent automation runs (4.21) are modelled. Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
 ## Where to start next
 
-After merging 4.20, tag `v0.6.0` on the merge commit and push the tag. Then **Phase 4e** (see ROADMAP), starting with **4.21: Module 20, network operations and automation** — it carries CCNA 5.1 (agentic AI in network operations), 5.2 (prompting generative AI for network operations) and 5.5 (configuration management with Ansible). The planned flagship is `config-drift`: devices drifting from a standard configuration, detected by comparing against a template and fixed by an Ansible-style run. JSON and REST APIs fit as an explainer.
+Milestone **4.22: Module 18, wireless** (CCNA 1.5, Network+ 2.3): RF, bands and channels, standards, WLAN architectures, WPA2/WPA3, roaming, wireless attacks. Candidate engine and interactive work: the `wpa-handshake` flagship (the 4-way handshake modelled structurally, with a wrong passphrase and a deauthentication what-if) and a `channel-planner` explainer for 2.4 GHz overlap. Then 4.23 (Module 19, enterprise and virtualisation, CCNA 1.2), 4.24 (Module 21, cloud), 4.25 (release v0.7.0).
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -77,6 +78,13 @@ After merging 4.20, tag `v0.6.0` on the merge commit and push the tag. Then **Ph
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.21 — notes
+
+- **Where it lives:** `devices/automation.ts`. Facts are read from the device spec (`logging`, the new `mgmt`) until something changes them; then `RouterState.runningConfig` holds them, and `ctx.configure` (now allowed to patch `logging` and `mgmt`) updates the run's copy of the spec so the syslog engine sees the change.
+- **Actions:** `ansible-run` on a host (the control node) and `set-config` on a router (routers now have an `onAction`). Each run ends with an `ansible-recap` step, so the final console output appears in a snapshot.
+- **Not modelled:** the SSH sessions as packets, real Ansible/YAML parsing, NETCONF/RESTCONF exchanges, configuration backups and Git. The AI lesson is conceptual; nothing in the simulator uses AI.
+- **Curriculum:** Module 20's prerequisite changed from 19 to 17, because Phase 4e builds Module 20 first.
 
 ## Milestone 4.20 — notes (release v0.6.0)
 

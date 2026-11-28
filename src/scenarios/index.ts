@@ -4,6 +4,7 @@ import { arpLocal } from './arp-local';
 import { arpSpoofing } from './arp-spoofing';
 import { attackAndDefend } from './attack-and-defend';
 import { broadcastStorm } from './broadcast-storm';
+import { configDrift } from './config-drift';
 import { dhcpDora } from './dhcp-dora';
 import { dnsResolution } from './dns-resolution';
 import { hsrpFailover } from './hsrp-failover';
@@ -58,6 +59,7 @@ export const scenarios: Record<string, ScenarioDef> = {
   [arpSpoofing.id]: arpSpoofing,
   [ipsecTunnel.id]: ipsecTunnel,
   [attackAndDefend.id]: attackAndDefend,
+  [configDrift.id]: configDrift,
 };
 
 export function getScenario(id: string): ScenarioDef {

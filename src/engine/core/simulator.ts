@@ -50,6 +50,19 @@ export type Action =
   | { type: 'traceroute'; to: Ipv4; maxHops?: number }
   /** Start DHCP on a host's DHCP interface (DISCOVER). */
   | { type: 'dhcp-start' }
+  /**
+   * Configuration management (an automation control node): bring `targets` to the `desired`
+   * running-configuration facts, or with `check`, only report what would change (ansible-playbook --check --diff).
+   */
+  | {
+      type: 'ansible-run';
+      playbook: string;
+      targets: DeviceId[];
+      desired: Record<string, string>;
+      check?: boolean;
+    }
+  /** A person changes a router's configuration by hand (configure terminal). */
+  | { type: 'set-config'; facts: Record<string, string>; who?: string; why?: string }
   /** Attack: a TCP SYN (half-open) scan of `ports` on `to`, one probe every `intervalMs`. */
   | { type: 'port-scan'; to: Ipv4; ports: number[]; intervalMs?: number }
   /** Attack: broadcast forged ARP replies claiming `impersonate` is at this host's MAC (ARP poisoning). */
@@ -149,7 +162,7 @@ export interface SimContext {
    */
   configure(
     device: DeviceId,
-    patch: Partial<Pick<DeviceSpec, 'gateway' | 'dns'>>,
+    patch: Partial<Pick<DeviceSpec, 'gateway' | 'dns' | 'logging' | 'mgmt'>>,
     iface?: { id: InterfaceId; ip: string },
   ): void;
 }

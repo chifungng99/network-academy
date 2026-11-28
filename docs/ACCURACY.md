@@ -243,6 +243,15 @@ Taught in prose with IOS configuration and output; not simulated. The lessons sa
 | The scanner doesn't send RSTs to close half-open connections                   | The attacker's OS replies RST to unexpected SYN-ACKs                               | ACCURACY only        |
 | The SIEM stores messages; no correlation rules                                 | Correlation, enrichment and alerting are the point of a SIEM                       | Lesson               |
 
+## Configuration management (`devices/automation.ts`)
+
+| Simplification                                            | Real behaviour                                                           | Disclosed in         |
+| --------------------------------------------------------- | ------------------------------------------------------------------------ | -------------------- |
+| A router's configuration is reduced to four managed facts | Full running configurations, compared line by line or as structured data | Scenario assumptions |
+| The control node's SSH sessions aren't shown as packets   | Each task opens an SSH (or NETCONF/HTTPS) session to the device          | Scenario assumptions |
+| One task per run; Ansible output is abbreviated           | Playbooks have many tasks, handlers, facts gathering and richer output   | Lesson               |
+| NTP server and VTY transport change only what's displayed | They change time sync and which protocols can log in                     | Scenario assumptions |
+
 ## TLS 1.3 (`devices/host-apps.ts`)
 
 | Simplification                                                                                | Real behaviour                                                     | Disclosed in                       |

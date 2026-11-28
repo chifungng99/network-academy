@@ -1,0 +1,62 @@
+---
+title: Availability and DR metrics
+summary: How availability is measured — nines, MTBF and MTTR — what RPO and RTO mean for backups and recovery, hot, warm and cold sites, and why untested plans fail.
+estMinutes: 20
+objectives: [np009:3.3]
+simulations: []
+glossary: [rpo-rto]
+sources:
+  - title: 'NIST SP 800-34 Rev. 1 — Contingency Planning Guide for Federal Information Systems'
+    url: 'https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final'
+lastReviewed: '2026-11-28'
+---
+
+# Availability and DR metrics
+
+## Availability
+
+Availability is the share of time a service works. It's usually quoted in **nines**:
+
+| Availability | Downtime per year | Per month (30 days) |
+| ------------ | ----------------- | ------------------- |
+| 99 %         | 3.65 days         | 7.2 hours           |
+| 99.9 %       | 8.76 hours        | 43.2 minutes        |
+| 99.99 %      | 52.6 minutes      | 4.3 minutes         |
+| 99.999 %     | 5.26 minutes      | 26 seconds          |
+
+Two measures explain it:
+
+- **MTBF** (mean time between failures): how long things work, on average, before failing.
+- **MTTR** (mean time to repair or recover): how long they take to fix.
+
+Availability ≈ MTBF ÷ (MTBF + MTTR). You raise it by failing less often (better hardware, redundancy — HSRP, OSPF and EtherChannel from earlier modules) or by recovering faster (monitoring, spares, documented procedures, automation).
+
+Components in **series** multiply: two 99.9 % devices in a chain give about 99.8 %. Components in **parallel** (redundant pairs) do much better — the service is down only if both are.
+
+## Disaster recovery
+
+When a whole site or system is lost, two targets drive the design:
+
+- **RPO** (recovery point objective): how much data you can afford to lose, measured in time. An RPO of 4 hours means backups or replication at least every 4 hours.
+- **RTO** (recovery time objective): how long you can afford to be down before the service is back.
+
+| Recovery site | Ready state                                                 | Recovery time | Cost    |
+| ------------- | ----------------------------------------------------------- | ------------- | ------- |
+| **Hot**       | Running, with current data; switch over                     | Minutes       | Highest |
+| **Warm**      | Hardware and connectivity ready; data restored from backups | Hours to days | Medium  |
+| **Cold**      | Space, power and network only; everything installed fresh   | Days to weeks | Lowest  |
+
+Cloud services now provide much of this as **active-active** designs across availability zones or regions.
+
+## Test it
+
+A recovery plan that has never been tested is a hypothesis. Tabletop exercises walk through the plan; failover tests actually switch to the secondary; restore tests prove that backups — including **network device configurations** — can really be restored.
+
+<Callout type="info" title="Not simulated here">
+  Failover itself appears in the HSRP and OSPF simulations (Module 10); this lesson is about measuring and
+  planning it.
+</Callout>
+
+## Check your understanding
+
+<KnowledgeCheck topic="20-operations/availability" />

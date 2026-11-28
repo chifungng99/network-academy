@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import {
   aclEntryText,
   aclHeading,
+  FACT_LINE,
+  specFacts,
   ruleText,
   seqOf,
   SYSLOG_SEVERITY,
@@ -974,6 +976,27 @@ function RouterView({
           </p>
         </Section>
       ) : null}
+      {device.mgmt && (
+        <Section
+          title="Running configuration (managed lines)"
+          hint={`${device.label}# show running-config | include logging|ntp|transport`}
+        >
+          <pre className="rounded bg-canvas p-2 font-mono text-[11px] whitespace-pre-wrap text-text">
+            {Object.entries(state.runningConfig ?? specFacts(device))
+              .map(([k, v]) => FACT_LINE[k]?.(v) ?? `${k} ${v}`)
+              .join('\n')}
+          </pre>
+          {changes.some((c) => c.table === 'config') && (
+            <p className="mt-1 text-faint">
+              Changed in this step:{' '}
+              {changes
+                .filter((c) => c.table === 'config')
+                .map((c) => c.key)
+                .join(', ')}
+            </p>
+          )}
+        </Section>
+      )}
       {(device.logging || device.snmp) && (
         <Section title="Logging" hint={`${device.label}# show logging`}>
           <p className="mb-1 font-mono text-faint">

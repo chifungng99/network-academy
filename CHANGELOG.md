@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4e, milestone 4.21: Module 20 (network operations and automation)
+
+- **Configuration management in the engine** (`devices/automation.ts`):
+  - a router's running configuration summarised as managed facts (logging host and level, NTP server, VTY `transport input`); the logging settings are the real ones the syslog engine uses, so drift has consequences;
+  - an `ansible-run` action on an automation control node: compares each target with the playbook's desired state and reports `ok` or `changed` with a diff; `check` mode only reports; re-running on compliant devices changes nothing (idempotence); Ansible-style output (TASK, ok/changed, PLAY RECAP);
+  - a `set-config` action on routers: a hand-made change, which is how drift starts.
+- **Device tables:** the managed lines of a router's running configuration, highlighted when they change.
+- **`config-drift` simulation** (Module 20 flagship, new `automation-lab` topology): a check run finds R1's drift, a link failure goes unreported, the playbook fixes R1 and the next failure reaches the SIEM, then a re-run reverts a hand edit on R2 and leaves R1 alone; 3 checkpoints. What-ifs: check mode only, and no automation.
+- **Module 20 lessons (7):** network documentation, configuration management, monitoring (polling, push and telemetry), availability and DR metrics, management approaches and IaC (planes, controllers, NETCONF/RESTCONF/YANG), APIs/JSON/Ansible, and AI in network operations (prompts and agentic AI). 56 questions.
+- **12 glossary terms:** baseline, configuration drift, idempotence, streaming telemetry, RPO/RTO, SDN, infrastructure as code, YANG, REST API, JSON, LLM, agentic AI.
+- Module 20's prerequisite is now Module 17 (it no longer waits for Module 19, which is built later).
+
 ## [0.6.0] — 2026-11-28 — Phase 4d: Security
 
 Milestones 4.15–4.19 (PRs #22–#26), plus a performance change (PR #21). The course now covers Modules 00–17 in full: everything from first principles to filtering, secure access, and detecting attacks.
