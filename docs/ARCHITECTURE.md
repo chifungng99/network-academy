@@ -114,7 +114,7 @@ Each `defineScenario({...})` declares:
 - the topology, user actions and starting state;
 - **assumptions**, shown in the UI;
 - **narration** bound by `StepMatcher` (`{ kind, device, pdu, rule, nth }`);
-- **checkpoints**, whose correct answer is a function of the actual step (they can be scoped with `variants`/`exceptVariants` when a question's premise only holds in some runs);
+- **checkpoints**, whose correct answer is a function of the actual step (and, for diagnosis questions, of the whole trace) (they can be scoped with `variants`/`exceptVariants` when a question's premise only holds in some runs);
 - **variants**, which patch the starting state or the topology.
 
 The integrity tests require every narration entry and every checkpoint to match a step, so a change in engine behaviour cannot silently leave the teaching text describing something that no longer happens.

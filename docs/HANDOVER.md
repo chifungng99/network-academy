@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 29 Nov 2026, Phase 4e milestone 4.25 (release v0.7.0)._
+_Last updated: 30 Nov 2026, Phase 4f milestone 4.26 (Module 22: troubleshooting)._
 
 ## Where things stand
 
@@ -38,10 +38,11 @@ _Last updated: 29 Nov 2026, Phase 4e milestone 4.25 (release v0.7.0)._
 - **Milestone 4.22 (Module 18, wireless)** is merged (PR #29).
 - **Milestone 4.23 (Module 19)** is merged (PR #30).
 - **Milestone 4.24 (Module 21, cloud networking)** is merged (PR #31). Modules 00–21 are fully published.
-- **Milestone 4.25 (release v0.7.0)** is built on branch `release/v0.7.0`, not yet committed. After it merges, tag the merge commit `v0.7.0`; that completes **Phase 4e**. Phase 4f (Modules 22 and 23) comes next.
+- **Milestone 4.25 (release v0.7.0)** is merged (PR #32) and tagged `v0.7.0`. **Phase 4e is complete.**
+- **Milestone 4.26 (Module 22, troubleshooting)** is built on branch `phase-4/troubleshooting`, not yet committed: the `troubleshooting-tickets` simulation (six tickets), seven lessons. Modules 00–22 are published; Module 23 (capstone) comes next.
 - **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.24. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.25 (v0.7.0). CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -65,14 +66,13 @@ npx playwright install chromium && npm run test:e2e
 - **ESLint is not configured.** TypeScript 7 is very new and tooling compatibility is unverified. Prettier, strict TypeScript and the architecture-boundary test cover for now.
 - **Accessibility:** the axe audit (WCAG 2.1 A/AA) is automated and clean on every main page. It can't judge everything, so a manual screen-reader pass (VoiceOver) is still to do. Keyboard controls, reduced motion and focus rings were checked by hand earlier.
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
-- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), port scanning, SPAN, an IDS sensor and NetFlow (4.19), and configuration management with drift and idempotent automation runs (4.21) are modelled. Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
+- **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), port scanning, SPAN, an IDS sensor and NetFlow (4.19), and configuration management with drift and idempotent automation runs (4.21) are modelled. TCP clients abort on an ICMP unreachable that quotes their SYN (4.26). Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
 ## Where to start next
 
-Once v0.7.0 is merged and tagged: **Phase 4f**, the last two modules (see ROADMAP).
+**Phase 4f** continues (see ROADMAP).
 
-- **4.26 Module 22, troubleshooting:** the method, host tools (`ipconfig`/`ip`, `arp`, `route`), `ping`/`traceroute`, `nslookup`/`dig`, `netstat`/`ss`/`curl`, capture, and a fault catalogue. The flagship `troubleshooting-tickets` fits the engine well: existing scenarios with one fault injected (wrong mask, wrong gateway, a blocking ACL, a native-VLAN mismatch, a missing route), where the learner finds the cause from the device tables and packet list. CCNA 1.1, 1.3, 1.4, 1.6, 2.4 and Network+ domain 5 lessons would gain practice.
 - **4.27 Module 23, capstone:** the full-depth web request journey, a segmented enterprise build (a home for `enterprise-reference`), and a consulting case study.
 - **4.28 release v0.8.0.**
 
@@ -86,6 +86,13 @@ Once v0.7.0 is merged and tagged: **Phase 4f**, the last two modules (see ROADMA
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.26 — notes
+
+- **Tickets are variants.** Each ticket is a what-if that patches one fault into the `helpdesk-branch` topology; ids (`ticket-1`…`ticket-6`) and descriptions deliberately don't name the cause, and no variant has its own assumptions (they would give it away). Narration before the diagnosis question only points at evidence; the step after it names the cause, the evidence, the confirming commands and the fix.
+- **Diagnosis from the trace.** `diagnose(trace)` in `troubleshooting-tickets.ts` reads the cause from the steps (an unanswered ARP and the host's local/remote decision, NXDOMAIN, an ACL deny, a server with no route, an RST). Checkpoint answers gained a second argument, the whole trace, for this; existing checkpoints are unchanged.
+- **Engine change:** `tcpIcmpError` in `host-apps.ts` — a TCP client in SYN-SENT gives up on an ICMP Destination Unreachable that quotes its SYN, and prints why. Before, the ICMP arrived and nothing happened. All existing scenarios' tests still pass.
+- **Not shown:** SYN retransmissions and the browser's final timeout message (the trace ends where the packet's fate is decided; stated in the assumptions). Ideas for more tickets: a native-VLAN mismatch, a missing static route, a duplex mismatch (needs loss modelling), a DHCP failure leading to APIPA.
 
 ## Milestone 4.25 — notes (release v0.7.0)
 

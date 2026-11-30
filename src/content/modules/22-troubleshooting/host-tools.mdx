@@ -1,0 +1,68 @@
+---
+title: ipconfig, ip, arp, route
+summary: Reading a client's own view of the network on Windows, Linux and macOS — its addresses, mask, gateway and DNS servers, its ARP/neighbour cache, and its routing table — and what common wrong answers look like.
+estMinutes: 30
+objectives: [ccna2:1.6, ccna2:1.3, ccna2:1.4, np009:5.5]
+simulations: []
+glossary: [apipa, default-gateway, arp, routing-table]
+sources:
+  - title: 'Microsoft — ipconfig'
+    url: 'https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig'
+  - title: 'Linux man-pages — ip(8)'
+    url: 'https://man7.org/linux/man-pages/man8/ip.8.html'
+  - title: 'Apple — About networksetup'
+    url: 'https://support.apple.com/guide/remote-desktop/about-networksetup-apdd0c5a2d5/mac'
+lastReviewed: '2026-11-30'
+---
+
+# ipconfig, ip, arp, route
+
+Start every client problem on the client. Four questions, in order: **What address does it have? What does it think is local? Where does it send everything else? Who has it actually found?**
+
+## The commands
+
+| Question                      | Windows                                       | Linux                                      | macOS                                                     |
+| ----------------------------- | --------------------------------------------- | ------------------------------------------ | --------------------------------------------------------- |
+| Addresses, mask, gateway, DNS | `ipconfig /all` (or `Get-NetIPConfiguration`) | `ip addr`, `ip route`, `resolvectl status` | `ifconfig`, `networksetup -getinfo Wi-Fi`, `scutil --dns` |
+| Link state and speed          | `Get-NetAdapter`                              | `ip link`, `ethtool eth0`                  | `ifconfig en0`                                            |
+| ARP / neighbour cache         | `arp -a`                                      | `ip neigh`                                 | `arp -a`                                                  |
+| Routing table                 | `route print`                                 | `ip route`                                 | `netstat -rn`, `route get <ip>`                           |
+| Renew DHCP                    | `ipconfig /release`, `/renew`                 | `dhclient` or the network manager          | `sudo ipconfig set en0 DHCP`                              |
+| DNS cache                     | `ipconfig /displaydns`, `/flushdns`           | `resolvectl flush-caches`                  | `sudo dscacheutil -flushcache`                            |
+
+`ip route get 192.168.30.80` (Linux) and `route get 192.168.30.80` (macOS) are especially useful: they show exactly which route, interface and source address the host would use for one destination.
+
+## Reading the answers
+
+```text
+Ethernet adapter Ethernet:
+   IPv4 Address. . . . . . . . . . . : 192.168.10.10
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+   Default Gateway . . . . . . . . . : 192.168.10.1
+   DHCP Server . . . . . . . . . . . : 192.168.10.1
+   DNS Servers . . . . . . . . . . . : 192.168.30.53
+```
+
+What to look for:
+
+- **169.254.x.x** (APIPA, Module 03): the host asked for DHCP and nobody answered — a DHCP server, relay, VLAN or cable problem, not an addressing one. IPv6's equivalent signal is having only an **fe80::** link-local address and no global one (Module 06).
+- **A gateway outside the host's own subnet**, or one that doesn't exist: compare it with the address and mask, then look in `arp -a` — no entry for the gateway after a ping means nothing answered.
+- **The wrong mask**: a /16 where the network is a /24 makes remote hosts look local, so the host ARPs for them directly (you'll see their addresses in the ARP cache as incomplete). A too-long mask (/26 for a /24) makes local hosts look remote.
+- **Duplicate addresses**: Windows reports "(Duplicate)" and may fall back to APIPA; an ARP entry whose MAC keeps changing is the other clue.
+- **Wrong DNS servers**: everything by address works, everything by name fails.
+
+## On Linux: `ip`, not `ifconfig`
+
+`ifconfig`, `route` and `arp` (net-tools) are deprecated on Linux; `ip` replaces all three. A route table reads like this:
+
+```text
+$ ip route
+default via 192.168.10.1 dev eth0 proto dhcp src 192.168.10.10 metric 100
+192.168.10.0/24 dev eth0 proto kernel scope link src 192.168.10.10
+```
+
+The **connected** route (`scope link`) comes from the address and mask; the **default** route from DHCP or configuration. No `default` line means no gateway — the server in ticket 5 of the previous lesson.
+
+## Check your understanding
+
+<KnowledgeCheck topic="22-troubleshooting/host-tools" />

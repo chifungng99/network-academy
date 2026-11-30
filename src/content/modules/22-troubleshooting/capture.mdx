@@ -1,0 +1,75 @@
+---
+title: tcpdump and Wireshark
+summary: When the tools disagree, look at the packets — where to capture, capture versus display filters, reading a TCP conversation, and the patterns that identify common faults. With the care that capturing other people's traffic demands.
+estMinutes: 30
+objectives: [np009:5.5, np009:5.4]
+simulations: []
+glossary: [packet-capture, span]
+sources:
+  - title: 'tcpdump — tcpdump(1) man page'
+    url: 'https://www.tcpdump.org/manpages/tcpdump.1.html'
+  - title: 'tcpdump — pcap-filter(7): capture filter syntax'
+    url: 'https://www.tcpdump.org/manpages/pcap-filter.7.html'
+  - title: 'Wireshark — wireshark-filter(4): display filters'
+    url: 'https://man7.org/linux/man-pages/man4/wireshark-filter.4.html'
+lastReviewed: '2026-11-30'
+---
+
+# tcpdump and Wireshark
+
+Every other tool reports what a device _thinks_ happened. A **packet capture** shows what actually crossed the wire — which is why it settles arguments between teams. You've been reading captures all along: the packet list in every simulation is one.
+
+## Where to capture
+
+The best place is as close as possible to **both** ends, and the most useful single capture is usually **on the server**: it shows whether requests arrive and whether replies leave. Captures on both sides of a firewall show exactly what it dropped.
+
+- On a host: `tcpdump` (Linux, macOS), Wireshark or `pktmon` (Windows).
+- On the network: a switch **SPAN** port or a TAP feeding a capture machine (Module 17), or the capture features of routers, firewalls and cloud platforms (VPC flow logs record flows, not packets).
+
+## Capture filters and display filters
+
+**Capture filters** (BPF syntax, used by tcpdump and Wireshark's capture options) decide what's recorded — keep captures small on a busy link. **Display filters** (Wireshark's own syntax) decide what you see in a capture you already have.
+
+| Want            | Capture filter (tcpdump)         | Display filter (Wireshark)                 |
+| --------------- | -------------------------------- | ------------------------------------------ |
+| One host        | `host 192.168.10.10`             | `ip.addr == 192.168.10.10`                 |
+| One port        | `port 80`                        | `tcp.port == 80`                           |
+| DNS             | `port 53`                        | `dns`                                      |
+| ARP             | `arp`                            | `arp`                                      |
+| Just SYNs       | `'tcp[tcpflags] & tcp-syn != 0'` | `tcp.flags.syn == 1 && tcp.flags.ack == 0` |
+| Resets          |                                  | `tcp.flags.reset == 1`                     |
+| Retransmissions |                                  | `tcp.analysis.retransmission`              |
+
+Useful tcpdump options: `-i eth0` (interface), `-nn` (don't resolve names or ports), `-w file.pcap` (write a file to open in Wireshark), `-c 100` (stop after 100 packets).
+
+```text
+$ sudo tcpdump -i eth0 -nn host 192.168.10.10 and port 80
+10:02:11.112 IP 192.168.10.10.50011 > 192.168.30.80.80: Flags [S], seq 1290…
+10:02:12.115 IP 192.168.10.10.50011 > 192.168.30.80.80: Flags [S], seq 1290…
+10:02:14.120 IP 192.168.10.10.50011 > 192.168.30.80.80: Flags [S], seq 1290…
+```
+
+Three SYNs, one, two and four seconds apart, and no SYN-ACK: this server receives the requests and never answers — or answers by a path that doesn't come back. Exactly ticket 5.
+
+## Fingerprints
+
+| You see                                           | It means                                                                                   |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| SYN, SYN, SYN… no reply                           | Dropped on the way, or the reply can't get back (capture at the server to tell which)      |
+| SYN → RST                                         | Reachable, nothing listening (or a firewall that rejects)                                  |
+| SYN → ICMP unreachable                            | A router or firewall refusing, and saying so                                               |
+| ARP requests with no reply                        | The next hop doesn't exist on this link: gateway, mask or VLAN                             |
+| Many retransmissions and duplicate ACKs           | Loss on the path: errors, congestion, a duplex mismatch (Module 04)                        |
+| Zero-window messages                              | The receiver can't keep up — an application or server problem, not the network (Module 11) |
+| Large packets never acknowledged, small ones fine | An MTU problem                                                                             |
+| DNS query with no response, or NXDOMAIN           | The DNS side, not the application                                                          |
+
+Wireshark's **Statistics → Conversations** and **Expert Information** summarise a large capture; **Follow TCP Stream** shows one conversation as text (if it isn't encrypted).
+
+## Captures contain people's data
+
+A capture can hold passwords sent in clear text, session cookies, personal data and anything else unencrypted on the wire. Capture only on networks you're **authorised** to monitor, filter to what the problem needs, store captures securely, delete them when done, and treat sharing one like sharing the data inside it.
+
+## Check your understanding
+
+<KnowledgeCheck topic="22-troubleshooting/capture" />

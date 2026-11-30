@@ -59,8 +59,11 @@ export interface Checkpoint {
   match: StepMatcher;
   prompt: string;
   options: CheckpointOption[];
-  /** Derives the correct option from the actual trace step, so the answer can never drift from the engine. */
-  answer: (step: TraceStep) => string;
+  /**
+   * Derives the correct option from the actual trace step (and, for diagnosis questions, the whole
+   * trace), so the answer can never drift from the engine.
+   */
+  answer: (step: TraceStep, trace: Trace) => string;
   explanation: string;
   /** Only ask in these runs ('default' = no variant). */
   variants?: string[];
@@ -161,7 +164,7 @@ export function runScenario(def: ScenarioDef, variantId?: string | null): Scenar
   for (const c of def.checkpoints) {
     if ((c.variants && !c.variants.includes(runId)) || c.exceptVariants?.includes(runId)) continue;
     const step = findStep(trace, c.match);
-    if (step) checkpoints.push({ checkpoint: c, stepIndex: step.index, correct: c.answer(step) });
+    if (step) checkpoints.push({ checkpoint: c, stepIndex: step.index, correct: c.answer(step, trace) });
   }
   checkpoints.sort((a, b) => a.stepIndex - b.stepIndex);
 
