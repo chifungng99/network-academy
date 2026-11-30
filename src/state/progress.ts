@@ -5,9 +5,10 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { AssessmentAttempt } from './assessment';
+import { addActiveDay } from '@/lib/streak';
 import { emptyTopicProgress, recordAttempt, type QuestionResult, type TopicProgress } from './mastery';
 
-export const PROGRESS_SCHEMA_VERSION = 2;
+export const PROGRESS_SCHEMA_VERSION = 3;
 const STORAGE_KEY = 'network-academy:progress';
 
 export interface CheckpointAnswer {
@@ -24,6 +25,8 @@ export interface ProgressData {
   /** Lab id → when the learner marked it done. (Added in schema 2.) */
   labs: Record<string, { completedAt: number }>;
   lastVisited?: { moduleId: string; topicId: string; at: number };
+  /** Local dates (YYYY-MM-DD) with learning activity, for the study streak. (Added in schema 3.) */
+  activeDays: string[];
 }
 
 interface ProgressActions {
@@ -38,7 +41,13 @@ interface ProgressActions {
   exportData(): string;
 }
 
-const initial = (): ProgressData => ({ topics: {}, checkpoints: {}, assessments: {}, labs: {} });
+const initial = (): ProgressData => ({
+  topics: {},
+  checkpoints: {},
+  assessments: {},
+  labs: {},
+  activeDays: [],
+});
 
 export const topicKey = (moduleId: string, topicId: string) => `${moduleId}/${topicId}`;
 
@@ -47,12 +56,18 @@ export const useProgress = create<ProgressData & ProgressActions>()(
     (set, get) => {
       const updateTopic = (key: string, fn: (p: TopicProgress) => TopicProgress) =>
         set((s) => ({ topics: { ...s.topics, [key]: fn(s.topics[key] ?? emptyTopicProgress()) } }));
+      const markActive = (now: number) => {
+        const days = get().activeDays ?? [];
+        const next = addActiveDay(days, now);
+        if (next !== days) set({ activeDays: next });
+      };
 
       return {
         ...initial(),
         openTopic(moduleId, topicId, now = Date.now()) {
           updateTopic(topicKey(moduleId, topicId), (p) => (p.openedAt ? p : { ...p, openedAt: now }));
           set({ lastVisited: { moduleId, topicId, at: now } });
+          markActive(now);
         },
         completeSimulation(key, scenarioId) {
           updateTopic(key, (p) =>
@@ -60,14 +75,17 @@ export const useProgress = create<ProgressData & ProgressActions>()(
               ? p
               : { ...p, simsCompleted: [...p.simsCompleted, scenarioId] },
           );
+          markActive(Date.now());
         },
         answerCheckpoint(scenarioId, checkpointId, correct, now = Date.now()) {
           const k = `${scenarioId}:${checkpointId}`;
           if (get().checkpoints[k]) return; // first answer is the honest one
           set((s) => ({ checkpoints: { ...s.checkpoints, [k]: { correct, at: now } } }));
+          markActive(now);
         },
         submitCheck(key, score, results, now = Date.now()) {
           updateTopic(key, (p) => recordAttempt(p, score, results, now));
+          markActive(now);
         },
         setLabDone(labId, done, now = Date.now()) {
           set((s) => {
@@ -76,23 +94,25 @@ export const useProgress = create<ProgressData & ProgressActions>()(
             else delete labs[labId];
             return { labs };
           });
+          if (done) markActive(now);
         },
         submitAssessment(moduleId, attempt) {
           set((s) => ({
             assessments: { ...s.assessments, [moduleId]: [...(s.assessments[moduleId] ?? []), attempt] },
           }));
+          markActive(attempt.at);
         },
         reset() {
           set(initial());
         },
         exportData() {
-          const { topics, checkpoints, assessments, labs, lastVisited } = get();
+          const { topics, checkpoints, assessments, labs, lastVisited, activeDays } = get();
           return JSON.stringify(
             {
               app: 'network-academy',
               schemaVersion: PROGRESS_SCHEMA_VERSION,
               exportedAt: new Date().toISOString(),
-              data: { topics, checkpoints, assessments, labs, lastVisited },
+              data: { topics, checkpoints, assessments, labs, lastVisited, activeDays },
             },
             null,
             2,
@@ -111,13 +131,7 @@ export const useProgress = create<ProgressData & ProgressActions>()(
             if (parsed.schemaVersion > PROGRESS_SCHEMA_VERSION) {
               return { ok: false, error: 'This export comes from a newer version of Network Academy.' };
             }
-            set({
-              topics: parsed.data.topics,
-              checkpoints: parsed.data.checkpoints ?? {},
-              assessments: parsed.data.assessments ?? {},
-              labs: parsed.data.labs ?? {},
-              lastVisited: parsed.data.lastVisited,
-            });
+            set(migrateProgress(parsed.data, parsed.schemaVersion));
             return { ok: true };
           } catch {
             return { ok: false, error: 'Could not read the file as JSON.' };
@@ -135,6 +149,7 @@ export const useProgress = create<ProgressData & ProgressActions>()(
         assessments: s.assessments,
         labs: s.labs,
         lastVisited: s.lastVisited,
+        activeDays: s.activeDays,
       }),
       migrate: (persisted, version) => migrateProgress(persisted, version),
     },
@@ -151,6 +166,22 @@ export function migrateProgress(persisted: unknown, version: number): ProgressDa
     assessments: version >= 2 ? (old.assessments ?? {}) : {},
     labs: version >= 2 ? (old.labs ?? {}) : {},
     lastVisited: old.lastVisited,
+    activeDays: [],
   };
+  // v2 → v3: the study streak. Rebuild the active days from every timestamp already stored.
+  if (version >= 3 && Array.isArray(old.activeDays)) {
+    data.activeDays = old.activeDays.filter((d) => typeof d === 'string');
+  } else {
+    const stamps: number[] = [];
+    for (const t of Object.values(data.topics)) {
+      if (t.openedAt) stamps.push(t.openedAt);
+      for (const a of t.attempts ?? []) stamps.push(a.at);
+    }
+    for (const c of Object.values(data.checkpoints)) stamps.push(c.at);
+    for (const list of Object.values(data.assessments)) for (const a of list) stamps.push(a.at);
+    for (const l of Object.values(data.labs)) stamps.push(l.completedAt);
+    if (data.lastVisited) stamps.push(data.lastVisited.at);
+    data.activeDays = stamps.reduce<string[]>((days, t) => addActiveDay(days, t), []);
+  }
   return data;
 }
