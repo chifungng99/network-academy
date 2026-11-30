@@ -1,0 +1,140 @@
+---
+title: Build a segmented enterprise network
+summary: From requirements to a verified design — VLANs and an addressing plan, inter-VLAN routing, a guest policy written as an ACL, NAT to the internet, the services and management around it — then tested against the policy, including what must fail.
+estMinutes: 45
+objectives: [np009:1.6, ccna2:2.1, ccna2:4.3, ccna2:4.6]
+simulations: [enterprise-reference]
+glossary: [vlan, trunk, router-on-a-stick, segmentation, acl, pat]
+sources:
+  - title: 'Cisco — Campus LAN and Wireless LAN Solution Design Guide'
+    url: 'https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-campus-lan-wlan-design-guide.html'
+  - title: 'RFC 1918 — Address Allocation for Private Internets'
+    url: 'https://www.rfc-editor.org/info/rfc1918/'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-11-30'
+---
+
+# Build a segmented enterprise network
+
+A design starts with **requirements**, not with devices. Here is a small one, for an office of about 60 people:
+
+1. Staff use the internet and the internal servers (DNS, an intranet).
+2. Visitors get internet access, and **nothing internal**.
+3. Servers are separate from users, so access to them can be controlled.
+4. Everything inside shares the one public address the ISP provides.
+5. It must be possible to prove all of the above.
+
+## 1. Segments and addresses
+
+One VLAN per group with a different policy, one subnet per VLAN, and room to grow:
+
+| VLAN | Name    | Subnet          | Gateway | DHCP                               |
+| ---- | ------- | --------------- | ------- | ---------------------------------- |
+| 10   | STAFF   | 192.168.10.0/24 | .1      | Yes; DNS = 192.168.30.53           |
+| 20   | GUEST   | 192.168.20.0/24 | .1      | Yes; DNS = a public resolver       |
+| 30   | SERVERS | 192.168.30.0/24 | .1      | No — static addresses, documented  |
+| 99   | MGMT    | 192.168.99.0/24 | .1      | No — switch and AP management only |
+
+Two decisions hide in that table. The guests' DNS server must be **outside** — the policy forbids them the internal one. And the third octet matches the VLAN number, so anyone reading an address knows where it lives. Wi-Fi follows the same plan: the staff SSID maps to VLAN 10, the guest SSID to VLAN 20 (Module 18).
+
+## 2. Switching
+
+```text
+vlan 10
+ name STAFF
+vlan 20
+ name GUEST
+vlan 30
+ name SERVERS
+!
+interface GigabitEthernet1/0/1
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/24
+ description Trunk to R1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,99
+```
+
+Access ports get PortFast and BPDU guard (Module 08) and, where appropriate, port security or 802.1X (07, 16); the switch runs DHCP snooping and DAI on the user VLANs (16). The trunk carries only the VLANs that need to cross it.
+
+## 3. Routing between VLANs
+
+```text
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+ ip nat inside
+!
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+ ip access-group GUEST-IN in
+ ip nat inside
+!
+interface GigabitEthernet0/0.30
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+ ip nat inside
+!
+interface GigabitEthernet0/1
+ ip address 203.0.113.2 255.255.255.252
+ ip nat outside
+!
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+```
+
+Router-on-a-stick (Module 07) suits one small site; a larger one would route on a Layer 3 switch with SVIs, with a firewall at the edge (Modules 15, 19).
+
+## 4. The policy, as an ACL
+
+```text
+ip access-list extended GUEST-IN
+ 10 deny   ip 192.168.20.0 0.0.0.255 192.168.0.0 0.0.255.255
+ 20 permit ip any any
+```
+
+Applied **inbound on the guest subinterface** — as close to the source as possible, for an extended ACL (Module 15). Line 10 denies the whole 192.168.0.0/16, not just VLANs 10 and 30, so a VLAN added later is protected without anyone remembering to edit the ACL.
+
+## 5. NAT
+
+```text
+access-list 1 permit 192.168.0.0 0.0.255.255
+ip nat inside source list 1 interface GigabitEthernet0/1 overload
+```
+
+PAT (Module 14): every inside host shares 203.0.113.2. Every inside subinterface needs `ip nat inside` — the last what-if in the simulation shows what happens when one doesn't have it.
+
+## 6. Prove it
+
+A design isn't done until each requirement has a **test**, including the ones that must fail:
+
+| Requirement                   | Test                                         | Expected                              |
+| ----------------------------- | -------------------------------------------- | ------------------------------------- |
+| Staff reach the servers       | Staff PC opens http://intranet.corp.example/ | 200 OK                                |
+| Guests reach nothing internal | Guest PC pings a server                      | Denied, "administratively prohibited" |
+| Guests reach the internet     | Guest PC opens an external site              | 200 OK, source translated             |
+| Staff reach the internet      | Staff PC opens an external site              | 200 OK, source translated             |
+
+That is exactly what the simulation runs:
+
+<Simulation id="enterprise-reference" topic="23-capstone/enterprise-build" />
+
+Then try the what-ifs: a forgotten `ip access-group`, an ACL that denies too much, a VLAN left off the trunk, and a subinterface without `ip nat inside`. Each passes some tests and fails others — which is why every requirement needs its own.
+
+## 7. Around the design
+
+What a real build adds (and where it was taught):
+
+- **Management**: the MGMT VLAN, SSH only, AAA, a jump box or out-of-band access (13, 16, 20).
+- **Resilience**: two routers or firewalls with an FHRP, two uplinks per access switch, redundant power (10, 19).
+- **Visibility**: syslog, SNMP and NetFlow to a monitoring system, with NTP so the logs line up (13, 17, 20).
+- **Documentation**: the addressing table, diagrams and configurations in version control, and the tests above as the acceptance checklist (20).
+
+## Check your understanding
+
+<KnowledgeCheck topic="23-capstone/enterprise-build" />

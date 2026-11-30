@@ -1620,4 +1620,25 @@ export const terms: Term[] = [
       'A recording of the frames that crossed an interface, taken with tools such as tcpdump or Wireshark (often saved as a .pcap file) — the evidence of what actually happened on the wire.',
     seeAlso: ['span'],
   },
+  {
+    id: 'risk',
+    term: 'Risk',
+    definition:
+      'The chance that a threat exploits a weakness, combined with the harm that would cause — often rated as likelihood × impact to decide what to fix first.',
+    seeAlso: ['defence-in-depth'],
+  },
+  {
+    id: 'defence-in-depth',
+    term: 'Defence in depth',
+    definition:
+      'Layering independent controls — segmentation, ACLs and firewalls, authentication, monitoring, backups — so that one failing control doesn’t expose everything.',
+    seeAlso: ['segmentation', 'least-privilege'],
+  },
+  {
+    id: 'least-privilege',
+    term: 'Least privilege',
+    definition:
+      'Giving each user, device or network segment only the access it needs and nothing more — for example, guests permitted to reach the internet but no internal network.',
+    seeAlso: ['segmentation', 'zero-trust'],
+  },
 ];

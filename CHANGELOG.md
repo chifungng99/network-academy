@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4f, milestone 4.27: Module 23 (capstone)
+
+- **`enterprise-reference` simulation** (Module 23 flagship, new `enterprise-reference` topology): staff, guest and server VLANs on one access switch, routed by R1 (router-on-a-stick), which enforces the guest policy with an extended ACL and translates everything to one public address (PAT). Four tests verify the design against its policy — staff reach the intranet and the internet, a guest is denied an internal server, a guest reaches the internet — with three checkpoints. What-ifs: the ACL never applied (the policy fails while connectivity is perfect), an ACL that denies too much, a VLAN left off the trunk, and a subinterface without `ip nat inside` (a private source on the internet, dropped at the ISP).
+- **Module 23 lessons (3):** the web request journey at full depth (every stage, the module that taught it, how it fails and the first check; what the security controls see), building a segmented enterprise network (requirements, VLAN and addressing plan, switch, router, ACL and NAT configuration, a verification table), and a consulting case study (scope and authorisation, evidence, likelihood × impact ratings, writing findings, prioritising, an executive summary). 24 questions.
+- **3 glossary terms:** risk, defence in depth, least privilege.
+- `enterprise-reference` moves from Module 19's flagship list to Module 23's. Every module now has lessons, so the tests for "no assessment / no questions" use a made-up module id.
+
+## Phase 4f, milestone 4.26 (merged, PR #33)
+
 ### Added — Phase 4f, milestone 4.26: Module 22 (troubleshooting methodology and tools)
 
 - **`troubleshooting-tickets` simulation** (Module 22 flagship, new `helpdesk-branch` topology): PC-A opens the intranet — DNS, TCP, HTTP — across one router to a server LAN with a DNS server and a web server. The baseline shows normal; six help-desk tickets each inject one fault — a wrong default gateway, a missing DNS record, an ACL on the router, a wrong subnet mask, a server with no default gateway, a stopped web service. The ticket text gives only the user's complaint and the context; a diagnosis question comes just before the step that settles it, with the answer read from the trace itself.
