@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { ListChecks } from 'lucide-react';
-import { packetRows, runScenario, type EthernetFrame, type PacketRow, type ScenarioDef } from '@/engine';
+import {
+  packetRows,
+  runScenario,
+  type EthernetFrame,
+  type PacketRow,
+  type ScenarioDef,
+  type ScenarioRun,
+} from '@/engine';
 import { TopologyCanvas } from '@/components/diagram/TopologyCanvas';
 import { ZoomFrame } from '@/components/diagram/ZoomFrame';
 import { Button, Panel, Tabs } from '@/components/ui/primitives';
@@ -8,6 +15,7 @@ import { getScenario } from '@/scenarios';
 import { useProgress } from '@/state/progress';
 import { useSettings } from '@/state/settings';
 import { useReducedMotion } from '@/lib/use-reduced-motion';
+import { cn } from '@/lib/cn';
 import { AnimationControls } from './AnimationControls';
 import { DeviceInspector } from './DeviceInspector';
 import { LayersView } from './LayersView';
@@ -127,7 +135,7 @@ export function SimulationWorkspace({
 
   return (
     <div
-      className="not-prose my-6 flex flex-col gap-2 rounded-xl border border-border bg-canvas p-2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="not-prose @container my-6 flex flex-col gap-2 rounded-xl border border-border bg-canvas p-2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
       tabIndex={0}
       onKeyDown={onKey}
       aria-label={`Simulation: ${scenario.title}. Space to play, arrow keys to step.`}
@@ -189,6 +197,8 @@ export function SimulationWorkspace({
         </div>
       </div>
 
+      <ChapterTrack run={run} index={index} onJump={(i) => controller.seek(i)} />
+
       {showAssumptions && (
         <div className="rounded-lg border border-border bg-surface p-3 text-sm">
           <p className="mb-1.5 text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
@@ -203,12 +213,12 @@ export function SimulationWorkspace({
       )}
 
       {/* Diagram + step panel */}
-      <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid gap-2 @[60rem]:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface/40">
           <div
             className={
               view === 'layers'
-                ? 'relative min-h-56 lg:aspect-[800/460]'
+                ? 'relative min-h-56 @[60rem]:aspect-[800/460]'
                 : 'canvas-grid relative aspect-[800/460] min-h-56'
             }
           >
@@ -233,7 +243,7 @@ export function SimulationWorkspace({
                 />
               </ZoomFrame>
             ) : view === 'layers' ? (
-              <div className="lg:absolute lg:inset-0">
+              <div className="@[60rem]:absolute @[60rem]:inset-0">
                 <LayersView
                   topology={run.trace.topology}
                   step={step}
@@ -254,7 +264,10 @@ export function SimulationWorkspace({
           </div>
           {view !== 'layers' && <Legend />}
         </div>
-        <Panel className="max-h-[32rem] lg:h-0 lg:max-h-none lg:min-h-full" bodyClassName="overflow-auto">
+        <Panel
+          className="max-h-[32rem] @[60rem]:h-0 @[60rem]:max-h-none @[60rem]:min-h-full"
+          bodyClassName="overflow-auto"
+        >
           <StepPanel
             run={run}
             step={step}
@@ -283,8 +296,8 @@ export function SimulationWorkspace({
       />
 
       {/* Packet list + inspectors */}
-      <div className="grid gap-2 lg:grid-cols-2">
-        <Panel title="Packet list — every frame on every link" className="h-72 lg:h-[26rem]">
+      <div className="grid gap-2 @[48rem]:grid-cols-2">
+        <Panel title="Packet list — every frame on every link" className="h-72 @[48rem]:h-[26rem]">
           <PacketList
             rows={visibleRows}
             currentStep={index}
@@ -296,7 +309,7 @@ export function SimulationWorkspace({
           />
         </Panel>
         <Panel
-          className="h-[30rem] lg:h-[26rem]"
+          className="h-[30rem] @[48rem]:h-[26rem]"
           title={
             <Tabs<'packet' | 'device'>
               label="Inspector"
@@ -362,5 +375,51 @@ function Legend() {
       {item('var(--text-muted)', 'Broadcast / flooded', true)}
       <span className="ml-auto text-faint">Click a device to see its tables</span>
     </div>
+  );
+}
+
+/**
+ * The narrated moments as a track of chapters: the story of the run at a glance. Jumping forward
+ * still stops at any unanswered prediction on the way (the controller enforces it).
+ */
+function ChapterTrack({ run, index, onJump }: { run: ScenarioRun; index: number; onJump(i: number): void }) {
+  const chapters = [...run.narration.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([stepIndex, n]) => ({ stepIndex, title: n.title }));
+  if (chapters.length < 2) return null;
+  const current = chapters.reduce((c, ch, i) => (ch.stepIndex <= index ? i : c), -1);
+  return (
+    <ol aria-label="Chapters" className="flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
+      {chapters.map((ch, i) => {
+        const done = i < current;
+        const now = i === current;
+        return (
+          <li key={ch.stepIndex} className="shrink-0">
+            <button
+              type="button"
+              onClick={() => onJump(ch.stepIndex)}
+              aria-current={now ? 'step' : undefined}
+              title={ch.title}
+              className={cn(
+                'flex max-w-[13rem] items-center gap-2 rounded-md border px-2.5 py-1.5 text-left text-xs transition-colors',
+                now && 'border-accent bg-accent/12 font-medium text-text',
+                done && 'border-ok/40 bg-ok/8 text-muted hover:text-text',
+                !now &&
+                  !done &&
+                  'border-border bg-surface text-muted hover:border-border-strong hover:text-text',
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className={cn('font-mono text-2xs', now ? 'text-accent' : done ? 'text-ok' : 'text-faint')}
+              >
+                {done ? '✓' : String(i + 1).padStart(2, '0')}
+              </span>
+              <span className="truncate">{ch.title}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

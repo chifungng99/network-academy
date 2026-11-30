@@ -100,14 +100,14 @@ Ordered by CCNA v2.0 priority: Module 20 carried three of the five CCNA objectiv
 
 From the UI audit of v0.8.0 (30 Nov 2026), and inspiration from another visual learning site. Direction A, "Patch Panel", with Direction C's rewards and Direction B's light theme, was chosen in R1.
 
-| Step                                                                                                                                         | Status             |
-| -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| R1 Choose a direction (three directions on a design canvas)                                                                                  | ✅ Done            |
-| R2 Design tokens: palette, type scale, heading font, elevation, radius, status pills, link colour                                            | ✅ Merged (PR #36) |
-| **R3 Cards and dashboard: rich module, lesson and practice cards; a "what next" dashboard; module overview; progress rings and streak**      | Built (on branch)  |
-| R4 Lessons: module tree beside lessons, contents with reading progress, callouts, chapter track and "what changed" in simulations, takeaways | Next               |
-| R5 Feedback, motion and sound: answer and checkpoint animations, completion moments, guided mode, optional read-aloud and sound cues         | Planned            |
-| R6 Mobile and polish: phone-friendly simulations and tables, and the defects from the audit                                                  | Planned            |
+| Step                                                                                                                                             | Status             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| R1 Choose a direction (three directions on a design canvas)                                                                                      | ✅ Done            |
+| R2 Design tokens: palette, type scale, heading font, elevation, radius, status pills, link colour                                                | ✅ Merged (PR #36) |
+| R3 Cards and dashboard: rich module, lesson and practice cards; a "what next" dashboard; module overview; progress rings and streak              | ✅ Merged (PR #37) |
+| **R4 Lessons: module tree beside lessons, contents with reading progress, callouts, chapter track and "what changed" in simulations, takeaways** | Built (on branch)  |
+| R5 Feedback, motion and sound: answer and checkpoint animations, completion moments, guided mode, optional read-aloud and sound cues             | Next               |
+| R6 Mobile and polish: phone-friendly simulations and tables, and the defects from the audit                                                      | Planned            |
 
 ## Phase 5 — labs and assessment depth (proposed)
 

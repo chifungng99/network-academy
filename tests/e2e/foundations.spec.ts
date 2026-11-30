@@ -39,7 +39,7 @@ test('a switch step in the Layers view stops at Layer 2', async ({ page }) => {
         : prompt.includes('R1')
           ? 'Layer 3'
           : 'Layer 7 — the web server reads the request';
-    await sim.getByRole('button', { name: answer }).click();
+    await sim.locator('[role="group"]').getByRole('button', { name: answer, exact: true }).click();
     await expect(sim.getByText('Correct.')).toBeVisible();
     await sim.getByRole('button', { name: 'Show me' }).click();
     if (prompt.includes('SW1')) {

@@ -41,5 +41,5 @@ test('HSRP: election, virtual MAC, failover and show standby brief', async ({ pa
 test('the BGP lesson renders and its knowledge check is present', async ({ page }) => {
   await page.goto('/learn/10-dynamic-routing/bgp');
   await expect(page.getByRole('heading', { name: 'BGP fundamentals', level: 1 })).toBeVisible();
-  await expect(page.getByText('Check your understanding')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Check your understanding' })).toBeVisible();
 });

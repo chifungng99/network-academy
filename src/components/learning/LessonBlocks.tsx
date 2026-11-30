@@ -1,17 +1,39 @@
 import { useId, useState, type ReactNode } from 'react';
-import { AlertTriangle, Briefcase, ChevronDown, Factory, Info, KeyRound } from 'lucide-react';
+import { AlertTriangle, Briefcase, ChevronDown, Factory, GraduationCap, Info, KeyRound } from 'lucide-react';
 import { Link } from 'react-router';
 import { getTerm } from '@/content/glossary';
 import { cn } from '@/lib/cn';
 
-type CalloutType = 'info' | 'key' | 'warning';
+type CalloutType = 'info' | 'key' | 'warning' | 'exam';
 
-const calloutStyle: Record<CalloutType, { icon: ReactNode; cls: string }> = {
-  info: { icon: <Info size={16} />, cls: 'border-l3/50 bg-l3/8 [&_.callout-icon]:text-l3' },
-  key: { icon: <KeyRound size={16} />, cls: 'border-accent/50 bg-accent/8 [&_.callout-icon]:text-accent' },
-  warning: { icon: <AlertTriangle size={16} />, cls: 'border-warn/50 bg-warn/8 [&_.callout-icon]:text-warn' },
+const calloutStyle: Record<CalloutType, { icon: ReactNode; label: string; cls: string; tag: string }> = {
+  info: {
+    icon: <Info size={15} />,
+    label: 'Note',
+    cls: 'border-l3/35 bg-l3/6',
+    tag: 'text-l3',
+  },
+  key: {
+    icon: <KeyRound size={15} />,
+    label: 'Key idea',
+    cls: 'border-accent/40 bg-accent/7',
+    tag: 'text-accent',
+  },
+  warning: {
+    icon: <AlertTriangle size={15} />,
+    label: 'Watch out',
+    cls: 'border-warn/40 bg-warn/7',
+    tag: 'text-warn',
+  },
+  exam: {
+    icon: <GraduationCap size={15} />,
+    label: 'Exam tip',
+    cls: 'border-link/35 bg-link/6',
+    tag: 'text-link',
+  },
 };
 
+/** A tinted, labelled block for the facts worth remembering (Key idea), notes, warnings and exam tips. */
 export function Callout({
   type = 'info',
   title,
@@ -21,15 +43,16 @@ export function Callout({
   title?: string;
   children: ReactNode;
 }) {
-  const s = calloutStyle[type];
+  const s = calloutStyle[type] ?? calloutStyle.info;
   return (
-    <aside className={cn('my-5 rounded-lg border-l-4 p-4 [&>div>p:last-child]:mb-0', s.cls)}>
-      {title && (
-        <p className="mb-1.5 flex items-center gap-2 font-semibold">
-          <span className="callout-icon">{s.icon}</span>
-          {title}
-        </p>
-      )}
+    <aside className={cn('my-6 rounded-lg border px-5 py-4 shadow-1 [&>div>p:last-child]:mb-0', s.cls)}>
+      <p
+        className={cn('mb-1.5 flex items-center gap-2 font-mono text-2xs tracking-[0.12em] uppercase', s.tag)}
+      >
+        <span aria-hidden="true">{s.icon}</span>
+        {s.label}
+      </p>
+      {title && <p className="mb-1 font-display font-semibold">{title}</p>}
       <div>{children}</div>
     </aside>
   );
