@@ -91,8 +91,25 @@ Ordered by CCNA v2.0 priority: Module 20 carried three of the five CCNA objectiv
 | Milestone                                                                                                                                              | Status             |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
 | **4.26 Module 22: troubleshooting — method and tools; `troubleshooting-tickets` (six help-desk tickets, one injected fault each); 7 lessons**          | ✅ Merged (PR #33) |
-| **4.27 Module 23: capstone — the full web request journey, a segmented enterprise build (`enterprise-reference` simulation), a consulting case study** | Built (on branch)  |
-| 4.28 Release v0.8.0 (group 4f): review pass, version bump, release notes, tag                                                                          | Next               |
+| **4.27 Module 23: capstone — the full web request journey, a segmented enterprise build (`enterprise-reference` simulation), a consulting case study** | ✅ Merged (PR #34) |
+| **4.28 Release v0.8.0 (group 4f): review pass, version bump, release notes, tag**                                                                      | Built (on branch)  |
+
+**Phase 4 is complete with v0.8.0:** all 24 modules are published, and every tracked objective has lessons.
+
+## Phase 5 — labs and assessment depth (proposed)
+
+From the specification's Phase 5. Proposed order, CCNA first; to be confirmed with the project lead, ideally after a period of using the course:
+
+| Milestone                                                                                                                                                             | Status   |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 5.1 Labs L04–L09 (physical through routing), on the existing lab framework                                                                                            | Proposed |
+| 5.2 More troubleshooting tickets (native-VLAN mismatch, missing static route, DHCP failure/APIPA, duplex), and simulated `show`/terminal output for the device tables | Proposed |
+| 5.3 Labs L10–L17 (services through capstone)                                                                                                                          | Proposed |
+| 5.4 Weak-area analytics from mastery data; Module 00 questions to ≥ 20; pcap export from the packet list                                                              | Proposed |
+| 5.5 Casebook                                                                                                                                                          | Proposed |
+| 5.6 Release v0.9.0                                                                                                                                                    | Proposed |
+
+Phase 6 (certification pathways: re-verify blueprints against the official PDFs, mock exams, readiness scoring) and Phase 7 (publication: README, licences, v1.0.0) follow, as in the specification.
 
 ## Phase 3 — plan (detail)
 

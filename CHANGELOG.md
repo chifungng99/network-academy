@@ -4,7 +4,40 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Added — Phase 4f, milestone 4.27: Module 23 (capstone)
+## [0.8.0] — 2026-11-30 — Phase 4f: Troubleshooting and capstone — the curriculum is complete
+
+Milestones 4.26–4.27 (PRs #33–#34). With Modules 22 and 23, **all 24 modules (00–23) are published**: from what a network is, to troubleshooting real faults and designing, verifying and assessing a whole network.
+
+**Highlights**
+
+- **Two new modules:**
+  - 22 Troubleshooting methodology and tools;
+  - 23 Capstone.
+
+  That is 10 lessons and 80 original questions, with an assessment for each module.
+
+- **Two new simulations (31 in all):**
+  - `troubleshooting-tickets`: a working baseline and six help-desk tickets, one injected fault each. You diagnose each from the trace before the simulation names the cause.
+  - `enterprise-reference`: a segmented enterprise (staff, guest and server VLANs, a guest ACL, PAT) verified against its policy, plus four classic design mistakes.
+- **Engine:**
+  - TCP clients give up and report it when an ICMP unreachable quotes their SYN ("administratively prohibited", "net unreachable").
+  - Checkpoint answers can read the whole trace, which lets a diagnosis question be marked from what actually happened.
+- **The tools of the trade, on three operating systems:** `ipconfig`/`ip`/`arp`/`route`, `ping`/`traceroute`/`pathping`/`mtr`, `nslookup`/`dig`, `netstat`/`ss`/`curl`, and `tcpdump`/Wireshark, plus a fault catalogue linking each common fault to the module that taught it.
+- **The capstone:**
+  - the web request journey at full depth;
+  - a complete small-enterprise build with its configuration and acceptance tests;
+  - a consulting case study, from scope and authorisation to findings and an executive summary.
+- **Totals:** 157 lessons, 1,274 questions, 31 simulations, 222 glossary terms. All 54 tracked CCNA v2.0 and Network+ N10-009 objectives have lessons.
+- **Start-up size:** first load is about 153 kB of JavaScript gzipped (150 kB at v0.7.0).
+
+### Release review fixes
+
+- None needed: the module references in Modules 22–23 were checked and are correct (duplicate IP addresses are covered in Module 05's ARP lesson, router-on-a-stick in Module 07). No earlier module refers to 22 or 23.
+- Flagships still listed as planned on the Simulations page:
+  - explainers or lesson content: `packet-vs-circuit`, `cast-types`, `duplex-mismatch`, `local-vs-remote`, `channel-planner`, `wpa-handshake`, `vpc-packet-walk`, `onprem-cloud-map`;
+  - not built: `switch-lab`, `segmentation-designer`, `dot1x` and `failover` (the HA lesson uses `hsrp-failover`).
+
+### Phase 4f, milestone 4.27 — Added: Module 23 (capstone)
 
 - **`enterprise-reference` simulation** (Module 23 flagship, new `enterprise-reference` topology): staff, guest and server VLANs on one access switch, routed by R1 (router-on-a-stick), which enforces the guest policy with an extended ACL and translates everything to one public address (PAT). Four tests verify the design against its policy — staff reach the intranet and the internet, a guest is denied an internal server, a guest reaches the internet — with three checkpoints. What-ifs: the ACL never applied (the policy fails while connectivity is perfect), an ACL that denies too much, a VLAN left off the trunk, and a subinterface without `ip nat inside` (a private source on the internet, dropped at the ISP).
 - **Module 23 lessons (3):** the web request journey at full depth (every stage, the module that taught it, how it fails and the first check; what the security controls see), building a segmented enterprise network (requirements, VLAN and addressing plan, switch, router, ACL and NAT configuration, a verification table), and a consulting case study (scope and authorisation, evidence, likelihood × impact ratings, writing findings, prioritising, an executive summary). 24 questions.

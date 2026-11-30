@@ -1,12 +1,12 @@
 # Handover notes
 
-_Last updated: 30 Nov 2026, Phase 4f milestone 4.27 (Module 23: capstone)._
+_Last updated: 30 Nov 2026, Phase 4f milestone 4.28 (release v0.8.0)._
 
 ## Where things stand
 
 - **Phase 2 (Foundation) is complete.** v0.1.0 is a working vertical slice: the dashboard, the ARP lesson with its simulation, the knowledge check, mastery tracking and progress.
-- **Tests (v0.7.0):** 674 unit tests and 312 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean.
-- **Start-up size:** first load is about 150 kB of JavaScript gzipped (143 kB at v0.6.0, 138 kB just after code-splitting, 246 kB at v0.5.0). The small growth is lesson metadata, which every new lesson adds to; question banks, simulations and Zod load on demand. See ARCHITECTURE, "Start-up budget".
+- **Tests (v0.8.0):** 706 unit tests and 328 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean.
+- **Start-up size:** first load is about 153 kB of JavaScript gzipped (150 kB at v0.7.0, 143 kB at v0.6.0, 138 kB just after code-splitting, 246 kB at v0.5.0). The small growth is lesson metadata, which every new lesson adds to; question banks, simulations and Zod load on demand. See ARCHITECTURE, "Start-up budget".
 - **Phase 3, milestone 3.1 (routing)** is merged into `main` (PR #1).
 - **Milestone 3.2 (subnetting)** is merged (PR #2).
 - **Milestone 3.3 (transport and services)** is merged (PR #3): TCP, UDP, DNS, HTTP and NAT/PAT, plus the `tcp-handshake`, `dns-resolution` and `nat-pat` simulations.
@@ -40,10 +40,11 @@ _Last updated: 30 Nov 2026, Phase 4f milestone 4.27 (Module 23: capstone)._
 - **Milestone 4.24 (Module 21, cloud networking)** is merged (PR #31). Modules 00–21 are fully published.
 - **Milestone 4.25 (release v0.7.0)** is merged (PR #32) and tagged `v0.7.0`. **Phase 4e is complete.**
 - **Milestone 4.26 (Module 22, troubleshooting)** is merged (PR #33).
-- **Milestone 4.27 (Module 23, capstone)** is built on branch `phase-4/capstone`, not yet committed: the `enterprise-reference` simulation and three lessons. **All 24 modules (00–23) are now published.** Release v0.8.0 (4.28) comes next.
+- **Milestone 4.27 (Module 23, capstone)** is merged (PR #34). **All 24 modules (00–23) are published.**
+- **Milestone 4.28 (release v0.8.0)** is built on branch `release/v0.8.0`, not yet committed. After it merges, tag the merge commit `v0.8.0`; that completes **Phase 4f and Phase 4**.
 - **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.26. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.27. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -72,7 +73,13 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-**4.28, release v0.8.0**, closes Phase 4f and the build-out of the curriculum. After that, the project's own later phases apply (see the specification): the Phase 6 check of objectives against the official CompTIA PDF, a manual screen-reader pass, the open decisions above (licence, name), and the Phase 3 review agenda below. Candidates for more depth: more troubleshooting tickets (native-VLAN mismatch, missing static route, DHCP failure), and EtherChannel, VRRP or BGP in the engine.
+Once v0.8.0 is merged and tagged, the curriculum build-out (Phase 4) is done. Recommended next, in order:
+
+1. **Use it.** The project lead planned to work through the course; what confuses a learner is the best input for Phase 5. Note rough edges as you go.
+2. **Decide the open questions** above (licence, final name) — they block Phase 7, not Phase 5.
+3. **Phase 5** (see ROADMAP): labs L04–L17, more troubleshooting tickets with terminal-style output, weak-area analytics, pcap export, the casebook.
+4. **Phase 6**: re-verify the CCNA v2.0 and Network+ blueprints against the official PDFs (the Network+ titles were entered from secondary sources), then mock exams and readiness scoring.
+5. **Still open from earlier:** a manual screen-reader pass; ESLint once TypeScript 7 tooling settles; EtherChannel, VRRP or BGP in the engine.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -84,6 +91,12 @@ npx playwright install chromium && npm run test:e2e
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.28 — notes (release v0.8.0)
+
+- **Objective coverage at v0.8.0:** all 54 tracked objectives have lessons (unchanged from v0.7.0; Modules 22–23 deepen CCNA 1.1, 1.3, 1.4, 1.6, 2.4, 4.3, 4.4, 4.6 and Network+ domain 5).
+- **Review checks done:** module references in Modules 22–23 (all correct; no earlier module refers to them). Flagships listed as planned: eight are explainers or lesson content; `switch-lab`, `segmentation-designer`, `dot1x` and `failover` aren't built.
+- **Counts:** Modules 22–23 add 10 lessons and 80 questions; 157 lessons, 1,274 questions, 31 simulations, 222 glossary terms and 4 labs (L00–L03) in all. Every module has at least 20 questions except Module 00 (19).
 
 ## Milestone 4.27 — notes
 
