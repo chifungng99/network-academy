@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed — Redesign R4: lessons and simulations
+
+- **Lesson layout:** a sticky left rail with the module's lessons (status dots, minutes, the current one highlighted), an **On this page** list that follows your reading with segmented progress, and a **Finish this lesson** card — read, run the simulation, pass the check (80%) — with the next lesson. On smaller screens the module list folds away and the finish card sits at the end of the lesson.
+- **Tables** in lessons use the full column width instead of the 72-character prose width.
+- **Callouts** restyled: tinted panels with an icon and a labelled tag (Note, Key idea, Watch out, and a new Exam tip type).
+- **Simulations:**
+  - a **chapter track** of the narrated moments: done chapters ticked, the current one amber, and one click to jump (forward jumps still stop at any unanswered prediction);
+  - **What changed** in each step, with + / → / ↻ / − markers;
+  - the workspace now lays out by its own width (container queries), so inside a lesson the diagram uses the full column with the step panel below it.
+- Lesson status now accounts for lessons without a knowledge check.
+
+## Redesign R3 (merged, PR #37)
+
 ### Changed — Redesign R3: cards and dashboard
 
 - **Dashboard built around "what next":** a large Continue card with the lesson's summary, time and a module-overview link; a **study streak** (days in a row, kept alive until the end of the next day, with your best run); a progress ring; reviews and weak areas only when there is something in them; and the whole course as module cards grouped by part.

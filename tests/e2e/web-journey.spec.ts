@@ -39,14 +39,14 @@ test('Module 00 lesson: key moments mode plays only narrated steps', async ({ pa
   await expect(toggle).toBeChecked();
   await sim.focus();
   await page.keyboard.press('ArrowRight');
-  await expect(sim.getByText('You press Enter')).toBeVisible();
+  await expect(sim.getByRole('heading', { name: 'You press Enter' })).toBeVisible();
   // The next key moment is the DNS cache miss (step 2), guarded by a prediction.
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await expect(sim.getByText('Predict before you see')).toBeVisible();
   await sim.getByRole('button', { name: ANSWERS[0], exact: true }).click();
   await sim.getByRole('button', { name: 'Show me' }).click();
-  await expect(sim.getByText('1. A name needs an address')).toBeVisible();
+  await expect(sim.getByRole('heading', { name: '1. A name needs an address' })).toBeVisible();
 
   // Turning it off walks every step.
   await toggle.uncheck();

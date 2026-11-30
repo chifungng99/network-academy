@@ -122,20 +122,37 @@ function ChangeList({ changes, topology }: { changes: StateChange[]; topology: T
     if (c.table === 'task') return `${label(c.device)} starts a new task`;
     return `${label(c.device)} ${c.op === 'add' ? 'queues a packet' : 'releases a queued packet'} for next hop ${c.key}`;
   };
+  const marker = (c: StateChange) =>
+    c.op === 'add'
+      ? { m: '+', cls: 'text-ok' }
+      : c.op === 'remove'
+        ? { m: '−', cls: 'text-bad' }
+        : c.op === 'refresh'
+          ? { m: '↻', cls: 'text-faint' }
+          : { m: '→', cls: 'text-accent' };
   return (
-    <ul className="space-y-1 font-mono text-2xs">
-      {changes.map((c, i) => (
-        <li
-          key={i}
-          className={cn(
-            'rounded px-2 py-1',
-            c.op === 'refresh' ? 'bg-surface-2 text-muted' : 'bg-changed text-text',
-          )}
-        >
-          {text(c)}
-        </li>
-      ))}
-    </ul>
+    <div className="rounded-md border border-border p-2.5">
+      <p className="mb-1.5 font-mono text-2xs tracking-[0.12em] text-faint uppercase">What changed</p>
+      <ul className="space-y-1 font-mono text-2xs">
+        {changes.map((c, i) => {
+          const mk = marker(c);
+          return (
+            <li
+              key={i}
+              className={cn(
+                'flex gap-2 rounded px-2 py-1',
+                c.op === 'refresh' ? 'bg-surface-2 text-muted' : 'bg-changed text-text',
+              )}
+            >
+              <span aria-hidden="true" className={cn('w-3 shrink-0 text-center', mk.cls)}>
+                {mk.m}
+              </span>
+              <span className="min-w-0">{text(c)}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
