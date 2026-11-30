@@ -2,7 +2,7 @@
 title: Management approaches and IaC
 summary: Device-by-device CLI, controller-based and cloud-managed networks; the management, control and data planes; northbound and southbound APIs; NETCONF, RESTCONF and YANG; and infrastructure as code.
 estMinutes: 25
-objectives: [ccna2:5.3, ccna2:5.5]
+objectives: [ccna2:5.3, ccna2:5.5, np009:3.5]
 simulations: []
 glossary: [sdn, iac, yang]
 sources:
@@ -38,6 +38,18 @@ Every network device does three jobs:
 | **Cloud-managed**           | Devices phone home to a vendor's cloud dashboard (e.g. Meraki)                                                                | Very easy to run; less control, dependence on the vendor            |
 
 In **software-defined networking**, the controller is a central brain for the control or management plane. It talks to devices through **southbound APIs** (NETCONF, RESTCONF, OpenFlow, vendor APIs) and offers **northbound APIs** (usually REST) to applications, scripts and orchestration tools. **Intent-based networking** goes a step further: you state the outcome ("guests can reach only the internet") and the controller works out and verifies the configuration.
+
+## Reaching the devices: in-band and out-of-band
+
+However a device is managed, someone or something has to reach its management plane:
+
+- **Console**: a serial or USB cable into the console port — the way in for initial set-up and recovery, needing physical access.
+- **SSH** for the CLI; **HTTPS** for a web **GUI**; **APIs** (REST, NETCONF) for software. Telnet and plain HTTP send passwords in clear text and belong only in labs.
+- **In-band** management uses the production network itself — an SVI or loopback reached over the same links as user traffic. Simple, but when the network breaks, so does your access to fix it.
+- **Out-of-band (OOB)** management uses a separate path: a dedicated management network on the devices' management ports, and **console servers** (often with a 4G/5G backup link) wired to every console port. When a change cuts a core switch off, OOB still reaches its CLI.
+- A **jump box** (bastion host) is the one hardened, logged, MFA-protected host allowed to reach management interfaces; admins connect to it first, rather than from their laptops. ACLs on the VTY lines (Module 15) and AAA (Module 16) enforce the same idea on the devices.
+
+Remote access for **people** to the network's services, rather than to its devices — site-to-site, client-to-site and clientless VPNs — is in Module 16.
 
 ## Model-driven management
 

@@ -226,4 +226,62 @@ export const questions: QuestionInput[] = [
     objectives: ['ccna2:5.5'],
     difficulty: 'core',
   },
+  {
+    id: 'ma-oob',
+    type: 'single',
+    prompt:
+      'A core switch’s uplinks fail during a change, cutting off SSH. How can engineers still reach its CLI?',
+    options: [
+      {
+        id: 'a',
+        label: 'Through the out-of-band management network or console server',
+      },
+      {
+        id: 'b',
+        label: 'Through its in-band SVI',
+      },
+      {
+        id: 'c',
+        label: 'Over SNMP traps',
+      },
+      {
+        id: 'd',
+        label: 'They can’t',
+      },
+    ],
+    answer: 'a',
+    explanation: 'Out-of-band management uses a separate path that doesn’t depend on the production network.',
+    tags: ['management'],
+    objectives: ['np009:3.5'],
+    difficulty: 'core',
+  },
+  {
+    id: 'ma-jump',
+    type: 'single',
+    prompt: 'Why do admins connect to devices through a jump box rather than directly from their laptops?',
+    options: [
+      {
+        id: 'a',
+        label:
+          'One hardened, logged, MFA-protected host is the only one allowed to reach management interfaces',
+      },
+      {
+        id: 'b',
+        label: 'It is faster',
+      },
+      {
+        id: 'c',
+        label: 'Devices can’t accept SSH from laptops',
+      },
+      {
+        id: 'd',
+        label: 'It removes the need for AAA',
+      },
+    ],
+    answer: 'a',
+    explanation: 'It narrows access to the management plane to one controlled, audited path.',
+    tags: ['management', 'security'],
+    objectives: ['np009:3.5'],
+    difficulty: 'core',
+  },
 ];
