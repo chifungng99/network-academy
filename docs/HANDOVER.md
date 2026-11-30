@@ -1,12 +1,12 @@
 # Handover notes
 
-_Last updated: 29 Nov 2026, Phase 4e milestone 4.24 (Module 21: cloud networking)._
+_Last updated: 29 Nov 2026, Phase 4e milestone 4.25 (release v0.7.0)._
 
 ## Where things stand
 
 - **Phase 2 (Foundation) is complete.** v0.1.0 is a working vertical slice: the dashboard, the ARP lesson with its simulation, the knowledge check, mastery tracking and progress.
-- **Tests (v0.6.0):** 639 unit tests and 278 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean.
-- **Start-up size:** first load is about 143 kB of JavaScript gzipped (138 kB just after code-splitting, 246 kB at v0.5.0). The small growth is lesson metadata, which every new lesson adds to; question banks, simulations and Zod load on demand. See ARCHITECTURE, "Start-up budget".
+- **Tests (v0.7.0):** 674 unit tests and 312 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean.
+- **Start-up size:** first load is about 150 kB of JavaScript gzipped (143 kB at v0.6.0, 138 kB just after code-splitting, 246 kB at v0.5.0). The small growth is lesson metadata, which every new lesson adds to; question banks, simulations and Zod load on demand. See ARCHITECTURE, "Start-up budget".
 - **Phase 3, milestone 3.1 (routing)** is merged into `main` (PR #1).
 - **Milestone 3.2 (subnetting)** is merged (PR #2).
 - **Milestone 3.3 (transport and services)** is merged (PR #3): TCP, UDP, DNS, HTTP and NAT/PAT, plus the `tcp-handshake`, `dns-resolution` and `nat-pat` simulations.
@@ -37,10 +37,11 @@ _Last updated: 29 Nov 2026, Phase 4e milestone 4.24 (Module 21: cloud networking
 - **Milestone 4.21 (Module 20)** is merged (PR #28).
 - **Milestone 4.22 (Module 18, wireless)** is merged (PR #29).
 - **Milestone 4.23 (Module 19)** is merged (PR #30).
-- **Milestone 4.24 (Module 21, cloud networking)** is built on branch `phase-4/cloud`, not yet committed: the VPC packet walk explainer, eight lessons. Modules 00–21 are published; release v0.7.0 (4.25) comes next, then Phase 4f (Modules 22 and 23).
+- **Milestone 4.24 (Module 21, cloud networking)** is merged (PR #31). Modules 00–21 are fully published.
+- **Milestone 4.25 (release v0.7.0)** is built on branch `release/v0.7.0`, not yet committed. After it merges, tag the merge commit `v0.7.0`; that completes **Phase 4e**. Phase 4f (Modules 22 and 23) comes next.
 - **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.23. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.24. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -69,7 +70,11 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-Milestone **4.23: Module 19, enterprise and data-centre architecture** (CCNA 1.2: hypervisors, VMs and containers): three-tier and spine-leaf designs, WAN/SD-WAN, load balancers, proxies, high availability, virtualisation and containers, QoS. Candidate interactive work: a QoS explainer (queues and marking under congestion) and the planned `failover` / `enterprise-reference` flagships. Then 4.24 (Module 21, cloud) and 4.25 (release v0.7.0).
+Once v0.7.0 is merged and tagged: **Phase 4f**, the last two modules (see ROADMAP).
+
+- **4.26 Module 22, troubleshooting:** the method, host tools (`ipconfig`/`ip`, `arp`, `route`), `ping`/`traceroute`, `nslookup`/`dig`, `netstat`/`ss`/`curl`, capture, and a fault catalogue. The flagship `troubleshooting-tickets` fits the engine well: existing scenarios with one fault injected (wrong mask, wrong gateway, a blocking ACL, a native-VLAN mismatch, a missing route), where the learner finds the cause from the device tables and packet list. CCNA 1.1, 1.3, 1.4, 1.6, 2.4 and Network+ domain 5 lessons would gain practice.
+- **4.27 Module 23, capstone:** the full-depth web request journey, a segmented enterprise build (a home for `enterprise-reference`), and a consulting case study.
+- **4.28 release v0.8.0.**
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -81,6 +86,13 @@ Milestone **4.23: Module 19, enterprise and data-centre architecture** (CCNA 1.2
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.25 — notes (release v0.7.0)
+
+- **Objective coverage at v0.7.0:** all 54 tracked objectives have lessons. Network+ 3.5 was the last; the review pass added an in-band/out-of-band management section to Module 20's management-approaches lesson and tagged it and Module 16's VPN-types lesson.
+- **Review checks done:** "Module N" cross-references in Modules 18–21 and references to them from earlier modules (all correct; Module 01's spine-leaf line now points to Module 19). Flagships listed as planned because they are explainers or lesson content: `channel-planner`, `wpa-handshake`, `vpc-packet-walk`, `onprem-cloud-map`, `failover` (the HA lesson uses `hsrp-failover`); `enterprise-reference` is not built.
+- **Counts:** Modules 18–21 add 30 lessons and 242 questions; 147 lessons, 1,194 questions, 29 simulations and 216 glossary terms in all.
+- **Question-bank scripts:** `m18.py`–`m21.py` with `gen_checks.py` in the session scratchpad; the generated `.checks.ts` files in the repo are the source of truth if the scratchpad is cleared.
 
 ## Milestone 4.24 — notes
 

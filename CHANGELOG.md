@@ -4,7 +4,40 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Added — Phase 4e, milestone 4.24: Module 21 (cloud networking)
+## [0.7.0] — 2026-11-29 — Phase 4e: Operations, wireless, enterprise and cloud
+
+Milestones 4.21–4.24 (PRs #28–#31). The course now covers Modules 00–21 in full — everything except troubleshooting (22) and the capstone (23) — and every tracked CCNA v2.0 and Network+ N10-009 objective has lessons.
+
+**Highlights**
+
+- **Four new modules:**
+  - 18 Wireless;
+  - 19 Enterprise and data-centre architecture;
+  - 20 Network operations and automation;
+  - 21 Cloud networking (AWS and Azure).
+
+  That is 30 lessons and 242 original questions, with an assessment for each module.
+
+- **The engine now models configuration management:** a router's running configuration as managed facts, configuration drift from hand-made changes, and Ansible-style playbook runs with check mode and idempotent re-runs. New simulation: `config-drift` (29 in all).
+- **Five new interactive explainers:**
+  - a Wi-Fi channel planner (co-channel and adjacent-channel interference);
+  - the WPA2/WPA3 handshake, with a wrong passphrase, an attacker nearby and PMF;
+  - a spine-leaf explorer (oversubscription, ECMP paths, losing a spine);
+  - a QoS lab (FIFO versus LLQ under congestion);
+  - a VPC packet walk (route tables, NACLs, security groups, internet and NAT gateways, peering and VPN — request and reply).
+- **AI in network operations** (CCNA 5.1, 5.2): prompts for network tasks and agentic AI, with the checks a human must keep.
+- **Glossary:** 62 new terms (216 in all).
+- **Coverage:** all 54 tracked objectives now have lessons (45 at v0.6.0), adding CCNA 1.2 (virtualisation), 1.5 (wireless), 5.1, 5.2 and 5.5 (AI and automation), and Network+ 2.3 (wireless), 3.1 (organisational processes), 3.3 (disaster recovery) and 3.5 (access and management methods).
+- **Start-up size:** first load is about 150 kB of JavaScript gzipped (143 kB at v0.6.0), with four more modules of lesson metadata.
+
+### Release review fixes
+
+- **Network+ 3.5** (access and management methods) was the one objective still without a lesson. The management-approaches lesson (Module 20) gains a section on console, SSH, GUI and API access, in-band versus out-of-band management, console servers and jump boxes, with two new questions; it and the VPN-types lesson (Module 16, site-to-site, client-to-site and clientless VPNs) now list the objective.
+- Module 01's topologies lesson now points to Module 19 for spine-leaf.
+- The CHANGELOG's milestone 4.21 notes have their own heading again.
+- Otherwise none needed: the "Module N" cross-references in Modules 18–21, and the references to them from earlier modules (QoS, three-tier, Wi-Fi, configuration management, BGP for cloud), were checked and are correct. Six flagships stay listed as planned on the Simulations page because they are built as explainers or lesson content rather than engine simulations: `channel-planner`, `wpa-handshake`, `vpc-packet-walk` (explainers), `onprem-cloud-map` (a table in the VPCs and VNets lesson), `failover` (the HA lesson uses `hsrp-failover`) and `enterprise-reference` (not built; a candidate for the capstone).
+
+### Phase 4e, milestone 4.24 — Added: Module 21 (cloud networking)
 
 - **VPC packet walk** explainer (`VpcPacketWalk`, `vpc-walk.ts`): a VPC with public and private subnets, a NAT gateway, a peered VPC and a site-to-site VPN to on premises. Pick a connection and follow the request and its reply through route tables (longest prefix match), stateless network ACLs, stateful security groups, and the internet and NAT gateways' translations. Untick one piece of configuration (the public or private default route, the peering return route, a security-group rule, the NACL's ephemeral-port rule, the VPN tunnel) and see whether the request or the reply dies, and where.
 - **Module 21 lessons (8):** VPCs and VNets (service and deployment models, and an on-premises-to-AWS-and-Azure map), subnets and route tables, security groups/NACLs/NSGs, internet and NAT gateways, peering and transit gateways, private endpoints and their DNS, VPN gateways versus Direct Connect/ExpressRoute, and cloud load balancing and DNS. 64 questions.
@@ -28,6 +61,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - **WPA handshake** explainer (`WpaHandshake`, `wpa.ts`): a client joining a WPA2- or WPA3-Personal network message by message — probe, open authentication or SAE, association, the 4-way handshake. What-ifs: a wrong passphrase (fails at message 2 in WPA2, at SAE Confirm in WPA3), an attacker nearby (forged deauthentication, a captured handshake usable offline — or not, with WPA3), and Protected Management Frames.
 - **Module 18 lessons (7):** RF fundamentals, bands/channels/interference, Wi-Fi standards, WLAN architectures (autonomous, WLC and CAPWAP, cloud), WPA2 and WPA3, enterprise Wi-Fi and roaming, wireless attacks. 56 questions.
 - **16 glossary terms:** dBm, SNR, SSID, channel interference, DFS, MIMO, OFDMA, WLC, CAPWAP, WPA2/WPA3, SAE, PMF, roaming, site survey, evil twin, rogue AP.
+
+## Phase 4e, milestone 4.21 (merged, PR #28)
 
 ### Added — Phase 4e, milestone 4.21: Module 20 (network operations and automation)
 
