@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 30 Nov 2026, redesign step R2 (design tokens)._
+_Last updated: 30 Nov 2026, redesign step R3 (cards and dashboard)._
 
 ## Where things stand
 
@@ -42,7 +42,7 @@ _Last updated: 30 Nov 2026, redesign step R2 (design tokens)._
 - **Milestone 4.26 (Module 22, troubleshooting)** is merged (PR #33).
 - **Milestone 4.27 (Module 23, capstone)** is merged (PR #34). **All 24 modules (00–23) are published.**
 - **Milestone 4.28 (release v0.8.0)** is merged (PR #35) and tagged `v0.8.0`. **Phase 4 is complete.**
-- **Redesign** (see ROADMAP): a UI audit and R1 (direction chosen: A, "Patch Panel", with C's rewards and B's light theme) are done; **R2 (design tokens)** is built on branch `redesign/r2-tokens`, not yet committed. The audit page and the R1 design canvas are private claude.ai artifacts: UI audit https://claude.ai/artifact/T2maPajb2Xi1kFjk52JXp2 and directions https://claude.ai/artifact/CQnf3auWqeSh9Xqc64BR13.
+- **Redesign** (see ROADMAP): a UI audit and R1 (direction chosen: A, "Patch Panel", with C's rewards and B's light theme) are done; **R2 (design tokens)** is merged (PR #36); **R3 (cards and dashboard)** is built on branch `redesign/r3-cards`, not yet committed. The audit page and the R1 design canvas are private claude.ai artifacts: UI audit https://claude.ai/artifact/T2maPajb2Xi1kFjk52JXp2 and directions https://claude.ai/artifact/CQnf3auWqeSh9Xqc64BR13.
 - **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
 - **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through v0.8.0. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
@@ -74,7 +74,7 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-The curriculum build-out (Phase 4) is done, and a redesign (R1–R6) runs before Phase 5. Next is **R3**: cards and the dashboard. After the redesign, in order:
+The curriculum build-out (Phase 4) is done, and a redesign (R1–R6) runs before Phase 5. Next is **R4**: lesson structure. After the redesign, in order:
 
 1. **Use it.** The project lead planned to work through the course; what confuses a learner is the best input for Phase 5. Note rough edges as you go.
 2. **Decide the open questions** above (licence, final name) — they block Phase 7, not Phase 5.
@@ -92,6 +92,13 @@ The curriculum build-out (Phase 4) is done, and a redesign (R1–R6) runs before
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Redesign R3 — notes
+
+- **New pieces:** `lib/streak.ts` (local-day streak, alive until the end of the next day, best run), `lib/module-summary.ts` (time, lessons, simulations, progress and sorted objectives per module), `components/cards/ProgressRing.tsx` and `ModuleCard.tsx` (with `partIcon`, one Lucide icon per part).
+- **Progress schema 3:** `activeDays` (local YYYY-MM-DD, capped at 400) is recorded by opening a lesson, completing a simulation, answering a checkpoint, submitting a check or assessment, and finishing a lab. `migrateProgress` rebuilds it from stored timestamps for v1/v2 data, and import now goes through the same migration.
+- **Pages rebuilt:** Dashboard, Learn (part chips), Module (overview header and lesson cards), Practice (grouped cards, collapsible checks). Link names the e2e tests rely on were kept ("Start lesson", "Module assessment", lesson titles, "topics mastered", "n practised").
+- **Not in R3:** C's unlock bar and guided mode (R4 and R5); module tiles have one icon per part rather than per module.
 
 ## Redesign R2 — notes
 

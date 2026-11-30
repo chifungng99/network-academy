@@ -78,6 +78,31 @@ describe('progress store', () => {
     const migrated = migrateProgress(v1, 1);
     expect(migrated.assessments).toEqual({});
     expect(migrated.topics[key]).toBeDefined();
-    expect(PROGRESS_SCHEMA_VERSION).toBe(2);
+    expect(PROGRESS_SCHEMA_VERSION).toBe(3);
+  });
+
+  it('migrates schema 2 data to schema 3, rebuilding active days from stored timestamps', () => {
+    const day = (d: number) => new Date(2026, 10, d, 12).getTime();
+    const v2 = {
+      topics: {
+        'a/b': {
+          openedAt: day(27),
+          simsCompleted: [],
+          attempts: [{ at: day(28), score: 1, results: [], counted: true }],
+          reviewStage: 0,
+        },
+      },
+      checkpoints: { 's:c': { correct: true, at: day(28) } },
+      assessments: {},
+      labs: { L01: { completedAt: day(29) } },
+    };
+    const migrated = migrateProgress(v2, 2);
+    expect(migrated.activeDays).toEqual(['2026-11-27', '2026-11-28', '2026-11-29']);
+    expect(migrateProgress({ ...v2, activeDays: ['2026-11-30'] }, 3).activeDays).toEqual(['2026-11-30']);
+  });
+
+  it('records an active day when learning happens', () => {
+    useProgress.getState().openTopic('03-ipv4', 'binary', new Date(2026, 10, 30, 9).getTime());
+    expect(useProgress.getState().activeDays).toContain('2026-11-30');
   });
 });

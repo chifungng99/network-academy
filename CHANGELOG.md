@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed — Redesign R3: cards and dashboard
+
+- **Dashboard built around "what next":** a large Continue card with the lesson's summary, time and a module-overview link; a **study streak** (days in a row, kept alive until the end of the next day, with your best run); a progress ring; reviews and weak areas only when there is something in them; and the whole course as module cards grouped by part.
+- **Module cards** everywhere (dashboard and Learn): a network icon per part, the module number, a one-line summary, total time, lessons, simulations, assessment, and a progress ring (green done, amber in progress).
+- **Learn page:** filter chips by part, with counts.
+- **Module pages:** an overview header (part, time, lessons, simulations, exam objectives covered, a large progress ring and a Start/Continue button), lesson cards with summaries, time, "Simulation" and "Knowledge check" markers and a done/current marker. The misleading "Flagship simulations planned" line is gone.
+- **Practice:** assessments as cards grouped by part, showing status and best score, with "Ready for assessment" highlighted; knowledge checks grouped by module.
+- **Progress data, schema 3:** records the days you study (`activeDays`), for the streak. Older saved progress and exports are upgraded, rebuilding past active days from their timestamps.
+
+## Redesign R2 (merged, PR #36)
+
 ### Changed — Redesign R2: design tokens (Direction A, "Patch Panel")
 
 - **New visual identity**, chosen from three directions in R1: graphite surfaces, an amber "link light" for primary actions and the current position, green for done, and monospace cable-tag labels. The light theme takes Direction B's blueprint paper and ink.
