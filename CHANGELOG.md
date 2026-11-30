@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed — Redesign R2: design tokens (Direction A, "Patch Panel")
+
+- **New visual identity**, chosen from three directions in R1: graphite surfaces, an amber "link light" for primary actions and the current position, green for done, and monospace cable-tag labels. The light theme takes Direction B's blueprint paper and ink.
+- **Larger type scale:** running interface text is 15 px (was 14) and the smallest is 12 px (was as small as 9.5 px); 63 custom tiny sizes replaced. Headings use Space Grotesk.
+- **Elevation and radius rules:** three shadow levels and three corner radii, applied through the shared primitives (buttons, panels, tabs, tags, status pills).
+- **Status pills** show a link-light dot, glowing when in progress or mastered.
+- **Links** have their own colour, separate from actions.
+- All text colours pass WCAG AA on every surface in both themes.
+
 ## [0.8.0] — 2026-11-30 — Phase 4f: Troubleshooting and capstone — the curriculum is complete
 
 Milestones 4.26–4.27 (PRs #33–#34). With Modules 22 and 23, **all 24 modules (00–23) are published**: from what a network is, to troubleshooting real faults and designing, verifying and assessing a whole network.

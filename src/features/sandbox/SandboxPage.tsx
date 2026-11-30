@@ -81,7 +81,7 @@ function DeviceNodeView({ data, selected }: NodeProps<DeviceNode>) {
       <Icon size={18} className={d.kind === 'host' ? 'text-l3' : 'text-l2'} aria-hidden />
       <span className="font-semibold text-text">{d.label}</span>
       {d.kind === 'host' && (
-        <span className="font-mono text-[10px] text-muted">
+        <span className="font-mono text-2xs text-muted">
           {d.ip}/{d.prefix}
         </span>
       )}

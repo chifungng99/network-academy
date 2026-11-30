@@ -19,7 +19,7 @@ export function PracticePage() {
       <p className="mt-1 text-muted">
         Drills, module assessments and knowledge checks. Timed mock exams arrive in a later phase.
       </p>
-      <h2 className="mt-6 mb-2 text-[0.75rem] font-semibold tracking-[0.1em] text-muted uppercase">Drills</h2>
+      <h2 className="mt-6 mb-2 text-2xs font-semibold tracking-[0.1em] text-muted uppercase">Drills</h2>
       <Link
         to="/practice/subnetting"
         className="flex items-center justify-between gap-3 rounded-lg border border-accent/40 bg-accent/5 px-4 py-3 hover:border-accent"
@@ -32,7 +32,7 @@ export function PracticePage() {
         </span>
         <Tag>∞ questions</Tag>
       </Link>
-      <h2 className="mt-6 mb-2 text-[0.75rem] font-semibold tracking-[0.1em] text-muted uppercase">
+      <h2 className="mt-6 mb-2 text-2xs font-semibold tracking-[0.1em] text-muted uppercase">
         Module assessments
       </h2>
       <ul className="space-y-2">
@@ -51,7 +51,7 @@ export function PracticePage() {
           </li>
         ))}
       </ul>
-      <h2 className="mt-6 mb-2 text-[0.75rem] font-semibold tracking-[0.1em] text-muted uppercase">
+      <h2 className="mt-6 mb-2 text-2xs font-semibold tracking-[0.1em] text-muted uppercase">
         Knowledge checks
       </h2>
       <ul className="space-y-2">

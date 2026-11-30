@@ -24,7 +24,7 @@ export function SimulationPage() {
             {' '}
             Part of the lesson{' '}
             <Link
-              className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+              className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
               to={`/learn/${lesson.moduleId}/${lesson.topicId}`}
             >
               {lesson.title}

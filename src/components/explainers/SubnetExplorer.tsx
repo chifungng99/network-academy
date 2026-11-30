@@ -217,7 +217,7 @@ function BitRow({
                 );
               })}
             </div>
-            <span className="mt-0.5 text-[10px] text-muted">{dottedParts[o]}</span>
+            <span className="mt-0.5 text-2xs text-muted">{dottedParts[o]}</span>
           </div>
         ))}
       </div>

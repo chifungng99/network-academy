@@ -42,7 +42,7 @@ export function StepPanel({
   if (!step) {
     return (
       <div className="space-y-3 p-4 text-sm">
-        <p className="text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">
+        <p className="text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
           Scenario{run.variant ? ' · what-if' : ''}
         </p>
         <h3 className="text-lg leading-snug font-semibold">
@@ -53,10 +53,10 @@ export function StepPanel({
         </p>
         <p className="text-muted">
           <strong className="text-text">{total} steps.</strong> Press{' '}
-          <kbd className="rounded border border-border bg-surface-2 px-1 font-mono text-[11px]">Space</kbd> to
+          <kbd className="rounded border border-border bg-surface-2 px-1 font-mono text-2xs">Space</kbd> to
           play, or use{' '}
-          <kbd className="rounded border border-border bg-surface-2 px-1 font-mono text-[11px]">→</kbd> to go
-          one step at a time.
+          <kbd className="rounded border border-border bg-surface-2 px-1 font-mono text-2xs">→</kbd> to go one
+          step at a time.
           {run.checkpoints.length > 0 &&
             ` The simulation will stop and ask you to predict what happens at ${run.checkpoints.length} key moment${run.checkpoints.length === 1 ? '' : 's'}.`}
         </p>
@@ -68,7 +68,7 @@ export function StepPanel({
   const device = run.trace.topology.devices.find((d) => d.id === step.device);
   return (
     <div className="space-y-3 p-4 text-sm" aria-live="polite">
-      <div className="flex flex-wrap items-center gap-2 text-[0.7rem] text-muted">
+      <div className="flex flex-wrap items-center gap-2 text-2xs text-muted">
         <span className="font-semibold tracking-[0.08em] uppercase">
           Step {step.index + 1} of {total}
         </span>
@@ -80,7 +80,7 @@ export function StepPanel({
       {narration ? <RichText text={narration.body} className="leading-relaxed text-muted" /> : null}
       {step.decision && (
         <div className="rounded-md border border-border bg-surface-2 p-2.5">
-          <p className="mb-1 text-[0.68rem] font-semibold tracking-[0.08em] text-faint uppercase">
+          <p className="mb-1 text-2xs font-semibold tracking-[0.08em] text-faint uppercase">
             What the device did, and why
           </p>
           {narration && <p className="mb-1 font-medium">{step.summary}</p>}
@@ -123,7 +123,7 @@ function ChangeList({ changes, topology }: { changes: StateChange[]; topology: T
     return `${label(c.device)} ${c.op === 'add' ? 'queues a packet' : 'releases a queued packet'} for next hop ${c.key}`;
   };
   return (
-    <ul className="space-y-1 font-mono text-[11.5px]">
+    <ul className="space-y-1 font-mono text-2xs">
       {changes.map((c, i) => (
         <li
           key={i}
@@ -154,7 +154,7 @@ function CheckpointCard({
   const right = chosen === cp.correct;
   return (
     <div className="space-y-3 p-4 text-sm" role="group" aria-labelledby={`cp-${cp.checkpoint.id}`}>
-      <p className="flex items-center gap-1.5 text-[0.7rem] font-semibold tracking-[0.08em] text-accent uppercase">
+      <p className="flex items-center gap-1.5 text-2xs font-semibold tracking-[0.08em] text-accent uppercase">
         <HelpCircle size={14} /> Predict before you see
       </p>
       <h3 id={`cp-${cp.checkpoint.id}`} className="text-[1.02rem] leading-snug font-semibold">

@@ -147,7 +147,7 @@ export function PacketVsCircuit() {
         once is about <strong className="text-text">{(busy * 100).toFixed(2)}%</strong> — so a packet-switched
         link serves 35 users where circuits would serve 10.
       </p>
-      <p className="mt-1 text-[0.7rem] text-faint">
+      <p className="mt-1 text-2xs text-faint">
         Simplified model: equal sharing, no packet loss, a 10 Mb/s link split into ten circuits; times are
         illustrative.
       </p>

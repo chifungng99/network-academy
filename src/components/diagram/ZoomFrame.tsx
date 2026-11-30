@@ -62,7 +62,7 @@ export function ZoomFrame({
         </button>
         <button
           type="button"
-          className="grid h-8 min-w-10 place-items-center border-x border-border px-1 font-mono text-[11px] text-muted hover:text-text"
+          className="grid h-8 min-w-10 place-items-center border-x border-border px-1 font-mono text-2xs text-muted hover:text-text"
           onClick={() => setZoom(1)}
           aria-label="Reset zoom"
           title="Reset zoom"

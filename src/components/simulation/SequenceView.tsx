@@ -115,12 +115,7 @@ export const SequenceView = memo(function SequenceView({
                 strokeDasharray={v.delivery === 'broadcast' ? '5 3' : undefined}
                 markerEnd="url(#seq-arrow)"
               />
-              <text
-                x={(x1 + x2) / 2}
-                y={y - 5}
-                textAnchor="middle"
-                className="fill-muted font-mono text-[10px]"
-              >
+              <text x={(x1 + x2) / 2} y={y - 5} textAnchor="middle" className="fill-muted font-mono text-2xs">
                 {v.label}
                 {v.delivery === 'broadcast' ? ' (broadcast)' : ''}
               </text>

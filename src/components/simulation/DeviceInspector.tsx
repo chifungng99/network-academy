@@ -95,8 +95,8 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   return (
     <div className="mb-4 last:mb-0">
       <div className="mb-1.5 flex items-baseline justify-between gap-2">
-        <h4 className="text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">{title}</h4>
-        {hint && <span className="font-mono text-[10.5px] text-faint">{hint}</span>}
+        <h4 className="text-2xs font-semibold tracking-[0.08em] text-muted uppercase">{title}</h4>
+        {hint && <span className="font-mono text-2xs text-faint">{hint}</span>}
       </div>
       {children}
     </div>
@@ -114,7 +114,7 @@ function ChangeTag({ op }: { op: StateChange['op'] }) {
   return (
     <span
       className={cn(
-        'ml-2 rounded px-1 font-sans text-[9.5px] font-semibold uppercase',
+        'ml-2 rounded px-1 font-sans text-2xs font-semibold uppercase',
         op === 'refresh' ? 'bg-surface-3 text-muted' : 'bg-warn/20 text-warn',
       )}
     >
@@ -397,7 +397,7 @@ function HostView({
         </Section>
       )}
       <Section title="Console">
-        <pre className="min-h-8 rounded bg-canvas p-2 font-mono text-[11px] whitespace-pre-wrap text-text">
+        <pre className="min-h-8 rounded bg-canvas p-2 font-mono text-2xs whitespace-pre-wrap text-text">
           {state.console.length ? (
             state.console.join('\n')
           ) : (
@@ -627,7 +627,7 @@ function SpanningTree({ state, changed }: { state: SwitchState; changed: boolean
   const prio = st.bridgeId.priority;
   return (
     <div className={cn('font-mono', changed && 'bg-changed')}>
-      <pre className="mb-2 text-[11px] leading-snug whitespace-pre-wrap">
+      <pre className="mb-2 text-2xs leading-snug whitespace-pre-wrap">
         {`VLAN0001
   Spanning tree enabled protocol ${st.mode === 'rapid-pvst' ? 'rstp' : 'ieee'}
   Root ID    Priority    ${st.rootId.priority}
@@ -949,7 +949,7 @@ function RouterView({
       )}
       {device.acls?.length ? (
         <Section title="Access lists" hint={`${device.label}# show access-lists`}>
-          <pre className="rounded bg-canvas p-2 font-mono text-[11px] whitespace-pre-wrap text-text">
+          <pre className="rounded bg-canvas p-2 font-mono text-2xs whitespace-pre-wrap text-text">
             {device.acls
               .map((acl) =>
                 [
@@ -981,7 +981,7 @@ function RouterView({
           title="Running configuration (managed lines)"
           hint={`${device.label}# show running-config | include logging|ntp|transport`}
         >
-          <pre className="rounded bg-canvas p-2 font-mono text-[11px] whitespace-pre-wrap text-text">
+          <pre className="rounded bg-canvas p-2 font-mono text-2xs whitespace-pre-wrap text-text">
             {Object.entries(state.runningConfig ?? specFacts(device))
               .map(([k, v]) => FACT_LINE[k]?.(v) ?? `${k} ${v}`)
               .join('\n')}
@@ -1004,7 +1004,7 @@ function RouterView({
             {device.logging?.host ? `, host ${device.logging.host} (udp port 514)` : ', no logging host'}
             {device.snmp ? ` · SNMP traps to ${device.snmp.trapHost}` : ''}
           </p>
-          <pre className="min-h-8 rounded bg-canvas p-2 font-mono text-[11px] whitespace-pre-wrap text-text">
+          <pre className="min-h-8 rounded bg-canvas p-2 font-mono text-2xs whitespace-pre-wrap text-text">
             {state.log?.length ? (
               state.log.join('\n')
             ) : (

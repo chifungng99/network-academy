@@ -121,12 +121,12 @@ export function VlsmPlanner({
                       background: `color-mix(in srgb, ${COLOURS[i % COLOURS.length]} 35%, transparent)`,
                       borderRight: '1px solid var(--canvas)',
                     }}
-                    className="truncate px-1 text-[10px] leading-9 text-text"
+                    className="truncate px-1 text-2xs leading-9 text-text"
                   >
                     {a.name}
                   </div>
                 ))}
-                <div className="flex-1 bg-surface-3 text-center text-[10px] leading-9 text-faint">
+                <div className="flex-1 bg-surface-3 text-center text-2xs leading-9 text-faint">
                   {plan.free.length ? 'free' : ''}
                 </div>
               </div>

@@ -174,7 +174,7 @@ function Assessment({ moduleId, banks }: { moduleId: string; banks: Record<strin
                     ? `You need ${pct(ASSESSMENT_PASS)} overall. Review the topics below, then try again — you’ll get different questions.`
                     : `Your overall score is enough, but at least one topic is below ${pct(TOPIC_FLOOR)}. Review it, then try again.`}
               </p>
-              <h2 className="mt-4 mb-2 text-[0.75rem] font-semibold tracking-[0.1em] text-muted uppercase">
+              <h2 className="mt-4 mb-2 text-2xs font-semibold tracking-[0.1em] text-muted uppercase">
                 By topic
               </h2>
               <ul className="space-y-2">
@@ -204,7 +204,7 @@ function Assessment({ moduleId, banks }: { moduleId: string; banks: Record<strin
                 <Button onClick={start}>Try a new set of questions</Button>
                 <Link
                   to={`/learn/${mod.id}`}
-                  className="self-center text-sm text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+                  className="self-center text-sm text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
                 >
                   Back to the module
                 </Link>

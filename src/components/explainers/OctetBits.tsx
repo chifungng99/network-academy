@@ -43,7 +43,7 @@ export function OctetBits({ initial = 192 }: { initial?: number }) {
               )}
             >
               <span className="text-lg font-semibold">{bits[i]}</span>
-              <span className="text-[10px]">{p}</span>
+              <span className="text-2xs">{p}</span>
             </button>
           ))}
         </div>

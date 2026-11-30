@@ -15,8 +15,9 @@ export function Button({
       type="button"
       {...props}
       className={cn(
-        'inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
-        variant === 'primary' && 'bg-accent text-accent-contrast hover:bg-accent-strong',
+        'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md px-3.5 py-1.5 text-sm font-medium transition-[background-color,border-color,box-shadow,transform] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40',
+        variant === 'primary' &&
+          'bg-accent font-semibold text-accent-contrast shadow-1 hover:bg-accent-strong hover:shadow-2',
         variant === 'secondary' &&
           'border border-border bg-surface-2 text-text hover:border-border-strong hover:bg-surface-3',
         variant === 'ghost' && 'text-muted hover:bg-surface-2 hover:text-text',
@@ -40,10 +41,20 @@ export function Panel({
   bodyClassName?: string;
 }) {
   return (
-    <section className={cn('flex min-w-0 flex-col rounded-lg border border-border bg-surface', className)}>
+    <section
+      className={cn('flex min-w-0 flex-col rounded-lg border border-border bg-surface shadow-1', className)}
+    >
       {(title || actions) && (
         <header className="flex min-h-10 items-center justify-between gap-2 border-b border-border px-3 py-1.5">
-          <h3 className="text-[0.72rem] font-semibold tracking-[0.08em] text-muted uppercase">{title}</h3>
+          <h3
+            className={
+              typeof title === 'string'
+                ? 'font-mono text-2xs font-medium tracking-[0.12em] text-muted uppercase'
+                : 'text-xs font-medium text-muted'
+            }
+          >
+            {title}
+          </h3>
           {actions && <div className="flex items-center gap-1">{actions}</div>}
         </header>
       )}
@@ -70,7 +81,7 @@ export function LayerBadge({ layer, label }: { layer: number; label?: string }) 
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded border px-1.5 py-px font-mono text-[0.7rem] font-semibold',
+        'inline-flex items-center rounded border px-1.5 py-px font-mono text-2xs font-semibold',
         layerClasses[layer],
       )}
     >
@@ -87,14 +98,24 @@ const statusClasses: Record<MasteryStatus, string> = {
   'needs-review': 'bg-warn/15 text-warn',
 };
 
+/** The status dot reads like a port's link light: lit and glowing when there's activity. */
+const statusDot: Record<MasteryStatus, string> = {
+  'not-started': 'border border-faint',
+  'in-progress': 'bg-accent shadow-[0_0_6px_var(--accent)]',
+  practised: 'bg-l7',
+  mastered: 'bg-ok shadow-[0_0_6px_var(--ok)]',
+  'needs-review': 'bg-warn',
+};
+
 export function StatusPill({ status }: { status: MasteryStatus }) {
   return (
     <span
       className={cn(
-        'inline-flex rounded-full px-2 py-0.5 text-[0.7rem] font-medium whitespace-nowrap',
+        'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-2xs font-medium whitespace-nowrap',
         statusClasses[status],
       )}
     >
+      <span aria-hidden="true" className={cn('size-1.5 rounded-full', statusDot[status])} />
       {statusLabel[status]}
     </span>
   );
@@ -104,7 +125,7 @@ export function Tag({ children, className }: { children: ReactNode; className?: 
   return (
     <span
       className={cn(
-        'inline-flex rounded border border-border bg-surface-2 px-1.5 py-px text-[0.7rem] text-muted',
+        'inline-flex items-center rounded-sm border border-border bg-surface-2 px-1.5 py-px font-mono text-2xs text-muted',
         className,
       )}
     >
@@ -138,8 +159,8 @@ export function Tabs<T extends string>({
           aria-selected={value === it.id}
           onClick={() => onChange(it.id)}
           className={cn(
-            'rounded px-2.5 py-1 text-xs font-medium transition-colors',
-            value === it.id ? 'bg-surface text-text shadow-sm' : 'text-muted hover:text-text',
+            'rounded-sm px-3 py-1.5 text-xs font-medium transition-colors',
+            value === it.id ? 'bg-surface text-text shadow-1' : 'text-muted hover:text-text',
           )}
         >
           {it.label}

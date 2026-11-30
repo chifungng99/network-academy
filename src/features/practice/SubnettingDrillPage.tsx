@@ -15,7 +15,7 @@ export function SubnettingDrillPage() {
         <em>and</em> accuracy: on exam day you want any /24–/30 answer in under 30 seconds. New to subnetting?
         Start with{' '}
         <Link
-          className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+          className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
           to="/learn/03-ipv4/subnetting"
         >
           Subnetting step by step

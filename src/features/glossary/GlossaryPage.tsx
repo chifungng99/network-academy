@@ -57,7 +57,7 @@ export function GlossaryPage() {
                     {i > 0 && ', '}
                     <a
                       href={`#${id}`}
-                      className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+                      className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
                     >
                       {getTerm(id)?.term ?? id}
                     </a>

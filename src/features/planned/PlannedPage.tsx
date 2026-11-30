@@ -15,9 +15,7 @@ export function PlannedPage({ section }: { section: keyof typeof sections }) {
   const s = sections[section];
   return (
     <div className="mx-auto max-w-2xl">
-      <p className="text-[0.72rem] font-semibold tracking-[0.08em] text-faint uppercase">
-        Planned · {s.phase}
-      </p>
+      <p className="text-2xs font-semibold tracking-[0.08em] text-faint uppercase">Planned · {s.phase}</p>
       <h1 className="mt-1 text-2xl font-semibold tracking-tight">{s.title}</h1>
       <p className="mt-3 leading-relaxed text-muted">{s.body}</p>
       <p className="mt-6 text-sm text-faint">

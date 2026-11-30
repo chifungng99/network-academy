@@ -84,7 +84,7 @@ export function LessonPage() {
       )}
 
       <footer className="mt-12 border-t border-border pt-6">
-        <h2 className="mb-2 text-[0.72rem] font-semibold tracking-[0.08em] text-muted uppercase">Sources</h2>
+        <h2 className="mb-2 text-2xs font-semibold tracking-[0.08em] text-muted uppercase">Sources</h2>
         <ul className="space-y-1 text-sm">
           {meta.sources.map((s) => (
             <li key={s.url}>
@@ -92,7 +92,7 @@ export function LessonPage() {
                 href={s.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+                className="inline-flex items-center gap-1 text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
               >
                 {s.title} <ExternalLink size={12} />
               </a>
@@ -106,7 +106,7 @@ export function LessonPage() {
           {prev ? (
             <Link
               to={`/learn/${mod.id}/${prev.id}`}
-              className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+              className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
             >
               ← {prev.title}
             </Link>
@@ -116,14 +116,14 @@ export function LessonPage() {
           {next ? (
             <Link
               to={`/learn/${mod.id}/${next.id}`}
-              className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+              className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
             >
               {next.title} →
             </Link>
           ) : (
             <Link
               to={`/learn/${mod.id}`}
-              className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+              className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
             >
               Back to module →
             </Link>
