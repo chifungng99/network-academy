@@ -295,3 +295,65 @@
   margin-right: 0.5rem;
   accent-color: var(--accent);
 }
+
+/*
+ * Feedback motion (redesign R5). Short and purposeful: a pop when something is right, a small shake
+ * when it isn't, a rise for toasts and a single glow for completions. The reduced-motion rule above
+ * collapses all of them to an instant change.
+ */
+@keyframes na-pop {
+  0% {
+    transform: scale(0.97);
+  }
+  60% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes na-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+@keyframes na-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes na-glow {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--ok) 0%, transparent);
+  }
+}
+.anim-pop {
+  animation: na-pop 260ms ease-out;
+}
+.anim-shake {
+  animation: na-shake 320ms ease-in-out;
+}
+.anim-rise {
+  animation: na-rise 240ms ease-out;
+}
+.anim-glow {
+  animation: na-glow 900ms ease-out 2;
+}

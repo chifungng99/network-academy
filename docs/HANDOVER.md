@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 30 Nov 2026, redesign step R4 (lessons and simulations)._
+_Last updated: 30 Nov 2026, redesign step R5 (feedback, motion and sound)._
 
 ## Where things stand
 
@@ -42,7 +42,7 @@ _Last updated: 30 Nov 2026, redesign step R4 (lessons and simulations)._
 - **Milestone 4.26 (Module 22, troubleshooting)** is merged (PR #33).
 - **Milestone 4.27 (Module 23, capstone)** is merged (PR #34). **All 24 modules (00–23) are published.**
 - **Milestone 4.28 (release v0.8.0)** is merged (PR #35) and tagged `v0.8.0`. **Phase 4 is complete.**
-- **Redesign** (see ROADMAP): a UI audit and R1 (direction chosen: A, "Patch Panel", with C's rewards and B's light theme) are done; **R2 (design tokens)** is merged (PR #36); **R3 (cards and dashboard)** is merged (PR #37); **R4 (lessons and simulations)** is built on branch `redesign/r4-lessons`, not yet committed. The audit page and the R1 design canvas are private claude.ai artifacts: UI audit https://claude.ai/artifact/T2maPajb2Xi1kFjk52JXp2 and directions https://claude.ai/artifact/CQnf3auWqeSh9Xqc64BR13.
+- **Redesign** (see ROADMAP): a UI audit and R1 (direction chosen: A, "Patch Panel", with C's rewards and B's light theme) are done; **R2 (design tokens)** is merged (PR #36); **R3 (cards and dashboard)** is merged (PR #37); **R4 (lessons and simulations)** is merged (PR #38); **R5 (feedback, motion and sound)** is built on branch `redesign/r5-feedback`, not yet committed. The audit page and the R1 design canvas are private claude.ai artifacts: UI audit https://claude.ai/artifact/T2maPajb2Xi1kFjk52JXp2 and directions https://claude.ai/artifact/CQnf3auWqeSh9Xqc64BR13.
 - **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
 - **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through v0.8.0. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
@@ -74,7 +74,7 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-The curriculum build-out (Phase 4) is done, and a redesign (R1–R6) runs before Phase 5. Next is **R5**: feedback, motion and sound. After the redesign, in order:
+The curriculum build-out (Phase 4) is done, and a redesign (R1–R6) runs before Phase 5. Next is **R6**: mobile and polish. After the redesign, in order:
 
 1. **Use it.** The project lead planned to work through the course; what confuses a learner is the best input for Phase 5. Note rough edges as you go.
 2. **Decide the open questions** above (licence, final name) — they block Phase 7, not Phase 5.
@@ -92,6 +92,15 @@ The curriculum build-out (Phase 4) is done, and a redesign (R1–R6) runs before
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Redesign R5 — notes
+
+- **Settings** (`state/settings.ts`): `sound` and `readAloud`, both off by default; toggled in the sidebar (`aria-pressed`).
+- **Sound** (`lib/sound.ts`): Web Audio oscillators, created on first use after a user gesture; every failure is swallowed so audio can never break a page. Cues: correct, wrong, checkpoint, complete.
+- **Speech** (`lib/speech.ts`): `speechSynthesis` with markup stripped; `readingTimeMs` (≈260 ms per word, 2.5–10 s) for guided holds without speech.
+- **Guided mode** (`SimulationWorkspace`): when a narrated step has finished animating, playback pauses, holds (speech or reading time), then resumes; any manual play/pause or Space cancels the hold. Built on the existing key-moments playback, so checkpoints still stop it.
+- **Toasts** (`state/toasts.ts`, `components/feedback/Toaster.tsx`): bottom-right, `aria-live="polite"`, auto-dismiss after 6 s. The lesson page fires "Lesson practised" / "Mastered" on a status _change_ only, never when opening a lesson that is already done.
+- **Motion** (`styles/index.css`): `anim-pop`, `anim-shake`, `anim-rise`, `anim-glow`; the global reduced-motion rule shortens them to instant.
 
 ## Redesign R4 — notes
 

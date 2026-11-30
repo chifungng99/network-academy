@@ -1,4 +1,5 @@
-import { CheckCircle2, HelpCircle, XCircle } from 'lucide-react';
+import { CheckCircle2, HelpCircle, Speech, XCircle } from 'lucide-react';
+import { speak, speechAvailable } from '@/lib/speech';
 import type { ResolvedCheckpoint, ScenarioRun, StateChange, Topology, TraceStep } from '@/engine';
 import { Button, LayerBadge } from '@/components/ui/primitives';
 import { RichText } from '@/components/ui/RichText';
@@ -78,6 +79,15 @@ export function StepPanel({
       </div>
       <h3 className="text-[1.05rem] leading-snug font-semibold">{narration?.title ?? step.summary}</h3>
       {narration ? <RichText text={narration.body} className="leading-relaxed text-muted" /> : null}
+      {narration && speechAvailable() && (
+        <button
+          type="button"
+          onClick={() => void speak(`${narration.title}. ${narration.body}`)}
+          className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs text-muted hover:border-border-strong hover:text-text"
+        >
+          <Speech size={14} /> Read this step aloud
+        </button>
+      )}
       {step.decision && (
         <div className="rounded-md border border-border bg-surface-2 p-2.5">
           <p className="mb-1 text-2xs font-semibold tracking-[0.08em] text-faint uppercase">
@@ -191,7 +201,8 @@ function CheckpointCard({
                 'flex w-full items-start gap-2 rounded-md border px-3 py-2 text-left transition-colors',
                 !answered && 'border-border bg-surface-2 hover:border-accent',
                 answered && isCorrect && 'border-ok bg-ok/10',
-                answered && isChosen && !isCorrect && 'border-bad bg-bad/10',
+                answered && isCorrect && isChosen && 'anim-pop',
+                answered && isChosen && !isCorrect && 'anim-shake border-bad bg-bad/10',
                 answered && !isChosen && !isCorrect && 'border-border opacity-60',
               )}
             >
