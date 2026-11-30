@@ -23,7 +23,7 @@ function allPractised(moduleId: string) {
 describe('module status', () => {
   it('offers assessments only for modules with published lessons', () => {
     expect(hasAssessment('02-models')).toBe(true);
-    expect(hasAssessment('23-capstone')).toBe(false);
+    expect(hasAssessment('99-no-such-module')).toBe(false);
   });
 
   it('a fully published module completes when its topics are practised and the assessment is passed', () => {

@@ -392,7 +392,7 @@ export const modules: ModuleDef[] = [
       t('virtualisation', 'Virtualisation: hypervisors, containers, VRFs'),
       t('qos', 'Quality of Service'),
     ],
-    flagships: ['enterprise-reference', 'failover'],
+    flagships: ['failover'],
     prerequisites: ['10-dynamic-routing', '15-firewalls'],
   },
   {
@@ -461,7 +461,7 @@ export const modules: ModuleDef[] = [
       t('enterprise-build', 'Build a segmented enterprise network'),
       t('consulting-case', 'Consulting case study'),
     ],
-    flagships: ['web-request-journey'],
+    flagships: ['web-request-journey', 'enterprise-reference'],
     prerequisites: ['22-troubleshooting', '21-cloud'],
   },
 ];

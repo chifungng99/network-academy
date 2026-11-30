@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 30 Nov 2026, Phase 4f milestone 4.26 (Module 22: troubleshooting)._
+_Last updated: 30 Nov 2026, Phase 4f milestone 4.27 (Module 23: capstone)._
 
 ## Where things stand
 
@@ -39,10 +39,11 @@ _Last updated: 30 Nov 2026, Phase 4f milestone 4.26 (Module 22: troubleshooting)
 - **Milestone 4.23 (Module 19)** is merged (PR #30).
 - **Milestone 4.24 (Module 21, cloud networking)** is merged (PR #31). Modules 00–21 are fully published.
 - **Milestone 4.25 (release v0.7.0)** is merged (PR #32) and tagged `v0.7.0`. **Phase 4e is complete.**
-- **Milestone 4.26 (Module 22, troubleshooting)** is built on branch `phase-4/troubleshooting`, not yet committed: the `troubleshooting-tickets` simulation (six tickets), seven lessons. Modules 00–22 are published; Module 23 (capstone) comes next.
+- **Milestone 4.26 (Module 22, troubleshooting)** is merged (PR #33).
+- **Milestone 4.27 (Module 23, capstone)** is built on branch `phase-4/capstone`, not yet committed: the `enterprise-reference` simulation and three lessons. **All 24 modules (00–23) are now published.** Release v0.8.0 (4.28) comes next.
 - **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.25 (v0.7.0). CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through milestone 4.26. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
 
 ## Decisions still open (owner: project lead)
 
@@ -71,10 +72,7 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-**Phase 4f** continues (see ROADMAP).
-
-- **4.27 Module 23, capstone:** the full-depth web request journey, a segmented enterprise build (a home for `enterprise-reference`), and a consulting case study.
-- **4.28 release v0.8.0.**
+**4.28, release v0.8.0**, closes Phase 4f and the build-out of the curriculum. After that, the project's own later phases apply (see the specification): the Phase 6 check of objectives against the official CompTIA PDF, a manual screen-reader pass, the open decisions above (licence, name), and the Phase 3 review agenda below. Candidates for more depth: more troubleshooting tickets (native-VLAN mismatch, missing static route, DHCP failure), and EtherChannel, VRRP or BGP in the engine.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 
@@ -86,6 +84,13 @@ npx playwright install chromium && npm run test:e2e
 2. Decide the open questions above: licence, certification priority, final name.
 3. Confirm the Phase 4 order. The natural next set finishes the foundations and starts switching: Modules 04 (physical layer), 05 (Ethernet, MAC and ARP; two of its lessons exist), 06 (IPv6), 07 (switching and VLANs) and 08 (STP and link aggregation).
 4. Decide whether sandbox v2 (routers, VLANs, `show` commands) comes with Module 07 or separately.
+
+## Milestone 4.27 — notes
+
+- **`enterprise-reference`** combines features already in the engine — router-on-a-stick subinterfaces, an extended ACL on a subinterface, PAT across three inside subinterfaces, DNS and HTTP — so no engine change was needed. Its unit test checks each what-if breaks exactly the requirements it should and no others (e.g. a too-broad ACL stops guest internet but not staff).
+- **Flagship lists:** `enterprise-reference` moved from Module 19 to Module 23 in `curriculum.ts`; Module 19 keeps `failover` (planned; its HA lesson uses `hsrp-failover`).
+- **Every module is published**, so tests that needed an unpublished module now use a made-up id (`99-no-such-module`).
+- **The consulting case** uses a fictional firm (Kestrel & Vale) and fictional findings; the lesson says so.
 
 ## Milestone 4.26 — notes
 

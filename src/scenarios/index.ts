@@ -7,6 +7,7 @@ import { broadcastStorm } from './broadcast-storm';
 import { configDrift } from './config-drift';
 import { dhcpDora } from './dhcp-dora';
 import { dnsResolution } from './dns-resolution';
+import { enterpriseReferenceScenario } from './enterprise-reference';
 import { hsrpFailover } from './hsrp-failover';
 import { interVlan } from './inter-vlan';
 import { ipsecTunnel } from './ipsec-tunnel';
@@ -62,6 +63,7 @@ export const scenarios: Record<string, ScenarioDef> = {
   [attackAndDefend.id]: attackAndDefend,
   [configDrift.id]: configDrift,
   [troubleshootingTickets.id]: troubleshootingTickets,
+  [enterpriseReferenceScenario.id]: enterpriseReferenceScenario,
 };
 
 export function getScenario(id: string): ScenarioDef {

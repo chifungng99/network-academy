@@ -114,7 +114,7 @@ describe('question banks', () => {
   it('the up-front index of topics with questions matches the banks themselves', () => {
     expect(questionTopics().sort()).toEqual(Object.keys(banks).sort());
     for (const key of Object.keys(banks)) expect(hasQuestions(key)).toBe(true);
-    expect(hasQuestions('23-capstone/journey-full')).toBe(false);
+    expect(hasQuestions('99-no-such-module/topic')).toBe(false);
   });
 
   it('answers reference real options, and ids are unique', () => {

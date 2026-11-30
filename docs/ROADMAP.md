@@ -88,11 +88,11 @@ Ordered by CCNA v2.0 priority: Module 20 carried three of the five CCNA objectiv
 
 ## Phase 4f — troubleshooting and capstone (Modules 22–23)
 
-| Milestone                                                                                                                                     | Status            |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| **4.26 Module 22: troubleshooting — method and tools; `troubleshooting-tickets` (six help-desk tickets, one injected fault each); 7 lessons** | Built (on branch) |
-| 4.27 Module 23: capstone — the full web request journey, a segmented enterprise build (`enterprise-reference`), a consulting case study       | Next              |
-| 4.28 Release v0.8.0 (group 4f)                                                                                                                | Planned           |
+| Milestone                                                                                                                                              | Status             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| **4.26 Module 22: troubleshooting — method and tools; `troubleshooting-tickets` (six help-desk tickets, one injected fault each); 7 lessons**          | ✅ Merged (PR #33) |
+| **4.27 Module 23: capstone — the full web request journey, a segmented enterprise build (`enterprise-reference` simulation), a consulting case study** | Built (on branch)  |
+| 4.28 Release v0.8.0 (group 4f): review pass, version bump, release notes, tag                                                                          | Next               |
 
 ## Phase 3 — plan (detail)
 
