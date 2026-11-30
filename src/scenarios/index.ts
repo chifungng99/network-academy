@@ -26,6 +26,7 @@ import { syslogSnmp } from './syslog-snmp';
 import { tcpWeb } from './tcp-web';
 import { tcpWindow } from './tcp-window';
 import { traceroute } from './traceroute';
+import { troubleshootingTickets } from './troubleshooting-tickets';
 import { trunkTagging } from './trunk-tagging';
 import { webRequestJourney } from './web-journey';
 
@@ -60,6 +61,7 @@ export const scenarios: Record<string, ScenarioDef> = {
   [ipsecTunnel.id]: ipsecTunnel,
   [attackAndDefend.id]: attackAndDefend,
   [configDrift.id]: configDrift,
+  [troubleshootingTickets.id]: troubleshootingTickets,
 };
 
 export function getScenario(id: string): ScenarioDef {

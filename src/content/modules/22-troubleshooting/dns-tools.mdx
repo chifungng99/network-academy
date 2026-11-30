@@ -1,0 +1,65 @@
+---
+title: nslookup and dig
+summary: Testing name resolution directly — querying a chosen server, reading authoritative and non-authoritative answers, NXDOMAIN versus SERVFAIL versus timeouts, following the delegation with dig +trace, and caches that keep old answers.
+estMinutes: 25
+objectives: [np009:5.3, np009:5.5, ccna2:4.4]
+simulations: [dns-resolution]
+glossary: [dns, dns-resolver]
+sources:
+  - title: 'Microsoft — nslookup'
+    url: 'https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/nslookup'
+  - title: 'ISC — BIND 9 manual pages (dig)'
+    url: 'https://bind9.readthedocs.io/en/stable/manpages.html'
+lastReviewed: '2026-11-30'
+---
+
+# nslookup and dig
+
+"It's always DNS" is a joke because DNS sits in front of almost everything. The tools let you ask DNS questions directly, without a browser in the way.
+
+## The basic question
+
+```text
+C:\> nslookup intranet.corp.example
+Server:  dns1.corp.example
+Address:  192.168.30.53
+
+Name:    intranet.corp.example
+Address:  192.168.30.80
+```
+
+```text
+$ dig intranet.corp.example +short
+192.168.30.80
+```
+
+Both use the host's configured DNS server unless told otherwise. To test a **specific** server, name it: `nslookup intranet.corp.example 192.168.30.53`, `dig @192.168.30.53 intranet.corp.example`. Asking two servers and comparing is the quickest way to find a stale or wrong one.
+
+## Reading the answer
+
+| Result                                                                        | Meaning                                                                                                    | Next step                                                                          |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| An address                                                                    | Resolution works. If the app still fails, it isn't DNS — unless the address is **wrong**                   | Compare with the expected address                                                  |
+| `Non-authoritative answer:`                                                   | From a resolver's cache, not the zone's own server — normal                                                | Query the authoritative server if you suspect staleness                            |
+| `Non-existent domain` / `status: NXDOMAIN`                                    | The authoritative server says the name doesn't exist                                                       | The record, or a typo in the name                                                  |
+| `Server failed` / `status: SERVFAIL`                                          | The resolver couldn't get an answer (broken delegation, DNSSEC failure, unreachable authoritative servers) | `dig +trace`, the resolver's logs                                                  |
+| `DNS request timed out` / `connection timed out; no servers could be reached` | No answer from the DNS server at all                                                                       | Reachability of the DNS server (UDP/TCP 53), the client's DNS setting, its gateway |
+
+`dig` shows more: the **status**, the **flags** (`aa` = authoritative answer, `rd` recursion desired, `ra` recursion available), the **TTL** on every record, and which server answered. Useful forms:
+
+- `dig intranet.corp.example A` / `AAAA` / `MX` / `TXT` / `NS` — choose the record type (nslookup: `-type=MX`).
+- `dig -x 192.168.30.80` — reverse lookup (PTR).
+- `dig +trace www.example.com` — skip your resolver and follow the delegation from the root yourself, the way a resolver does (Module 12): the first referral that fails is where the problem is.
+- `Resolve-DnsName` in PowerShell is the Windows equivalent of dig.
+
+## Caches
+
+Answers are cached for their **TTL** — by the resolver and by the client. After a record changes, some clients keep the old answer until it expires; negative answers (NXDOMAIN) are cached too. `ipconfig /displaydns` and `/flushdns` show and clear the Windows client cache; a resolver's cache needs clearing on the server. Before planned changes, **lower the TTL** in advance.
+
+And check the **hosts file** (`C:\Windows\System32\drivers\etc\hosts`, `/etc/hosts`): an entry there overrides DNS entirely, and `nslookup` and `dig` don't read it — so they can show the right answer while the browser uses the wrong one.
+
+<Simulation id="dns-resolution" topic="22-troubleshooting/dns-tools" />
+
+## Check your understanding
+
+<KnowledgeCheck topic="22-troubleshooting/dns-tools" />

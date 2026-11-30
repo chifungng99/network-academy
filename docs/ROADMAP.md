@@ -84,15 +84,15 @@ Ordered by CCNA v2.0 priority: Module 20 carried three of the five CCNA objectiv
 | **4.22 Module 18: wireless — channel planner and WPA handshake explainers; 7 lessons (CCNA 1.5, Network+ 2.3)**                                                                                             | ✅ Merged (PR #29) |
 | **4.23 Module 19: enterprise and data-centre architecture — three-tier, spine-leaf, WAN/SD-WAN, load balancers, proxies, HA, virtualisation and containers, QoS; spine-leaf and QoS explainers (CCNA 1.2)** | ✅ Merged (PR #30) |
 | **4.24 Module 21: cloud networking — VPCs/VNets, route tables, security groups, gateways, peering, private endpoints, hybrid connectivity; VPC packet walk**                                                | ✅ Merged (PR #31) |
-| **4.25 Release v0.7.0 (group 4e): review pass, version bump, release notes, tag**                                                                                                                           | Built (on branch)  |
+| **4.25 Release v0.7.0 (group 4e): review pass, version bump, release notes, tag**                                                                                                                           | ✅ Merged (PR #32) |
 
-## Phase 4f — troubleshooting and capstone (Modules 22–23), proposed
+## Phase 4f — troubleshooting and capstone (Modules 22–23)
 
-| Milestone                                                                                                                               | Status  |
-| --------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 4.26 Module 22: troubleshooting — method and tools; `troubleshooting-tickets` (engine scenarios with one injected fault to diagnose)    | Next    |
-| 4.27 Module 23: capstone — the full web request journey, a segmented enterprise build (`enterprise-reference`), a consulting case study | Planned |
-| 4.28 Release v0.8.0 (group 4f)                                                                                                          | Planned |
+| Milestone                                                                                                                                     | Status            |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| **4.26 Module 22: troubleshooting — method and tools; `troubleshooting-tickets` (six help-desk tickets, one injected fault each); 7 lessons** | Built (on branch) |
+| 4.27 Module 23: capstone — the full web request journey, a segmented enterprise build (`enterprise-reference`), a consulting case study       | Next              |
+| 4.28 Release v0.8.0 (group 4f)                                                                                                                | Planned           |
 
 ## Phase 3 — plan (detail)
 

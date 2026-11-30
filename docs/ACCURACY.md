@@ -21,6 +21,15 @@ Every deliberate simplification in the simulations, why it was made, and how it 
 | ARP cache entries never expire within a scenario                                     | Windows and Linux: reachable for 15–45 s randomised, then re-confirmed; Cisco IOS: 4 hours | `ProductionNote` in the ARP lesson                         |
 | Strict RFC 826 receive logic (a non-target only updates an existing entry)           | Some OSes also learn from other ARP traffic or from gratuitous ARP                         | `ProductionNote`; PC-C checkpoint explanation              |
 
+## Troubleshooting tickets (`scenarios/troubleshooting-tickets.ts`, `devices/host-apps.ts`)
+
+| Simplification                                                                            | Real behaviour                                                                                            | Disclosed in         |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------- |
+| A client gives up on its first ICMP unreachable for a SYN                                 | RFC 1122 treats some codes as soft errors; Linux aborts on most, Windows keeps retrying until its timeout | ACCURACY only        |
+| SYN retransmissions and the client's final timeout aren't shown (tickets 1, 4 and 5)      | The client retransmits the SYN (or the DNS query) a few times, then reports a timeout                     | Scenario assumptions |
+| A DNS query that can't leave the subnet (wrong gateway or mask) leaves the lookup pending | The stub resolver times out and the browser reports a DNS error                                           | Ticket narration     |
+| One fault per ticket                                                                      | Real incidents often combine causes                                                                       | Lesson               |
+
 ## Switches (`devices/switch.ts`)
 
 | Simplification                          | Real behaviour                     | Disclosed in                 |

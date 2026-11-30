@@ -28,7 +28,14 @@ import {
   type IcmpMessage,
   type Ipv4Packet,
 } from '../pdu/types';
-import { handleTcp, handleUdp, startDnsLookup, startHttpGet, startTcpConnect } from './host-apps';
+import {
+  handleTcp,
+  handleUdp,
+  startDnsLookup,
+  startHttpGet,
+  startTcpConnect,
+  tcpIcmpError,
+} from './host-apps';
 import { buildIp, hostState, primaryIface, printLine, sendIp } from './host-ip';
 import {
   hostIpv6Input,
@@ -323,10 +330,12 @@ function handleIpv4(
   }
 
   if (isIcmpError(icmp.type)) {
+    const text = ICMP_ERROR_TEXT[`${icmp.type}:${icmp.code}`] ?? `ICMP type ${icmp.type} code ${icmp.code}.`;
+    // An error about one of our TCP connection attempts (an ACL, or no route on the way).
+    if (icmp.type === 3 && tcpIcmpError(ctx, device, ifc, frame, ip, icmp.data, text)) return;
     // The error carries the original IP header + 8 bytes: bytes 26–27 are our echo sequence number.
     const seq = icmp.data.length >= 28 && icmp.data[20] === 8 ? (icmp.data[26]! << 8) | icmp.data[27]! : null;
     if (seq === null || !s.awaiting.some((a) => a.seq === seq)) return;
-    const text = ICMP_ERROR_TEXT[`${icmp.type}:${icmp.code}`] ?? `ICMP type ${icmp.type} code ${icmp.code}.`;
     const line = `Reply from ${ip.src}: ${text}`;
     printLine(ctx, device, line, { awaiting: s.awaiting.filter((a) => a.seq !== seq) });
     ctx.step({

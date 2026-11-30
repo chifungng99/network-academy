@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Phase 4f, milestone 4.26: Module 22 (troubleshooting methodology and tools)
+
+- **`troubleshooting-tickets` simulation** (Module 22 flagship, new `helpdesk-branch` topology): PC-A opens the intranet — DNS, TCP, HTTP — across one router to a server LAN with a DNS server and a web server. The baseline shows normal; six help-desk tickets each inject one fault — a wrong default gateway, a missing DNS record, an ACL on the router, a wrong subnet mask, a server with no default gateway, a stopped web service. The ticket text gives only the user's complaint and the context; a diagnosis question comes just before the step that settles it, with the answer read from the trace itself.
+- **Engine:** a TCP client now gives up when an ICMP Destination Unreachable quotes one of its own SYNs (an ACL's "administratively prohibited", or a router with no route), and reports it, instead of the trace simply stopping. Checkpoint answers can now read the whole trace as well as the step (`answer(step, trace)`).
+- **Module 22 lessons (7):** the troubleshooting method (in practice), `ipconfig`/`ip`/`arp`/`route` on Windows, Linux and macOS, `ping` and `traceroute` (reading the results, MTU tests, `pathping`/`mtr`), `nslookup` and `dig`, `netstat`/`ss`/`curl` (listening sockets, port tests, HTTP by hand), `tcpdump` and Wireshark (filters, fingerprints, handling captures responsibly), and a fault catalogue layer by layer. 56 questions.
+- **3 glossary terms:** root cause, socket, packet capture.
+- Tests that used Module 22 as an example of an unpublished module now use Module 23.
+
 ## [0.7.0] — 2026-11-29 — Phase 4e: Operations, wireless, enterprise and cloud
 
 Milestones 4.21–4.24 (PRs #28–#31). The course now covers Modules 00–21 in full — everything except troubleshooting (22) and the capstone (23) — and every tracked CCNA v2.0 and Network+ N10-009 objective has lessons.

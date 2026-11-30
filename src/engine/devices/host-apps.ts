@@ -741,6 +741,52 @@ function stateChange(
   return { conn: next, change: setConn(ctx, device, next, conn) };
 }
 
+/**
+ * An ICMP Destination Unreachable that quotes one of our own TCP SYNs (the original IP header and the
+ * first 8 bytes — the ports). For "administratively prohibited" and other hard errors during
+ * connection set-up, the client gives up straight away instead of waiting for SYN retransmissions to
+ * time out (RFC 1122 4.2.3.9; browsers report it as an error). Returns true if it was handled.
+ */
+export function tcpIcmpError(
+  ctx: SimContext,
+  device: DeviceSpec,
+  ifc: InterfaceSpec,
+  frame: EthernetFrame,
+  ip: Ipv4Packet,
+  quoted: number[],
+  text: string,
+): boolean {
+  if (quoted.length < 28 || quoted[9] !== 6) return false;
+  const srcPort = (quoted[20]! << 8) | quoted[21]!;
+  const dstPort = (quoted[22]! << 8) | quoted[23]!;
+  const dst = quoted.slice(16, 20).join('.');
+  const s = hostState(ctx, device);
+  const conn = s.tcp.find(
+    (c) =>
+      c.localPort === srcPort && c.remoteIp === dst && c.remotePort === dstPort && c.state === 'SYN-SENT',
+  );
+  if (!conn) return false;
+  const change = closeConn(ctx, device, conn);
+  const task = conn.taskId !== undefined ? s.tasks.find((t) => t.id === conn.taskId) : undefined;
+  if (task) updateTask(ctx, device, task.id, { state: 'failed' });
+  const line = `TCP connect to ${dst}:${dstPort} failed: ${text.replace(/\.$/, '')} (from ${ip.src})`;
+  printLine(ctx, device, line);
+  ctx.step({
+    device: device.id,
+    ingress: ifc.id,
+    frame,
+    layer: 4,
+    kind: 'complete',
+    summary: `${device.label} receives an ICMP error from ${ip.src} for its SYN: ${text}`,
+    decision: {
+      rule: 'tcp-icmp-unreachable',
+      detail: `The ICMP message quotes ${device.label}'s own SYN (ports ${srcPort} → ${dstPort}), so the TCP stack knows which connection failed and gives up at once — the browser shows an error rather than spinning until a timeout. The sender is ${ip.src}: the device that refused to forward the packet, not ${dst}.`,
+    },
+    changes: [change],
+  });
+  return true;
+}
+
 export function handleTcp(
   ctx: SimContext,
   device: DeviceSpec,

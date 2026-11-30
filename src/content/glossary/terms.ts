@@ -1599,4 +1599,25 @@ export const terms: Term[] = [
       'A regular test — a TCP connection or a request for a status page — that a load balancer or DNS service makes to decide whether a server or site is fit to receive traffic.',
     seeAlso: ['load-balancer'],
   },
+  {
+    id: 'root-cause',
+    term: 'Root cause',
+    definition:
+      'The underlying fault that, once fixed, stops a problem recurring — as opposed to the symptom the user reports, which usually appears at a higher layer than the fault.',
+    seeAlso: ['baseline'],
+  },
+  {
+    id: 'socket',
+    term: 'Socket',
+    definition:
+      'One end of a network conversation: an IP address, a transport protocol and a port. A server listens on a socket; each connection is identified by the two endpoints’ sockets.',
+    seeAlso: ['port', 'tcp'],
+  },
+  {
+    id: 'packet-capture',
+    term: 'Packet capture',
+    definition:
+      'A recording of the frames that crossed an interface, taken with tools such as tcpdump or Wireshark (often saved as a .pcap file) — the evidence of what actually happened on the wire.',
+    seeAlso: ['span'],
+  },
 ];
