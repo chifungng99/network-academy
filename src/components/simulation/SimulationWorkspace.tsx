@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, type KeyboardEvent } from 'react';
-import { ListChecks } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Compass, ListChecks } from 'lucide-react';
 import {
   packetRows,
   runScenario,
@@ -16,6 +16,8 @@ import { useProgress } from '@/state/progress';
 import { useSettings } from '@/state/settings';
 import { useReducedMotion } from '@/lib/use-reduced-motion';
 import { cn } from '@/lib/cn';
+import { playCue } from '@/lib/sound';
+import { readingTimeMs, speak, speechAvailable, stopSpeaking } from '@/lib/speech';
 import { AnimationControls } from './AnimationControls';
 import { DeviceInspector } from './DeviceInspector';
 import { LayersView } from './LayersView';
@@ -69,8 +71,10 @@ export function SimulationWorkspace({
         speed,
         keySteps,
         keyMoments,
-        onCheckpointAnswered: (cp, _chosen, correct) =>
-          answerCheckpoint(`${scenarioId}${variantId ? `~${variantId}` : ''}`, cp.checkpoint.id, correct),
+        onCheckpointAnswered: (cp, _chosen, correct) => {
+          playCue(correct ? 'correct' : 'wrong');
+          answerCheckpoint(`${scenarioId}${variantId ? `~${variantId}` : ''}`, cp.checkpoint.id, correct);
+        },
         // Completing the default scenario (with its checkpoints) counts towards the topic.
         onComplete: () => {
           if (topicKey && !variantId) completeSimulation(topicKey, scenarioId);
@@ -88,6 +92,55 @@ export function SimulationWorkspace({
   const playing = usePlayback(controller, (s) => s.playing);
   const checkpoint = usePlayback(controller, (s) => s.checkpoint);
   const completed = usePlayback(controller, (s) => s.completed);
+
+  // A soft cue when a prediction appears.
+  const pendingCheckpoint =
+    checkpoint && checkpoint.chosen === undefined ? checkpoint.cp.checkpoint.id : null;
+  useEffect(() => {
+    if (pendingCheckpoint) playCue('checkpoint');
+  }, [pendingCheckpoint]);
+
+  // Guided mode: play the key moments, holding on each narrated one long enough to read it (or
+  // while it is read aloud), then carry on. Predictions still stop playback as usual.
+  const readAloud = useSettings((s) => s.readAloud);
+  const [guided, setGuided] = useState(false);
+  const hold = useRef<{ index: number; timer: number | null; cancelled: boolean } | null>(null);
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
+  const cancelHold = useCallback(() => {
+    if (!hold.current) return;
+    hold.current.cancelled = true;
+    if (hold.current.timer !== null) window.clearTimeout(hold.current.timer);
+    hold.current = null;
+    stopSpeaking();
+  }, []);
+  useEffect(() => {
+    if (guided) setKeyMoments(true);
+    else cancelHold();
+  }, [guided, cancelHold]);
+  const settled = progress >= 1;
+  useEffect(() => {
+    if (!guided || !settled || !playingRef.current || hold.current?.index === index) return;
+    const n = run.narration.get(index);
+    if (!n) return;
+    cancelHold();
+    controller.pause();
+    const h: { index: number; timer: number | null; cancelled: boolean } = {
+      index,
+      timer: null,
+      cancelled: false,
+    };
+    hold.current = h;
+    const resume = () => {
+      if (!h.cancelled && hold.current === h) {
+        hold.current = null;
+        controller.play();
+      }
+    };
+    if (readAloud && speechAvailable()) void speak(`${n.title}. ${n.body}`).then(resume);
+    else h.timer = window.setTimeout(resume, readingTimeMs(`${n.title} ${n.body}`));
+  }, [guided, settled, index, run, controller, readAloud, cancelHold]);
+  useEffect(() => () => cancelHold(), [cancelHold]);
 
   const step = index >= 0 ? run.trace.steps[index] : undefined;
   const world = step?.state ?? run.trace.initial;
@@ -119,6 +172,7 @@ export function SimulationWorkspace({
       if ((e.target as HTMLElement).closest('input, select, textarea')) return;
       if (e.key === ' ') {
         e.preventDefault();
+        cancelHold();
         controller.toggle();
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
@@ -130,7 +184,7 @@ export function SimulationWorkspace({
         controller.reset();
       }
     },
-    [controller],
+    [controller, cancelHold],
   );
 
   return (
@@ -174,6 +228,27 @@ export function SimulationWorkspace({
               </select>
             </>
           )}
+          <button
+            type="button"
+            aria-pressed={guided}
+            onClick={() => {
+              const on = !guided;
+              setGuided(on);
+              if (on) {
+                cancelHold();
+                controller.play();
+              }
+            }}
+            title="Plays the key moments and pauses on each one long enough to read it — or reads it aloud, if Read aloud is on."
+            className={cn(
+              'inline-flex min-h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors',
+              guided
+                ? 'border-accent bg-accent/12 text-accent'
+                : 'border-border bg-surface-2 text-muted hover:border-border-strong hover:text-text',
+            )}
+          >
+            <Compass size={14} /> Guided
+          </button>
           <label
             className="flex items-center gap-1.5 text-xs text-muted"
             title="Play only the narrated moments. Everything in between still happens and appears in the packet list."
@@ -287,7 +362,10 @@ export function SimulationWorkspace({
         speed={speed}
         blocked={checkpoint !== null}
         checkpointSteps={run.checkpoints.map((c) => c.stepIndex)}
-        onToggle={() => controller.toggle()}
+        onToggle={() => {
+          cancelHold();
+          controller.toggle();
+        }}
         onBack={() => controller.stepBack()}
         onForward={() => controller.stepForward()}
         onSeek={(i) => controller.seek(i)}

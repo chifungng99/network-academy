@@ -12,13 +12,17 @@ import {
   Moon,
   Network,
   PencilRuler,
+  Speech,
   Sun,
+  Volume2,
+  VolumeX,
   Waypoints,
   X,
 } from 'lucide-react';
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { cn } from '@/lib/cn';
 import { useSettings } from '@/state/settings';
+import { Toaster } from '@/components/feedback/Toaster';
 
 const nav = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -36,6 +40,10 @@ const nav = [
 export function AppLayout() {
   const theme = useSettings((s) => s.theme);
   const setTheme = useSettings((s) => s.setTheme);
+  const sound = useSettings((s) => s.sound);
+  const setSound = useSettings((s) => s.setSound);
+  const readAloud = useSettings((s) => s.readAloud);
+  const setReadAloud = useSettings((s) => s.setReadAloud);
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
 
@@ -107,15 +115,41 @@ export function AppLayout() {
           </ul>
         </nav>
         <div className="border-t border-border p-3">
-          <button
-            type="button"
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-muted hover:bg-surface-2 hover:text-text"
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-          >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-            {theme === 'dark' ? 'Light theme' : 'Dark theme'}
-          </button>
+          <div className="space-y-0.5">
+            <button
+              type="button"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-muted hover:bg-surface-2 hover:text-text"
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            >
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              {theme === 'dark' ? 'Light theme' : 'Dark theme'}
+            </button>
+            <button
+              type="button"
+              aria-pressed={sound}
+              onClick={() => setSound(!sound)}
+              className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-muted hover:bg-surface-2 hover:text-text"
+            >
+              {sound ? <Volume2 size={16} /> : <VolumeX size={16} />}
+              <span className="flex-1 text-left">Sound effects</span>
+              <span className={cn('font-mono text-2xs', sound ? 'text-accent' : 'text-faint')}>
+                {sound ? 'on' : 'off'}
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={readAloud}
+              onClick={() => setReadAloud(!readAloud)}
+              className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-muted hover:bg-surface-2 hover:text-text"
+            >
+              <Speech size={16} />
+              <span className="flex-1 text-left">Read aloud</span>
+              <span className={cn('font-mono text-2xs', readAloud ? 'text-accent' : 'text-faint')}>
+                {readAloud ? 'on' : 'off'}
+              </span>
+            </button>
+          </div>
           <p className="px-3 pt-2 text-2xs leading-snug text-faint">
             Not affiliated with Cisco or CompTIA. Progress is stored only in this browser.
           </p>
@@ -143,6 +177,7 @@ export function AppLayout() {
         </header>
         <main id="main" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
           <Outlet />
+          <Toaster />
         </main>
       </div>
       <ScrollRestoration />

@@ -12,6 +12,8 @@ import { computeTopicRows } from '@/lib/topic-status';
 import { StatusPill, Tag } from '@/components/ui/primitives';
 import { PASS_MARK, topicStatus } from '@/state/mastery';
 import { useProgress } from '@/state/progress';
+import { playCue } from '@/lib/sound';
+import { useToasts } from '@/state/toasts';
 import { NotFoundPage } from '../layout/NotFoundPage';
 
 export function LessonPage() {
@@ -29,7 +31,35 @@ export function LessonPage() {
     [topics, moduleId],
   );
   const bodyRef = useRef<HTMLDivElement>(null);
+  const showToast = useToasts((s) => s.show);
+  const prevStatus = useRef<{ key: string; status: string } | null>(null);
   const { sections, active } = useLessonSections(bodyRef, Body);
+  const liveStatus = meta
+    ? topicStatus({ simulations: meta.simulations, hasCheck: hasQuestions(key) }, progress, Date.now())
+    : 'not-started';
+  // Celebrate the moment a lesson becomes practised (not when opening one that already is).
+  useEffect(() => {
+    const before = prevStatus.current;
+    prevStatus.current = { key, status: liveStatus };
+    if (!before || before.key !== key) return;
+    const wasDone = before.status === 'practised' || before.status === 'mastered';
+    if (!wasDone && liveStatus === 'practised') {
+      playCue('complete');
+      showToast({
+        tone: 'success',
+        title: 'Lesson practised',
+        body: 'Simulation done and check passed. It comes back for a re-check in 3 days.',
+      });
+    }
+    if (before.status !== 'mastered' && liveStatus === 'mastered') {
+      playCue('complete');
+      showToast({
+        tone: 'success',
+        title: 'Mastered',
+        body: 'Your re-check passed. This lesson is mastered.',
+      });
+    }
+  }, [key, liveStatus, showToast]);
 
   useEffect(() => {
     if (!meta) return;

@@ -91,6 +91,7 @@ test('full vertical slice: simulation + knowledge check → practised', async ({
   const check = page.getByTestId('knowledge-check');
   await expect(check.getByText('100% — 11 of 11 correct')).toBeVisible();
   await expect(check.getByText('Practised', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('toasts').getByText('Lesson practised')).toBeVisible();
 
   await page.goto('/');
   await expect(page.getByText('0 practised', { exact: false })).toHaveCount(0);

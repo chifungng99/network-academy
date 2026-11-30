@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added — Redesign R5: feedback, motion and sound
+
+- **Sound effects** (off by default, sidebar toggle): short tones synthesised in the browser — rising for a right answer, falling and softer for a wrong one, a blip when a prediction appears, and an arpeggio for completions. No audio files.
+- **Read aloud** (off by default, sidebar toggle): the browser's own on-device voices. Every narrated simulation step has a "Read this step aloud" button.
+- **Guided mode** in simulations: plays the key moments and holds on each one for its reading time — or while it is read aloud — then carries on by itself. Predictions still stop it; pressing play or Space takes over.
+- **Answer animations:** a small pop for right, a gentle shake for wrong, on predictions and knowledge-check results. The reduced-motion setting collapses them to an instant change.
+- **Completion moments:** a toast (and the completion sound) when a lesson becomes practised, when it becomes mastered, and when a module assessment is passed.
+
+## Redesign R4 (merged, PR #38)
+
 ### Changed — Redesign R4: lessons and simulations
 
 - **Lesson layout:** a sticky left rail with the module's lessons (status dots, minutes, the current one highlighted), an **On this page** list that follows your reading with segmented progress, and a **Finish this lesson** card — read, run the simulation, pass the check (80%) — with the next lesson. On smaller screens the module list folds away and the finish card sits at the end of the lesson.

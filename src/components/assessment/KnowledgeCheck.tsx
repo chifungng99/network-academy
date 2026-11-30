@@ -5,6 +5,7 @@ import { lessonIndex } from '@/content/lessons';
 import type { Question } from '@/content/schema';
 import { Button, StatusPill } from '@/components/ui/primitives';
 import { cn } from '@/lib/cn';
+import { playCue } from '@/lib/sound';
 import { PASS_MARK, topicStatus } from '@/state/mastery';
 import { useProgress } from '@/state/progress';
 
@@ -53,6 +54,7 @@ function KnowledgeCheckBody({ topic, questions }: { topic: string; questions: Qu
       questions.map((q) => ({ questionId: q.id, correct: correct[q.id]!, tags: q.tags })),
     );
     setSubmitted({ score, correct });
+    playCue(score >= PASS_MARK ? 'correct' : 'wrong');
   };
 
   const retry = () => {
@@ -89,7 +91,9 @@ function KnowledgeCheckBody({ topic, questions }: { topic: string; questions: Qu
         <div
           className={cn(
             'rounded-lg border p-4',
-            submitted.score >= PASS_MARK ? 'border-ok/50 bg-ok/8' : 'border-warn/50 bg-warn/8',
+            submitted.score >= PASS_MARK
+              ? 'anim-pop border-ok/50 bg-ok/8'
+              : 'anim-shake border-warn/50 bg-warn/8',
           )}
           role="status"
         >

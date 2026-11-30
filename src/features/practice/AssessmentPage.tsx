@@ -11,6 +11,8 @@ import { isCorrect, useQuestionBanks } from '@/content/checks';
 import { getModule } from '@/content/curriculum';
 import { lessonIndex } from '@/content/lessons';
 import { cn } from '@/lib/cn';
+import { playCue } from '@/lib/sound';
+import { useToasts } from '@/state/toasts';
 import type { Question } from '@/content/schema';
 import { computeModuleStatus, moduleQuestionTopics, moduleStatusLabel } from '@/lib/module-status';
 import {
@@ -41,6 +43,7 @@ function Assessment({ moduleId, banks }: { moduleId: string; banks: Record<strin
   const attempts = useProgress((s) => s.assessments[moduleId]);
   const topics = useProgress((s) => s.topics);
   const submitAssessment = useProgress((s) => s.submitAssessment);
+  const showToast = useToasts((s) => s.show);
   const [seed, setSeed] = useState<number | null>(null);
   const items = useMemo<AssessmentItem[]>(
     () => (seed === null ? [] : drawAssessment(banks, seed)),
@@ -86,6 +89,14 @@ function Assessment({ moduleId, banks }: { moduleId: string; banks: Record<strin
     const graded = gradeAssessment(items, correct);
     submitAssessment(moduleId, { ...graded, at: Date.now(), questionIds: items.map((i) => i.question.id) });
     setResult({ ...graded, correct });
+    if (graded.passed) {
+      playCue('complete');
+      showToast({
+        tone: 'success',
+        title: 'Module assessment passed',
+        body: `${Math.round(graded.score * 100)}% — well done. Practise every lesson to complete the module.`,
+      });
+    } else playCue('wrong');
   };
 
   const allAnswered = items.length > 0 && items.every((i) => isAnswered(answers[i.question.id]));
