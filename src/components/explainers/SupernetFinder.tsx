@@ -64,7 +64,7 @@ export function SupernetFinder({
                     : `Not exact: the summary also covers ${result.extraAddresses.toLocaleString()} addresses that are not in your list. Advertising it could attract traffic for networks that live elsewhere (or nowhere).`}
                 </p>
               </div>
-              <div className="mt-3 overflow-x-auto font-mono text-[11px] leading-5" tabIndex={0}>
+              <div className="mt-3 overflow-x-auto font-mono text-2xs leading-5" tabIndex={0}>
                 {lines.map((l) => {
                   const c = parseCidr(l);
                   const bits = ipToInt(c.address).toString(2).padStart(32, '0');

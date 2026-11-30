@@ -28,7 +28,7 @@ export const PacketList = memo(function PacketList({
 
   return (
     <div className="h-full overflow-auto" tabIndex={0} aria-label="Packet list (scrollable)">
-      <table className="w-full border-collapse font-mono text-[11.5px]">
+      <table className="w-full border-collapse font-mono text-2xs">
         <thead className="sticky top-0 z-10 bg-surface-2 text-left text-faint">
           <tr>
             <th className="px-2 py-1.5 font-medium">No.</th>

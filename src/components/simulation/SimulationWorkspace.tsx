@@ -191,7 +191,7 @@ export function SimulationWorkspace({
 
       {showAssumptions && (
         <div className="rounded-lg border border-border bg-surface p-3 text-sm">
-          <p className="mb-1.5 text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">
+          <p className="mb-1.5 text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
             Assumptions used in this simulation
           </p>
           <ul className="list-disc space-y-1 pl-5 text-muted">
@@ -356,7 +356,7 @@ function Legend() {
     </span>
   );
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border bg-surface px-3 py-1.5 text-[11px] text-muted">
+    <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border bg-surface px-3 py-1.5 text-2xs text-muted">
       {item('var(--l2)', 'Layer 2 (ARP)')}
       {item('var(--l3)', 'Layer 3 (IP/ICMP)')}
       {item('var(--text-muted)', 'Broadcast / flooded', true)}

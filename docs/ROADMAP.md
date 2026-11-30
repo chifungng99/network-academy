@@ -96,6 +96,19 @@ Ordered by CCNA v2.0 priority: Module 20 carried three of the five CCNA objectiv
 
 **Phase 4 is complete with v0.8.0:** all 24 modules are published, and every tracked objective has lessons.
 
+## Redesign (between Phases 4 and 5)
+
+From the UI audit of v0.8.0 (30 Nov 2026), and inspiration from another visual learning site. Direction A, "Patch Panel", with Direction C's rewards and Direction B's light theme, was chosen in R1.
+
+| Step                                                                                                                                         | Status            |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| R1 Choose a direction (three directions on a design canvas)                                                                                  | ✅ Done           |
+| **R2 Design tokens: palette, type scale, heading font, elevation, radius, status pills, link colour**                                        | Built (on branch) |
+| R3 Cards and dashboard: rich module, lesson and practice cards; a "what next" dashboard; module overview; progress rings and streak          | Next              |
+| R4 Lessons: module tree beside lessons, contents with reading progress, callouts, chapter track and "what changed" in simulations, takeaways | Planned           |
+| R5 Feedback, motion and sound: answer and checkpoint animations, completion moments, guided mode, optional read-aloud and sound cues         | Planned           |
+| R6 Mobile and polish: phone-friendly simulations and tables, and the defects from the audit                                                  | Planned           |
+
 ## Phase 5 — labs and assessment depth (proposed)
 
 From the specification's Phase 5. Proposed order, CCNA first; to be confirmed with the project lead, ideally after a period of using the course:

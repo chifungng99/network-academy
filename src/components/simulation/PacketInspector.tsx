@@ -27,7 +27,7 @@ export function PacketInspector({ frame, caption }: { frame: EthernetFrame | nul
       {caption && <p className="border-b border-border px-3 py-1.5 text-xs text-muted">{caption}</p>}
       {/* Proportional header bar */}
       <div
-        className="flex h-7 shrink-0 overflow-hidden border-b border-border text-[10px] font-mono"
+        className="flex h-7 shrink-0 overflow-hidden border-b border-border text-2xs font-mono"
         aria-hidden
       >
         {d.layers.map((l) => (
@@ -66,7 +66,7 @@ export function PacketInspector({ frame, caption }: { frame: EthernetFrame | nul
                   {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
                   <span className="font-semibold">{l.name}</span>
                   <span className="font-mono text-faint">· {l.length} B</span>
-                  <span className="ml-auto truncate font-mono text-[11px] text-muted">{l.summary}</span>
+                  <span className="ml-auto truncate font-mono text-2xs text-muted">{l.summary}</span>
                 </button>
                 {!isCollapsed && (
                   <ul className="pb-1">
@@ -87,7 +87,7 @@ export function PacketInspector({ frame, caption }: { frame: EthernetFrame | nul
                             {f.illustrative && (
                               <span
                                 title="Example value: differs in every real capture"
-                                className="ml-1.5 rounded bg-warn/15 px-1 font-sans text-[9.5px] font-semibold text-warn"
+                                className="ml-1.5 rounded bg-warn/15 px-1 font-sans text-2xs font-semibold text-warn"
                               >
                                 e.g.
                               </span>
@@ -95,7 +95,7 @@ export function PacketInspector({ frame, caption }: { frame: EthernetFrame | nul
                             {f.bits && <span className="ml-1.5 text-faint">{f.bits}</span>}
                           </span>
                           {selected?.id === f.id && (
-                            <span className="col-span-2 mt-0.5 font-sans text-[11.5px] leading-snug text-muted">
+                            <span className="col-span-2 mt-0.5 font-sans text-2xs leading-snug text-muted">
                               {f.meaning}
                             </span>
                           )}
@@ -107,7 +107,7 @@ export function PacketInspector({ frame, caption }: { frame: EthernetFrame | nul
               </div>
             );
           })}
-          <p className="flex gap-1.5 px-3 py-2 text-[11px] leading-snug text-faint">
+          <p className="flex gap-1.5 px-3 py-2 text-2xs leading-snug text-faint">
             <Info size={13} className="mt-px shrink-0" />
             {d.captureLength} bytes as a capture would show them ({d.wireLength} on the wire including the
             FCS; the 8-byte preamble is never captured). Hover a field to see what it means and where its
@@ -167,7 +167,7 @@ function HexDump({
   for (let o = 0; o < bytes.length; o += 16) rows.push(o);
   return (
     <div
-      className="max-h-40 min-h-0 overflow-auto p-2 font-mono text-[11px] leading-[1.6] @3xl:max-h-none"
+      className="max-h-40 min-h-0 overflow-auto p-2 font-mono text-2xs leading-[1.6] @3xl:max-h-none"
       tabIndex={0}
       aria-label="Hex dump"
     >

@@ -34,7 +34,7 @@ export function SimulationsPage() {
           </Link>
         ))}
       </div>
-      <h2 className="mt-10 mb-3 text-[0.75rem] font-semibold tracking-[0.1em] text-muted uppercase">
+      <h2 className="mt-10 mb-3 text-2xs font-semibold tracking-[0.1em] text-muted uppercase">
         Planned flagship simulations
       </h2>
       <ul className="grid gap-1.5 text-sm sm:grid-cols-2 lg:grid-cols-3">

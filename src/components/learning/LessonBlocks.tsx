@@ -50,7 +50,7 @@ export function Deeper({ title = 'Go deeper', children }: { title?: string; chil
 export function ProductionNote({ children }: { children: ReactNode }) {
   return (
     <aside className="my-5 rounded-lg border border-dashed border-border-strong bg-surface p-4 [&>div>p:last-child]:mb-0">
-      <p className="mb-1.5 flex items-center gap-2 text-[0.72rem] font-semibold tracking-[0.08em] text-muted uppercase">
+      <p className="mb-1.5 flex items-center gap-2 text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
         <Factory size={14} /> Real networks vs this simulation
       </p>
       <div className="text-[0.95rem]">{children}</div>

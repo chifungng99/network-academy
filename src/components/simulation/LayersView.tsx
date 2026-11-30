@@ -200,11 +200,11 @@ export function LayersView({
                 <span className="font-mono text-xs text-muted">L{row.n}</span>
                 <span className="min-w-0">
                   <span className="block truncate text-xs font-medium text-text">{row.name}</span>
-                  <span className="block truncate text-[0.68rem] text-faint">
+                  <span className="block truncate text-2xs text-faint">
                     TCP/IP: {row.tcpip} · {row.pdu}
                   </span>
                 </span>
-                <span className="max-w-[6rem] truncate text-right font-mono text-[0.68rem] text-muted">
+                <span className="max-w-[6rem] truncate text-right font-mono text-2xs text-muted">
                   {protos.join(', ') || '—'}
                 </span>
               </li>
@@ -214,11 +214,9 @@ export function LayersView({
 
         {/* The PDU as nested headers */}
         <div className="flex min-w-0 flex-col gap-2">
-          <p className="text-[0.7rem] font-semibold tracking-[0.08em] text-muted uppercase">
-            The PDU right now
-          </p>
+          <p className="text-2xs font-semibold tracking-[0.08em] text-muted uppercase">The PDU right now</p>
           <div
-            className="flex min-h-12 flex-wrap items-stretch gap-0.5 font-mono text-[0.68rem]"
+            className="flex min-h-12 flex-wrap items-stretch gap-0.5 font-mono text-2xs"
             aria-label="Headers"
           >
             {layers.map((l, i) => {
@@ -262,7 +260,7 @@ export function LayersView({
               layers.some((l) => l.id === 'arp'),
             )}
           </p>
-          <p className="text-[0.7rem] text-faint">
+          <p className="text-2xs text-faint">
             Hatched headers are carried but not read by this device; dashed ones haven’t been added yet;
             struck-through ones have been read and removed. Click a frame in the packet list for every field.
           </p>

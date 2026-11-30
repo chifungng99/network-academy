@@ -61,13 +61,15 @@ export function AppLayout() {
         )}
         aria-label="Main navigation"
       >
-        <div className="flex h-14 items-center gap-2.5 border-b border-border px-4">
+        <div className="flex h-14 items-center gap-2 border-b border-border px-3.5">
           <span className="grid size-8 place-items-center rounded-lg bg-accent/15 text-accent">
             <Network size={18} />
           </span>
           <span className="leading-tight">
-            <span className="block font-semibold">Network Academy</span>
-            <span className="block text-[11px] text-faint">See how networks really work</span>
+            <span className="block font-display font-semibold">Network Academy</span>
+            <span className="block text-2xs tracking-tight whitespace-nowrap text-faint">
+              See how networks really work
+            </span>
           </span>
           <button
             type="button"
@@ -97,7 +99,7 @@ export function AppLayout() {
                   <n.icon size={16} />
                   {n.label}
                   {n.planned && (
-                    <span className="ml-auto rounded bg-surface-3 px-1.5 text-[10px] text-faint">soon</span>
+                    <span className="ml-auto rounded bg-surface-3 px-1.5 text-2xs text-faint">soon</span>
                   )}
                 </NavLink>
               </li>
@@ -114,7 +116,7 @@ export function AppLayout() {
             {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             {theme === 'dark' ? 'Light theme' : 'Dark theme'}
           </button>
-          <p className="px-3 pt-2 text-[10.5px] leading-snug text-faint">
+          <p className="px-3 pt-2 text-2xs leading-snug text-faint">
             Not affiliated with Cisco or CompTIA. Progress is stored only in this browser.
           </p>
         </div>

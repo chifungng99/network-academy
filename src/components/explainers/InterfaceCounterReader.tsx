@@ -142,7 +142,7 @@ export function InterfaceCounterReader() {
       />
       <p className="mt-3 text-sm text-muted">{c.context}</p>
       <pre
-        className="mt-2 overflow-x-auto rounded-md border border-border bg-canvas p-3 font-mono text-[11px] leading-relaxed text-text"
+        className="mt-2 overflow-x-auto rounded-md border border-border bg-canvas p-3 font-mono text-2xs leading-relaxed text-text"
         tabIndex={0}
         aria-label={`show interfaces output for ${c.title}`}
       >

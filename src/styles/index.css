@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/space-grotesk';
 
 /*
  * Design tokens. Semantic colours live in CSS variables so the theme can switch at runtime
@@ -13,63 +14,106 @@
 
 :root,
 [data-theme='dark'] {
+  /* Direction A, "Patch Panel": graphite rack hardware; status as link lights; labels as cable tags. */
   color-scheme: dark;
-  --canvas: #0a0f1c;
-  --surface: #111827;
-  --surface-2: #172033;
-  --surface-3: #1e293b;
-  --border: #26324a;
-  --border-strong: #3a4a68;
-  --text: #e6ebf5;
-  --text-muted: #9aa7bf;
-  --text-faint: #8794ae; /* ≥ 4.5:1 on every dark surface (WCAG AA) */
-  --accent: #38bdf8;
-  --accent-strong: #0ea5e9;
-  --accent-contrast: #04121c;
+  --canvas: #0d1117;
+  --surface: #121821;
+  --surface-2: #182029;
+  --surface-3: #1f2833;
+  --border: #2a3441;
+  --border-strong: #3a4655;
+  --text: #e8edf3;
+  --text-muted: #b0bccb;
+  --text-faint: #929fb0; /* ≥ 4.5:1 on every dark surface (WCAG AA) */
+  --accent: #ffb020; /* amber link light: primary actions and "you are here" */
+  --accent-strong: #ffc552;
+  --accent-contrast: #0d1117;
+  --link: #7cc4ff;
   --grid: rgba(148, 163, 184, 0.07);
 
   /* Protocol layers (consistent across every diagram) */
   --l1: #94a3b8;
   --l2: #f59e0b;
-  --l3: #3b82f6;
-  --l4: #22c55e;
-  --l7: #a78bfa;
+  --l3: #4f8cff;
+  --l4: #3ccf7a;
+  --l7: #b18cff;
   --sec: #fb7185;
 
-  /* Outcomes */
-  --ok: #22c55e;
-  --warn: #f59e0b;
-  --bad: #ef4444;
-  --changed: rgba(56, 189, 248, 0.16);
+  /* Outcomes and progress (green = done, like a link light that's up) */
+  --ok: #3ddc84;
+  --warn: #ff8a3d;
+  --bad: #ff5c5c;
+  --changed: rgba(124, 196, 255, 0.14);
+
+  /* Elevation */
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --elev-2: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.35);
+  --elev-3: 0 2px 4px rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
 [data-theme='light'] {
+  /* The light theme borrows Direction B's blueprint paper and ink; amber stays the action colour. */
   color-scheme: light;
-  --canvas: #f5f7fb;
+  --canvas: #f4f7fb;
   --surface: #ffffff;
-  --surface-2: #f0f3f9;
-  --surface-3: #e5eaf3;
-  --border: #d5dcea;
-  --border-strong: #b4bfd4;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --text-faint: #566377; /* ≥ 4.5:1 on every light surface (WCAG AA) */
-  --accent: #0284c7;
-  --accent-strong: #0369a1;
+  --surface-2: #f2f5fa;
+  --surface-3: #e9eef6;
+  --border: #cdd6e4;
+  --border-strong: #9fb0c8;
+  --text: #142640;
+  --text-muted: #3e5070;
+  --text-faint: #53637b; /* ≥ 4.5:1 on every light surface (WCAG AA) */
+  --accent: #a14a07;
+  --accent-strong: #833b05;
   --accent-contrast: #ffffff;
-  --grid: rgba(15, 23, 42, 0.06);
+  --link: #1f5fbf;
+  --grid: rgba(20, 38, 64, 0.06);
 
   --l1: #64748b;
-  --l2: #b45309;
+  --l2: #a14a07;
   --l3: #1d4ed8;
-  --l4: #15803d;
+  --l4: #11703a;
   --l7: #7c3aed;
   --sec: #e11d48;
 
-  --ok: #15803d;
-  --warn: #b45309;
-  --bad: #dc2626;
-  --changed: rgba(2, 132, 199, 0.12);
+  --ok: #11703a;
+  --warn: #b13a09;
+  --bad: #c11d1d;
+  --changed: rgba(31, 95, 191, 0.1);
+
+  --elev-1: 0 1px 2px rgba(20, 38, 64, 0.08);
+  --elev-2: 0 1px 2px rgba(20, 38, 64, 0.08), 0 6px 18px rgba(20, 38, 64, 0.08);
+  --elev-3: 0 2px 4px rgba(20, 38, 64, 0.08), 0 16px 40px rgba(20, 38, 64, 0.14);
+}
+
+/*
+ * Type scale. Raised from Tailwind's defaults so the interface around the lessons is readable:
+ * 12 px is the smallest UI text (text-2xs), and body-adjacent UI is 15 px (text-sm).
+ */
+@theme {
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.15rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.4rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.7rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.85rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.2rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.6rem;
+  --text-4xl: 2.75rem;
+  --text-4xl--line-height: 3rem;
+  /* Radius rule: sm for chips and tags, md for buttons and inputs, lg for panels and cards. */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
 }
 
 @theme inline {
@@ -88,6 +132,7 @@
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-accent-contrast: var(--accent-contrast);
+  --color-link: var(--link);
   --color-l1: var(--l1);
   --color-l2: var(--l2);
   --color-l3: var(--l3);
@@ -98,6 +143,9 @@
   --color-warn: var(--warn);
   --color-bad: var(--bad);
   --color-changed: var(--changed);
+  --shadow-1: var(--elev-1);
+  --shadow-2: var(--elev-2);
+  --shadow-3: var(--elev-3);
 }
 
 @layer base {
@@ -111,6 +159,13 @@
     color: var(--text);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
   }
   :focus-visible {
     outline: 2px solid var(--accent);
@@ -167,7 +222,7 @@
     font-weight: 650;
   }
   .prose-lesson a:not(.not-prose *) {
-    color: var(--accent);
+    color: var(--link);
     text-decoration: underline;
     text-underline-offset: 2px;
   }

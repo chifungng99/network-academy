@@ -17,7 +17,7 @@ export function LearnPage() {
           <section key={p.id} aria-labelledby={`part-${p.id}`}>
             <h2
               id={`part-${p.id}`}
-              className="mb-3 text-[0.75rem] font-semibold tracking-[0.1em] text-muted uppercase"
+              className="mb-3 text-2xs font-semibold tracking-[0.1em] text-muted uppercase"
             >
               Part {p.letter} · {p.title}
             </h2>

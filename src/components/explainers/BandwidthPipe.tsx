@@ -212,7 +212,7 @@ export function BandwidthPipe() {
           jitter, calls start to break up.
         </p>
       </div>
-      <p className="mt-2 text-[0.7rem] text-faint">
+      <p className="mt-2 text-2xs text-faint">
         Simplified model: a fresh TCP connection (1 RTT handshake + 1 RTT request), 95% of the link usable
         after headers, no loss and no slow start. Real transfers ramp up gradually, so short ones are slower
         still.

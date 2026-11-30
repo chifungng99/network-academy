@@ -88,7 +88,7 @@ export function LabPage() {
       <footer className="mt-12 border-t border-border pt-6">
         {meta.topics.length > 0 && (
           <>
-            <h2 className="mb-2 text-[0.72rem] font-semibold tracking-[0.08em] text-muted uppercase">
+            <h2 className="mb-2 text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
               Lessons this lab practises
             </h2>
             <ul className="mb-6 space-y-1 text-sm">
@@ -96,7 +96,7 @@ export function LabPage() {
                 <li key={t}>
                   <Link
                     to={`/learn/${t}`}
-                    className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+                    className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
                   >
                     {lessonIndex[t]?.title ?? t}
                   </Link>
@@ -105,7 +105,7 @@ export function LabPage() {
             </ul>
           </>
         )}
-        <h2 className="mb-2 text-[0.72rem] font-semibold tracking-[0.08em] text-muted uppercase">Sources</h2>
+        <h2 className="mb-2 text-2xs font-semibold tracking-[0.08em] text-muted uppercase">Sources</h2>
         <ul className="space-y-1 text-sm">
           {meta.sources.map((s) => (
             <li key={s.url}>
@@ -113,7 +113,7 @@ export function LabPage() {
                 href={s.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+                className="inline-flex items-center gap-1 text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
               >
                 {s.title} <ExternalLink size={12} />
               </a>
@@ -125,7 +125,7 @@ export function LabPage() {
           {prev ? (
             <Link
               to={`/labs/${prev.id}`}
-              className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+              className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
             >
               ← {prev.title}
             </Link>
@@ -135,7 +135,7 @@ export function LabPage() {
           {next && (
             <Link
               to={`/labs/${next.id}`}
-              className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+              className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
             >
               {next.title} →
             </Link>

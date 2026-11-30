@@ -44,7 +44,7 @@ export function DashboardPage() {
 
       <div className="grid gap-4 md:grid-cols-3">
         <Panel className="md:col-span-2" bodyClassName="p-5">
-          <p className="text-[0.72rem] font-semibold tracking-[0.08em] text-muted uppercase">
+          <p className="text-2xs font-semibold tracking-[0.08em] text-muted uppercase">
             {lastVisited ? 'Continue learning' : 'Start here'}
           </p>
           {next ? (
@@ -113,7 +113,7 @@ export function DashboardPage() {
               {due.map((r) => (
                 <li key={r.key} className="flex items-center justify-between gap-2 text-sm">
                   <Link
-                    className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+                    className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
                     to={`/learn/${r.moduleId}/${r.topicId}`}
                   >
                     {r.title}
@@ -173,7 +173,7 @@ export function DashboardPage() {
         <div className="space-y-4">
           {parts.map((p) => (
             <div key={p.id}>
-              <p className="mb-1.5 text-[0.72rem] font-semibold tracking-[0.08em] text-faint uppercase">
+              <p className="mb-1.5 text-2xs font-semibold tracking-[0.08em] text-faint uppercase">
                 Part {p.letter} · {p.title}
               </p>
               <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">

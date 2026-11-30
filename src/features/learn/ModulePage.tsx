@@ -37,7 +37,7 @@ export function ModulePage() {
               {i > 0 && ', '}
               <Link
                 to={`/learn/${p.id}`}
-                className="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+                className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
               >
                 {String(p.number).padStart(2, '0')} {p.title}
               </Link>

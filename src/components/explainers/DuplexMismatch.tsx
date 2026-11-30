@@ -130,7 +130,7 @@ export function DuplexMismatch() {
         <strong className="text-text">CRC errors and runts on the full-duplex side</strong>, and terrible
         throughput that gets worse as traffic grows — while the link light stays happily green.
       </p>
-      <p className="mt-1 text-[0.7rem] text-faint">
+      <p className="mt-1 text-2xs text-faint">
         Simplified model: frames are sent in fixed time slots; collisions only happen when both ends send in
         the same slot; retransmissions aren’t modelled.
       </p>
