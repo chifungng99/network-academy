@@ -2,6 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Minus, Plus, Scan } from 'lucide-react';
 
 export const ZOOM_LEVELS = [1, 1.5, 2, 3];
+/** Frames narrower than this start zoomed in. */
+export const NARROW_PX = 560;
+const NARROW_ZOOM = 2;
 
 /**
  * Lets a fixed-aspect diagram be zoomed and panned (by scrolling) — mainly for phones, where an
@@ -25,6 +28,29 @@ export function ZoomFrame({
 }) {
   const [zoom, setZoom] = useState(1);
   const scroller = useRef<HTMLDivElement>(null);
+  const userChose = useRef(false);
+
+  // On a narrow frame (a phone) start zoomed in, so labels are readable; the learner's own choice wins.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([entry]) => {
+      if (userChose.current || !entry) return;
+      setZoom(entry.contentRect.width < NARROW_PX ? NARROW_ZOOM : 1);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // With nothing to follow yet, start from the middle of the diagram.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || zoom === 1 || focus) return;
+    el.scrollTo({
+      left: (el.scrollWidth - el.clientWidth) / 2,
+      top: (el.scrollHeight - el.clientHeight) / 2,
+    });
+  }, [zoom, focus]);
 
   // Follow the focus point when zoomed in.
   useEffect(() => {
@@ -36,7 +62,10 @@ export function ZoomFrame({
   }, [focus?.x, focus?.y, zoom, width, height, reducedMotion, focus]);
 
   const idx = ZOOM_LEVELS.indexOf(zoom);
-  const set = (i: number) => setZoom(ZOOM_LEVELS[Math.max(0, Math.min(ZOOM_LEVELS.length - 1, i))]!);
+  const set = (i: number) => {
+    userChose.current = true;
+    setZoom(ZOOM_LEVELS[Math.max(0, Math.min(ZOOM_LEVELS.length - 1, i))]!);
+  };
 
   return (
     <div className="absolute inset-0">
@@ -49,7 +78,7 @@ export function ZoomFrame({
       >
         <div style={{ width: `${zoom * 100}%`, aspectRatio: `${width} / ${height}` }}>{children}</div>
       </div>
-      <div className="absolute top-2 right-2 flex overflow-hidden rounded-md border border-border bg-surface/90 shadow-sm">
+      <div className="absolute right-2 bottom-2 flex overflow-hidden rounded-md border border-border bg-surface/80 opacity-70 shadow-1 backdrop-blur transition-opacity focus-within:opacity-100 hover:opacity-100">
         <button
           type="button"
           className="grid size-8 place-items-center text-muted hover:text-text disabled:opacity-40"
@@ -63,8 +92,11 @@ export function ZoomFrame({
         <button
           type="button"
           className="grid h-8 min-w-10 place-items-center border-x border-border px-1 font-mono text-2xs text-muted hover:text-text"
-          onClick={() => setZoom(1)}
-          aria-label="Reset zoom"
+          onClick={() => {
+            userChose.current = true;
+            setZoom(1);
+          }}
+          aria-label={zoom === 1 ? 'Reset zoom' : `${zoom}× zoom, reset`}
           title="Reset zoom"
         >
           {zoom === 1 ? <Scan size={14} /> : `${zoom}×`}

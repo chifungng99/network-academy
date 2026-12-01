@@ -16,12 +16,10 @@ export function SimulationPage() {
           Simulations
         </Link>
       </nav>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight">{scenario.title}</h1>
-      <p className="mt-1 max-w-3xl text-muted">
-        {scenario.summary}
+      <h1 className="mt-2 text-3xl font-semibold">{scenario.title}</h1>
+      <p className="mt-1 max-w-3xl text-sm text-muted">
         {lesson && (
           <>
-            {' '}
             Part of the lesson{' '}
             <Link
               className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
