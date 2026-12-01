@@ -107,7 +107,8 @@ From the UI audit of v0.8.0 (30 Nov 2026), and inspiration from another visual l
 | R3 Cards and dashboard: rich module, lesson and practice cards; a "what next" dashboard; module overview; progress rings and streak          | ✅ Merged (PR #37) |
 | R4 Lessons: module tree beside lessons, contents with reading progress, callouts, chapter track and "what changed" in simulations, takeaways | ✅ Merged (PR #38) |
 | R5 Feedback, motion and sound: answer and checkpoint animations, completion moments, guided mode, optional read-aloud and sound cues         | ✅ Merged (PR #39) |
-| **R6 Mobile and polish: phone-friendly simulations and tables, and the defects from the audit**                                              | Built (on branch)  |
+| R6 Mobile and polish: phone-friendly simulations and tables, and the defects from the audit                                                  | ✅ Merged (PR #40) |
+| **Release v0.9.0: the redesign**                                                                                                             | Built (on branch)  |
 
 ## Phase 5 — labs and assessment depth (proposed)
 

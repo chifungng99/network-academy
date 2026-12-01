@@ -1,12 +1,12 @@
 # Handover notes
 
-_Last updated: 30 Nov 2026, redesign step R6 (mobile and polish)._
+_Last updated: 2 Dec 2026, release v0.9.0 (the redesign)._
 
 ## Where things stand
 
 - **Phase 2 (Foundation) is complete.** v0.1.0 is a working vertical slice: the dashboard, the ARP lesson with its simulation, the knowledge check, mastery tracking and progress.
-- **Tests (v0.8.0):** 706 unit tests and 328 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean.
-- **Start-up size:** first load is about 153 kB of JavaScript gzipped (150 kB at v0.7.0, 143 kB at v0.6.0, 138 kB just after code-splitting, 246 kB at v0.5.0). The small growth is lesson metadata, which every new lesson adds to; question banks, simulations and Zod load on demand. See ARCHITECTURE, "Start-up budget".
+- **Tests (v0.9.0):** 720 unit tests and 334 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean.
+- **Start-up size:** first load is about 156 kB of JavaScript gzipped (153 kB at v0.8.0, 150 kB at v0.7.0, 143 kB at v0.6.0, 138 kB just after code-splitting, 246 kB at v0.5.0). Growth comes from lesson metadata (every new lesson adds to it) and, at v0.9.0, the redesign's cards, rails and feedback components; question banks, simulations and Zod load on demand. See ARCHITECTURE, "Start-up budget".
 - **Phase 3, milestone 3.1 (routing)** is merged into `main` (PR #1).
 - **Milestone 3.2 (subnetting)** is merged (PR #2).
 - **Milestone 3.3 (transport and services)** is merged (PR #3): TCP, UDP, DNS, HTTP and NAT/PAT, plus the `tcp-handshake`, `dns-resolution` and `nat-pat` simulations.
@@ -42,7 +42,7 @@ _Last updated: 30 Nov 2026, redesign step R6 (mobile and polish)._
 - **Milestone 4.26 (Module 22, troubleshooting)** is merged (PR #33).
 - **Milestone 4.27 (Module 23, capstone)** is merged (PR #34). **All 24 modules (00–23) are published.**
 - **Milestone 4.28 (release v0.8.0)** is merged (PR #35) and tagged `v0.8.0`. **Phase 4 is complete.**
-- **Redesign** (see ROADMAP): a UI audit and R1 (direction chosen: A, "Patch Panel", with C's rewards and B's light theme) are done; **R2 (design tokens)** is merged (PR #36); **R3 (cards and dashboard)** is merged (PR #37); **R4 (lessons and simulations)** is merged (PR #38); **R5 (feedback, motion and sound)** is merged (PR #39); **R6 (mobile and polish)**, the last redesign step, is built on branch `redesign/r6-polish`, not yet committed. The audit page and the R1 design canvas are private claude.ai artifacts: UI audit https://claude.ai/artifact/T2maPajb2Xi1kFjk52JXp2 and directions https://claude.ai/artifact/CQnf3auWqeSh9Xqc64BR13.
+- **Redesign** (see ROADMAP): a UI audit and R1 (direction chosen: A, "Patch Panel", with C's rewards and B's light theme) are done; **R2 (design tokens)** is merged (PR #36); **R3 (cards and dashboard)** is merged (PR #37); **R4 (lessons and simulations)** is merged (PR #38); **R5 (feedback, motion and sound)** is merged (PR #39); **R6 (mobile and polish)** is merged (PR #40). **Release v0.9.0** is built on branch `release/v0.9.0`, not yet committed; after it merges, tag the merge commit `v0.9.0`. The audit page and the R1 design canvas are private claude.ai artifacts: UI audit https://claude.ai/artifact/T2maPajb2Xi1kFjk52JXp2 and directions https://claude.ai/artifact/CQnf3auWqeSh9Xqc64BR13.
 - **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
 - **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through v0.8.0. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
@@ -74,7 +74,7 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-The curriculum build-out (Phase 4) is done, and a redesign (R1–R6) runs before Phase 5. The redesign is complete with R6. Suggested next: a **v0.9.0 release** of the redesign, then Phase 5. After the redesign, in order:
+The curriculum build-out (Phase 4) is done, and a redesign (R1–R6) runs before Phase 5. The redesign is complete and released as v0.9.0. Next is **Phase 5** (labs and assessment depth), ideally after using the course for a while. After the redesign, in order:
 
 1. **Use it.** The project lead planned to work through the course; what confuses a learner is the best input for Phase 5. Note rough edges as you go.
 2. **Decide the open questions** above (licence, final name) — they block Phase 7, not Phase 5.

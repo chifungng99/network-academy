@@ -4,7 +4,24 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Changed — Redesign R6: mobile and polish
+## [0.9.0] — 2026-12-02 — The redesign
+
+Redesign steps R1–R6 (PRs #36–#40), between Phases 4 and 5. A UI audit of v0.8.0 found a flat hierarchy, very small interface text, one-line lists, long lessons with no landmarks and no feedback moments; this release answers it. No lesson content changed.
+
+**Highlights**
+
+- **A new visual identity, "Patch Panel":** chosen from three directions on a design canvas. Graphite surfaces, an amber "link light" for primary actions and "you are here", green for done, cable-tag labels, Space Grotesk headings, and a blueprint-paper light theme. Every text colour passes WCAG AA on every surface in both themes.
+- **Readable everywhere:** interface text is 15 px (was 14) and never below 12 px (was as small as 9.5); elevation and radius rules give screens a clear hierarchy.
+- **A "what next" dashboard:** a large Continue card, a **study streak**, a progress ring, reviews and weak areas only when they matter, and the course as module cards.
+- **Scannable cards:** modules and lessons show what's inside, how long they take and how far you are, with progress rings; Learn filters by part; Practice groups assessments by part with best scores.
+- **Lessons with landmarks:** a module rail, "On this page" with reading progress, a "Finish this lesson" card, labelled callouts (Key idea, Watch out, Exam tip) and full-width tables.
+- **Simulations that tell a story:** a chapter track of the key moments, "What changed" at each step, guided mode, and read-aloud with the browser's own voices.
+- **Feedback you can feel:** answer animations, completion toasts for lessons and modules, and optional sound effects — sound and read-aloud are off by default.
+- **Better on a phone:** diagrams start zoomed in, tables scroll instead of crushing, and the glossary has an A–Z index.
+- **Progress data schema 3:** your study days are recorded for the streak; older progress and exports upgrade automatically.
+- **Tests:** 720 unit tests and 334 end-to-end runs (desktop and mobile, with the axe audit). First load is about 156 kB of JavaScript gzipped (153 kB at v0.8.0).
+
+### Redesign R6 (PR #40) — Changed: mobile and polish
 
 - **Simulations on a phone:** a diagram narrower than 560 px starts at 2× zoom and follows the active device, so labels are readable; your own zoom choice always wins. The zoom buttons moved to a translucent group at the bottom-right, so they no longer hide devices.
 - **Tables on a phone:** cells keep a minimum width and the table scrolls sideways, with shadows at the edges when there is more to see.
@@ -12,9 +29,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Glossary:** a sticky search box with an A–Z jump bar, terms grouped by letter, two columns on wide screens.
 - **Assessment start page:** key figures (questions, pass mark, per-topic floor), the topics covered with your readiness in each, and a prominent Start button.
 
-## Redesign R5 (merged, PR #39)
-
-### Added — Redesign R5: feedback, motion and sound
+### Redesign R5 (PR #39) — Added: feedback, motion and sound
 
 - **Sound effects** (off by default, sidebar toggle): short tones synthesised in the browser — rising for a right answer, falling and softer for a wrong one, a blip when a prediction appears, and an arpeggio for completions. No audio files.
 - **Read aloud** (off by default, sidebar toggle): the browser's own on-device voices. Every narrated simulation step has a "Read this step aloud" button.
@@ -22,9 +37,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Answer animations:** a small pop for right, a gentle shake for wrong, on predictions and knowledge-check results. The reduced-motion setting collapses them to an instant change.
 - **Completion moments:** a toast (and the completion sound) when a lesson becomes practised, when it becomes mastered, and when a module assessment is passed.
 
-## Redesign R4 (merged, PR #38)
-
-### Changed — Redesign R4: lessons and simulations
+### Redesign R4 (PR #38) — Changed: lessons and simulations
 
 - **Lesson layout:** a sticky left rail with the module's lessons (status dots, minutes, the current one highlighted), an **On this page** list that follows your reading with segmented progress, and a **Finish this lesson** card — read, run the simulation, pass the check (80%) — with the next lesson. On smaller screens the module list folds away and the finish card sits at the end of the lesson.
 - **Tables** in lessons use the full column width instead of the 72-character prose width.
@@ -35,9 +48,7 @@ All notable changes to this project are documented here. The format follows [Kee
   - the workspace now lays out by its own width (container queries), so inside a lesson the diagram uses the full column with the step panel below it.
 - Lesson status now accounts for lessons without a knowledge check.
 
-## Redesign R3 (merged, PR #37)
-
-### Changed — Redesign R3: cards and dashboard
+### Redesign R3 (PR #37) — Changed: cards and dashboard
 
 - **Dashboard built around "what next":** a large Continue card with the lesson's summary, time and a module-overview link; a **study streak** (days in a row, kept alive until the end of the next day, with your best run); a progress ring; reviews and weak areas only when there is something in them; and the whole course as module cards grouped by part.
 - **Module cards** everywhere (dashboard and Learn): a network icon per part, the module number, a one-line summary, total time, lessons, simulations, assessment, and a progress ring (green done, amber in progress).
@@ -46,9 +57,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Practice:** assessments as cards grouped by part, showing status and best score, with "Ready for assessment" highlighted; knowledge checks grouped by module.
 - **Progress data, schema 3:** records the days you study (`activeDays`), for the streak. Older saved progress and exports are upgraded, rebuilding past active days from their timestamps.
 
-## Redesign R2 (merged, PR #36)
-
-### Changed — Redesign R2: design tokens (Direction A, "Patch Panel")
+### Redesign R2 (PR #36) — Changed: design tokens (Direction A, "Patch Panel")
 
 - **New visual identity**, chosen from three directions in R1: graphite surfaces, an amber "link light" for primary actions and the current position, green for done, and monospace cable-tag labels. The light theme takes Direction B's blueprint paper and ink.
 - **Larger type scale:** running interface text is 15 px (was 14) and the smallest is 12 px (was as small as 9.5 px); 63 custom tiny sizes replaced. Headings use Space Grotesk.
