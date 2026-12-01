@@ -259,10 +259,21 @@
   }
   .prose-lesson th:not(.not-prose *),
   .prose-lesson td:not(.not-prose *) {
+    min-width: 7.5rem; /* on a phone, scroll sideways rather than wrap into one-word columns */
     border: 1px solid var(--border);
     padding: 0.45rem 0.65rem;
     text-align: left;
     vertical-align: top;
+  }
+  /* Wide tables scroll sideways; shadows at the edges show there is more to see. */
+  .prose-lesson table:not(.not-prose *) {
+    background:
+      linear-gradient(to right, var(--canvas) 30%, transparent) left / 2.5rem 100% no-repeat local,
+      linear-gradient(to left, var(--canvas) 30%, transparent) right / 2.5rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.35), transparent) left / 0.9rem 100% no-repeat
+        scroll,
+      radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.35), transparent) right / 0.9rem 100%
+        no-repeat scroll;
   }
   .prose-lesson th:not(.not-prose *) {
     background: var(--surface-2);

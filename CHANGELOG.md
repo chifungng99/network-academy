@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed — Redesign R6: mobile and polish
+
+- **Simulations on a phone:** a diagram narrower than 560 px starts at 2× zoom and follows the active device, so labels are readable; your own zoom choice always wins. The zoom buttons moved to a translucent group at the bottom-right, so they no longer hide devices.
+- **Tables on a phone:** cells keep a minimum width and the table scrolls sideways, with shadows at the edges when there is more to see.
+- **Simulation pages:** the header no longer repeats the scenario summary (the scenario panel shows it).
+- **Glossary:** a sticky search box with an A–Z jump bar, terms grouped by letter, two columns on wide screens.
+- **Assessment start page:** key figures (questions, pass mark, per-topic floor), the topics covered with your readiness in each, and a prominent Start button.
+
+## Redesign R5 (merged, PR #39)
+
 ### Added — Redesign R5: feedback, motion and sound
 
 - **Sound effects** (off by default, sidebar toggle): short tones synthesised in the browser — rising for a right answer, falling and softer for a wrong one, a blip when a prediction appears, and an arpeggio for completions. No audio files.

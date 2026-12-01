@@ -9,7 +9,8 @@ test('a module assessment draws questions from every topic, grades by topic, and
   await page.getByRole('link', { name: /Module assessment/ }).click();
   await expect(page).toHaveURL(/\/practice\/assessment\/02-models$/);
   const a = page.getByTestId('assessment');
-  await expect(a.getByText('24 questions drawn from every lesson')).toBeVisible();
+  await expect(a.getByText('a different set each time')).toBeVisible();
+  await expect(a.getByText('Questions', { exact: true }).locator('..')).toContainText('24');
   await a.getByRole('button', { name: 'Start the assessment' }).click();
   const cards = a.locator('fieldset');
   await expect(cards).toHaveCount(24);
@@ -70,9 +71,19 @@ test('sandbox: configuration problems block the run', async ({ page }) => {
 test('diagram zoom', async ({ page }) => {
   await page.goto('/simulations/web-request-journey');
   const sim = page.getByTestId('simulation');
-  await sim.getByRole('button', { name: 'Zoom in' }).click();
-  await expect(sim.getByRole('button', { name: 'Reset zoom' })).toHaveText('1.5×');
-  await expect(sim.getByRole('region', { name: /zoomed 1\.5×/ })).toBeVisible();
-  await sim.getByRole('button', { name: 'Reset zoom' }).click();
+  const reset = sim.getByRole('button', { name: /reset zoom|zoom, reset/i });
+  await reset.click(); // phones start zoomed in; begin from 1×
   await expect(sim.getByRole('region', { name: /zoomed/ })).toHaveCount(0);
+  await sim.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(reset).toHaveText('1.5×');
+  await expect(sim.getByRole('region', { name: /zoomed 1\.5×/ })).toBeVisible();
+  await reset.click();
+  await expect(sim.getByRole('region', { name: /zoomed/ })).toHaveCount(0);
+});
+
+test('on a phone-sized screen the diagram starts zoomed in', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/simulations/arp-local');
+  const sim = page.getByTestId('simulation');
+  await expect(sim.getByRole('region', { name: /zoomed 2×/ })).toBeVisible();
 });

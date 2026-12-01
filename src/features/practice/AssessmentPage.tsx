@@ -6,7 +6,8 @@ import {
   QuestionCard,
   type Answer,
 } from '@/components/assessment/KnowledgeCheck';
-import { Button } from '@/components/ui/primitives';
+import { Button, StatusPill } from '@/components/ui/primitives';
+import { computeTopicRows } from '@/lib/topic-status';
 import { isCorrect, useQuestionBanks } from '@/content/checks';
 import { getModule } from '@/content/curriculum';
 import { lessonIndex } from '@/content/lessons';
@@ -68,6 +69,7 @@ function Assessment({ moduleId, banks }: { moduleId: string; banks: Record<strin
   }
 
   const status = computeModuleStatus(moduleId, topics, attempts, Date.now());
+  const topicRows = computeTopicRows(topics, Date.now()).filter((r) => r.moduleId === moduleId);
   const best = attempts?.length ? Math.max(...attempts.map((a) => a.score)) : null;
   const unpublished = mod.topics.length - topicKeys.length;
   const per = questionsPerTopic(topicKeys.length);
@@ -115,30 +117,65 @@ function Assessment({ moduleId, banks }: { moduleId: string; banks: Record<strin
       <h1 className="mt-2 text-2xl font-semibold tracking-tight">Module assessment: {mod.title}</h1>
 
       {seed === null && (
-        <section className="mt-4 space-y-3 text-sm text-muted">
-          <p>
-            {expected} questions drawn from every lesson in this module — a different selection each time. To
-            pass you need <strong className="text-text">{pct(ASSESSMENT_PASS)} overall</strong> and{' '}
-            <strong className="text-text">at least {pct(TOPIC_FLOOR)} in every topic</strong>, so one strong
-            area can’t hide a weak one.
-          </p>
-          <p>
-            Passing the assessment, with every lesson practised, completes the module.
-            {unpublished > 0 &&
-              ` This module has ${unpublished} more lesson${unpublished === 1 ? '' : 's'} still to come; the assessment covers the ${topicKeys.length} published so far.`}
-          </p>
-          <p>
-            Status: <strong className="text-text">{moduleStatusLabel[status]}</strong>
-            {best !== null && (
-              <>
-                {' '}
-                · best score {pct(best)} over {attempts!.length} attempt{attempts!.length === 1 ? '' : 's'}
-              </>
+        <section className="mt-5 space-y-5">
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              { k: 'Questions', v: String(expected), d: 'a different set each time' },
+              { k: 'To pass', v: pct(ASSESSMENT_PASS), d: 'overall' },
+              { k: 'Every topic', v: `≥ ${pct(TOPIC_FLOOR)}`, d: 'so no weak area hides' },
+            ].map((t) => (
+              <div key={t.k} className="rounded-lg border border-border bg-surface p-4 shadow-1">
+                <p className="font-mono text-2xs tracking-[0.12em] text-faint uppercase">{t.k}</p>
+                <p className="mt-1 font-display text-2xl font-semibold">{t.v}</p>
+                <p className="text-xs text-muted">{t.d}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-lg border border-border bg-surface p-5 shadow-1">
+            <p className="font-mono text-2xs tracking-[0.12em] text-faint uppercase">Topics covered</p>
+            <ul className="mt-3 divide-y divide-border">
+              {topicKeys.map((k) => {
+                const l = lessonIndex[k];
+                const tStatus = topicRows.find((r) => r.key === k)?.status ?? 'not-started';
+                return (
+                  <li key={k} className="flex items-center justify-between gap-3 py-2 text-sm">
+                    <Link
+                      to={`/learn/${k}`}
+                      className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
+                    >
+                      {l?.title ?? k}
+                    </Link>
+                    <StatusPill status={tStatus} />
+                  </li>
+                );
+              })}
+            </ul>
+            {unpublished > 0 && (
+              <p className="mt-3 text-xs text-muted">
+                {unpublished} more lesson{unpublished === 1 ? '' : 's'} still to come; the assessment covers
+                the {topicKeys.length} published so far.
+              </p>
             )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <Button variant="primary" onClick={start} className="min-h-11 px-6 text-base">
+              Start the assessment
+            </Button>
+            <p className="text-sm text-muted">
+              Status: <strong className="text-text">{moduleStatusLabel[status]}</strong>
+              {best !== null && (
+                <>
+                  {' '}
+                  · best score {pct(best)} over {attempts!.length} attempt{attempts!.length === 1 ? '' : 's'}
+                </>
+              )}
+            </p>
+          </div>
+          <p className="text-sm text-muted">
+            Passing the assessment, with every lesson practised, completes the module.
           </p>
-          <Button variant="primary" onClick={start}>
-            Start the assessment
-          </Button>
         </section>
       )}
 
