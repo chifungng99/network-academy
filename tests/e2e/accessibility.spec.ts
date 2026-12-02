@@ -78,6 +78,7 @@ const PAGES = [
   '/learn/22-troubleshooting/method',
   '/learn/22-troubleshooting/fault-catalogue',
   '/simulations/troubleshooting-tickets',
+  '/simulations/troubleshooting-tickets-2',
   '/learn/23-capstone/enterprise-build',
   '/learn/23-capstone/consulting-case',
   '/simulations/enterprise-reference',

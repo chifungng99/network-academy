@@ -3,14 +3,14 @@ title: Fault catalogue
 summary: The faults that cause most tickets, layer by layer — what each looks like, the evidence that proves it, and the fix — from bad cables and duplex mismatches to VLANs, addressing, routing, DNS, ACLs and services. Then back to the tickets.
 estMinutes: 35
 objectives: [ccna2:1.1, ccna2:2.4, np009:5.2, np009:5.3, np009:5.4]
-simulations: [troubleshooting-tickets]
+simulations: [troubleshooting-tickets, troubleshooting-tickets-2]
 glossary: [duplex, native-vlan, apipa, root-cause]
 sources:
   - title: 'CompTIA — Network+ (N10-009) certification and exam objectives'
     url: 'https://www.comptia.org/en-us/certifications/network/'
   - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
-lastReviewed: '2026-11-30'
+lastReviewed: '2026-12-02'
 ---
 
 # Fault catalogue
@@ -59,6 +59,21 @@ Most tickets come from a short list of causes. Knowing their fingerprints turns 
 Run the tickets again, this time trying to name the cause **before** you reach the diagnosis question — then explain which row of this catalogue each one is, and which command would have proved it in a real network.
 
 <Simulation id="troubleshooting-tickets" topic="22-troubleshooting/fault-catalogue" />
+
+## Four more tickets: the trunk, the relay, a route and duplex
+
+Tickets 7–10 move to a branch office that depends on head office: its PCs get their addresses from HQ's DHCP server through an 802.1Q trunk and a relay, and reach the expenses app over a WAN link on static routes. Each ticket is one row of the catalogue above.
+
+This time, read the evidence the way you would on a real network. In the **device tables**, switch from **Tables** to **Terminal**: the same state, printed as `show ip route`, `show interfaces trunk`, `show interfaces counters errors`, `ipconfig /all` and the rest. Before each diagnosis question, name the command that would prove your answer.
+
+<Callout type="exam" title="Reading show output">
+  CCNA asks you to interpret routing tables and switch output, not to recall them. Practise finding one fact
+  fast: the native VLAN in `show interfaces trunk`, the missing prefix in `show ip route`, the counter that
+  separates a duplex mismatch (late collisions on one side, CRC errors on the other) from a bad cable (CRC
+  errors on both).
+</Callout>
+
+<Simulation id="troubleshooting-tickets-2" topic="22-troubleshooting/fault-catalogue" />
 
 ## Check your understanding
 

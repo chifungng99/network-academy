@@ -34,6 +34,11 @@ export interface InterfaceSpec {
   up?: boolean;
   /** Link speed in Mb/s (default 1000). Sets the spanning-tree port cost. */
   speedMbps?: number;
+  /**
+   * Duplex (default full). Both ends of a link should agree; a mismatch only matters when frames
+   * are lost on the link (see LinkSpec.dropTcpData), which it then explains in the error counters.
+   */
+  duplex?: 'full' | 'half';
   /** Switch ports: spanning-tree port settings. */
   stp?: StpPortConfig;
   /** Router interfaces: OSPF enabled on this interface (ip ospf 1 area 0). */
@@ -501,6 +506,16 @@ export interface IpNodeState {
   ipId: number;
   /** Human-readable console output (e.g. ping results). */
   console: string[];
+  /** Interface error counters (absent until an error happens). */
+  ifErrors?: Record<InterfaceId, IfErrorCounters>;
+}
+
+/** The error counters `show interfaces` reports, for the faults the engine models. */
+export interface IfErrorCounters {
+  /** Frames received with a bad FCS (input errors, CRC). */
+  crc: number;
+  /** Collisions detected after the first 64 bytes: the signature of a half-duplex port facing full duplex. */
+  lateCollisions: number;
 }
 
 export type TcpState =
@@ -793,6 +808,8 @@ export interface SwitchState {
   stp?: StpState;
   /** DHCP snooping binding table, learned from the Acks that pass through a trusted port. */
   dhcpBindings?: DhcpBinding[];
+  /** Interface error counters (absent until an error happens). */
+  ifErrors?: Record<InterfaceId, IfErrorCounters>;
 }
 
 /** One row of show ip dhcp snooping binding. */
@@ -927,7 +944,8 @@ export interface StateChange {
     | 'dhcp'
     | 'session'
     | 'binding'
-    | 'config';
+    | 'config'
+    | 'counters';
   op: 'add' | 'update' | 'refresh' | 'remove';
   key: string;
   before?: unknown;

@@ -1,6 +1,7 @@
 import { Ipv6Tables } from './Ipv6Tables';
 import { OspfTables } from './OspfTables';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { terminalCommands } from './terminal';
 import {
   aclEntryText,
   aclHeading,
@@ -35,17 +36,29 @@ export function DeviceInspector({
   world,
   deviceId,
   changes,
+  nowMs = 0,
   onSelect,
 }: {
   topology: Topology;
   world: WorldState;
   deviceId: string;
   changes: StateChange[];
+  /** Simulation time of the current step (ARP ages in the Terminal view). */
+  nowMs?: number;
   onSelect(id: string): void;
 }) {
   const device = topology.devices.find((d) => d.id === deviceId) ?? topology.devices[0]!;
   const state = world[device.id]!;
   const mine = changes.filter((c) => c.device === device.id);
+  const [view, setView] = useState<'tables' | 'terminal'>(readView);
+  const choose = (v: 'tables' | 'terminal') => {
+    setView(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      /* storage unavailable: the choice lasts for this page only */
+    }
+  };
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -78,8 +91,29 @@ export function DeviceInspector({
           </button>
         ))}
       </div>
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-2 py-1">
+        <span className="truncate text-2xs text-faint">{device.model}</span>
+        <div role="group" aria-label="Device view" className="flex rounded-md border border-border p-0.5">
+          {(['tables', 'terminal'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => choose(v)}
+              className={cn(
+                'rounded px-2 py-0.5 text-2xs font-medium',
+                view === v ? 'bg-surface-3 text-text' : 'text-muted hover:text-text',
+              )}
+            >
+              {v === 'tables' ? 'Tables' : 'Terminal'}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="min-h-0 flex-1 overflow-auto p-3 text-xs" tabIndex={0}>
-        {state.kind === 'switch' ? (
+        {view === 'terminal' ? (
+          <TerminalView key={device.id} topology={topology} device={device} state={state} nowMs={nowMs} />
+        ) : state.kind === 'switch' ? (
           <SwitchView topology={topology} device={device} state={state} changes={mine} />
         ) : state.kind === 'router' ? (
           <RouterView topology={topology} device={device} state={state} changes={mine} />
@@ -87,6 +121,113 @@ export function DeviceInspector({
           <HostView device={device} state={state} changes={mine} />
         )}
       </div>
+    </div>
+  );
+}
+
+/** Interface error counters, shown only once a port has counted an error. */
+function ErrorCounters({
+  device,
+  state,
+  changes,
+}: {
+  device: DeviceSpec;
+  state: WorldState[string];
+  changes: StateChange[];
+}) {
+  const rows = Object.entries(state.ifErrors ?? {});
+  if (!rows.length) return null;
+  return (
+    <Section
+      title="Interface errors"
+      hint={
+        state.kind === 'host'
+          ? 'Get-NetAdapterStatistics'
+          : `${device.label}# show interfaces counters errors`
+      }
+    >
+      <table className="w-full font-mono">
+        <thead className="text-left text-faint">
+          <tr>
+            <th className="py-0.5 pr-3 font-normal">Interface</th>
+            <th className="py-0.5 pr-3 font-normal">CRC (input errors)</th>
+            <th className="py-0.5 font-normal">Late collisions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([id, e]) => {
+            const ch = changes.find((c) => c.table === 'counters' && c.key === id);
+            return (
+              <tr key={id} className={cn(ch && 'bg-changed')}>
+                <td className="py-0.5 pr-3">{id}</td>
+                <td className={cn('py-0.5 pr-3', e.crc > 0 && 'text-warn')}>{e.crc}</td>
+                <td className={cn('py-0.5', e.lateCollisions > 0 && 'text-warn')}>
+                  {e.lateCollisions}
+                  {ch && <ChangeTag op={ch.op} />}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </Section>
+  );
+}
+
+const VIEW_KEY = 'na.deviceView';
+function readView(): 'tables' | 'terminal' {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'terminal' ? 'terminal' : 'tables';
+  } catch {
+    return 'tables';
+  }
+}
+
+/** The device's state as command output: pick a command, read what the real device would print. */
+function TerminalView({
+  topology,
+  device,
+  state,
+  nowMs,
+}: {
+  topology: Topology;
+  device: DeviceSpec;
+  state: WorldState[string];
+  nowMs: number;
+}) {
+  const commands = terminalCommands(topology, device, state, nowMs);
+  const [picked, setPicked] = useState(0);
+  const cmd = commands[Math.min(picked, commands.length - 1)]!;
+  return (
+    <div>
+      <div className="mb-2 flex flex-wrap gap-1" role="group" aria-label={`Commands on ${device.label}`}>
+        {commands.map((c, i) => (
+          <button
+            key={c.command}
+            type="button"
+            aria-pressed={c === cmd}
+            onClick={() => setPicked(i)}
+            title={c.command}
+            className={cn(
+              'max-w-full truncate rounded border px-1.5 py-0.5 font-mono text-2xs',
+              c === cmd
+                ? 'border-accent bg-accent/10 text-text'
+                : 'border-border text-muted hover:border-border-strong hover:text-text',
+            )}
+          >
+            {c.command.length > 40 ? `${c.command.split(' ')[0]} …` : c.command}
+          </button>
+        ))}
+      </div>
+      <pre
+        className="overflow-x-auto rounded-md bg-canvas p-2.5 font-mono text-2xs leading-relaxed whitespace-pre text-text"
+        aria-label={`Output of ${cmd.command}`}
+      >
+        <span className="text-ok">{cmd.prompt}</span> {cmd.command}
+        {'\n'}
+        {cmd.output}
+      </pre>
+      {cmd.note && <p className="mt-1.5 text-2xs text-faint">{cmd.note}</p>}
     </div>
   );
 }
@@ -145,7 +286,6 @@ function HostView({
   const hasV4 = device.interfaces.some((i) => i.ip || i.dhcp);
   return (
     <>
-      <p className="mb-3 text-muted">{device.model}</p>
       <Ipv6Tables device={device} v6={state.ipv6} changes={changes} Section={Section} />
       {hasV4 && (
         <>
@@ -182,7 +322,9 @@ function HostView({
               )}
               <dt className="font-sans text-muted">Link</dt>
               <dd className={ifc.up === false ? 'text-bad' : 'text-ok'}>
-                {ifc.up === false ? 'Media disconnected' : 'Up'}
+                {ifc.up === false
+                  ? 'Media disconnected'
+                  : `Up — ${(ifc.speedMbps ?? 1000) >= 1000 ? `${(ifc.speedMbps ?? 1000) / 1000} Gb/s` : `${ifc.speedMbps} Mb/s`}, ${ifc.duplex ?? 'full'} duplex`}
               </dd>
             </dl>
           </Section>
@@ -218,6 +360,7 @@ function HostView({
           </Section>
         </>
       )}
+      <ErrorCounters device={device} state={state} changes={changes} />
       {state.pending.length > 0 && (
         <Section title="Waiting for ARP">
           <ul className="font-mono">
@@ -423,7 +566,6 @@ function SwitchView({
   const macChange = (mac: string) => changes.find((c) => c.table === 'mac' && c.key === mac);
   return (
     <>
-      <p className="mb-3 text-muted">{device.model}</p>
       <Section title="MAC address table" hint={`${device.label}# show mac address-table`}>
         <table className="w-full font-mono">
           <thead className="text-left text-faint">
@@ -466,7 +608,9 @@ function SwitchView({
             <tr>
               <th className="py-0.5 pr-3 font-normal">Port</th>
               <th className="py-0.5 pr-3 font-normal">Status</th>
-              <th className="py-0.5 font-normal">Vlan</th>
+              <th className="py-0.5 pr-3 font-normal">Vlan</th>
+              <th className="py-0.5 pr-3 font-normal">Duplex</th>
+              <th className="py-0.5 font-normal">Speed</th>
             </tr>
           </thead>
           <tbody>
@@ -484,13 +628,18 @@ function SwitchView({
                   >
                     {st}
                   </td>
-                  <td className="py-0.5">{i.mode === 'trunk' ? 'trunk' : (i.vlan ?? 1)}</td>
+                  <td className="py-0.5 pr-3">{i.mode === 'trunk' ? 'trunk' : (i.vlan ?? 1)}</td>
+                  <td className={cn('py-0.5 pr-3', i.duplex === 'half' && 'text-warn')}>
+                    a-{i.duplex ?? 'full'}
+                  </td>
+                  <td className="py-0.5">a-{i.speedMbps ?? 1000}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </Section>
+      <ErrorCounters device={device} state={state} changes={changes} />
       {device.interfaces.some((i) => i.mode === 'trunk') && (
         <Section title="Trunks" hint={`${device.label}# show interfaces trunk`}>
           <table className="w-full font-mono">
@@ -700,7 +849,6 @@ function RouterView({
   const hasDefault = state.routes.find((r) => r.prefix === 0);
   return (
     <>
-      <p className="mb-3 text-muted">{device.model}</p>
       <Ipv6Tables device={device} v6={state.ipv6} changes={changes} Section={Section} />
       <Section title="Interfaces" hint={`${device.label}# show ip interface brief`}>
         <table className="w-full font-mono">

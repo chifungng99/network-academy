@@ -4,6 +4,26 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Milestone 5.2 — Added: tickets 7–10 and the Terminal view
+
+- **Four more help-desk tickets** (`troubleshooting-tickets-2`, in the Module 22 fault-catalogue lesson), on a new branch-to-head-office network: PCs get their address by DHCP from HQ through an 802.1Q trunk and a relay, and reach the expenses app over a WAN on static routes. Each ticket injects one fault, and the diagnosis is read from the trace:
+  - **Ticket 7:** a native VLAN mismatch on the floor switch's uplink. The Discover lands in VLAN 99 and the laptop takes an APIPA address.
+  - **Ticket 8:** a replacement router without `ip helper-address`. Only users who restart notice.
+  - **Ticket 9:** a missing static route. DHCP and DNS work, but the app gets “Destination net unreachable” from R1.
+  - **Ticket 10:** a duplex mismatch. Pages load, but an upload stalls on a retransmission timeout; late collisions are counted on the switch and CRC errors on the PC.
+  - A healthy upload variant gives Ticket 10 its baseline.
+- **Terminal view for the device tables:** a Tables / Terminal switch on every device. Terminal prints the same live state as the real command prints it:
+  - **IOS:** `show ip route` (with classful “is subnetted” headings), `show ip interface brief`, `show ip arp`, `show ip interface`, `show mac address-table`, `show interfaces status`, `show vlan brief`, `show interfaces trunk` and `show interfaces counters errors`.
+  - **Windows:** `ipconfig /all`, `arp -a`, `netstat -an` and `Get-NetAdapter`.
+  - **Linux:** `ip addr`, `ip route` and `ss -tln`.
+  - The choice of view is remembered.
+- **Engine:** interfaces have a duplex setting, and devices keep interface error counters. A frame lost on a link whose ends disagree about duplex is counted as a late collision at the half-duplex end and a CRC error at the full-duplex end. The Tables view shows duplex, speed and the counters.
+- Three new fault-catalogue questions, on reading `show interfaces trunk`, the “only restarted users” DHCP pattern, and `show ip route` after a “net unreachable”.
+
+### Milestone 5.2 — Fixed
+
+- A TCP bulk transfer started on a host with no IPv4 address (DHCP still running) crashed the simulation. It now fails as Windows does (“the network is unreachable”).
+
 ### Milestone 5.1 — Added: labs L04–L09
 
 Six new hands-on labs, the first of Phase 5. Each one follows the build → verify → break → predict → explain pattern, with expected results, questions and full solutions.

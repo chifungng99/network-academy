@@ -91,6 +91,21 @@ export function startTransfer(
   d: DeviceSpec,
   a: { to: Ipv4; port: number; bytes: number; initialCwndSegments?: number; srcPort?: number },
 ) {
+  if (!d.interfaces.some((i) => i.ip)) {
+    setHost(ctx, d, { console: [...hostOf(ctx, d).console, 'Copy failed: the network is unreachable.'] });
+    ctx.step({
+      device: d.id,
+      kind: 'app',
+      layer: 7,
+      summary: `${d.label} can't start the transfer: it has no IP address`,
+      decision: {
+        rule: 'no-address',
+        detail:
+          "The network adapter has no IPv4 address (DHCP hasn't completed), so the operating system can't open a TCP connection at all.",
+      },
+    });
+    return;
+  }
   const s = hostOf(ctx, d);
   const localPort = a.srcPort ?? s.nextPort;
   setHost(ctx, d, { nextPort: Math.max(s.nextPort, localPort) + 1 });
