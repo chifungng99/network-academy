@@ -8,6 +8,8 @@ import { lessonIndex, loadLesson } from '@/content/lessons';
 import { getObjective } from '@/content/objectives';
 import { mdxComponents } from '@/components/learning/mdx-components';
 import { FinishLesson, ModuleTree, OnThisPage, useLessonSections } from '@/components/learning/LessonNav';
+import { LabLinks } from '@/components/cards/LabLinks';
+import { labsFor } from '@/content/labs';
 import { computeTopicRows } from '@/lib/topic-status';
 import { StatusPill, Tag } from '@/components/ui/primitives';
 import { PASS_MARK, topicStatus } from '@/state/mastery';
@@ -95,6 +97,7 @@ export function LessonPage() {
       next={next ? { to: `/learn/${mod.id}/${next.id}`, title: next.title } : undefined}
     />
   );
+  const labLinks = <LabLinks labs={labsFor(key)} />;
 
   return (
     <div className="mx-auto max-w-[88rem] lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
@@ -103,6 +106,7 @@ export function LessonPage() {
         <div className="mt-6 hidden space-y-6 lg:block">
           <OnThisPage sections={sections} active={active} />
           {finish}
+          {labLinks}
         </div>
       </aside>
       <article className="min-w-0">
@@ -146,7 +150,10 @@ export function LessonPage() {
           </div>
         )}
 
-        <div className="mt-10 max-w-[72ch] lg:hidden">{finish}</div>
+        <div className="mt-10 max-w-[72ch] space-y-4 lg:hidden">
+          {finish}
+          {labLinks}
+        </div>
         <footer className="mt-12 border-t border-border pt-6">
           <h2 className="mb-2 text-2xs font-semibold tracking-[0.08em] text-muted uppercase">Sources</h2>
           <ul className="space-y-1 text-sm">

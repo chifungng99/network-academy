@@ -1,0 +1,145 @@
+---
+number: 4
+title: Switch MAC learning and the MAC address table
+summary: Watch two switches learn where every host is, catch a switch flooding an unknown unicast frame, and see the table update when a host moves port.
+tools: [Cisco Packet Tracer]
+level: Beginner
+estMinutes: 40
+topics: [07-switching/switch-logic, 07-switching/mac-table]
+objectives: [ccna2:2.4, np009:2.2]
+sources:
+  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+    url: 'https://www.netacad.com/cisco-packet-tracer'
+  - title: 'IEEE 802.1 Working Group — 802.1Q Bridges and Bridged Networks (forwarding process, filtering database)'
+    url: 'https://www.ieee802.org/1/'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (2.4 interpret the MAC address table)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-12-02'
+---
+
+# L04 · Switch MAC learning and the MAC address table
+
+## Objectives
+
+1. Read `show mac address-table` and explain every column.
+2. Prove that a switch learns from the **source** address and forwards on the **destination** address.
+3. Make a switch flood an **unknown unicast** frame, and watch it happen in simulation mode.
+4. Explain why many MAC addresses can sit behind one port.
+
+## Topology
+
+```
+ PC-1 ─ Fa0/1 ┐                        ┌ Fa0/1 ─ PC-3
+              [ SW1 ] Gi0/1 ─── Gi0/1 [ SW2 ]
+ PC-2 ─ Fa0/2 ┘                        └ Fa0/2 ─ PC-4
+```
+
+| Device | Connected to | IP address    | Mask          |
+| ------ | ------------ | ------------- | ------------- |
+| PC-1   | SW1 Fa0/1    | 192.168.40.11 | 255.255.255.0 |
+| PC-2   | SW1 Fa0/2    | 192.168.40.12 | 255.255.255.0 |
+| PC-3   | SW2 Fa0/1    | 192.168.40.13 | 255.255.255.0 |
+| PC-4   | SW2 Fa0/2    | 192.168.40.14 | 255.255.255.0 |
+
+Everything is in one subnet and the default VLAN 1, so no router is needed.
+
+<Callout type="info" title="Your MAC addresses will differ">
+  Packet Tracer gives every device its own MAC address. The sample output below uses made-up addresses; write
+  your four PCs' real ones down first (each PC → **Desktop → Command Prompt** → `ipconfig /all`, or hover over
+  the PC in the workspace).
+</Callout>
+
+## Part 1 — Build it
+
+1. Place two **2960** switches and four **PCs**, and cable them as in the diagram. Use a **copper straight-through** cable from the PCs, and a **copper cross-over** cable between the switches. Modern switches fix the wrong cable type with Auto-MDIX, and Packet Tracer is forgiving, but using the right cable is a good habit.
+2. Address the PCs as in the table (**Desktop → IP Configuration → Static**). No gateway is needed.
+3. Press **Fast Forward Time** a few times until every link light is green.
+4. Fill in this table from `ipconfig /all` on each PC:
+
+| PC   | MAC address (yours) |
+| ---- | ------------------- |
+| PC-1 |                     |
+| PC-2 |                     |
+| PC-3 |                     |
+| PC-4 |                     |
+
+## Part 2 — Watch the table fill
+
+1. On SW1 (**CLI** tab, press Enter, then `enable`), run:
+
+   ```
+   SW1# clear mac address-table dynamic
+   SW1# show mac address-table
+   ```
+
+   The table should be empty or nearly so. Hosts and switches send a little background traffic, so an entry or two may appear; clear it again just before each step.
+
+2. From PC-1, `ping 192.168.40.12` (PC-2). Then on SW1 run `show mac address-table` again. Expect something like:
+
+   ```
+             Mac Address Table
+   -------------------------------------------
+
+   Vlan    Mac Address       Type        Ports
+   ----    -----------       --------    -----
+
+      1    001a.a040.0011    DYNAMIC     Fa0/1
+      1    001a.a040.0012    DYNAMIC     Fa0/2
+   ```
+
+3. Now from PC-1, `ping 192.168.40.13` (PC-3, on the other switch). Check the table on **both** switches.
+
+**Before you look, predict:** which port will SW1 list for PC-3's MAC address? And which port will SW2 list for PC-1's?
+
+## Part 3 — Catch a flood
+
+This is the interesting one. You want a **unicast** frame that the switch has no entry for, so the switch must **flood** it.
+
+1. On PC-1, check that it still has PC-4's MAC address in its ARP cache: ping PC-4 once (`ping -n 1 192.168.40.14`), then run `arp -a`.
+2. Now, on **SW1 and SW2**, run `clear mac address-table dynamic`. PC-1 still knows PC-4's MAC, but neither switch knows where PC-4 is.
+3. Switch to **Simulation** mode and set **Edit Filters** to show only **ICMP**.
+4. From PC-1, `ping -n 1 192.168.40.14`, and step through with **Capture/Forward**.
+
+**Before you step, predict:** which devices will receive PC-1's echo request? No ARP will happen this time. Why not?
+
+## Part 4 — Move a host
+
+1. Back in **Realtime** mode, delete PC-2's cable and reconnect PC-2 to **SW2 Fa0/3**.
+2. Ping from PC-2 to PC-1, then run `show mac address-table` on SW1.
+
+**Predict:** where does SW1 now think PC-2 is, and what made it change its mind?
+
+## Expected results
+
+- [ ] After Part 2, SW1 lists PC-1 on Fa0/1 and PC-2 on Fa0/2; PC-3's MAC appears on **Gi0/1** in SW1's table.
+- [ ] SW2 lists PC-1's MAC on **its** Gi0/1. Every remote host appears on the uplink.
+- [ ] In Part 3, the echo request is copied to PC-2, SW2 and (through SW2) PC-3 as well as PC-4. PC-2 and PC-3 drop it.
+- [ ] The echo **reply** from PC-4 goes straight back. By then both switches have learned PC-1 from the request.
+- [ ] After Part 4, SW1 lists PC-2's MAC on Gi0/1, not Fa0/2.
+
+## Questions
+
+1. Which field of the frame does a switch learn from, and which does it forward on?
+2. Why did SW1 list PC-3's MAC address against Gi0/1 and not against a port on SW2?
+3. In Part 3, why was the echo request flooded even though it was a unicast frame?
+4. Why did PC-2 and PC-3 not answer the flooded echo request?
+5. The default ageing time on Cisco switches is 300 seconds. A server only ever receives traffic, and sends nothing for ten minutes. What happens to frames sent to it, and why does that matter for security monitoring?
+6. A switch port shows 40 MAC addresses. Is that a problem? What would you check?
+
+<Deeper title="Solutions and explanation">
+
+1. A switch **learns** from the **source** MAC address: "this address lives behind the port the frame came in on". It **forwards** using the **destination** MAC address: look it up, then forward to that one port, filter (drop) it if that port is the one it arrived on, or flood it if there is no entry.
+2. A switch only knows its own ports. SW1 learned PC-3's address from frames that arrived on Gi0/1, so as far as SW1 is concerned, PC-3 is "out of Gi0/1". It knows nothing about SW2's ports. Every host behind SW2 shares that one entry port.
+3. Because neither switch had an entry for PC-4's MAC address. An unknown **unicast** is flooded out of every port in the VLAN except the one it came in on, exactly like a broadcast. This is a different thing from a broadcast: the destination is one specific MAC address, and the switch just doesn't know where it is yet.
+4. Their network cards compare the destination MAC with their own address, see it isn't theirs, and discard the frame. They never pass it up to IP. (A host in promiscuous mode, such as one running Wireshark, would still see it.)
+5. Its entry ages out after 300 seconds without traffic **from** it, so every frame **to** it is flooded until it next sends something. The traffic reaches every port in the VLAN. A monitoring tool on an ordinary access port may see traffic it shouldn't, and the floods use bandwidth. This is why silent hosts (for example a syslog collector that only listens) are sometimes given **static** MAC entries.
+6. On an uplink to another switch or a wireless access point, 40 addresses is normal. On a desk port, it suggests an unmanaged switch someone plugged in, a hypervisor host, or the start of a MAC flooding attack. Check what's plugged in (CDP/LLDP neighbours, the physical label), and consider **port security** with a maximum address count (Module 07, port security).
+
+</Deeper>
+
+<ConsultantLens>
+  The MAC address table is evidence. In a network assessment, comparing access ports' MAC counts with the
+  asset inventory finds rogue switches and unmanaged devices quickly. During an incident, the table, read
+  alongside the ARP table, ties an IP address to a physical port, and so to a wall socket and often a desk.
+  Capture both tables early: entries age out in minutes.
+</ConsultantLens>

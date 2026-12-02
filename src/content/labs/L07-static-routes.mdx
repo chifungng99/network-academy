@@ -1,0 +1,150 @@
+---
+number: 7
+title: Static, default and floating static routes
+summary: Route between two LANs across three routers with static and default routes, add a floating static backup over a second path, and find the failure a floating static route can't see.
+tools: [Cisco Packet Tracer]
+level: Intermediate
+estMinutes: 70
+topics: [09-routing/static-routes, 09-routing/routing-table, 09-routing/lpm]
+objectives: [ccna2:3.1, ccna2:3.2, np009:2.1]
+sources:
+  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+    url: 'https://www.netacad.com/cisco-packet-tracer'
+  - title: 'RFC 1812 — Requirements for IP Version 4 Routers (§5.2.4 route lookup)'
+    url: 'https://www.rfc-editor.org/rfc/rfc1812'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.1, 3.2)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-12-02'
+---
+
+# L07 · Static, default and floating static routes
+
+## Objectives
+
+1. Configure static routes with a next-hop address, and a default route.
+2. Read `show ip route`: codes, administrative distance and metric.
+3. Configure a floating static route as a backup, and watch it take over.
+4. Explain which failures a floating static route detects, and which it doesn't.
+
+## Topology
+
+```
+ LAN-A ── Gi0/0 [ R1 ] Gi0/2 ──── 10.0.13.0/30 (primary) ──── Gi0/2 [ R3 ] Gi0/1 ── LAN-C
+ PC-A           Gi0/1                                               Gi0/0            PC-C
+                  │                                                   │
+                  └───── 10.0.12.0/30 ── [ R2 ] ── 10.0.23.0/30 ──────┘
+                                      (backup path)
+```
+
+| Device | Interface | IP address   | Mask            | Connects to |
+| ------ | --------- | ------------ | --------------- | ----------- |
+| R1     | Gi0/0     | 192.168.1.1  | 255.255.255.0   | LAN-A       |
+| R1     | Gi0/1     | 10.0.12.1    | 255.255.255.252 | R2 (backup) |
+| R1     | Gi0/2     | 10.0.13.1    | 255.255.255.252 | R3          |
+| R2     | Gi0/0     | 10.0.12.2    | 255.255.255.252 | R1          |
+| R2     | Gi0/1     | 10.0.23.1    | 255.255.255.252 | R3          |
+| R3     | Gi0/0     | 10.0.23.2    | 255.255.255.252 | R2 (backup) |
+| R3     | Gi0/1     | 192.168.3.1  | 255.255.255.0   | LAN-C       |
+| R3     | Gi0/2     | 10.0.13.2    | 255.255.255.252 | R1          |
+| PC-A   | NIC       | 192.168.1.10 | 255.255.255.0   | gw .1       |
+| PC-C   | NIC       | 192.168.3.10 | 255.255.255.0   | gw .1       |
+
+The plan: the **primary** path is the direct R1–R3 link. The path through R2 is a **backup** that should only carry traffic when the primary fails. R3 is a branch router whose only way out is towards head office, so it gets a default route.
+
+## Part 1 — Build and address
+
+1. Place three **2911** routers, one switch per LAN (any 2960) and the two PCs. A 2911 has three Gigabit ports, Gi0/0–Gi0/2, which is exactly what R1 and R3 need. Use cross-over cables between routers.
+2. Configure every interface from the table (`ip address …` and `no shutdown`), and the PCs.
+3. On each router, `show ip route connected`. Each router knows only its own networks.
+4. From PC-A, `ping 192.168.3.10`. It fails. Find out **where** with `tracert 192.168.3.10`.
+
+## Part 2 — Static and default routes
+
+1. R1 needs a route to LAN-C over the direct link:
+
+   ```
+   R1(config)# ip route 192.168.3.0 255.255.255.0 10.0.13.2
+   ```
+
+2. Ping again from PC-A. **Predict first:** does it work now?
+3. R3 gets a default route back towards R1:
+
+   ```
+   R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.13.1
+   ```
+
+4. Ping and `tracert` from PC-A. The trace should list 192.168.1.1, 10.0.13.2, then PC-C.
+5. On R1, `show ip route static`:
+
+   ```
+   S     192.168.3.0/24 [1/0] via 10.0.13.2
+   ```
+
+   And on R3, `show ip route` now starts with `Gateway of last resort is 10.0.13.1 to network 0.0.0.0`, and includes `S*    0.0.0.0/0 [1/0] via 10.0.13.1`.
+
+## Part 3 — Floating static routes
+
+First, R2 must be able to carry traffic between the LANs. It's a transit router, so it needs a route to each:
+
+```
+R2(config)# ip route 192.168.1.0 255.255.255.0 10.0.12.1
+R2(config)# ip route 192.168.3.0 255.255.255.0 10.0.23.2
+```
+
+Now add backup routes through R2 on R1 and R3, each with an **administrative distance of 5**, worse than a static route's default of 1:
+
+```
+R1(config)# ip route 192.168.3.0 255.255.255.0 10.0.12.2 5
+R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1 5
+```
+
+1. `show ip route static` on R1. **Predict first:** will the new route appear?
+2. Now fail the primary link: `shutdown` on **R1 Gi0/2**. Both R1 and R3 see their end of the link go down.
+3. `show ip route static` on R1 and R3, and `tracert 192.168.3.10` from PC-A.
+4. `no shutdown` on R1 Gi0/2, and check that traffic returns to the primary path.
+
+## Part 4 — The failure it can't see
+
+Fail the primary link again (`shutdown` on R1 Gi0/2), so traffic is on the backup. Now a second fault: `shutdown` on **R2 Gi0/1** (the R2–R3 link). R1's own interfaces don't change.
+
+**Before you test, predict:** what does R1's routing table show for 192.168.3.0/24? Does PC-A's ping to PC-C work? Where does the packet die?
+
+Test it with `show ip route static` on R1 and R2, and `tracert` from PC-A. Then restore both interfaces.
+
+## Expected results
+
+- [ ] Part 1: PC-A's trace stops at its own gateway, 192.168.1.1.
+- [ ] Part 2 step 2: still failing. The request now reaches PC-C, but R3 has no route back to LAN-A.
+- [ ] Part 2 end: pings work; R1 shows `S 192.168.3.0/24 [1/0] via 10.0.13.2`; R3 shows a gateway of last resort.
+- [ ] Part 3 step 1: the AD 5 route is **not** in the routing table. It's in the configuration only.
+- [ ] Part 3 step 3: R1 shows `S 192.168.3.0/24 [5/0] via 10.0.12.2`, R3 shows `S* 0.0.0.0/0 [5/0] via 10.0.23.1`, and the trace goes 192.168.1.1, 10.0.12.2, 10.0.23.2, PC-C.
+- [ ] Part 4: R1 still shows the route via 10.0.12.2; the trace reaches R2 and stops. The ping **fails**.
+
+## Questions
+
+1. In Part 2, why wasn't adding R1's static route enough to make the ping work?
+2. What do the two numbers in `[1/0]` mean? Why is the metric 0?
+3. Why was the AD 5 route invisible in Part 3, step 1, but present after the failure?
+4. In Part 3, the primary failure was easy for the floating routes, because both R1 and R3 saw their interface go down. What would have happened if the primary link ran through a carrier's switch, and the failure was on the carrier's side?
+5. In Part 4, why did R1 keep using a backup route that leads nowhere?
+6. Name two ways to make routing survive the Part 4 failure (or the carrier failure in question 4).
+7. R3's default route sends **all** unknown traffic to R1. Why is a default route fine on R3, but would be a poor choice on R2?
+
+<Deeper title="Solutions and explanation">
+
+1. Routing has to work **both ways**. After R1's route, the echo request reached PC-C, but the reply needed a route from R3 back to 192.168.1.0/24, and R3 didn't have one. Every router on the path, in both directions, has to know the way.
+2. `[administrative distance / metric]`. AD ranks **sources** of routes (connected 0, static 1, OSPF 110, and so on); the lowest wins when two sources offer the same prefix. The metric ranks routes **from the same source**. Static routes have no metric of their own, so it's 0.
+3. A router installs only the best route for each prefix. While the AD 1 route through 10.0.13.2 is usable, it beats AD 5, so the backup waits in the configuration. When Gi0/2 went down, 10.0.13.2 was no longer reachable, the AD 1 route was removed, and the AD 5 route was installed in its place. That is why it's called **floating**: it floats up when the better route sinks.
+4. Both routers' interfaces would stay up, because each is still connected to the carrier's switch. Neither router would remove its primary route, so both would keep sending traffic into a dead path: a black hole, with a perfectly good backup unused. Floating static routes only react to failures the router can see on its **own** interface.
+5. A static route stays as long as its next hop is reachable **from R1's point of view**. 10.0.12.2 is on a connected, up interface, so R1 is satisfied. It has no way to know that R2's onward link is down. R1 forwards to R2, and R2 drops the packet: its route to LAN-C points at 10.0.23.2, which is gone. Static routing has no end-to-end view.
+6. Use a **dynamic routing protocol** such as OSPF (L08): neighbours stop hearing each other's Hellos when the path fails, however it fails, and reroute. Or keep static routes but make them conditional: Cisco's **IP SLA** with object tracking pings a target beyond the next hop and withdraws the static route when the pings fail. (On an Ethernet link, BFD is a third option.) Either way, something has to test the path, not only the local link.
+7. R3 is a **stub**: everything that isn't local goes the same way, so one default route says it all. R2 is in the middle: it must send LAN-A traffic one way and LAN-C traffic the other. A single default route can only point one way, so R2 needs specific routes (or a routing protocol).
+
+</Deeper>
+
+<ConsultantLens>
+  Static routes are documentation that can go stale silently. On configuration reviews, look for static routes
+  whose next hops no longer exist, floating statics with no tracking (backup paths that will never take over
+  for the failure that matters), and broad default routes on internal routers that can send traffic around a
+  firewall. Each is a finding with a concrete failure story, as in Part 4.
+</ConsultantLens>

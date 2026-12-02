@@ -1,0 +1,181 @@
+---
+number: 6
+title: 'Inter-VLAN routing: router-on-a-stick, then Layer 3 switch SVIs'
+summary: Route between two VLANs first with one router and 802.1Q subinterfaces, then with SVIs on a multilayer switch, and break each one in the way it most often breaks for real.
+tools: [Cisco Packet Tracer]
+level: Intermediate
+estMinutes: 60
+topics: [09-routing/inter-vlan, 07-switching/dot1q, 07-switching/access-trunk]
+objectives: [ccna2:2.1, ccna2:2.4, ccna2:3.1, np009:2.2]
+sources:
+  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+    url: 'https://www.netacad.com/cisco-packet-tracer'
+  - title: 'IEEE 802.1 Working Group — 802.1Q Bridges and Bridged Networks'
+    url: 'https://www.ieee802.org/1/'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (2.1, 3.1)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-12-02'
+---
+
+# L06 · Inter-VLAN routing: router-on-a-stick, then Layer 3 switch SVIs
+
+## Objectives
+
+1. Configure router-on-a-stick: one physical router port, one 802.1Q subinterface per VLAN.
+2. Configure the same routing on a multilayer switch with SVIs and `ip routing`.
+3. Read `show ip interface brief` and `show ip route` for both designs.
+4. Find faults that `show ip interface brief` doesn't reveal.
+
+## Topology
+
+**Part 1–2 (router-on-a-stick):**
+
+```
+ PC-S (VLAN 10) ─ Fa0/1 ┐
+                        [ SW1 2960 ] Gi0/1 ══ Gi0/0 [ R1 2911 ]
+ PC-G (VLAN 20) ─ Fa0/2 ┘          802.1Q trunk     .10 and .20 subinterfaces
+```
+
+**Part 3 (Layer 3 switch):**
+
+```
+ PC-S (VLAN 10) ─ Fa0/1 ┐
+                        [ MLS1 3560 ]   SVIs: Vlan10, Vlan20
+ PC-G (VLAN 20) ─ Fa0/2 ┘
+```
+
+| Host / interface          | VLAN | IP address    | Mask          | Gateway      |
+| ------------------------- | ---- | ------------- | ------------- | ------------ |
+| PC-S                      | 10   | 192.168.10.11 | 255.255.255.0 | 192.168.10.1 |
+| PC-G                      | 20   | 192.168.20.11 | 255.255.255.0 | 192.168.20.1 |
+| R1 Gi0/0.10 / MLS1 Vlan10 | 10   | 192.168.10.1  | 255.255.255.0 | —            |
+| R1 Gi0/0.20 / MLS1 Vlan20 | 20   | 192.168.20.1  | 255.255.255.0 | —            |
+
+## Part 1 — Router-on-a-stick
+
+1. Place a **2960** switch, a **2911** router and two PCs. Cable the PCs to Fa0/1 and Fa0/2, and SW1 Gi0/1 to R1 Gi0/0 (straight-through).
+2. Address the PCs, **including the default gateway**.
+3. On SW1:
+
+   ```
+   vlan 10
+   vlan 20
+   interface FastEthernet0/1
+    switchport mode access
+    switchport access vlan 10
+   interface FastEthernet0/2
+    switchport mode access
+    switchport access vlan 20
+   interface GigabitEthernet0/1
+    switchport mode trunk
+   ```
+
+4. On R1:
+
+   ```
+   interface GigabitEthernet0/0
+    no shutdown
+   interface GigabitEthernet0/0.10
+    encapsulation dot1Q 10
+    ip address 192.168.10.1 255.255.255.0
+   interface GigabitEthernet0/0.20
+    encapsulation dot1Q 20
+    ip address 192.168.20.1 255.255.255.0
+   ```
+
+   The physical interface has no IP address. It only needs `no shutdown`; the subinterfaces inherit its state.
+
+## Part 2 — Verify it, then break it
+
+1. On R1, `show ip interface brief`. Gi0/0, Gi0/0.10 and Gi0/0.20 should all be **up / up**.
+2. `show ip route`. Expect two **C** (connected) and two **L** (local) entries:
+
+   ```
+        192.168.10.0/24 is variably subnetted, 2 subnets, 2 masks
+   C       192.168.10.0/24 is directly connected, GigabitEthernet0/0.10
+   L       192.168.10.1/32 is directly connected, GigabitEthernet0/0.10
+        192.168.20.0/24 is variably subnetted, 2 subnets, 2 masks
+   C       192.168.20.0/24 is directly connected, GigabitEthernet0/0.20
+   L       192.168.20.1/32 is directly connected, GigabitEthernet0/0.20
+   ```
+
+3. From PC-S, `ping 192.168.20.11`, then `tracert 192.168.20.11`. The trace shows one router hop: 192.168.10.1.
+4. In **Simulation** mode, follow one echo request. On the trunk it crosses **twice**: tagged VLAN 10 going up to R1, tagged VLAN 20 coming back down.
+
+**Now break it.** On R1, retype one subinterface with a slip of the finger:
+
+```
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 21
+```
+
+**Before you test, predict:** what does `show ip interface brief` say about Gi0/0.20 now? Can PC-G ping its own gateway? Can PC-S ping its gateway?
+
+Test, then find the fault using R1's `show running-config`, and fix it.
+
+## Part 3 — The same thing on a Layer 3 switch
+
+1. In a fresh workspace (or after deleting R1 and SW1), place a **3560-24PS** multilayer switch and the two PCs on Fa0/1 and Fa0/2. Keep the PC addresses.
+2. On MLS1:
+
+   ```
+   vlan 10
+   vlan 20
+   interface FastEthernet0/1
+    switchport mode access
+    switchport access vlan 10
+   interface FastEthernet0/2
+    switchport mode access
+    switchport access vlan 20
+   interface Vlan10
+    ip address 192.168.10.1 255.255.255.0
+    no shutdown
+   interface Vlan20
+    ip address 192.168.20.1 255.255.255.0
+    no shutdown
+   ```
+
+3. From PC-S, ping PC-G.
+
+**Before you test, predict:** will it work? Each PC can reach an interface with its gateway address on it.
+
+4. Now enter `ip routing` in global configuration mode, and test again. Then compare `show ip route` before and after.
+
+5. One more experiment: shut down Fa0/2 (PC-G's port), and run `show ip interface brief`.
+
+**Predict:** what happens to interface Vlan20, which you didn't touch?
+
+## Expected results
+
+- [ ] Part 2: inter-VLAN pings work; `tracert` shows 192.168.10.1 as the only hop.
+- [ ] Simulation mode shows the same packet crossing the trunk twice, with a different tag each way.
+- [ ] Wrong dot1Q tag: Gi0/0.20 stays **up / up**, but PC-G can't reach 192.168.20.1. PC-S is unaffected.
+- [ ] Part 3: without `ip routing`, each PC can ping its own gateway but not the other PC. With it, the ping works and `show ip route` lists both connected networks.
+- [ ] Shutting Fa0/2 takes Vlan20 **down / down** (if no other port in VLAN 20 is up).
+
+## Questions
+
+1. Why does the router-on-a-stick physical interface need no IP address?
+2. Why did the wrong `encapsulation dot1Q 21` leave the subinterface up/up? What does that teach you about interface status?
+3. In router-on-a-stick, every inter-VLAN packet crosses the trunk twice. What's the practical consequence?
+4. Before `ip routing`, why could PC-S ping its gateway, 192.168.10.1, yet not PC-G?
+5. Why did Vlan20 go down when you shut a physical port?
+6. When would you still choose router-on-a-stick over a Layer 3 switch?
+
+<Deeper title="Solutions and explanation">
+
+1. The physical port is just the trunk. Each subinterface is a separate logical interface in its own VLAN, and each needs its own IP address as that VLAN's gateway. The parent interface only needs to be up.
+2. Interface status reports the physical link and line protocol. Nothing in either one checks that the VLAN tag matches anything the switch sends. R1 now sends and expects frames tagged 21, the switch only sends 20, so the two never meet. **Up/up means "the link works", not "the configuration is right".** Faults like this are found by comparing configuration on both ends.
+3. One link carries all inter-VLAN traffic in both directions, so it is the bottleneck: on a 1 Gbit/s link, two VLANs exchanging traffic share 1 Gbit/s between them. It's also a single point of failure. A Layer 3 switch routes in hardware between its own VLANs, with no trip over a cable.
+4. Without `ip routing`, the 3560 acts as a switch with management addresses on its SVIs. A ping to 192.168.10.1 is addressed to the switch itself, so it answers: that is not routing. Forwarding a packet **from** VLAN 10 **to** a host in VLAN 20 is routing, and it's turned off. A ping to the gateway succeeding proves only that the PC can reach the switch, not that the switch routes.
+5. An SVI is up only while its VLAN exists and at least one port in that VLAN (an access port or a trunk carrying it) is up and forwarding. This is called **autostate**. With PC-G's port down there's no live port left in VLAN 20, so Vlan20 goes down and its connected route leaves the routing table.
+6. When there is no Layer 3 switch: a small branch with an existing router and a basic switch, or a lab. It's also used where traffic between VLANs must pass through a device that filters it, such as a firewall doing "firewall-on-a-stick", which is the same design for a security reason.
+
+</Deeper>
+
+<ConsultantLens>
+  The place inter-VLAN routing happens is where segmentation is enforced, or isn't. On a Layer 3 switch, every
+  SVI with an address routes to every other by default: separate VLANs with no ACLs between them is not
+  segmentation. In a review, list the SVIs on each core switch and ask what filters traffic between them; for
+  sensitive zones the honest answer should be "a firewall", not "nothing".
+</ConsultantLens>

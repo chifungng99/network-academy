@@ -2,15 +2,15 @@
 
 The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.md#14-roadmap). This file tracks status.
 
-| Phase                             | Status                | Notes                                                                                               |
-| --------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------- |
-| **1 · Discovery & planning**      | ✅ Done (23 Nov 2026) | Specification approved                                                                              |
-| **2 · Foundation**                | ✅ Done (23 Nov 2026) | v0.1.0. Vertical slice: the ARP lesson, end to end                                                  |
-| **3 · First complete experience** | ✅ Done (24 Nov 2026) | v0.2.0. Modules 00–03, assessments, labs, sandbox                                                   |
-| **4 · Expand curriculum**         | 🚧 In progress        | 4a (Modules 04–08) v0.3.0; 4b (09–10) v0.4.0; 4c (11–14) v0.5.0; 4d (15–17) v0.6.0. Now: 4e (18–21) |
-| 5 · Labs & assessment depth       | Planned               |                                                                                                     |
-| 6 · Certification pathways        | Planned               | Re-verify blueprints first                                                                          |
-| 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0                                                               |
+| Phase                             | Status                | Notes                                                            |
+| --------------------------------- | --------------------- | ---------------------------------------------------------------- |
+| **1 · Discovery & planning**      | ✅ Done (23 Nov 2026) | Specification approved                                           |
+| **2 · Foundation**                | ✅ Done (23 Nov 2026) | v0.1.0. Vertical slice: the ARP lesson, end to end               |
+| **3 · First complete experience** | ✅ Done (24 Nov 2026) | v0.2.0. Modules 00–03, assessments, labs, sandbox                |
+| **4 · Expand curriculum**         | ✅ Done (30 Nov 2026) | v0.3.0–v0.8.0. All 24 modules; then the redesign (R1–R6), v0.9.0 |
+| **5 · Labs & assessment depth**   | 🚧 In progress        | Now: 5.1 (labs L04–L09)                                          |
+| 6 · Certification pathways        | Planned               | Re-verify blueprints first                                       |
+| 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0                            |
 
 ## Phase 2 — exit criteria
 
@@ -108,20 +108,20 @@ From the UI audit of v0.8.0 (30 Nov 2026), and inspiration from another visual l
 | R4 Lessons: module tree beside lessons, contents with reading progress, callouts, chapter track and "what changed" in simulations, takeaways | ✅ Merged (PR #38) |
 | R5 Feedback, motion and sound: answer and checkpoint animations, completion moments, guided mode, optional read-aloud and sound cues         | ✅ Merged (PR #39) |
 | R6 Mobile and polish: phone-friendly simulations and tables, and the defects from the audit                                                  | ✅ Merged (PR #40) |
-| **Release v0.9.0: the redesign**                                                                                                             | Built (on branch)  |
+| **Release v0.9.0: the redesign**                                                                                                             | ✅ Merged (PR #41) |
 
-## Phase 5 — labs and assessment depth (proposed)
+## Phase 5 — labs and assessment depth
 
 From the specification's Phase 5. Proposed order, CCNA first; to be confirmed with the project lead, ideally after a period of using the course:
 
 | Milestone                                                                                                                                                             | Status   |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| 5.1 Labs L04–L09 (physical through routing), on the existing lab framework                                                                                            | Proposed |
+| **5.1 Labs L04–L09 (switching through routing, plus a TCP/TLS capture); a redesigned labs list; lessons link to their labs**                                          | Built    |
 | 5.2 More troubleshooting tickets (native-VLAN mismatch, missing static route, DHCP failure/APIPA, duplex), and simulated `show`/terminal output for the device tables | Proposed |
 | 5.3 Labs L10–L17 (services through capstone)                                                                                                                          | Proposed |
 | 5.4 Weak-area analytics from mastery data; Module 00 questions to ≥ 20; pcap export from the packet list                                                              | Proposed |
 | 5.5 Casebook                                                                                                                                                          | Proposed |
-| 5.6 Release v0.9.0                                                                                                                                                    | Proposed |
+| 5.6 Release v0.10.0                                                                                                                                                   | Proposed |
 
 Phase 6 (certification pathways: re-verify blueprints against the official PDFs, mock exams, readiness scoring) and Phase 7 (publication: README, licences, v1.0.0) follow, as in the specification.
 

@@ -4,7 +4,9 @@ import { CheckCircle2, Clock, ExternalLink } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { mdxComponents } from '@/components/learning/mdx-components';
 import { Button, Tag } from '@/components/ui/primitives';
-import { labIndex, labs, loadLab } from '@/content/labs';
+import { labCode, labIndex, labs, loadLab } from '@/content/labs';
+import { getObjective } from '@/content/objectives';
+import { objectiveShort } from '@/lib/module-summary';
 import { lessonIndex } from '@/content/lessons';
 import { useProgress } from '@/state/progress';
 import { NotFoundPage } from '../layout/NotFoundPage';
@@ -41,7 +43,7 @@ export function LabPage() {
         <Link to="/labs" className="hover:text-text">
           Labs
         </Link>{' '}
-        / L{String(meta.number).padStart(2, '0')}
+        / {labCode(meta.number)}
       </nav>
       <div className="mt-3 mb-6 flex flex-wrap items-center gap-2 text-sm text-muted">
         <span className="flex items-center gap-1">
@@ -51,6 +53,16 @@ export function LabPage() {
         {meta.tools.map((t) => (
           <Tag key={t}>{t}</Tag>
         ))}
+        {meta.objectives.map((o) => {
+          const obj = getObjective(o);
+          return (
+            <Tag key={o}>
+              <span title={obj ? `${obj.blueprint.name} ${o.split(':')[1]}: ${obj.title}` : o}>
+                {objectiveShort(o)}
+              </span>
+            </Tag>
+          );
+        })}
       </div>
 
       {error && <p className="text-bad">Could not load this lab: {error}</p>}

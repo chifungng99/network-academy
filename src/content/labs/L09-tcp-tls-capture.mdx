@@ -1,0 +1,165 @@
+---
+number: 9
+title: TCP handshake, teardown and a TLS 1.3 handshake
+summary: Capture one HTTPS request from your own Mac, read the TCP three-way handshake and teardown field by field, and see exactly how much of a TLS 1.3 handshake is still visible on the wire.
+tools: [Wireshark, macOS Terminal]
+level: Intermediate
+estMinutes: 50
+topics: [11-transport/tcp-handshake, 11-transport/teardown, 13-app-protocols/tls]
+objectives: [np009:1.1, np009:1.4, np009:4.1, np009:5.5]
+sources:
+  - title: 'RFC 9293 — Transmission Control Protocol (TCP)'
+    url: 'https://www.rfc-editor.org/rfc/rfc9293'
+  - title: 'RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3'
+    url: 'https://www.rfc-editor.org/rfc/rfc8446'
+  - title: 'Wireshark — Display filter reference: TCP'
+    url: 'https://www.wireshark.org/docs/dfref/t/tcp.html'
+  - title: 'Wireshark — Display filter reference: TLS'
+    url: 'https://www.wireshark.org/docs/dfref/t/tls.html'
+  - title: 'Wireshark wiki — TLS (decrypting with a key log file)'
+    url: 'https://wiki.wireshark.org/TLS'
+  - title: 'curl — command-line manual'
+    url: 'https://curl.se/docs/manpage.html'
+  - title: 'RFC 2606 — Reserved Top Level DNS Names (example.com)'
+    url: 'https://www.rfc-editor.org/rfc/rfc2606'
+lastReviewed: '2026-12-02'
+---
+
+# L09 · TCP handshake, teardown and a TLS 1.3 handshake
+
+## Objectives
+
+1. Capture a single HTTPS connection and isolate it with display filters.
+2. Read the SYN, SYN-ACK and ACK: flags, sequence numbers and options.
+3. Read the TLS 1.3 ClientHello and ServerHello, and find where encryption begins.
+4. Read the connection teardown.
+5. Measure how many round trips the handshakes cost.
+
+## What you need
+
+Wireshark (from L00) and the Terminal. The target is **example.com**, a domain reserved for documentation and examples by RFC 2606, so it's a safe, polite thing to connect to.
+
+<Callout type="info" title="About the sample output">
+  Your addresses, ports and timings will differ. Below, your Mac is written as 192.168.1.23 and example.com as
+  203.0.113.10 (a documentation address); your capture shows the real ones.
+</Callout>
+
+## Step 1 — Capture one connection
+
+1. In Wireshark, choose your Wi-Fi or Ethernet interface, and set the **capture filter** to `tcp port 443`. Start capturing.
+2. In Terminal:
+
+   ```
+   curl -4 -v -o /dev/null https://example.com/
+   ```
+
+   `-4` keeps it to IPv4 (simpler to read), `-v` prints what curl is doing, and `-o /dev/null` throws the web page away. Look at curl's output: each handshake line starts `(304)`. That's 0x0304, the version number of TLS 1.3. (The curl that comes with macOS rejects the `--tlsv1.3` option with "not found built-in", but it negotiates TLS 1.3 anyway.)
+
+3. Stop the capture. Other apps also use port 443, so find curl's connection with this **display filter**:
+
+   ```
+   tls.handshake.extensions_server_name == "example.com"
+   ```
+
+4. Right-click the ClientHello → **Conversation Filter → TCP**. Now only this one connection is shown (the filter becomes `tcp.stream eq N`).
+
+## Step 2 — The three-way handshake
+
+Look at the first three packets. In the packet details, expand **Transmission Control Protocol**.
+
+| #   | From → to         | Flags    | Seq (relative) | Ack (relative) |
+| --- | ----------------- | -------- | -------------- | -------------- |
+| 1   | Mac → example.com | SYN      | 0              | —              |
+| 2   | example.com → Mac | SYN, ACK | 0              | 1              |
+| 3   | Mac → example.com | ACK      | 1              | 1              |
+
+1. Note the **source port** of packet 1: a high, temporary port. The destination is 443.
+2. In packet 1, expand **Options**. Write down the MSS, and whether you see Window scale, SACK permitted and Timestamps.
+3. Do the same for packet 2. **Predict first:** will the server's MSS be the same as yours?
+4. Wireshark shows **relative** sequence numbers. Click the `Sequence Number (raw)` field to see the real one.
+
+## Step 3 — The TLS 1.3 handshake
+
+1. The next packet from your Mac is the **ClientHello** (filter `tls.handshake.type == 1`). Expand **Transport Layer Security → Handshake Protocol: Client Hello**. Find:
+   - **Version**: what does it say?
+   - **Cipher Suites**: how many does curl offer? Find a TLS 1.3 one (they start `TLS_AES_` or `TLS_CHACHA20_`).
+   - **Extensions**: `server_name` (SNI), `supported_versions`, `key_share` and `application_layer_protocol_negotiation` (ALPN).
+2. Find the **ServerHello** (`tls.handshake.type == 2`). Find the chosen cipher suite, and the `supported_versions` extension.
+3. Look at the packets that follow the ServerHello. **Predict first:** will you be able to see the server's certificate?
+4. Compare with curl's `-v` output in Terminal. It lists Certificate, CERT verify and Finished messages, and a line like `SSL connection using TLSv1.3 / AEAD-CHACHA20-POLY1305-SHA256`. curl can see them because it holds the keys.
+
+## Step 4 — The teardown
+
+Scroll to the end of the stream (or filter `tcp.stream eq N && tcp.flags.fin == 1`).
+
+1. Which side sent the first **FIN**?
+2. Find the FIN from the other side, and the final ACK. Note whether there's a **RST** too.
+3. Is there one more small TLS record just before the first FIN? What could it be?
+
+## Step 5 — Count the round trips
+
+Run this, which prints how long each stage took:
+
+```
+curl -4 -s -o /dev/null \
+  -w 'TCP connected: %{time_connect}s\nTLS done:      %{time_appconnect}s\nFirst byte:    %{time_starttransfer}s\n' \
+  https://example.com/
+```
+
+Then, in Wireshark, look at the time between the SYN and the SYN-ACK: that's one round trip (RTT).
+
+**Predict:** roughly how many RTTs should "TLS done" be, counting from the start?
+
+## Expected results
+
+- [ ] One TCP stream: SYN, SYN-ACK, ACK, then ClientHello.
+- [ ] Both SYNs carry an MSS option (typically 1460 on Ethernet and Wi-Fi), and the server's may differ from yours.
+- [ ] The ClientHello says Version **TLS 1.2 (0x0303)**, but its `supported_versions` extension lists **TLS 1.3**.
+- [ ] The ServerHello's `supported_versions` says **TLS 1.3 (0x0304)**.
+- [ ] After the ServerHello: a **Change Cipher Spec** record and then only **Application Data** records. No certificate is visible.
+- [ ] Teardown: a FIN in each direction, each acknowledged (possibly with a RST at the end).
+- [ ] "TLS done" is roughly **2 RTTs** from the start; "TCP connected" about 1.
+
+## Questions
+
+1. What does each side's sequence number count, and why does a SYN take up one sequence number even though it carries no data?
+2. Why does a TLS 1.3 ClientHello claim to be TLS 1.2?
+3. In TLS 1.2 the server's certificate was sent in clear text. Why can't you see it in TLS 1.3, and what security benefit does that bring?
+4. The SNI (server_name) **is** visible. Why does that matter, and what is being done about it?
+5. What could a small TLS record just before the FIN be?
+6. Why is the Change Cipher Spec record there at all, when TLS 1.3 doesn't use it?
+7. How many round trips does a new HTTPS connection cost before the first byte of the request can be sent, and how do TLS 1.3 resumption and QUIC reduce it?
+
+<Deeper title="Solutions and explanation">
+
+1. Each side numbers the **bytes** it sends, starting from a random initial sequence number (Wireshark shows it as 0). The SYN and the FIN each use up one sequence number, so they can be acknowledged and retransmitted like data. That's why the reply to a SYN acknowledges `ISN + 1` (relative 1).
+2. For compatibility. Many middleboxes and old servers broke when they saw an unfamiliar version number, so TLS 1.3 freezes the old `legacy_version` field at TLS 1.2 (0x0303) and announces the real versions in the `supported_versions` extension. A TLS 1.3 server picks 1.3 from that extension; an old server just sees an ordinary TLS 1.2 ClientHello.
+3. In TLS 1.3, the key exchange happens in the ClientHello and ServerHello (`key_share`). Everything after the ServerHello, including the Certificate, CertificateVerify and Finished messages, is encrypted with keys derived from it. An eavesdropper can no longer read which certificate, and so which site, the server presented.
+4. SNI tells the server which site you want before encryption starts (needed when one address hosts many sites). It reveals the site name to anyone watching, and lets firewalls and censors filter by name. **Encrypted Client Hello (ECH)** encrypts the real SNI, using a key published in DNS; support is growing in browsers but isn't universal, and you're unlikely to see it from curl.
+5. Most likely the TLS **close_notify** alert, which says "I'm closing this TLS session on purpose" so an attacker can't truncate the data undetected, or an HTTP/2 GOAWAY frame saying the same at the HTTP layer. In TLS 1.3, alerts are encrypted too, so Wireshark shows either as an Application Data record: you can guess, but not read it (the stretch below lets you). Some clients skip it and just close the TCP connection.
+6. Also for middleboxes. Some equipment expected to see a Change Cipher Spec record before encrypted traffic began. TLS 1.3's "middlebox compatibility mode" (RFC 8446, Appendix D.4) sends a dummy one that both ends ignore.
+7. One RTT for TCP (SYN, SYN-ACK), plus one RTT for TLS 1.3 (ClientHello, ServerHello…Finished): the client sends its request after **2 RTTs**. TLS 1.2 needed 2 RTTs for TLS alone, so 3 in total. TLS 1.3 **resumption with 0-RTT** can send data with the first TLS flight (with replay risks, so it's limited to safe requests). **QUIC** (HTTP/3) merges the transport and TLS handshakes into one RTT, and 0 when resuming.
+
+</Deeper>
+
+<Deeper title="Stretch: decrypt your own capture">
+
+Wireshark can decrypt TLS if it's given the session secrets. Some curl builds write them to the file named by the `SSLKEYLOGFILE` environment variable:
+
+```
+SSLKEYLOGFILE=~/Desktop/tls-keys.log curl -4 -s -o /dev/null https://example.com/
+```
+
+If the file appears and has lines in it, point Wireshark at it (**Settings/Preferences → Protocols → TLS → (Pre)-Master-Secret log filename**). The Application Data records now decode, and you can read the encrypted handshake messages, including the server's certificate, and the HTTP request itself. If the file is empty, your curl build doesn't support key logging. The curl that comes with macOS doesn't; a curl installed with a package manager such as Homebrew usually does, and so do Chrome and Firefox.
+
+Delete the key log file when you're done: anyone holding it can decrypt those sessions.
+
+</Deeper>
+
+<ConsultantLens>
+  TLS 1.3 is why "just inspect the traffic" stopped being simple. Without decryption, a network sensor sees
+  addresses, ports, the SNI and timing, and nothing else. TLS inspection (decrypt-and-re-encrypt at a proxy or
+  firewall) restores visibility at the cost of a trusted interception certificate on every client, privacy
+  obligations, and breakage for pinned applications. In assessments, ask what the organisation can actually
+  see, and whether exceptions (banking, health) are documented.
+</ConsultantLens>

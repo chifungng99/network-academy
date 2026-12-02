@@ -5,7 +5,7 @@ import { hasQuestions, loadAllQuestionBanks, questionTopics } from '@/content/ch
 import type { Question } from '@/content/schema';
 import { allTopics, modules } from '@/content/curriculum';
 import { getTerm, glossary } from '@/content/glossary';
-import { labs } from '@/content/labs';
+import { labCode, labs, labsFor } from '@/content/labs';
 import { lessonIndex } from '@/content/lessons';
 import { getObjective } from '@/content/objectives';
 import { scenarios } from '@/scenarios';
@@ -107,6 +107,35 @@ describe('labs', () => {
       for (const [, id] of src.matchAll(/<Simulation id="([^"]+)"/g))
         expect(scenarios[id!], `${file}: ${id}`).toBeDefined();
     }
+  });
+
+  it('labs are numbered L00 upwards with no gaps, and each id starts with its code', () => {
+    const all = labs();
+    all.forEach((l, i) => {
+      expect(l.number).toBe(i);
+      expect(l.id.startsWith(`${labCode(l.number)}-`), l.id).toBe(true);
+    });
+    expect(labCode(4)).toBe('L04');
+    expect(labCode(12)).toBe('L12');
+  });
+
+  it('every hands-on lab has the full format: expected results, questions, a prediction and solutions', () => {
+    for (const l of labs().filter((x) => x.level !== 'Setup')) {
+      const src = readFileSync(join(root, `content/labs/${l.id}.mdx`), 'utf8');
+      expect(src, l.id).toMatch(new RegExp(`^# ${labCode(l.number)} · `, 'm'));
+      expect(src, l.id).toMatch(/^## Objectives$/m);
+      expect(src, l.id).toMatch(/^## Expected results$/m);
+      expect(src, l.id).toMatch(/^## Questions$/m);
+      expect(src, l.id).toContain('<Deeper title="Solutions and explanation">');
+      if (l.number >= 3)
+        expect(src, `${l.id} asks for a prediction`).toMatch(/\*\*(Before you [a-z]+, )?predict/i);
+    }
+  });
+
+  it('labsFor finds the labs that practise a lesson, in lab order', () => {
+    expect(labsFor('07-switching/mac-table').map((l) => l.id)).toEqual(['L04-mac-learning']);
+    expect(labsFor('07-switching/dot1q').map((l) => l.number)).toEqual([5, 6]);
+    expect(labsFor('99-no-such-module/topic')).toEqual([]);
   });
 });
 

@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 2 Dec 2026, release v0.9.0 (the redesign)._
+_Last updated: 2 Dec 2026, milestone 5.1 (labs L04–L09)._
 
 ## Where things stand
 
@@ -72,13 +72,22 @@ npx playwright install chromium && npm run test:e2e
 - **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), port scanning, SPAN, an IDS sensor and NetFlow (4.19), and configuration management with drift and idempotent automation runs (4.21) are modelled. TCP clients abort on an ICMP unreachable that quotes their SYN (4.26). Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
+## Milestone 5.1 — labs L04–L09
+
+- **Content:** six labs in `src/content/labs/` (L04 MAC learning, L05 VLANs and trunks, L06 inter-VLAN routing, L07 static and floating static routes, L08 single-area OSPF, L09 TCP and TLS 1.3 in Wireshark). Ten labs in all (L00–L09).
+- **Format rules, now tested** (`tests/unit/content.test.ts`): labs are numbered from L00 with no gaps, ids start with their code, and every non-setup lab has `# Lnn · Title`, Objectives, Expected results, Questions and a "Solutions and explanation" `<Deeper>`. From L03 on, each lab asks for a **prediction** before a test.
+- **Packet Tracer outputs** in the labs are representative IOS output, written to match what a learner sees; PT versions differ slightly (for example, whether PVST+ blocks a native-VLAN mismatch). Where behaviour may vary, the lab says so.
+- **Checked on this Mac:** the macOS curl (8.4, SecureTransport/LibreSSL) negotiates TLS 1.3 by default but rejects `--tlsv1.3`, and ignores `SSLKEYLOGFILE` (the file is created empty). L09 is written around that.
+- **L07 design note:** the primary path is the direct R1–R3 link, so both ends see its failure and the floating routes work symmetrically; the "invisible failure" is beyond the next hop on the backup path. A design where only one end sees the failure breaks the return path, which is a later lesson, not this lab's point.
+- **UI:** `LabsPage` redesigned (ring, level groups, cards); `components/cards/LabLinks.tsx` shows "Practise it in a lab" on lessons, from `labsFor(topicKey)` in `content/labs.ts` (with `labCode`); lab pages show their objectives.
+
 ## Where to start next
 
-The curriculum build-out (Phase 4) is done, and a redesign (R1–R6) runs before Phase 5. The redesign is complete and released as v0.9.0. Next is **Phase 5** (labs and assessment depth), ideally after using the course for a while. After the redesign, in order:
+The curriculum build-out (Phase 4) is done, and the redesign (R1–R6) is released as v0.9.0 (tagged). **Phase 5** (labs and assessment depth) has started: milestone 5.1 adds labs L04–L09. Next in Phase 5 is 5.2 (more troubleshooting tickets), then 5.3 (labs L10–L17); the next release is v0.10.0. In order:
 
 1. **Use it.** The project lead planned to work through the course; what confuses a learner is the best input for Phase 5. Note rough edges as you go.
 2. **Decide the open questions** above (licence, final name) — they block Phase 7, not Phase 5.
-3. **Phase 5** (see ROADMAP): labs L04–L17, more troubleshooting tickets with terminal-style output, weak-area analytics, pcap export, the casebook.
+3. **Phase 5** (see ROADMAP): labs L10–L17 (L04–L09 are done), more troubleshooting tickets with terminal-style output, weak-area analytics, pcap export, the casebook.
 4. **Phase 6**: re-verify the CCNA v2.0 and Network+ blueprints against the official PDFs (the Network+ titles were entered from secondary sources), then mock exams and readiness scoring.
 5. **Still open from earlier:** a manual screen-reader pass; ESLint once TypeScript 7 tooling settles; EtherChannel, VRRP or BGP in the engine.
 
