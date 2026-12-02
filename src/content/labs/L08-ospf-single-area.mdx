@@ -1,0 +1,174 @@
+---
+number: 8
+title: 'Single-area OSPF: neighbours, DR/BDR election and a router failure'
+summary: Bring up OSPF on four routers sharing one Ethernet segment, read the neighbour table, steer and then disrupt the DR/BDR election, and time how long the others take to notice a failed router.
+tools: [Cisco Packet Tracer, FRRouting (optional)]
+level: Intermediate
+estMinutes: 75
+topics: [10-dynamic-routing/ospf-neighbours, 10-dynamic-routing/ospf-dr, 10-dynamic-routing/ospf-spf]
+objectives: [ccna2:3.3, ccna2:3.1, np009:2.1]
+sources:
+  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+    url: 'https://www.netacad.com/cisco-packet-tracer'
+  - title: 'RFC 2328 — OSPF Version 2 (§9.4 electing the Designated Router; §10 the neighbour data structure)'
+    url: 'https://www.rfc-editor.org/rfc/rfc2328'
+  - title: 'FRRouting documentation — OSPFv2'
+    url: 'https://docs.frrouting.org/en/latest/ospfd.html'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.3)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-12-02'
+---
+
+# L08 · Single-area OSPF: neighbours, DR/BDR election and a router failure
+
+## Objectives
+
+1. Configure single-area OSPFv2 with explicit router IDs.
+2. Read `show ip ospf neighbor`, `show ip ospf interface` and OSPF routes in `show ip route`.
+3. Predict and influence the DR/BDR election, and prove that it doesn't pre-empt.
+4. Watch OSPF detect a failed neighbour, and explain how long that takes.
+
+## Topology
+
+```
+                 10.0.0.0/24 (one shared Ethernet segment)
+        ┌──────────────┬──────────────┬──────────────┐
+      Gi0/0 .1       Gi0/0 .2       Gi0/0 .3       Gi0/0 .4
+      [ R1 ]         [ R2 ]         [ R3 ]         [ R4 ]
+       Lo0            Lo0            Lo0            Lo0
+  172.16.1.1/24  172.16.2.1/24  172.16.3.1/24  172.16.4.1/24
+```
+
+All four routers' Gi0/0 ports connect to one **2960** switch (not shown), so they share a multi-access segment, which is what makes OSPF elect a DR and BDR. Each router's **Loopback0** stands in for a LAN behind it.
+
+| Router | Router ID | Gi0/0       | Loopback0     |
+| ------ | --------- | ----------- | ------------- |
+| R1     | 1.1.1.1   | 10.0.0.1/24 | 172.16.1.1/24 |
+| R2     | 2.2.2.2   | 10.0.0.2/24 | 172.16.2.1/24 |
+| R3     | 3.3.3.3   | 10.0.0.3/24 | 172.16.3.1/24 |
+| R4     | 4.4.4.4   | 10.0.0.4/24 | 172.16.4.1/24 |
+
+## Part 1 — Build and configure
+
+1. Place four **2911** routers and a **2960** switch. Connect each router's Gi0/0 to the switch.
+2. On each router (R1 shown; change the numbers for the others):
+
+   ```
+   interface GigabitEthernet0/0
+    ip address 10.0.0.1 255.255.255.0
+    no shutdown
+   interface Loopback0
+    ip address 172.16.1.1 255.255.255.0
+   !
+   router ospf 1
+    router-id 1.1.1.1
+    network 10.0.0.0 0.0.0.255 area 0
+    network 172.16.1.0 0.0.0.255 area 0
+   ```
+
+   The `network` command doesn't advertise a network as such: it says "run OSPF on any interface whose address matches this wildcard, in area 0".
+
+3. Watch the console. As each adjacency comes up you'll see messages like `%OSPF-5-ADJCHG: Process 1, Nbr 4.4.4.4 on GigabitEthernet0/0 from LOADING to FULL, Loading Done`.
+
+4. The first router you configured probably elected itself DR while it was alone. Elections depend on who is up when, so start from a clean slate: shut down **Gi0/0 on all four routers**, then bring them back up (`no shutdown`) quickly, one after another. Wait for the adjacencies to reach FULL again.
+
+## Part 2 — Read the neighbour table
+
+1. On **R1**, run `show ip ospf neighbor`. Expect something like:
+
+   ```
+   Neighbor ID     Pri   State           Dead Time   Address         Interface
+   2.2.2.2           1   2WAY/DROTHER    00:00:33    10.0.0.2        GigabitEthernet0/0
+   3.3.3.3           1   FULL/BDR        00:00:31    10.0.0.3        GigabitEthernet0/0
+   4.4.4.4           1   FULL/DR         00:00:38    10.0.0.4        GigabitEthernet0/0
+   ```
+
+2. Run the same command on the DR. **Predict first:** how many neighbours will be FULL there?
+3. On R1, `show ip route ospf`:
+
+   ```
+   O       172.16.2.1/32 [110/2] via 10.0.0.2, 00:01:12, GigabitEthernet0/0
+   O       172.16.3.1/32 [110/2] via 10.0.0.3, 00:01:12, GigabitEthernet0/0
+   O       172.16.4.1/32 [110/2] via 10.0.0.4, 00:01:12, GigabitEthernet0/0
+   ```
+
+   Look closely at the prefix length. You configured /24 on the loopbacks.
+
+## Part 3 — Steer the election
+
+1. On any router, `show ip ospf interface GigabitEthernet0/0`. Note the **Designated Router** and **Backup Designated Router** lines. **Predict first:** after the clean restart in Part 1, which routers should have won, and why?
+2. Make R1 the preferred DR, by raising its priority:
+
+   ```
+   R1(config)# interface GigabitEthernet0/0
+   R1(config-if)# ip ospf priority 200
+   ```
+
+3. Check `show ip ospf interface GigabitEthernet0/0` again. **Predict first:** is R1 the DR now?
+4. Make R2 ineligible: `ip ospf priority 0` on R2's Gi0/0. Check R2's state in R1's neighbour table.
+5. Now take the current DR down: `shutdown` on its Gi0/0. Wait (or press **Fast Forward Time**), then check the DR and BDR again from R1.
+6. Bring it back (`no shutdown`). Once it's FULL again, check its role.
+
+## Part 4 — A router fails
+
+Unlike a cable pull at R1's own port, a failure elsewhere on a shared segment isn't seen as a link-down by the others.
+
+1. On R1, run `show ip ospf neighbor` and note the **Dead Time** column counting down and resetting.
+2. On **R3**, `shutdown` Gi0/0. (R3's switch port goes down, but R1, R2 and R4's ports stay up.)
+3. On R1, keep running `show ip ospf neighbor`. **Predict first:** how long until R3 disappears?
+4. When it does, run `show ip route ospf` on R1. What happened to 172.16.3.1?
+5. R3 was the DR by now (it was promoted in Part 3), so you'll also see a new election. Check who is DR and BDR.
+6. Restore R3, and watch it go back through the neighbour states to FULL.
+
+## Expected results
+
+- [ ] After the clean restart, **R4** is DR (highest router ID) and **R3** is BDR, with all priorities at 1.
+- [ ] Part 2: R1 is FULL with the DR and the BDR, and 2WAY with the other DROTHER. The DR is FULL with all three.
+- [ ] OSPF routes appear as **/32** with `[110/2]`.
+- [ ] Step 3: R1 is **not** DR yet. A higher priority doesn't trigger a new election.
+- [ ] Step 4: R2 shows `DROTHER` with priority 0.
+- [ ] Step 5: the BDR becomes DR, and R1 (priority 200) becomes the new BDR.
+- [ ] Step 6: the old DR comes back as a DROTHER.
+- [ ] Part 4: R3 disappears after up to **40 seconds** (the dead interval), and its loopback route goes with it. R1 (BDR) becomes DR and R4 becomes BDR; R2 (priority 0) stays a DROTHER.
+
+## Questions
+
+1. Why is R1 only 2WAY with the other DROTHER, and is that a problem?
+2. Why do the routes show `/32` and a cost of 2, when the loopbacks are /24 and only one hop away?
+3. With all priorities at 1, what decided the election in Part 3, step 1? What if you hadn't set router IDs at all?
+4. Why didn't raising R1's priority to 200 make it DR straight away? Why is OSPF designed this way?
+5. In Part 4, why did it take up to 40 seconds for R1 to notice R3 had gone? How could it be faster?
+6. Compare Part 4 with L07's floating static routes. What does OSPF know that a static route doesn't?
+
+<Deeper title="Solutions and explanation">
+
+1. On a multi-access segment, routers become **FULL** (synchronise their link-state databases) only with the DR and BDR. Between two DROTHERs, **2WAY** is the correct final state: they hear each other's Hellos, but exchange database updates through the DR. This keeps adjacencies at about 2(n−1) instead of n(n−1)/2. It's normal, not a fault. A neighbour stuck in **INIT** or **EXSTART** would be a problem.
+2. On Cisco routers, OSPF advertises a loopback as a **host route (/32)** by default, because a loopback can't have other hosts on it. Adding `ip ospf network point-to-point` under the loopback makes OSPF advertise the configured /24. The cost of 2 is the Gigabit link (cost 1 with the default reference bandwidth of 100 Mbit/s) plus the neighbour's loopback (cost 1): OSPF adds up the cost of every outgoing interface on the way to the destination.
+3. With equal priority, the **highest router ID** wins: R4 (4.4.4.4) as DR, R3 as BDR. Without `router-id`, IOS picks the highest loopback address, or failing that the highest address on an active interface. Setting it explicitly makes the result predictable and the outputs readable.
+4. The DR election is **non-preemptive**: once a DR and BDR exist, a newcomer or a priority change doesn't take over. Changing the DR forces every router on the segment to rebuild adjacencies, which disrupts routing. Priority only matters at the next election, which happens when the DR or BDR fails. That's why, in step 5, the BDR was promoted and R1 won only the BDR election.
+5. OSPF declares a neighbour down when it hasn't heard a Hello for the **dead interval**: 40 seconds by default on Ethernet (four times the 10-second Hello). R3's shutdown didn't take down R1's link, so R1 had to wait. It could be faster with shorter timers (`ip ospf hello-interval`, `ip ospf dead-interval`; they must match on all neighbours) or with **BFD**, which detects failures in well under a second and tells OSPF.
+6. OSPF tests the path by **talking to its neighbours**: no Hellos means no neighbour, however the failure happened, and then it recalculates routes with SPF. L07's floating static route only knew whether its own interface was up. The price is the time it takes to notice, plus some CPU and bandwidth.
+
+</Deeper>
+
+<Deeper title="Stretch: the same on FRRouting">
+
+FRRouting is open-source routing software that runs in Linux containers, and so works on an Apple Silicon Mac with OrbStack or Docker (see L00). Its configuration language is deliberately close to IOS. In FRR's `vtysh` shell, R1's OSPF configuration becomes:
+
+```
+router ospf
+ ospf router-id 1.1.1.1
+ network 10.0.0.0/24 area 0
+ network 172.16.1.0/24 area 0
+```
+
+FRR's `network` statement takes a prefix length instead of a wildcard mask. `show ip ospf neighbor` and `show ip route ospf` work as they do on IOS, with slightly different layouts. If you build this, put two or three FRR containers on one Docker network, enable the `ospfd` daemon (FRR's documentation covers the daemons file), and repeat Parts 2–4. You'll see the same states and the same 40-second dead interval: OSPF behaves the same on any vendor, because it's an open standard (RFC 2328).
+
+</Deeper>
+
+<ConsultantLens>
+  OSPF trusts any router that speaks it on an enabled interface. In a review, check for OSPF authentication
+  (SHA-based on IOS) on segments users or third parties can reach, and `passive-interface` on user-facing
+  interfaces, so hosts can't hear Hellos or inject routes. A rogue router that wins the DR election, or
+  advertises a more specific route, can pull traffic through itself: an on-path attack built from routing.
+</ConsultantLens>

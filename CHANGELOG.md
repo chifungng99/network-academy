@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Milestone 5.1 — Added: labs L04–L09
+
+Six new hands-on labs, the first of Phase 5. Each one follows the build → verify → break → predict → explain pattern, with expected results, questions and full solutions.
+
+- **L04 Switch MAC learning** (Packet Tracer, Beginner): two switches learn every host; catch an unknown unicast being flooded; move a host and watch the table follow.
+- **L05 VLANs and trunks** (Intermediate): two VLANs across an 802.1Q trunk with a non-default native VLAN; break it with a VLAN missing from one end's allowed list, then with a native VLAN mismatch that joins two VLANs together.
+- **L06 Inter-VLAN routing** (Intermediate): router-on-a-stick, then SVIs on a Layer 3 switch; a wrong dot1Q tag that leaves the interface up/up, a missing `ip routing`, and SVI autostate.
+- **L07 Static, default and floating static routes** (Intermediate): a primary link and a backup path; the floating route takes over when both ends see the failure, and fails silently when the fault is beyond its next hop.
+- **L08 Single-area OSPF** (Intermediate, with an optional FRRouting stretch): four routers on one segment; the neighbour table, /32 loopback routes, steering the DR/BDR election and proving it doesn't pre-empt, and the 40-second dead interval when a router fails.
+- **L09 TCP and TLS 1.3** (Wireshark and curl, Intermediate): one HTTPS connection to example.com, read field by field: the three-way handshake and its options, a ClientHello that claims TLS 1.2, the encrypted certificate, the teardown, and the round trips each handshake costs. Checked against the curl that ships with macOS (which negotiates TLS 1.3 but rejects `--tlsv1.3`, and doesn't write key logs).
+
+### Milestone 5.1 — Changed
+
+- **The labs list** is redesigned to match the rest of the app: a progress ring and "next lab" button, labs grouped by level, and cards showing tools, time and whether a lab is done.
+- **Lessons link to their labs:** a "Practise it in a lab" card beside each lesson that a lab practises (in the lesson rail on wide screens, under the lesson on narrow ones).
+- Lab pages show the exam objectives they practise.
+- Tests: lab structure (numbering, the full format, a prediction in every hands-on lab), `labsFor`, and end-to-end tests for the labs list, a new lab and the lesson-to-lab link; three more pages in the accessibility audit.
+
 ## [0.9.0] — 2026-12-02 — The redesign
 
 Redesign steps R1–R6 (PRs #36–#40), between Phases 4 and 5. A UI audit of v0.8.0 found a flat hierarchy, very small interface text, one-line lists, long lessons with no landmarks and no feedback moments; this release answers it. No lesson content changed.

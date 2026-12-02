@@ -1,0 +1,168 @@
+---
+number: 5
+title: VLANs and trunks across two switches; native VLAN mismatch
+summary: Build two VLANs that span two switches over an 802.1Q trunk, verify them with show commands, then break the trunk twice — a native VLAN mismatch and a VLAN missing from the allowed list.
+tools: [Cisco Packet Tracer]
+level: Intermediate
+estMinutes: 60
+topics: [07-switching/vlans, 07-switching/access-trunk, 07-switching/dot1q]
+objectives: [ccna2:2.1, ccna2:2.2, ccna2:2.3, ccna2:4.7, np009:2.2]
+sources:
+  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+    url: 'https://www.netacad.com/cisco-packet-tracer'
+  - title: 'IEEE 802.1 Working Group — 802.1Q Bridges and Bridged Networks'
+    url: 'https://www.ieee802.org/1/'
+  - title: 'IANA — IEEE 802 Numbers (EtherType 0x8100)'
+    url: 'https://www.iana.org/assignments/ieee-802-numbers/ieee-802-numbers.xhtml'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (2.1 VLANs and trunks)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-12-02'
+---
+
+# L05 · VLANs and trunks across two switches; native VLAN mismatch
+
+## Objectives
+
+1. Create VLANs, name them and assign access ports.
+2. Configure an 802.1Q trunk with a non-default native VLAN and an allowed-VLAN list.
+3. Verify with `show vlan brief` and `show interfaces trunk`.
+4. Diagnose a native VLAN mismatch and a VLAN missing from a trunk's allowed list.
+
+## Topology
+
+```
+ PC-S1 (STAFF) ─ Fa0/1 ┐                          ┌ Fa0/1 ─ PC-S2 (STAFF)
+                       [ SW1 ] Gi0/1 ══ Gi0/1 [ SW2 ]
+ PC-G1 (GUEST) ─ Fa0/2 ┘      802.1Q trunk        └ Fa0/2 ─ PC-G2 (GUEST)
+```
+
+| VLAN | Name   | Subnet          | Hosts                    |
+| ---- | ------ | --------------- | ------------------------ |
+| 10   | STAFF  | 192.168.10.0/24 | PC-S1 .11, PC-S2 .12     |
+| 20   | GUEST  | 192.168.20.0/24 | PC-G1 .11, PC-G2 .12     |
+| 99   | NATIVE | (no hosts)      | Native VLAN on the trunk |
+
+No gateways yet. Routing between the VLANs is L06.
+
+## Part 1 — Build it
+
+1. Place two **2960** switches and four PCs. Cable them as in the diagram (a cross-over cable between the switches).
+2. Address each PC from the table: `192.168.10.11/24` for PC-S1, and so on.
+3. On **both** switches (**CLI** → `enable` → `configure terminal`):
+
+   ```
+   vlan 10
+    name STAFF
+   vlan 20
+    name GUEST
+   vlan 99
+    name NATIVE
+   !
+   interface FastEthernet0/1
+    switchport mode access
+    switchport access vlan 10
+   interface FastEthernet0/2
+    switchport mode access
+    switchport access vlan 20
+   !
+   interface GigabitEthernet0/1
+    switchport mode trunk
+    switchport trunk native vlan 99
+    switchport trunk allowed vlan 10,20,99
+   end
+   ```
+
+   The 2960 only supports 802.1Q, so it doesn't need (or accept) `switchport trunk encapsulation dot1q`. Bigger switches that also support ISL do need it.
+
+## Part 2 — Verify it
+
+1. `show vlan brief` on each switch. Fa0/1 should be in VLAN 10 and Fa0/2 in VLAN 20. **Trunk ports don't appear here**: they belong to many VLANs.
+2. `show interfaces trunk`. Expect:
+
+   ```
+   Port        Mode         Encapsulation  Status        Native vlan
+   Gi0/1       on           802.1q         trunking      99
+
+   Port        Vlans allowed on trunk
+   Gi0/1       10,20,99
+
+   Port        Vlans allowed and active in management domain
+   Gi0/1       10,20,99
+
+   Port        Vlans in spanning tree forwarding state and not pruned
+   Gi0/1       10,20,99
+   ```
+
+3. Ping PC-S1 → PC-S2 and PC-G1 → PC-G2. Both should work.
+4. Ping PC-S1 → PC-G2. It fails, as it should: different VLANs, different subnets, and no router.
+5. In **Simulation** mode, ping PC-S1 → PC-S2 and click the frame **on the trunk link**. In the Outbound PDU details you'll see the 802.1Q tag with VLAN 10. Click it again on SW2's access port: the tag is gone.
+
+## Part 3 — Break it: the allowed list
+
+On **SW2 only**:
+
+```
+interface GigabitEthernet0/1
+ switchport trunk allowed vlan 10,99
+```
+
+**Before you test, predict:** which of the two pings from Part 2 still works? What will `show interfaces trunk` on SW1 and on SW2 show?
+
+Test it, look at both switches' `show interfaces trunk`, then put VLAN 20 back (`switchport trunk allowed vlan add 20`).
+
+## Part 4 — Break it: native VLAN mismatch
+
+1. On **SW2**, set the trunk's native VLAN back to the default:
+
+   ```
+   interface GigabitEthernet0/1
+    no switchport trunk native vlan 99
+   ```
+
+2. Wait up to a minute (or press **Fast Forward Time**). Watch both switches' consoles.
+3. Add two more PCs: **PC-N1** on SW1 Fa0/3, made an access port in **VLAN 99** (`switchport mode access`, `switchport access vlan 99`); **PC-N2** on SW2 Fa0/3, left in the default **VLAN 1**. Give them `192.168.99.11/24` and `192.168.99.12/24`. (This breaks the "no hosts in the native VLAN" rule on purpose, to show why the rule exists.)
+
+**Before you test, predict:** do the STAFF and GUEST pings still work? Can PC-N1 (VLAN 99) ping PC-N2 (VLAN 1)? They are in different VLANs.
+
+Test all three.
+
+## Expected results
+
+- [ ] Part 2: same-VLAN pings work across the trunk; the STAFF-to-GUEST ping fails.
+- [ ] Simulation mode shows an 802.1Q tag (VLAN 10) on the trunk and an untagged frame on the access ports.
+- [ ] Part 3: STAFF still works; GUEST fails. SW2 shows `10,99` allowed on Gi0/1, while SW1 still shows `10,20,99`.
+- [ ] Part 4: the console shows a CDP message like `%CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on GigabitEthernet0/1 (99), with SW2 GigabitEthernet0/1 (1).`
+- [ ] Part 4: STAFF and GUEST still work. PC-N1 and PC-N2 can usually ping each other.
+
+<Callout type="info" title="If PC-N1 and PC-N2 can't ping each other">
+  Real Cisco switches running per-VLAN spanning tree notice the mismatch and **block** the trunk for the two
+  native VLANs (`show spanning-tree` shows them as inconsistent). Some Packet Tracer versions do the same.
+  Either result is a lesson: one is a security hole, the other an outage.
+</Callout>
+
+## Questions
+
+1. Why doesn't Gi0/1 appear in `show vlan brief`?
+2. In Part 3, only one side's allowed list changed. Why did that one change break GUEST traffic in both directions?
+3. In Part 4, why did STAFF and GUEST keep working despite the mismatch?
+4. How did a frame from PC-N1 (VLAN 99) end up in VLAN 1 on SW2?
+5. How did the switches notice the mismatch at all? The frames on the native VLAN carry no tag.
+6. Why is it good practice to make the native VLAN an unused VLAN, like 99 here, and not VLAN 1?
+
+<Deeper title="Solutions and explanation">
+
+1. `show vlan brief` lists **access** ports by VLAN. A trunk carries many VLANs, so it's listed by `show interfaces trunk` instead.
+2. Each switch only puts frames for allowed VLANs onto the trunk, and **drops** frames that arrive tagged with a VLAN not in its own allowed list. SW2 won't send VLAN 20 out of Gi0/1, and drops VLAN 20 frames arriving from SW1. Requests die going one way and replies die going the other, so it fails both ways. The two ends' allowed lists don't have to match, which is why this fault is easy to miss: compare both ends.
+3. VLANs 10 and 20 are **tagged** on the trunk, and both switches agree on what those tags mean. Only untagged traffic is affected by a native VLAN mismatch.
+4. SW1 sends VLAN 99 traffic onto the trunk **untagged**, because 99 is its native VLAN. SW2 receives an untagged frame and puts it in **its** native VLAN, which is now 1. The two VLANs have been joined into one broadcast domain without anyone noticing. A misconfiguration did it here; the same weakness is what double-tagging VLAN-hopping attacks exploit (Module 07, 802.1Q tagging).
+5. **CDP**. Cisco Discovery Protocol advertises each port's native VLAN, and the switch compares its neighbour's value with its own. (Per-VLAN spanning tree has its own check, which can block the port.) With CDP turned off, or between different vendors, nothing may warn you.
+6. Traffic on the native VLAN crosses trunks untagged, so it's the VLAN that double-tagging attacks rely on, and the one hurt most by a mismatch. If the native VLAN is an unused VLAN with **no hosts** in it, there is nothing in it to attack or leak. Many designs go further and tag the native VLAN too (`vlan dot1q tag native` on switches that support it).
+
+</Deeper>
+
+<ConsultantLens>
+  On a switch configuration review, check every trunk for: a non-default native VLAN with no access ports in
+  it; an explicit allowed list (not "all"); `switchport nonegotiate` or a fixed mode, so DTP can't be used to
+  form a trunk from a desk port; and matching native VLANs on both ends. Unused access ports should sit in a
+  parking VLAN and be shut down. These are the controls VLAN-hopping findings are written against.
+</ConsultantLens>

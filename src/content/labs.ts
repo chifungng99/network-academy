@@ -41,3 +41,11 @@ export function loadLab(id: string): Promise<MdxModule> {
   const l = loaders[id];
   return l ? l() : Promise.reject(new Error(`No lab ${id}`));
 }
+
+/** "L04" for lab number 4. */
+export const labCode = (n: number) => `L${String(n).padStart(2, '0')}`;
+
+/** The labs that practise a lesson (by "module/topic" key), in lab order. */
+export function labsFor(topicKey: string): LabMeta[] {
+  return labs().filter((l) => l.topics.includes(topicKey));
+}
