@@ -8,7 +8,7 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 | **2 · Foundation**                | ✅ Done (23 Nov 2026) | v0.1.0. Vertical slice: the ARP lesson, end to end               |
 | **3 · First complete experience** | ✅ Done (24 Nov 2026) | v0.2.0. Modules 00–03, assessments, labs, sandbox                |
 | **4 · Expand curriculum**         | ✅ Done (30 Nov 2026) | v0.3.0–v0.8.0. All 24 modules; then the redesign (R1–R6), v0.9.0 |
-| **5 · Labs & assessment depth**   | 🚧 In progress        | Now: 5.1 (labs L04–L09)                                          |
+| **5 · Labs & assessment depth**   | 🚧 In progress        | 5.1 merged (PR #42). Now: 5.2 (tickets, Terminal view)           |
 | 6 · Certification pathways        | Planned               | Re-verify blueprints first                                       |
 | 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0                            |
 
@@ -114,14 +114,14 @@ From the UI audit of v0.8.0 (30 Nov 2026), and inspiration from another visual l
 
 From the specification's Phase 5. Proposed order, CCNA first; to be confirmed with the project lead, ideally after a period of using the course:
 
-| Milestone                                                                                                                                                             | Status   |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| **5.1 Labs L04–L09 (switching through routing, plus a TCP/TLS capture); a redesigned labs list; lessons link to their labs**                                          | Built    |
-| 5.2 More troubleshooting tickets (native-VLAN mismatch, missing static route, DHCP failure/APIPA, duplex), and simulated `show`/terminal output for the device tables | Proposed |
-| 5.3 Labs L10–L17 (services through capstone)                                                                                                                          | Proposed |
-| 5.4 Weak-area analytics from mastery data; Module 00 questions to ≥ 20; pcap export from the packet list                                                              | Proposed |
-| 5.5 Casebook                                                                                                                                                          | Proposed |
-| 5.6 Release v0.10.0                                                                                                                                                   | Proposed |
+| Milestone                                                                                                                                                                               | Status             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| **5.1 Labs L04–L09 (switching through routing, plus a TCP/TLS capture); a redesigned labs list; lessons link to their labs**                                                            | ✅ Merged (PR #42) |
+| **5.2 Tickets 7–10 (native VLAN mismatch, DHCP relay/APIPA, missing static route, duplex mismatch) and a Terminal view of the device tables (simulated `show`/`ipconfig`/`ip` output)** | Built              |
+| 5.3 Labs L10–L17 (services through capstone)                                                                                                                                            | Proposed           |
+| 5.4 Weak-area analytics from mastery data; Module 00 questions to ≥ 20; pcap export from the packet list                                                                                | Proposed           |
+| 5.5 Casebook                                                                                                                                                                            | Proposed           |
+| 5.6 Release v0.10.0                                                                                                                                                                     | Proposed           |
 
 Phase 6 (certification pathways: re-verify blueprints against the official PDFs, mock exams, readiness scoring) and Phase 7 (publication: README, licences, v1.0.0) follow, as in the specification.
 

@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 2 Dec 2026, milestone 5.1 (labs L04–L09)._
+_Last updated: 2 Dec 2026, milestone 5.2 (tickets 7–10, Terminal view)._
 
 ## Where things stand
 
@@ -72,6 +72,15 @@ npx playwright install chromium && npm run test:e2e
 - **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), port scanning, SPAN, an IDS sensor and NetFlow (4.19), and configuration management with drift and idempotent automation runs (4.21) are modelled. TCP clients abort on an ICMP unreachable that quotes their SYN (4.26). Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
+## Milestone 5.2 — tickets 7–10 and the Terminal view
+
+- **A second ticket scenario, not more variants of the first.** The four faults need a trunk, DHCP through a relay, static routes and a sustained upload, none of which the `helpdesk-branch` topology has; reshaping it would have rewritten six working tickets. `troubleshooting-tickets-2` runs on `topologies/branch-hq.ts` with the same pattern: one fault per ticket, `diagnose(trace)` reads the cause from the steps, diagnosis checkpoints just before the step that names the cause. Ticket ids continue (7–10).
+- **Timing:** PC-A starts DHCP at 0 s and opens the app at 30 s, after a failed DHCP has reached APIPA (28 s). Steps play one at a time, so the gap costs nothing. Ticket 10 and the `baseline-upload` variant add a 16-segment upload at 31 s.
+- **Engine:** `InterfaceSpec.duplex` and `ifErrors` (per-interface `crc` and `lateCollisions`) on switch and IP-node state; `duplexErrors()` in `simulator.ts` counts them when a scripted loss (`dropTcpData`) happens on a link whose ends disagree. Loss on a matched link leaves the counters alone (tested). State-change table `counters`.
+- **Fix:** `startTransfer` (`tcp-transfer.ts`) no longer throws on a host with no IPv4 address.
+- **Terminal view:** `components/simulation/terminal.ts` is pure (`terminalCommands(topology, device, state, nowMs)`), unit-tested against IOS, Windows and Linux layouts; `DeviceInspector` gains a Tables/Terminal switch (remembered in `localStorage`, key `na.deviceView`) and an "Interface errors" table. Linux output is used for hosts whose model mentions Linux; other hosts get Windows output. Abbreviations are noted under each command and in ACCURACY.
+- **Lesson:** Module 22 "Fault catalogue" embeds the new scenario, with an exam callout on reading `show` output, and three more questions (11 in its bank).
+
 ## Milestone 5.1 — labs L04–L09
 
 - **Content:** six labs in `src/content/labs/` (L04 MAC learning, L05 VLANs and trunks, L06 inter-VLAN routing, L07 static and floating static routes, L08 single-area OSPF, L09 TCP and TLS 1.3 in Wireshark). Ten labs in all (L00–L09).
@@ -83,11 +92,11 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-The curriculum build-out (Phase 4) is done, and the redesign (R1–R6) is released as v0.9.0 (tagged). **Phase 5** (labs and assessment depth) has started: milestone 5.1 adds labs L04–L09. Next in Phase 5 is 5.2 (more troubleshooting tickets), then 5.3 (labs L10–L17); the next release is v0.10.0. In order:
+The curriculum build-out (Phase 4) is done, and the redesign (R1–R6) is released as v0.9.0 (tagged). **Phase 5** (labs and assessment depth) has started: 5.1 (labs L04–L09) is merged and 5.2 (tickets 7–10 and the Terminal view) is built. Next is 5.3 (labs L10–L17); the next release is v0.10.0. In order:
 
 1. **Use it.** The project lead planned to work through the course; what confuses a learner is the best input for Phase 5. Note rough edges as you go.
 2. **Decide the open questions** above (licence, final name) — they block Phase 7, not Phase 5.
-3. **Phase 5** (see ROADMAP): labs L10–L17 (L04–L09 are done), more troubleshooting tickets with terminal-style output, weak-area analytics, pcap export, the casebook.
+3. **Phase 5** (see ROADMAP): labs L10–L17 (L04–L09 are done), weak-area analytics, pcap export, the casebook.
 4. **Phase 6**: re-verify the CCNA v2.0 and Network+ blueprints against the official PDFs (the Network+ titles were entered from secondary sources), then mock exams and readiness scoring.
 5. **Still open from earlier:** a manual screen-reader pass; ESLint once TypeScript 7 tooling settles; EtherChannel, VRRP or BGP in the engine.
 

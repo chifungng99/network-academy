@@ -447,7 +447,7 @@ export const modules: ModuleDef[] = [
       t('capture', 'tcpdump and Wireshark'),
       t('fault-catalogue', 'Fault catalogue'),
     ],
-    flagships: ['troubleshooting-tickets'],
+    flagships: ['troubleshooting-tickets', 'troubleshooting-tickets-2'],
     prerequisites: ['17-threats-monitoring', '20-operations'],
   },
   {

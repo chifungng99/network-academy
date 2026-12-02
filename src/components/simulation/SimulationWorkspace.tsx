@@ -423,6 +423,7 @@ export function SimulationWorkspace({
               world={world}
               deviceId={deviceId}
               changes={step?.changes ?? []}
+              nowMs={step?.time ?? 0}
               onSelect={setPinnedDevice}
             />
           )}

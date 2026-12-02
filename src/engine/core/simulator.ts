@@ -25,6 +25,7 @@ import type {
   LinkSpec,
   MacEntry,
   PortRef,
+  StateChange,
   Topology,
   Trace,
   TraceStep,
@@ -389,6 +390,7 @@ export function simulate(original: Topology, opts: SimulateOptions): Trace {
     now = ev.time;
     if (ev.type === 'arrive' && ev.lost) {
       const l4 = ev.frame.payload.kind === 'ipv4' ? ev.frame.payload.payload : null;
+      const changes = duplexErrors(ctx, ev.link);
       ctx.step({
         device: ev.to.device,
         kind: 'link-loss',
@@ -401,6 +403,7 @@ export function simulate(original: Topology, opts: SimulateOptions): Trace {
           detail: `A frame can be lost to bit errors (the receiver's NIC drops it on a bad FCS) or dropped by a congested queue somewhere along the path. IP doesn't notice or care. ${l4?.kind === 'tcp' ? 'TCP will notice — through duplicate ACKs or a timeout — and send the data again.' : ''}`,
           data: { link: ev.link },
         },
+        ...(changes.length ? { changes } : {}),
       });
       continue;
     }
@@ -498,4 +501,34 @@ export function validateTopology(t: Topology): void {
       used.add(key);
     }
   }
+}
+
+/**
+ * A frame lost on a link whose ends disagree about duplex is counted the way the ports count it:
+ * the half-duplex end sees a late collision (the other end transmitted mid-frame), and the
+ * full-duplex end receives the damaged frame as a CRC error. Simplified: one of each per loss.
+ */
+function duplexErrors(ctx: SimContext, linkId: LinkId): StateChange[] {
+  const link = ctx.topology.links.find((l) => l.id === linkId);
+  if (!link) return [];
+  const ends = [link.a, link.b];
+  const duplex = ends.map((e) => ctx.iface(e.device, e.iface).duplex ?? 'full');
+  if (duplex[0] === duplex[1]) return [];
+  return ends.map((e, i) => {
+    const s = ctx.state<DeviceState>(e.device);
+    const before = s.ifErrors?.[e.iface] ?? { crc: 0, lateCollisions: 0 };
+    const after =
+      duplex[i] === 'half'
+        ? { ...before, lateCollisions: before.lateCollisions + 1 }
+        : { ...before, crc: before.crc + 1 };
+    ctx.setState(e.device, { ...s, ifErrors: { ...s.ifErrors, [e.iface]: after } });
+    return {
+      device: e.device,
+      table: 'counters' as const,
+      op: 'update' as const,
+      key: e.iface,
+      before,
+      after,
+    };
+  });
 }
