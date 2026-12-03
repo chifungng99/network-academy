@@ -363,6 +363,15 @@ Taught in prose with IOS configuration and output; not simulated. The lessons sa
 | Switches have 8 ports; MACs are generated                                   | Real switches have 8–52+ ports; MACs are burned in                  | Scenario assumptions |
 | Duplicate IPs are refused before running                                    | Real hosts detect conflicts with gratuitous ARP; traffic misbehaves | Validation message   |
 
+## Casebook (`content/casebook/`)
+
+| Simplification                                                                                                          | Real behaviour                                                             | Disclosed in                                 |
+| ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------- |
+| Clients, people, addresses and findings are fictional; artefacts are short extracts                                     | Real engagements involve full configurations, interviews and judgement     | Casebook page                                |
+| A finding counts as found when any one of its evidence lines is flagged                                                 | A real reviewer must also explain the risk and evidence it                 | Case results (model write-ups shown in full) |
+| Severities are the model answer's judgement; real ratings depend on the client's context and risk method                | Ratings are agreed with the client (e.g. likelihood × impact, Module 23)   | ACCURACY only                                |
+| Framework references are at control level (ISO/IEC 27001:2022 Annex A, NIST CSF 2.0, CIS Controls v8.1, PCI DSS v4.0.1) | Standards are revised; check the current version before citing in a report | HANDOVER (re-verify in Phase 6)              |
+
 ## Capture export (`engine/pdu/pcapng.ts`)
 
 | Simplification                                                                                                                                                                                  | Real behaviour                      | Disclosed in                                          |

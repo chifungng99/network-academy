@@ -106,7 +106,21 @@ export const router = createBrowserRouter(
             (m) => m.SandboxPage,
           ),
         },
-        ...(['casebook', 'certification'] as const).map((section) => ({
+        {
+          path: 'casebook',
+          lazy: page(
+            () => import('./features/casebook/CasebookPage'),
+            (m) => m.CasebookPage,
+          ),
+        },
+        {
+          path: 'casebook/:caseId',
+          lazy: page(
+            () => import('./features/casebook/CasePage'),
+            (m) => m.CasePage,
+          ),
+        },
+        ...(['certification'] as const).map((section) => ({
           path: section,
           lazy: async () => {
             const { PlannedPage } = await import('./features/planned/PlannedPage');

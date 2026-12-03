@@ -31,7 +31,7 @@ const nav = [
   { to: '/practice', label: 'Practice', icon: PencilRuler },
   { to: '/sandbox', label: 'Sandbox', icon: Boxes },
   { to: '/labs', label: 'Labs', icon: FlaskConical },
-  { to: '/casebook', label: 'Casebook', icon: Briefcase, planned: true },
+  { to: '/casebook', label: 'Casebook', icon: Briefcase },
   { to: '/certification', label: 'Certification', icon: GraduationCap, planned: true },
   { to: '/glossary', label: 'Glossary', icon: Library },
   { to: '/progress', label: 'Progress', icon: ChartNoAxesColumn },

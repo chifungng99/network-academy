@@ -78,7 +78,7 @@ describe('progress store', () => {
     const migrated = migrateProgress(v1, 1);
     expect(migrated.assessments).toEqual({});
     expect(migrated.topics[key]).toBeDefined();
-    expect(PROGRESS_SCHEMA_VERSION).toBe(3);
+    expect(PROGRESS_SCHEMA_VERSION).toBe(4);
   });
 
   it('migrates schema 2 data to schema 3, rebuilding active days from stored timestamps', () => {
@@ -99,6 +99,26 @@ describe('progress store', () => {
     const migrated = migrateProgress(v2, 2);
     expect(migrated.activeDays).toEqual(['2026-11-27', '2026-11-28', '2026-11-29']);
     expect(migrateProgress({ ...v2, activeDays: ['2026-11-30'] }, 3).activeDays).toEqual(['2026-11-30']);
+  });
+
+  it('migrates schema 3 data to schema 4, adding casebook reviews and keeping the rest', () => {
+    const v3 = { topics: {}, checkpoints: {}, assessments: {}, labs: {}, activeDays: ['2026-12-01'] };
+    const migrated = migrateProgress(v3, 3);
+    expect(migrated.cases).toEqual({});
+    expect(migrated.activeDays).toEqual(['2026-12-01']);
+    const review = { at: 1, found: ['a'], missed: [], falsePositives: 0, score: 1 };
+    expect(migrateProgress({ ...v3, cases: { c: [review] } }, 4).cases).toEqual({ c: [review] });
+  });
+
+  it('records casebook reviews and exports them', () => {
+    const at = new Date(2026, 11, 4, 12).getTime();
+    useProgress
+      .getState()
+      .submitCase('were-segmented', { at, found: ['any-any'], missed: ['x'], falsePositives: 1, score: 0.5 });
+    expect(useProgress.getState().cases['were-segmented']).toHaveLength(1);
+    expect(useProgress.getState().activeDays).toContain('2026-12-04');
+    const exported = JSON.parse(useProgress.getState().exportData());
+    expect(exported.data.cases['were-segmented'][0].score).toBe(0.5);
   });
 
   it('records an active day when learning happens', () => {

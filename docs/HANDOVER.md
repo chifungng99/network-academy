@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 4 Dec 2026, milestone 5.4 (weak-area analytics, pcap export)._
+_Last updated: 4 Dec 2026, milestone 5.5 (the casebook)._
 
 ## Where things stand
 
@@ -72,6 +72,24 @@ npx playwright install chromium && npm run test:e2e
 - **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), port scanning, SPAN, an IDS sensor and NetFlow (4.19), and configuration management with drift and idempotent automation runs (4.21) are modelled. TCP clients abort on an ICMP unreachable that quotes their SYN (4.26). Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
+## Milestone 5.5 — the casebook
+
+- **Data:**
+  - `content/casebook/types.ts`: `Case`, artefacts (`text` or `table`), `ModelFinding` (with evidence lines), `Decoy`, and the pure `scoreCase`.
+  - **One file per case** in `content/casebook/cases/`. Evidence refers to lines by their **text**, using `ln(lines, text, nth)` and `row(rows, firstCell)`, which throw if the text isn't found. Editing an artefact can't silently shift the evidence.
+  - **Tests** (`tests/unit/casebook.test.ts`) check, for every case:
+    - every evidence line is in range;
+    - no line is both a finding and a decoy;
+    - findings are complete;
+    - lesson links exist;
+    - flagging one line per finding scores 100% with no false positives.
+- **Consultant lens index:** `content/consultant-lens.ts` is a static list of lesson keys. A unit test compares it with the lesson files, so adding a lens panel means adding its lesson there.
+- **UI:**
+  - `features/casebook/CasebookPage.tsx` (the list, a ring, the lens index) and `CasePage.tsx` (brief, scope, artefact tabs with flag buttons, submit, marked-up results, findings, false positives, takeaway).
+  - Routes `/casebook` and `/casebook/:caseId`. `PlannedPage` now covers only Certification.
+- **Progress schema 4:** `cases: Record<caseId, CaseAttempt[]>`, exported and imported, and counted for the study streak.
+- **Content rules:** every client is fictional. Framework references stay at the level the specification maps (ISO/IEC 27001:2022 Annex A, NIST CSF 2.0, CIS Controls v8.1 safeguards, PCI DSS v4.0.1 requirements, Essential Eight, ACSC ISM guideline names). Re-check them in Phase 6, with the blueprints.
+
 ## Milestone 5.4 — analytics, capture export, Module 00
 
 - **Analytics** (`lib/analytics.ts`) are pure:
@@ -122,11 +140,11 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-The curriculum build-out (Phase 4) is done, and the redesign (R1–R6) is released as v0.9.0 (tagged). **Phase 5** (labs and assessment depth) has started: 5.1 (labs L04–L09) and 5.2 (tickets 7–10, the Terminal view) are merged, 5.3 (labs L10–L17) is merged, so all 18 labs exist, and 5.4 (weak-area analytics, pcap export, Module 00 questions) is built. Next is 5.5 (the casebook), then 5.6, release v0.10.0. In order:
+The curriculum build-out (Phase 4) is done, and the redesign (R1–R6) is released as v0.9.0 (tagged). **Phase 5** (labs and assessment depth) has started: 5.1 (labs L04–L09) and 5.2 (tickets 7–10, the Terminal view) are merged, 5.3 (labs L10–L17) is merged, so all 18 labs exist, 5.4 (weak-area analytics, pcap export, Module 00 questions) is merged, and 5.5 (the casebook) is built. Next is 5.6, release v0.10.0, which completes Phase 5. In order:
 
 1. **Use it.** The project lead planned to work through the course; what confuses a learner is the best input for Phase 5. Note rough edges as you go.
 2. **Decide the open questions** above (licence, final name) — they block Phase 7, not Phase 5.
-3. **Phase 5** (see ROADMAP): the casebook, then release v0.10.0;, pcap export, the casebook.
+3. **Phase 5** (see ROADMAP): release v0.10.0.
 4. **Phase 6**: re-verify the CCNA v2.0 and Network+ blueprints against the official PDFs (the Network+ titles were entered from secondary sources), then mock exams and readiness scoring.
 5. **Still open from earlier:** a manual screen-reader pass; ESLint once TypeScript 7 tooling settles; EtherChannel, VRRP or BGP in the engine.
 

@@ -1,9 +1,4 @@
 const sections = {
-  casebook: {
-    title: 'Consulting casebook',
-    phase: 'Phase 5',
-    body: 'Fictional client artefacts — network diagrams, firewall rulebases, switch configs and cloud exports — to review as a security consultant would, then compare your findings with model findings. Includes flat networks, firewall rule reviews, exposed management planes, cloud misconfigurations and PCI segmentation testing.',
-  },
   certification: {
     title: 'Certification pathways',
     phase: 'Phase 6',
