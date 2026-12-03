@@ -365,11 +365,15 @@ Taught in prose with IOS configuration and output; not simulated. The lessons sa
 
 ## Labs (`content/labs/`)
 
-| Simplification                                                                 | Real behaviour                                        | Disclosed in |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------- | ------------ |
-| Commands and sample output were written for macOS 14 (Sonoma) on Apple silicon | Flags and output vary slightly between macOS versions | L00, L01     |
-| Packet Tracer menus are described as of the 8.x releases                       | Menu names may change between versions                | L03          |
-| Sample outputs use documentation and private addresses and fictional MACs      | Learners see their own values                         | Each lab     |
+| Simplification                                                                                                                                                                         | Real behaviour                                                                                                                       | Disclosed in                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
+| Commands and sample output were written for macOS 14 (Sonoma) on Apple silicon                                                                                                         | Flags and output vary slightly between macOS versions                                                                                | L00, L01                         |
+| Packet Tracer menus are described as of the 8.x releases                                                                                                                               | Menu names may change between versions                                                                                               | L03                              |
+| Sample outputs use documentation and private addresses and fictional MACs                                                                                                              | Learners see their own values                                                                                                        | Each lab                         |
+| Packet Tracer labs (L03–L08, L11, L13–L15) give representative IOS output; they weren't run in Packet Tracer when written                                                              | PT versions differ in which commands they accept (for example DAI) and in some behaviours (PVST+ blocking on a native VLAN mismatch) | The labs, where behaviour varies |
+| Container labs (L12, L17) were run as written on macOS 14, OrbStack with Docker 29.8, `alpine:3.20`, `quay.io/frrouting/frr:10.7.1`, ansible-core 2.15.13 and community.docker 3.13.10 | Newer images or versions may print slightly different output                                                                         | HANDOVER                         |
+| L10's `dig` and `ipconfig` steps were run on macOS 14 with `dig` 9.10.6; plain `dig +trace` fails behind many home routers, so the lab starts at a root server                         | Some networks block direct queries to root servers                                                                                   | L10                              |
+| L16 runs on the in-app VPC packet walk; its optional AWS appendix was written from AWS documentation and pricing pages (December 2026) and not run                                     | Cloud consoles, free-tier terms and prices change often                                                                              | L16                              |
 
 ## Module 04 explainers (`components/explainers/physical.ts`)
 

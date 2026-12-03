@@ -1,0 +1,192 @@
+---
+number: 11
+title: 'DHCP server and relay, NAT/PAT, standard and extended ACLs'
+summary: Build a branch that gets its addresses from a DHCP server on another router, reaches the "internet" through PAT, and is filtered by a standard and an extended ACL — then break each one and predict what fails.
+tools: [Cisco Packet Tracer]
+level: Intermediate
+estMinutes: 100
+topics: [12-dns-dhcp/dhcp-relay, 14-nat/nat-types, 15-firewalls/acl-config, 15-firewalls/rule-design]
+objectives: [ccna2:1.7, ccna2:4.3, ccna2:4.6, np009:3.4, np009:4.3]
+sources:
+  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+    url: 'https://www.netacad.com/cisco-packet-tracer'
+  - title: 'RFC 2131 — Dynamic Host Configuration Protocol (relay agents, giaddr)'
+    url: 'https://www.rfc-editor.org/rfc/rfc2131'
+  - title: 'RFC 3022 — Traditional IP Network Address Translator (NAPT)'
+    url: 'https://www.rfc-editor.org/rfc/rfc3022'
+  - title: 'RFC 5737 — IPv4 Address Blocks Reserved for Documentation'
+    url: 'https://www.rfc-editor.org/rfc/rfc5737'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (1.7, 4.3, 4.6)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-12-02'
+---
+
+# L11 · DHCP server and relay, NAT/PAT, standard and extended ACLs
+
+## Objectives
+
+1. Configure an IOS DHCP server for a remote subnet, and a relay (`ip helper-address`) to reach it.
+2. Configure PAT (NAT overload) so private addresses reach a public network.
+3. Write, place and verify a standard ACL and a named extended ACL.
+4. Predict the effect of three classic mistakes, then prove it.
+
+## Topology
+
+```
+ PC-S1, PC-S2 (STAFF, DHCP)                     SRV1 172.16.50.10 (DNS, web)
+        │ SW-S                                         │ SW-SRV
+   Gi0/0 .1                                      Gi0/1 .1
+ [ R1 branch ] Gi0/1 .1 ── 10.0.12.0/30 ── .2 Gi0/0 [ R2 edge ] Gi0/2 .1 ── 203.0.113.0/30 ── .2 [ ISP ] ── WEB-EXT
+   Gi0/2 .1                                     DHCP server, PAT                      198.51.100.1   198.51.100.10
+        │ SW-G
+ PC-G1 192.168.20.10 (GUEST, static)
+```
+
+| Device  | Interface | Address          | Notes                                |
+| ------- | --------- | ---------------- | ------------------------------------ |
+| R1      | Gi0/0     | 192.168.10.1/24  | STAFF LAN; relays DHCP to R2         |
+| R1      | Gi0/1     | 10.0.12.1/30     | To R2                                |
+| R1      | Gi0/2     | 192.168.20.1/24  | GUEST LAN                            |
+| R2      | Gi0/0     | 10.0.12.2/30     | NAT inside                           |
+| R2      | Gi0/1     | 172.16.50.1/24   | Server LAN                           |
+| R2      | Gi0/2     | 203.0.113.1/30   | NAT outside (the "public" address)   |
+| ISP     | Gi0/0     | 203.0.113.2/30   | No routes to any private network     |
+| ISP     | Gi0/1     | 198.51.100.1/24  | The "internet"                       |
+| SRV1    | NIC       | 172.16.50.10/24  | Gateway .1; DNS and HTTP services on |
+| WEB-EXT | NIC       | 198.51.100.10/24 | Gateway .1; HTTP service on          |
+| PC-G1   | NIC       | 192.168.20.10/24 | Gateway .1, DNS 172.16.50.10         |
+
+The public side uses documentation addresses (RFC 5737): no real addresses are involved.
+
+## Part 1 — Build and route
+
+1. Place three **2911** routers (R1, R2, ISP), three **2960** switches, two staff PCs, one guest PC and two **Servers**. Cable them as in the diagram.
+2. Address every router interface (`ip address …`, `no shutdown`), SRV1, WEB-EXT and PC-G1. Leave the staff PCs on **DHCP** (Desktop → IP Configuration → DHCP).
+3. Routing:
+
+   ```
+   R1(config)# ip route 0.0.0.0 0.0.0.0 10.0.12.2
+   R2(config)# ip route 192.168.10.0 255.255.255.0 10.0.12.1
+   R2(config)# ip route 192.168.20.0 255.255.255.0 10.0.12.1
+   R2(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.2
+   ```
+
+   The ISP gets **no** routes back to 192.168.x.x or 172.16.x.x, just as a real provider wouldn't.
+
+4. On SRV1: **Services → DNS**, add an A record `web.corp.example` → `172.16.50.10` and another `www.partner.example` → `198.51.100.10`. Make sure **HTTP** is on, on both servers.
+
+## Part 2 — DHCP: a server on R2, a relay on R1
+
+```
+R2(config)# ip dhcp excluded-address 192.168.10.1 192.168.10.9
+R2(config)# ip dhcp pool STAFF
+R2(dhcp-config)# network 192.168.10.0 255.255.255.0
+R2(dhcp-config)# default-router 192.168.10.1
+R2(dhcp-config)# dns-server 172.16.50.10
+```
+
+On the staff PCs, click **DHCP** again (or `ipconfig /renew` in the Command Prompt). **Predict first:** will they get an address?
+
+Now add the relay on R1's staff interface, and try again:
+
+```
+R1(config)# interface GigabitEthernet0/0
+R1(config-if)# ip helper-address 10.0.12.2
+```
+
+Verify on R2 with `show ip dhcp binding`, and on a PC with `ipconfig /all`.
+
+## Part 3 — PAT to the "internet"
+
+From PC-S1, open the **Web Browser** and go to `http://www.partner.example`. **Predict first:** will it load? Use simulation mode to find where the reply dies.
+
+Now configure PAT on R2:
+
+```
+R2(config)# access-list 1 permit 192.168.0.0 0.0.255.255
+R2(config)# ip nat inside source list 1 interface GigabitEthernet0/2 overload
+R2(config)# interface GigabitEthernet0/0
+R2(config-if)# ip nat inside
+R2(config-if)# interface GigabitEthernet0/2
+R2(config-if)# ip nat outside
+```
+
+Browse again from PC-S1 and from PC-G1, then on R2 run `show ip nat translations`. Expect one line per connection, all sharing the inside global address 203.0.113.1 with different ports:
+
+```
+Pro  Inside global       Inside local          Outside local        Outside global
+tcp  203.0.113.1:1025    192.168.10.10:1025    198.51.100.10:80     198.51.100.10:80
+tcp  203.0.113.1:1026    192.168.20.10:1025    198.51.100.10:80     198.51.100.10:80
+```
+
+## Part 4 — A standard ACL: keep guests away from the servers
+
+The policy: guests may use the internet, but nothing on the server LAN. A standard ACL can only match the **source**, so it goes **close to the destination**:
+
+```
+R2(config)# access-list 10 deny 192.168.20.0 0.0.0.255
+R2(config)# access-list 10 permit any
+R2(config)# interface GigabitEthernet0/1
+R2(config-if)# ip access-group 10 out
+```
+
+Test from PC-G1: `ping 172.16.50.10`, and browse to `http://www.partner.example`. **Predict first:** which one works? (Careful: what does the browser need from 172.16.50.10 before it can fetch the page?)
+
+## Part 5 — An extended ACL: staff may only use the web and DNS on SRV1
+
+The policy: staff may reach SRV1 for **DNS** and **HTTP** only, and anything on the internet. An extended ACL can match source, destination, protocol and port, so it goes **close to the source**:
+
+```
+R1(config)# ip access-list extended STAFF-IN
+R1(config-ext-nacl)# permit udp 192.168.10.0 0.0.0.255 host 172.16.50.10 eq domain
+R1(config-ext-nacl)# permit tcp 192.168.10.0 0.0.0.255 host 172.16.50.10 eq www
+R1(config-ext-nacl)# deny ip 192.168.10.0 0.0.0.255 172.16.50.0 0.0.0.255
+R1(config-ext-nacl)# permit ip any any
+R1(config-ext-nacl)# interface GigabitEthernet0/0
+R1(config-if)# ip access-group STAFF-IN in
+```
+
+From PC-S1: browse to `http://web.corp.example`, `ping 172.16.50.10`, and browse to `http://www.partner.example`. Then on R1: `show access-lists`, and read the match counters on each line.
+
+## Part 6 — Break it three ways
+
+Do each, predict, test, then undo it before the next.
+
+1. **NAT:** remove `ip nat inside` from R2 Gi0/0. Which pings and pages fail, from which PCs?
+2. **Order:** rebuild STAFF-IN with the `deny ip … 172.16.50.0 …` line **first**. What can staff reach on SRV1 now?
+3. **Implicit deny:** rebuild STAFF-IN **without** the final `permit ip any any`. On PC-S2, `ipconfig /release` then `ipconfig /renew`. What happens, and why?
+
+## Expected results
+
+- [ ] Part 2: no address before the relay; after it, `192.168.10.10` or above, gateway .1, DNS 172.16.50.10, and a binding on R2.
+- [ ] Part 3: before PAT, the request reaches WEB-EXT but the reply dies at the ISP router; after PAT, both PCs browse, sharing 203.0.113.1.
+- [ ] Part 4: PC-G1 can't ping SRV1, and can't browse to www.partner.example by **name** (its DNS server is SRV1); by address, `http://198.51.100.10`, it works.
+- [ ] Part 5: staff browse web.corp.example and the internet, but can't ping SRV1. Each ACL line's counter matches what you did.
+- [ ] Part 6: (1) nothing reaches the internet from either LAN; (2) staff lose DNS and the intranet; (3) PC-S2 fails to renew and ends with a 169.254 address, and the internet stops for every staff PC.
+
+## Questions
+
+1. Why did the staff PCs get no address in Part 2 until R1 had `ip helper-address`? How does R2 know which pool to use?
+2. In Part 3, before PAT, why did the reply die at the ISP router and not the request?
+3. Why must a standard ACL go close to the destination, and an extended ACL close to the source?
+4. In Part 4, guests could browse by IP but not by name. Can any extra line in ACL 10 let guests use DNS on SRV1 without opening the rest of the server LAN to them? If not, what would you do?
+5. Explain each of the three breaks in Part 6.
+6. `show access-lists` showed match counters. How would you use them when a user reports "something is blocked"?
+
+<Deeper title="Solutions and explanation">
+
+1. A DHCP Discover is a broadcast, and routers don't forward broadcasts. `ip helper-address 10.0.12.2` makes R1 a **relay agent**: it re-sends the Discover as a unicast to R2 and fills in **giaddr** with 192.168.10.1, the address of the interface it arrived on. R2 picks the pool whose `network` contains giaddr: STAFF.
+2. The request went out with a **private source** address, 192.168.10.10. The ISP router could route it towards WEB-EXT, but WEB-EXT's reply was addressed to 192.168.10.10, and the ISP has no route to private networks, which nobody routes on the internet. PAT replaces the source with 203.0.113.1, which the ISP can route back.
+3. A standard ACL matches the **source only**. Placed near the source, `deny 192.168.20.0` would block guests from everything behind that interface, including the internet. Near the destination, it only affects traffic heading to the servers. An extended ACL is precise enough (source, destination, protocol, port) to drop unwanted traffic **as early as possible**, before it wastes bandwidth across the network.
+4. No. A standard ACL matches only the **source** address. To let guests reach DNS on SRV1, a line would have to match "from 192.168.20.0/24 **to** 172.16.50.10, UDP port 53", and a standard ACL can't see the destination or the port. Any line that permits guest sources permits them to the whole server LAN. Use an **extended** ACL for the guest traffic (placed near the source, as in Part 5), or give guests their own DNS server outside the server LAN. Recognising when a standard ACL **can't** do the job is the point.
+5. (1) Without `ip nat inside` on Gi0/0, traffic arriving from the branch is never translated, so it leaves with private sources and replies are lost at the ISP, just like before PAT. (2) ACLs are read **top down, first match wins**: the deny now matches DNS and HTTP to SRV1 before the permits are reached, so those lines never match (their counters stay at 0). Staff also lose name resolution, so the internet fails by name. (3) Every ACL ends in an invisible **deny any**. Without `permit ip any any`, everything else from staff is dropped, including internet traffic and the DHCP Discover, which arrives on Gi0/0 and is checked by the inbound ACL **before** R1 relays it. Existing leases keep working until they expire, so this kind of fault often appears hours later.
+6. Reproduce the user's traffic and watch which line's counter rises. If a deny line increases, you've found the rule; if nothing on the ACL changes, the problem is elsewhere. `clear access-list counters` first gives you a clean start.
+
+</Deeper>
+
+<ConsultantLens>
+  ACL reviews find the same issues every time: shadowed rules that never match (Part 6, break 2), a broad
+  `permit ip any any` added "temporarily", standard ACLs doing a job only an extended ACL can do (question 4),
+  and rules nobody can explain. Counters that have read zero for months are evidence a rule is dead. Ask for
+  the business reason behind each line, and for the change record that added it.
+</ConsultantLens>

@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 2 Dec 2026, milestone 5.2 (tickets 7–10, Terminal view)._
+_Last updated: 2 Dec 2026, milestone 5.3 (labs L10–L17)._
 
 ## Where things stand
 
@@ -72,6 +72,22 @@ npx playwright install chromium && npm run test:e2e
 - **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), port scanning, SPAN, an IDS sensor and NetFlow (4.19), and configuration management with drift and idempotent automation runs (4.21) are modelled. TCP clients abort on an ICMP unreachable that quotes their SYN (4.26). Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
+## Milestone 5.3 — labs L10–L17
+
+- **No paid services.** The project lead doesn't want to pay for AWS or other plans for now. Every lab must be completable with free tools. L16 therefore runs on the in-app VPC packet walk (embedded with `<VpcPacketWalk />`; its expected results were computed from `walk()` for every setting), and the real-AWS build is an optional, clearly marked appendix.
+- **Tested on this Mac:**
+  - **L12 and L17:** run command for command with OrbStack (Docker 29.8.2), `alpine:3.20`, `quay.io/frrouting/frr:10.7.1` (aarch64, Python 3.12), ansible-core 2.15.13 (the newest for macOS's Python 3.9) and community.docker 3.13.10.
+  - **Scratchpad files:** the scratch venv and the L17 files lived in the session scratchpad. Nothing was installed system-wide, and all lab containers and networks were removed.
+  - **L10:** checked with `dig` 9.10.6 and `ipconfig` on macOS 14.
+- **Not run:** the Packet Tracer labs (L11, L13–L15) are written to IOS behaviour, with version caveats inside the labs. The L16 AWS appendix was written from AWS documentation and pricing, checked in December 2026.
+- **Gotchas found while testing:**
+  - BusyBox `httpd` is in Alpine's `busybox-extras`.
+  - `ip -br` isn't in BusyBox.
+  - FRR's image has no `frr.conf`, so the `daemons` file must enable `ospfd`.
+  - A file-only Ansible template misses running-config drift (L17 Part 5 teaches the fix).
+  - Ansible check mode skips `command` tasks, so read-only verification tasks need `when: not ansible_check_mode` and the drift task needs `check_mode: false`.
+- **Format test:** labs must be numbered without gaps, and the "Expected results" heading may have a suffix (L14 uses "Expected results: the acceptance tests").
+
 ## Milestone 5.2 — tickets 7–10 and the Terminal view
 
 - **A second ticket scenario, not more variants of the first.** The four faults need a trunk, DHCP through a relay, static routes and a sustained upload, none of which the `helpdesk-branch` topology has; reshaping it would have rewritten six working tickets. `troubleshooting-tickets-2` runs on `topologies/branch-hq.ts` with the same pattern: one fault per ticket, `diagnose(trace)` reads the cause from the steps, diagnosis checkpoints just before the step that names the cause. Ticket ids continue (7–10).
@@ -92,11 +108,11 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-The curriculum build-out (Phase 4) is done, and the redesign (R1–R6) is released as v0.9.0 (tagged). **Phase 5** (labs and assessment depth) has started: 5.1 (labs L04–L09) is merged and 5.2 (tickets 7–10 and the Terminal view) is built. Next is 5.3 (labs L10–L17); the next release is v0.10.0. In order:
+The curriculum build-out (Phase 4) is done, and the redesign (R1–R6) is released as v0.9.0 (tagged). **Phase 5** (labs and assessment depth) has started: 5.1 (labs L04–L09) and 5.2 (tickets 7–10, the Terminal view) are merged, and 5.3 (labs L10–L17) is built: all 18 labs exist. Next is 5.4 (weak-area analytics, Module 00 questions, pcap export); the next release is v0.10.0. In order:
 
 1. **Use it.** The project lead planned to work through the course; what confuses a learner is the best input for Phase 5. Note rough edges as you go.
 2. **Decide the open questions** above (licence, final name) — they block Phase 7, not Phase 5.
-3. **Phase 5** (see ROADMAP): labs L10–L17 (L04–L09 are done), weak-area analytics, pcap export, the casebook.
+3. **Phase 5** (see ROADMAP): weak-area analytics, pcap export, the casebook.
 4. **Phase 6**: re-verify the CCNA v2.0 and Network+ blueprints against the official PDFs (the Network+ titles were entered from secondary sources), then mock exams and readiness scoring.
 5. **Still open from earlier:** a manual screen-reader pass; ESLint once TypeScript 7 tooling settles; EtherChannel, VRRP or BGP in the engine.
 

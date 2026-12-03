@@ -1,0 +1,292 @@
+---
+number: 17
+title: 'Automation: Ansible gathers facts and pushes OSPF to FRRouting'
+summary: Run two FRRouting routers in containers, let Ansible gather their facts, then push an OSPF configuration from a template — dry-run it first, prove it's idempotent, and catch a hand-made change that a naive playbook can't see.
+tools: [Docker (OrbStack), Ansible, FRRouting]
+level: Advanced
+estMinutes: 90
+topics: [20-operations/ansible, 20-operations/config-management, 10-dynamic-routing/ospf-neighbours]
+objectives: [ccna2:5.5, ccna2:5.3, ccna2:3.3, np009:3.1]
+sources:
+  - title: 'Ansible documentation — Getting started'
+    url: 'https://docs.ansible.com/ansible/latest/getting_started/index.html'
+  - title: 'Ansible documentation — Validating tasks: check mode and diff mode'
+    url: 'https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html'
+  - title: 'Ansible documentation — Handlers: running operations on change'
+    url: 'https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_handlers.html'
+  - title: 'community.docker — docker connection plugin'
+    url: 'https://docs.ansible.com/ansible/latest/collections/community/docker/docker_connection.html'
+  - title: 'FRRouting documentation — OSPFv2'
+    url: 'https://docs.frrouting.org/en/latest/ospfd.html'
+  - title: 'FRRouting documentation — Basic setup (the daemons file)'
+    url: 'https://docs.frrouting.org/en/latest/setup.html'
+  - title: 'FRRouting — official container images (quay.io/frrouting/frr)'
+    url: 'https://quay.io/repository/frrouting/frr'
+lastReviewed: '2026-12-02'
+---
+
+# L17 · Automation: Ansible gathers facts and pushes OSPF to FRRouting
+
+## Objectives
+
+1. Install Ansible and reach containers without SSH.
+2. Gather facts from network devices, and run show commands through Ansible.
+3. Push configuration from a template, with a dry run (`--check --diff`) first.
+4. Prove the playbook is **idempotent**, then make it detect **drift**: changes made by hand.
+
+## What you need
+
+OrbStack (from L00), and Python 3, which macOS provides. If `python3 --version` asks to install the Command Line Tools, accept: they're free, from Apple.
+
+Work in a folder of its own, such as `~/network-labs/L17`. Every file below goes in it.
+
+## Part 1 — Install Ansible
+
+Ansible runs from a Python virtual environment, so nothing is installed system-wide:
+
+```
+python3 -m venv ~/network-labs/ansible-venv
+source ~/network-labs/ansible-venv/bin/activate
+pip install "ansible-core==2.15.13"
+ansible-galaxy collection install "community.docker:>=3.13,<4"
+ansible --version
+```
+
+ansible-core 2.15 is the newest release that runs on the Python 3.9 macOS ships; if you've installed a newer Python, a newer ansible-core works too. The `community.docker` collection lets Ansible run commands **inside** containers with `docker exec`, so the routers need no SSH server. Run `source ~/network-labs/ansible-venv/bin/activate` again in each new Terminal window.
+
+## Part 2 — Two routers
+
+```
+ r1 ─ lan1 172.31.1.0/24 (.254)
+ │
+ eth0 172.31.12.11 ── transit 172.31.12.0/24 ── 172.31.12.12 eth0
+                                                    │
+                                    r2 ─ lan2 172.31.2.0/24 (.254)
+```
+
+1. FRR starts only the daemons its `daemons` file turns on. Take the image's own file and switch OSPF on:
+
+   ```
+   docker run --rm quay.io/frrouting/frr:10.7.1 cat /etc/frr/daemons | sed 's/^ospfd=no/ospfd=yes/' > daemons
+   grep '^ospfd' daemons
+   ```
+
+2. Three networks and two routers:
+
+   ```
+   docker network create --subnet 172.31.12.0/24 lab-transit
+   docker network create --subnet 172.31.1.0/24 lab-lan1
+   docker network create --subnet 172.31.2.0/24 lab-lan2
+   docker run -d --name r1 --hostname r1 --privileged --network lab-transit --ip 172.31.12.11 \
+     -v "$PWD/daemons:/etc/frr/daemons" quay.io/frrouting/frr:10.7.1
+   docker network connect --ip 172.31.1.254 lab-lan1 r1
+   docker run -d --name r2 --hostname r2 --privileged --network lab-transit --ip 172.31.12.12 \
+     -v "$PWD/daemons:/etc/frr/daemons" quay.io/frrouting/frr:10.7.1
+   docker network connect --ip 172.31.2.254 lab-lan2 r2
+   ```
+
+   `--privileged` lets FRR's zebra daemon install routes in the container's routing table. Use it only for lab containers like these.
+
+3. Check: `docker exec r1 vtysh -c "show daemons"` lists `zebra` and `ospfd`. Ignore a warning about a missing `vtysh.conf`; Ansible will create one.
+
+## Part 3 — Facts
+
+Ansible needs an **inventory** (what to manage) and **playbooks** (what to do).
+
+`inventory.ini`:
+
+```
+[routers]
+r1 router_id=1.1.1.1 lan=172.31.1.0/24
+r2 router_id=2.2.2.2 lan=172.31.2.0/24
+
+[routers:vars]
+ansible_connection=community.docker.docker
+ansible_python_interpreter=/usr/bin/python3
+```
+
+`facts.yml`:
+
+```
+- name: Gather facts from the routers
+  hosts: routers
+  gather_facts: true
+  tasks:
+    - name: Show some of what Ansible learned
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} runs {{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }} with IPv4 addresses {{ ansible_facts.all_ipv4_addresses | sort }}"
+
+    - name: Ask FRR for its version
+      ansible.builtin.command: vtysh -c "show version"
+      register: frr_version
+      changed_when: false
+
+    - name: Show it
+      ansible.builtin.debug:
+        msg: "{{ frr_version.stdout_lines[0] }}"
+```
+
+Run it:
+
+```
+ansible-playbook -i inventory.ini facts.yml
+```
+
+Expect each router's operating system (Alpine Linux), its two IPv4 addresses, and a line like `FRRouting 10.7.1_git (r1) on Linux(…)`. The recap at the end says `changed=0`: gathering facts changes nothing.
+
+## Part 4 — Push OSPF from a template
+
+`frr.conf.j2`, the desired configuration, with the per-router values from the inventory:
+
+```
+! Managed by Ansible: changes made by hand will be overwritten.
+frr defaults traditional
+hostname {{ inventory_hostname }}
+!
+router ospf
+ ospf router-id {{ router_id }}
+ network 172.31.12.0/24 area 0
+ network {{ lan }} area 0
+exit
+!
+```
+
+`ospf.yml`:
+
+```
+- name: Configure OSPF on the routers
+  hosts: routers
+  gather_facts: false
+  tasks:
+    - name: An empty vtysh.conf, so vtysh stops warning
+      ansible.builtin.copy:
+        content: ""
+        dest: /etc/frr/vtysh.conf
+        force: false
+        owner: frr
+        group: frr
+        mode: "0640"
+
+    - name: Write the desired configuration
+      ansible.builtin.template:
+        src: frr.conf.j2
+        dest: /etc/frr/frr.conf
+        owner: frr
+        group: frr
+        mode: "0640"
+      notify: Apply the configuration
+
+    - name: Apply it now, before checking
+      ansible.builtin.meta: flush_handlers
+
+    - name: Wait for an OSPF neighbour in Full state
+      ansible.builtin.command: vtysh -c "show ip ospf neighbor"
+      register: neighbours
+      until: "'Full' in neighbours.stdout"
+      retries: 12
+      delay: 5
+      changed_when: false
+      when: not ansible_check_mode
+
+    - name: Show the OSPF routes learned
+      ansible.builtin.command: vtysh -c "show ip route ospf"
+      register: routes
+      changed_when: false
+      when: not ansible_check_mode
+
+    - name: Print them
+      ansible.builtin.debug:
+        var: routes.stdout_lines
+      when: not ansible_check_mode
+
+  handlers:
+    - name: Apply the configuration
+      ansible.builtin.command: /usr/lib/frr/frr-reload.py --reload /etc/frr/frr.conf
+```
+
+The **handler** runs only when the configuration file changed. `frr-reload.py` is FRR's own tool: it compares the file with the running configuration and applies just the differences.
+
+1. **Dry run first**, as you would on a production network:
+
+   ```
+   ansible-playbook -i inventory.ini ospf.yml --check --diff
+   ```
+
+   You'll see each router's configuration as a diff, every line marked `+`, and the recap says `changed`. Nothing has actually been changed.
+
+2. **Apply it:** the same command without `--check --diff`. The wait task retries for about 40 seconds (why? think back to L08), then the routes print. On r1, expect `O>* 172.31.2.0/24 [110/20] via 172.31.12.12, eth0`.
+
+3. **Predict, then run it a third time.** What will the recap say?
+
+## Part 5 — Drift: the change Ansible can't see
+
+1. Someone "fixes" r1 by hand:
+
+   ```
+   docker exec r1 vtysh -c "conf t" -c "router ospf" -c "no network 172.31.1.0/24 area 0" -c "end"
+   ```
+
+   r2 loses its route to 172.31.1.0/24 (check with `docker exec r2 vtysh -c "show ip route ospf"`).
+
+2. **Predict:** run `ansible-playbook -i inventory.ini ospf.yml` again. Will it put the line back?
+
+3. Now teach the playbook to compare the **running** configuration with the desired one. Add these two tasks just before `Apply it now, before checking`:
+
+   ```
+       - name: Compare the running configuration with the desired one
+         ansible.builtin.command: /usr/lib/frr/frr-reload.py --test /etc/frr/frr.conf
+         register: drift
+         check_mode: false
+         changed_when: "'Lines To Add' in drift.stdout or 'Lines To Delete' in drift.stdout"
+         notify: Apply the configuration
+
+       - name: Show any drift
+         ansible.builtin.debug:
+           var: drift.stdout_lines
+         when: drift is changed
+   ```
+
+4. Run it with `--check` first, then without. Then once more.
+
+## Part 6 — Tidy up
+
+```
+docker rm -f r1 r2
+docker network rm lab-transit lab-lan1 lab-lan2
+deactivate
+```
+
+## Expected results
+
+- [ ] Part 3: facts and the FRR version for both routers; `changed=0`.
+- [ ] Part 4: the dry run shows a diff and changes nothing; the real run reaches Full and r1 learns 172.31.2.0/24 as an OSPF route; the third run reports `changed=0`.
+- [ ] Part 5, step 2: `changed=0`, and the missing line stays missing.
+- [ ] Part 5, step 4: `--check` shows r1's drift ("Lines To Add … network 172.31.1.0/24 area 0") without fixing it; the real run fixes it; the run after that is `changed=0` again.
+
+## Questions
+
+1. Why does a play that only gathers facts report `changed=0`, and why does that matter for a playbook you schedule to run every night?
+2. Why did OSPF take about 40 seconds to reach Full?
+3. In Part 5, step 2, why did Ansible report nothing to change?
+4. Why does the drift task need `check_mode: false`, when the rest of the playbook should respect `--check`?
+5. A network team runs this playbook nightly. What new process does that force on engineers who make changes by hand?
+6. The real CCNA objective is about Ansible with Cisco devices. What would change in the inventory and the tasks?
+
+<Deeper title="Solutions and explanation">
+
+1. Ansible reports `changed` only when a task actually changed something on the device. Gathering facts and running show commands (marked `changed_when: false`) only read. A scheduled job that reports `changed=0` night after night proves nothing has drifted; a `changed` result is something to investigate.
+2. The transit network is a broadcast network, so OSPF waits for its **wait timer**, equal to the 40-second dead interval, before electing a DR and BDR (L08). Only then do the routers exchange their databases and reach Full.
+3. The playbook compared **files**: the desired `frr.conf` against the copy already on the router, which was identical. Nothing looked at the running configuration, where the change was made. Desired-state tools are only as good as what they compare.
+4. Check mode skips commands, because Ansible can't know whether a command changes something. The drift test only reads, so it's safe to run in check mode, and running it there turns `--check` into a **drift report**: a nightly `--check` run lists every device that differs from its desired state, without changing any of them.
+5. Every change has to go into the source of truth, the template and inventory (ideally in version control and through review), or the next run will undo it. That's the point of configuration management, and the hardest part to introduce: the tooling is easy; the habit is not (Module 20).
+6. The inventory would use `ansible_connection=ansible.netcommon.network_cli` and `ansible_network_os=cisco.ios.ios`, with credentials, over SSH. Tasks would use the `cisco.ios` collection: `cisco.ios.ios_facts` to gather facts, `cisco.ios.ios_command` for show commands, and `cisco.ios.ios_config` or resource modules such as `cisco.ios.ios_ospfv2` to push configuration. The ideas (inventory, facts, templates, check mode, idempotence) are the same.
+
+</Deeper>
+
+<ConsultantLens>
+  Automation changes the threat model. The automation server holds credentials for every device, and the
+  playbook repository decides every device's configuration, so both become crown jewels: check who can push to
+  the repository, whether changes are reviewed, and where the credentials live (a vault, not a plain-text
+  inventory). A drift report run nightly is also excellent audit evidence that the network matches its
+  approved configuration.
+</ConsultantLens>

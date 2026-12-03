@@ -1,0 +1,297 @@
+---
+number: 14
+title: Build a segmented enterprise network to a brief
+summary: Design and build a small office network from a written brief — VLANs, a VLSM address plan, a Layer 3 core, PAT, segmentation ACLs, locked-down management and access ports — then prove it with a table of acceptance tests.
+tools: [Cisco Packet Tracer]
+level: Advanced
+estMinutes: 180
+topics:
+  [
+    23-capstone/enterprise-build,
+    15-firewalls/segmentation,
+    03-ipv4/vlsm,
+    09-routing/inter-vlan,
+    16-secure-access/aaa,
+  ]
+objectives: [ccna2:2.1, ccna2:2.2, ccna2:4.1, ccna2:4.3, ccna2:4.6, ccna2:4.7, np009:1.6, np009:4.3]
+sources:
+  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+    url: 'https://www.netacad.com/cisco-packet-tracer'
+  - title: 'RFC 1918 — Address Allocation for Private Internets'
+    url: 'https://www.rfc-editor.org/rfc/rfc1918'
+  - title: 'RFC 5737 — IPv4 Address Blocks Reserved for Documentation'
+    url: 'https://www.rfc-editor.org/rfc/rfc5737'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-12-02'
+---
+
+# L14 · Build a segmented enterprise network to a brief
+
+This lab has no step-by-step instructions. You get a brief, as a network engineer would, and you design and build to it. The acceptance tests tell you when you're done. A model solution follows; try hard not to open it until your own network passes, or you're truly stuck.
+
+## Objectives
+
+1. Turn written requirements into a VLAN design and a VLSM address plan.
+2. Build it: a Layer 3 core, access switches, an edge router with PAT.
+3. Enforce a security policy with ACLs, management-plane controls and access-port protection.
+4. Prove the build with acceptance tests, as you would hand it over to a client.
+
+## The brief
+
+**Kestrel & Vale** (a fictional firm) is moving into a new two-floor office. They want:
+
+| VLAN | Name    | Who                         | Hosts needed |
+| ---- | ------- | --------------------------- | ------------ |
+| 10   | STAFF   | General staff               | 200          |
+| 20   | FINANCE | The finance team            | 40           |
+| 30   | GUEST   | Visitors' devices           | 150          |
+| 50   | SERVERS | Internal servers            | 20           |
+| 99   | MGMT    | Switch management, admin PC | 10           |
+
+- **Equipment:** one multilayer switch as the core (a 3560), two access switches (2960s, one per floor), one edge router (a 2911) to the internet provider.
+- **Addressing:** everything inside **10.20.0.0/22**. You choose the plan, with VLSM, and must leave room to grow.
+- **Internet:** the provider gives you **203.0.113.1/30** (gateway 203.0.113.2). All VLANs except MGMT reach the internet through PAT on the edge router. The provider's DNS server, for guests, is **198.51.100.53**.
+- **Servers:** SRV1 (DNS and web for `intranet.kv.example`) and FIN-SRV (finance's application, a web server).
+- **Addresses for users** come from DHCP. Pick where the DHCP service runs and justify it.
+
+**Security policy:**
+
+1. Guests reach the internet **only**: nothing at 10.20.0.0/22.
+2. Staff reach the internet and the servers, **except** FIN-SRV.
+3. Finance reaches the internet and all the servers, including FIN-SRV.
+4. Only the MGMT VLAN can manage network devices, and only over **SSH**, with individual usernames.
+5. Every user port has port security (sticky, maximum 2 for docking stations), PortFast and BPDU guard. Unused ports are shut down and parked in an unused VLAN.
+6. Trunks carry only the VLANs they need, with an unused native VLAN.
+
+## Deliverables
+
+1. An **addressing plan**: each VLAN's subnet, mask, gateway and DHCP range, plus the links between the core and the edge router.
+2. A **diagram** in Packet Tracer, with device names and port labels.
+3. The **configuration**, built in Packet Tracer.
+4. The **acceptance test** results below, with a note of anything that failed and why.
+
+## Expected results: the acceptance tests
+
+Run every one. Expected results are part of the brief. **Before you test, predict** each result from your own configuration, not from this table: when a prediction is wrong, you've found a gap in your understanding or your build.
+
+| #   | From            | To / test                                | Expected                    |
+| --- | --------------- | ---------------------------------------- | --------------------------- |
+| 1   | Staff PC        | Gets an address by DHCP                  | Address in the STAFF subnet |
+| 2   | Staff PC        | `http://intranet.kv.example`             | Page loads                  |
+| 3   | Staff PC        | FIN-SRV (ping and web)                   | **Blocked**                 |
+| 4   | Finance PC      | FIN-SRV (web)                            | Page loads                  |
+| 5   | Guest PC        | A web server on the internet side        | Page loads                  |
+| 6   | Guest PC        | SRV1 (ping and web)                      | **Blocked**                 |
+| 7   | Staff PC        | SSH to the core switch                   | **Refused**                 |
+| 8   | Admin PC (MGMT) | SSH to each switch, as a named user      | Works                       |
+| 9   | Admin PC        | Telnet to the core switch                | **Refused**                 |
+| 10  | Any             | An unknown laptop on a staff port        | Port err-disabled           |
+| 11  | Any             | A switch plugged into a user port        | Port err-disabled           |
+| 12  | Core, edge      | `show ip nat translations` during test 5 | Translations to 203.0.113.1 |
+
+For the "internet", put a router for the provider (203.0.113.2/30 towards you, 198.51.100.1/24 behind it) with a web server at 198.51.100.10 and a DNS server at 198.51.100.53. Like a real provider, it has no routes to your private addresses.
+
+## Hints, if you need them
+
+- Size each subnet for its hosts **plus growth**, largest first, so the subnets stay aligned.
+- On the core, SVIs need `ip routing`. The core needs a default route to the edge router; the edge router needs a route **back** to 10.20.0.0/22 (one summary route will do).
+- An inbound ACL on an SVI filters traffic **from** that VLAN. If the core is the DHCP server, a guest's DHCP Discover arrives at the guest SVI too, so the guest ACL must let it in.
+- SSH needs a hostname, a domain name, an RSA key (`crypto key generate rsa`, 1024 bits or more), a local username, and `transport input ssh` on the vty lines. `access-class` on the vty lines restricts **who** can connect.
+
+## Questions
+
+1. Why put the ACLs **inbound on the user VLANs' SVIs**, and not outbound on the server VLAN?
+2. Test 3 blocks staff from FIN-SRV. Name two ways a determined member of staff could still reach it, and what would stop each.
+3. Why not use VLAN 99, management, as the trunks' native VLAN?
+4. Guests get the provider's DNS server, not SRV1. Why?
+
+<Deeper title="Solutions and explanation">
+
+1. An inbound ACL on a user SVI filters that VLAN's traffic as it enters the core, before it's routed anywhere, and each ACL expresses one group's policy, which keeps it readable. An outbound ACL on VLAN 50 would only protect the servers: guests could still reach staff and finance PCs, and one list would have to describe every source at once.
+2. Through a finance PC, by remote desktop or a remote access tool: stopped by host firewalls and by not allowing remote access between user devices. By plugging into a finance desk port: stopped by port security and, properly, by 802.1X, which puts a user in their VLAN by identity, not by socket (Module 16). Changing a staff PC's address doesn't help: on a staff port it's still in VLAN 10.
+3. The native VLAN crosses trunks **untagged**. It's what double-tagging VLAN-hopping attacks use, and what a native VLAN mismatch leaks into another VLAN (L05). Management is the last VLAN you want exposed to either. An unused VLAN with no hosts, 999 here, leaves nothing to reach.
+4. So guests need nothing internal at all: rule 1 forbids 10.20.0.0/22, and DNS is no exception. It also stops guests discovering internal names, which would reveal the network's layout.
+
+</Deeper>
+
+<Deeper title="Model solution: addressing plan">
+
+Largest first, with growth:
+
+| VLAN       | Subnet         | Mask            | Gateway    | DHCP range | Room for |
+| ---------- | -------------- | --------------- | ---------- | ---------- | -------- |
+| 10 STAFF   | 10.20.0.0/24   | 255.255.255.0   | 10.20.0.1  | .10–.250   | 254      |
+| 30 GUEST   | 10.20.1.0/24   | 255.255.255.0   | 10.20.1.1  | .10–.250   | 254      |
+| 20 FINANCE | 10.20.2.0/26   | 255.255.255.192 | 10.20.2.1  | .10–.62    | 62       |
+| 50 SERVERS | 10.20.2.64/27  | 255.255.255.224 | 10.20.2.65 | static     | 30       |
+| 99 MGMT    | 10.20.2.96/28  | 255.255.255.240 | 10.20.2.97 | static     | 14       |
+| Core–edge  | 10.20.2.112/30 | 255.255.255.252 | —          | —          | 2        |
+
+SRV1 is 10.20.2.66, FIN-SRV 10.20.2.67; switch management addresses are 10.20.2.98–.100 and the admin PC 10.20.2.110. That leaves 10.20.2.116–10.20.3.255 free for growth. VLAN 999 is the native VLAN and VLAN 998 parks unused ports; neither has an address.
+
+**DHCP on the core switch** keeps the service with the gateways and needs no relays. (A Windows or Linux DHCP server in SERVERS, with `ip helper-address` on each SVI, is the other good answer; it scales better and logs better.)
+
+</Deeper>
+
+<Deeper title="Model solution: the core switch (key parts)">
+
+```
+hostname CORE
+ip domain-name kv.example
+ip routing
+!
+vlan 10
+ name STAFF
+vlan 20
+ name FINANCE
+vlan 30
+ name GUEST
+vlan 50
+ name SERVERS
+vlan 99
+ name MGMT
+vlan 998
+ name PARKING
+vlan 999
+ name NATIVE
+!
+ip dhcp excluded-address 10.20.0.1 10.20.0.9
+ip dhcp excluded-address 10.20.1.1 10.20.1.9
+ip dhcp excluded-address 10.20.2.1 10.20.2.9
+ip dhcp pool STAFF
+ network 10.20.0.0 255.255.255.0
+ default-router 10.20.0.1
+ dns-server 10.20.2.66
+ip dhcp pool GUEST
+ network 10.20.1.0 255.255.255.0
+ default-router 10.20.1.1
+ dns-server 198.51.100.53
+ip dhcp pool FINANCE
+ network 10.20.2.0 255.255.255.192
+ default-router 10.20.2.1
+ dns-server 10.20.2.66
+!
+ip access-list extended GUEST-IN
+ permit udp any any eq bootps
+ deny ip any 10.20.0.0 0.0.3.255
+ permit ip any any
+ip access-list extended STAFF-IN
+ deny ip any host 10.20.2.67
+ deny ip any 10.20.2.96 0.0.0.15
+ permit ip any any
+ip access-list extended FINANCE-IN
+ deny ip any 10.20.2.96 0.0.0.15
+ permit ip any any
+access-list 99 permit 10.20.2.96 0.0.0.15
+!
+interface Vlan10
+ ip address 10.20.0.1 255.255.255.0
+ ip access-group STAFF-IN in
+interface Vlan20
+ ip address 10.20.2.1 255.255.255.192
+ ip access-group FINANCE-IN in
+interface Vlan30
+ ip address 10.20.1.1 255.255.255.0
+ ip access-group GUEST-IN in
+interface Vlan50
+ ip address 10.20.2.65 255.255.255.224
+interface Vlan99
+ ip address 10.20.2.97 255.255.255.240
+!
+interface GigabitEthernet0/1
+ description to EDGE
+ no switchport
+ ip address 10.20.2.113 255.255.255.252
+ip route 0.0.0.0 0.0.0.0 10.20.2.114
+!
+interface range FastEthernet0/1 - 2
+ description trunks to FLOOR1, FLOOR2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,99,999
+ switchport nonegotiate
+!
+username netadmin secret <choose-a-strong-one>
+crypto key generate rsa modulus 2048
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+ access-class 99 in
+```
+
+The 3560 supports ISL as well as 802.1Q, so its trunks need `switchport trunk encapsulation dot1q` before `switchport mode trunk`. Attach servers to VLAN 50 access ports on the core, and the admin PC to a VLAN 99 port.
+
+Why the STAFF ACL needs no DHCP line: its permit-everything-else line already lets the Discover in. Only GUEST-IN denies broadly enough to need one.
+
+</Deeper>
+
+<Deeper title="Model solution: access switches and the edge router (key parts)">
+
+Each access switch (FLOOR1 shown):
+
+```
+hostname FLOOR1
+interface Vlan99
+ ip address 10.20.2.98 255.255.255.240
+ip default-gateway 10.20.2.97
+!
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,99,999
+ switchport nonegotiate
+!
+interface range FastEthernet0/1 - 10
+ switchport mode access
+ switchport access vlan 10
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+interface range FastEthernet0/20 - 24
+ switchport access vlan 998
+ shutdown
+```
+
+(Plus the same SSH, username and vty lines as the core.)
+
+The edge router:
+
+```
+interface GigabitEthernet0/0
+ ip address 10.20.2.114 255.255.255.252
+ ip nat inside
+interface GigabitEthernet0/1
+ ip address 203.0.113.1 255.255.255.252
+ ip nat outside
+ip route 10.20.0.0 255.255.252.0 10.20.2.113
+ip route 0.0.0.0 0.0.0.0 203.0.113.2
+ip access-list standard NAT-USERS
+ permit 10.20.0.0 0.0.3.255
+ip nat inside source list NAT-USERS interface GigabitEthernet0/1 overload
+```
+
+MGMT is also inside 10.20.0.0/22, so it can reach the internet too. To follow the brief strictly, put `deny 10.20.2.96 0.0.0.15` above the permit in NAT-USERS.
+
+</Deeper>
+
+<Deeper title="Common mistakes">
+
+- **Overlapping subnets** because small subnets were placed first; then the /24s don't fit on a boundary.
+- **No route back** on the edge router. Translations appear in `show ip nat translations` and the internet server replies, but once the edge router translates a reply back to a 10.20.x.x address it has no route to it, and drops it. One summary route, 10.20.0.0/22 via the core, fixes every VLAN at once. (Check the core's default route too: without it, nothing reaches the edge at all.)
+- **Guest DHCP blocked** by GUEST-IN, because the Discover is checked at the SVI before the DHCP server sees it. Guests get 169.254 addresses.
+- **`access-class` with the wrong wildcard**, which locks out the admin PC too. Always keep a console session open while changing vty access.
+- **SSH not working** because the key was generated before the hostname or domain name was set, or is below 768 bits (SSH version 2 needs at least 768; use 2048).
+
+</Deeper>
+
+<ConsultantLens>
+  A brief, a design, a build and acceptance tests are what clients pay for. In real projects, the acceptance
+  tests are agreed with the client **before** the build, and the results are signed off: they become the
+  baseline later audits compare against. Keep the test table and its evidence (screenshots, `show` output);
+  "it worked on the day" is only useful if you can prove what "it" was.
+</ConsultantLens>

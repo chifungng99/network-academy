@@ -29,9 +29,9 @@ export function LabsPage() {
         <div className="min-w-0 flex-[999_1_420px]">
           <h1 className="text-3xl font-semibold">Practical labs</h1>
           <p className="mt-2 text-muted">
-            Step-by-step labs with real tools: Cisco Packet Tracer, Wireshark and your own terminal. Each one
-            has you build something, verify it, then break it on purpose and predict what happens, with full
-            solutions to check your answers.
+            Hands-on labs with free tools: Cisco Packet Tracer, Wireshark, your own terminal, and Linux
+            containers with Ansible. Each one has you build something, verify it, then break it on purpose and
+            predict what happens, with full solutions to check your answers.
           </p>
           <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
             <span>{list.length} labs</span>

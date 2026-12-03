@@ -1,0 +1,186 @@
+---
+number: 10
+title: 'DNS from the root down with dig +trace; DHCP on the wire'
+summary: Follow a name from the root servers to its authoritative answer with dig, read TTLs and caching, then capture your own Mac renewing its DHCP lease and read the lease it was given.
+tools: [macOS Terminal, Wireshark]
+level: Intermediate
+estMinutes: 50
+topics:
+  [
+    12-dns-dhcp/dns-hierarchy,
+    12-dns-dhcp/dns-resolution,
+    12-dns-dhcp/dns-caching,
+    12-dns-dhcp/dhcp-dora,
+    12-dns-dhcp/dhcp-leases,
+  ]
+objectives: [ccna2:1.7, ccna2:4.4, np009:3.4, np009:1.4]
+sources:
+  - title: 'RFC 1034 — Domain Names: Concepts and Facilities'
+    url: 'https://www.rfc-editor.org/rfc/rfc1034'
+  - title: 'RFC 2131 — Dynamic Host Configuration Protocol (§3.1 DORA, §4.3.2 renewing)'
+    url: 'https://www.rfc-editor.org/rfc/rfc2131'
+  - title: 'RFC 7505 — A "Null MX" No Service Resource Record'
+    url: 'https://www.rfc-editor.org/rfc/rfc7505'
+  - title: 'RFC 2606 — Reserved Top Level DNS Names (example.com)'
+    url: 'https://www.rfc-editor.org/rfc/rfc2606'
+  - title: 'Wireshark — Display filter reference: DHCP'
+    url: 'https://www.wireshark.org/docs/dfref/d/dhcp.html'
+  - title: 'Wireshark — Display filter reference: DNS'
+    url: 'https://www.wireshark.org/docs/dfref/d/dns.html'
+lastReviewed: '2026-12-02'
+---
+
+# L10 · DNS from the root down with dig +trace; DHCP on the wire
+
+## Objectives
+
+1. Use `dig +trace` to follow a name from the root servers to an authoritative answer, and explain each referral.
+2. Read the TTL of an answer and watch a cache count it down.
+3. Capture your own DHCP traffic and identify each message.
+4. Read the lease your Mac was given with `ipconfig getpacket`.
+
+## What you need
+
+The Terminal and Wireshark (from L00). `dig` comes with macOS. The name used is **example.com**, reserved for documentation by RFC 2606.
+
+<Callout type="info" title="About the sample output">
+  Sample output below is shortened, and addresses are replaced with documentation addresses. Your server
+  names, TTLs and timings will differ; the shape won't.
+</Callout>
+
+## Part 1 — An ordinary lookup
+
+```
+dig example.com
+```
+
+Find the four parts of the output:
+
+- **HEADER**: `status: NOERROR`, and the flags. `rd` (recursion desired) is what you asked for; `ra` (recursion available) means your resolver will do the work.
+- **QUESTION SECTION**: what you asked for (`example.com. IN A`).
+- **ANSWER SECTION**: one or more A records, each with a **TTL** in seconds.
+- The footer: `SERVER:` is the resolver that answered, usually your router or your provider's resolver.
+
+Run the same command again straight away. **Predict first:** what will happen to the TTL, and to the `Query time`?
+
+## Part 2 — From the root down
+
+`dig +trace` does the resolver's job itself: it starts at the root, follows every referral, and shows each step.
+
+```
+dig +trace @a.root-servers.net example.com
+```
+
+<Callout type="warning" title="Why the @a.root-servers.net?">
+  Plain `dig +trace example.com` first asks your own resolver for the list of root servers. Many home routers'
+  DNS proxies don't answer that query properly, and the trace stops after one line ("Received 28 bytes").
+  Starting at a root server directly avoids the problem.
+</Callout>
+
+You'll see three or four blocks, each ending in a line like `;; Received 1097 bytes from … (a.root-servers.net) in 100 ms`:
+
+1. **The root zone (`.`)**: the 13 root server names, a.root-servers.net to m.root-servers.net.
+2. **A referral to `com.`**: the root doesn't know example.com, but it knows who runs `.com`: a.gtld-servers.net and friends.
+3. **A referral to example.com's own name servers**, from a .com server.
+4. **The answer**: the A records, from one of example.com's **authoritative** servers.
+
+For each block, write down: who answered, and what kind of answer it was (a referral or the final answer).
+
+## Part 3 — Records and caching
+
+1. Ask an authoritative server directly. Take one of the NS names from the last referral in Part 2 and run:
+
+   ```
+   dig @<that-name-server> example.com
+   ```
+
+   Look at the flags. **Predict first:** will you see `aa`? Will you see `ra`?
+
+2. Look at other record types:
+
+   ```
+   dig example.com NS +short
+   dig example.com MX +short
+   dig example.com TXT +short
+   dig example.com AAAA +short
+   ```
+
+   Look closely at the MX and TXT answers: they're unusual, and deliberate.
+
+3. Watch a cache count down. Run this a few times, ten seconds apart:
+
+   ```
+   dig example.com +noall +answer
+   ```
+
+   The TTL your resolver reports falls each time, until it expires and the resolver fetches a fresh copy.
+
+## Part 4 — DHCP on the wire
+
+1. In Wireshark, choose your Wi-Fi interface and set the **capture filter** to `port 67 or port 68`. Start capturing.
+2. Renew your lease: **System Settings → Wi-Fi → Details… (next to your network) → TCP/IP → Renew DHCP Lease**. Your connection drops for a moment; don't do this during a video call.
+3. Stop the capture. Use the display filter `dhcp` and look at the **Info** column.
+
+**Before you look, predict:** will you see all four messages of DORA (Discover, Offer, Request, Ack)?
+
+4. Open the last **Ack** (`dhcp.option.dhcp == 5`). Expand **Dynamic Host Configuration Protocol** and find: **Your (client) IP address**, and the options for **Subnet Mask**, **Router**, **Domain Name Server**, **IP Address Lease Time** and **DHCP Server Identifier**.
+
+5. Now read the same lease without Wireshark:
+
+   ```
+   ipconfig getpacket en0
+   ```
+
+   (Use the interface name `networksetup -listallhardwareports` gives for Wi-Fi, if it isn't en0.) Expect something like:
+
+   ```
+   op = BOOTREPLY
+   ciaddr = 0.0.0.0
+   yiaddr = 192.168.1.23
+   giaddr = 0.0.0.0
+   options:
+   dhcp_message_type (uint8): ACK 0x5
+   server_identifier (ip): 192.168.1.1
+   lease_time (uint32): 0x15180
+   subnet_mask (ip): 255.255.255.0
+   router (ip_mult): {192.168.1.1}
+   domain_name_server (ip_mult): {192.168.1.1}
+   ```
+
+## Expected results
+
+- [ ] Part 1: the second lookup shows a lower TTL and a much shorter query time (often 0–1 ms).
+- [ ] Part 2: root → .com → example.com's servers → answer; every block before the last is a referral.
+- [ ] Part 3: the authoritative server's answer has `aa` but not `ra`.
+- [ ] Part 4: most likely only a **Request** and an **Ack**, not all four messages.
+- [ ] `ipconfig getpacket` shows the same values as the Ack in Wireshark.
+
+## Questions
+
+1. Why was the second lookup in Part 1 so much faster, and why was its TTL lower?
+2. In Part 2, did any server you contacted know the answer except the last? What did the others give you instead?
+3. Why does the authoritative server's answer have `aa` but not `ra`?
+4. In Part 4, why didn't you see a Discover and an Offer?
+5. `lease_time` is a hex number. Convert yours to hours. When will your Mac next try to renew, and what does it send then?
+6. On a corporate network, the Ack's `giaddr` would usually not be 0.0.0.0. What would it be, and why?
+7. example.com's MX record is `0 .` and its TXT record includes `v=spf1 -all`. What do they say, and why would a security team publish them for a domain that never sends or receives email?
+
+<Deeper title="Solutions and explanation">
+
+1. The first lookup made your resolver do the work (or fetch from its upstream); the answer was then **cached** for its TTL. The second came straight from the cache, so it was fast, and the TTL shown is the time **remaining** in the cache, not the original value.
+2. No. The root and the .com servers are not recursive and don't hold example.com's records. They gave **referrals**: "I don't know, but ask these name servers", with the NS records (and usually their addresses as glue) for the next zone down. Only example.com's own servers are **authoritative** for its records.
+3. `aa` (authoritative answer) means the server holds the zone itself. Authoritative servers on the internet don't offer recursion to the public, so `ra` is off: they'll only answer about their own zones. Your home resolver is the opposite: recursive (`ra`), but never authoritative for example.com.
+4. Your Mac already had a lease, so it skipped discovery and asked to keep its address: a **Request** for the address it already has, which the server **Acks** (RFC 2131 §4.3.2). Discover and Offer only happen when a client has no usable lease, for example on a network it has never joined. The Module 12 DHCP simulation shows the full four messages.
+5. Divide by 3600. For example, 0x15180 is 86,400 seconds, 24 hours. At **T1**, half the lease time, the client sends a unicast **Request** straight to the server that gave the lease, to renew it. If that fails, at **T2** (7/8 of the lease) it broadcasts a Request to any server.
+6. The address of the router interface on the client's subnet: the **relay agent** (ip helper-address). The server uses giaddr to choose the right scope and to send its reply back to the relay. At home, the router is itself the DHCP server on the same subnet, so there's no relay and giaddr stays 0.0.0.0.
+
+7. `0 .` is a **null MX** (RFC 7505): "this domain accepts no email", so senders fail at once instead of retrying. `v=spf1 -all` is an SPF policy saying **no** server is allowed to send mail as this domain, so receivers can reject forgeries. Together they make a domain that is useless for phishing. Organisations should publish both for every domain they own but don't use for email.
+
+</Deeper>
+
+<ConsultantLens>
+  DNS and DHCP are what every device trusts first, so both are favourite targets. In an assessment, check that
+  only the approved servers answer DHCP (DHCP snooping on access switches), that internal resolvers don't
+  answer the internet (open resolvers get abused for amplification attacks), and that DNS queries leave the
+  network only through the approved resolvers: DNS is also a common tunnel for stolen data.
+</ConsultantLens>

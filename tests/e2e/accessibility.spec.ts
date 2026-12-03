@@ -91,6 +91,8 @@ const PAGES = [
   '/labs/L02-capture-arp-icmp',
   '/labs/L05-vlans-trunks',
   '/labs/L09-tcp-tls-capture',
+  '/labs/L12-nftables-tiers',
+  '/labs/L16-cloud-vpc',
   '/learn/07-switching/mac-table',
   '/sandbox',
   '/glossary',
