@@ -1,0 +1,160 @@
+---
+number: 16
+title: 'Hybrid cloud: a VPC with public and private subnets'
+summary: Design a cloud network on paper — subnets, route tables, gateways, security groups and network ACLs — then test every decision in the in-app VPC packet walk, break each piece in turn, plan the site-to-site VPN to the office, and map it all to Azure. No cloud account needed.
+tools: [In-app VPC packet walk, AWS (optional)]
+level: Advanced
+estMinutes: 75
+topics:
+  [21-cloud/vpc-vnet, 21-cloud/gateways, 21-cloud/cloud-routing, 21-cloud/cloud-filtering, 21-cloud/hybrid]
+objectives: [np009:1.3, np009:4.3, np009:1.8]
+sources:
+  - title: 'AWS — What is Amazon VPC?'
+    url: 'https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html'
+  - title: 'AWS — Route tables'
+    url: 'https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html'
+  - title: 'AWS — Security groups'
+    url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html'
+  - title: 'AWS — Network ACLs'
+    url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html'
+  - title: 'AWS — NAT gateways'
+    url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html'
+  - title: 'AWS — What is AWS Site-to-Site VPN?'
+    url: 'https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html'
+  - title: 'AWS — Amazon VPC pricing (for the optional appendix)'
+    url: 'https://aws.amazon.com/vpc/pricing/'
+  - title: 'AWS — Free Tier (for the optional appendix)'
+    url: 'https://aws.amazon.com/free/'
+  - title: 'Microsoft Learn — What is Azure Virtual Network?'
+    url: 'https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview'
+lastReviewed: '2026-12-02'
+---
+
+# L16 · Hybrid cloud: a VPC with public and private subnets
+
+<Callout type="info" title="No cloud account needed">
+  This lab runs entirely in the course: you design on paper and test in the VPC packet walk below, which
+  checks the same route tables, security groups, network ACLs and gateways a real cloud network does. An
+  optional appendix describes how to build the same thing in a real AWS account one day, if you choose to. It
+  isn't needed for the course.
+</Callout>
+
+## Objectives
+
+1. Design a VPC: subnets, route tables, an internet gateway and a NAT gateway.
+2. Explain what makes a subnet "public", and how a private server reaches the internet.
+3. Compare security groups (stateful, on the instance) with network ACLs (stateless, on the subnet).
+4. Plan a site-to-site VPN and a VPC peering, and map every part to Azure.
+
+## The network
+
+One VPC, **10.0.0.0/16**, in AWS terms:
+
+| Where                      | What                                                                                            |
+| -------------------------- | ----------------------------------------------------------------------------------------------- |
+| Public subnet 10.0.1.0/24  | Web server 10.0.1.10 (public address 203.0.113.10); a NAT gateway (public address 203.0.113.50) |
+| Private subnet 10.0.2.0/24 | App server 10.0.2.20, no public address                                                         |
+| Peered VPC 10.1.0.0/16     | Analytics server 10.1.0.40                                                                      |
+| Office 172.16.0.0/16       | Admin PC 172.16.5.5, over a site-to-site VPN                                                    |
+| Internet                   | A client, 198.51.100.7, and an update server, 192.0.2.80                                        |
+
+All public addresses are documentation addresses (RFC 5737).
+
+## Part 1 — Design on paper first
+
+Before opening the packet walk, write down:
+
+1. The **public subnet's route table**: every route it needs, with its target.
+2. The **private subnet's route table**: the same.
+3. The **security group** rules the web server and the app server need, for these flows: the internet uses the website over HTTPS; the web server calls the app server on TCP 8080; the analytics server calls the app server on TCP 8080; the admin uses SSH to the web server.
+4. One **network ACL** rule the private subnet needs for return traffic, and why.
+
+**Predict:** of these six connections, which will work with a correct design?
+
+- Internet client → web server (HTTPS)
+- Web server → app server (TCP 8080)
+- App server → update server on the internet (HTTPS)
+- Internet client → app server (TCP 8080)
+- Peered VPC's analytics server → app server (TCP 8080)
+- On-premises admin → web server (SSH)
+
+## Part 2 — Walk every connection
+
+Here's the network, with everything configured. Choose each connection in turn and read the walk: the request, then the reply, through every route table, gateway, ACL and security group. Compare each step with your paper design.
+
+<VpcPacketWalk />
+
+## Part 3 — Break it, one piece at a time
+
+For each setting below: **predict** which connections it will break, and where (on the request or on the reply), then switch it off, walk the connections, and switch it back on.
+
+1. Public route table: 0.0.0.0/0 → internet gateway
+2. Private route table: 0.0.0.0/0 → NAT gateway
+3. web-sg: allow TCP 443 from 0.0.0.0/0
+4. Private subnet NACL: allow inbound TCP 1024–65535
+5. Private route table: 10.1.0.0/16 → peering connection
+6. Site-to-site VPN tunnel up
+
+## Part 4 — Plan the VPN and the peering
+
+1. **VPN.** List the AWS parts: a **customer gateway** (the office router's public address), a **virtual private gateway** attached to the VPC (or a transit gateway), and a **Site-to-Site VPN connection** between them, with two IPsec tunnels for redundancy. Which route tables need 172.16.0.0/16, and pointing where? What does the office router need?
+2. **Peering.** The peered VPC's route table also needs a route. Which one? Why can't 10.1.0.0/16 overlap 10.0.0.0/16?
+3. **Azure.** Write the Azure name next to every AWS part you've used.
+
+## Expected results
+
+- [ ] Part 1: five connections work with a correct design. **Internet client → app server** never does: the app server has no public address, by design.
+- [ ] Part 3.1: client → web fails on the **reply**; app → updates fails too, because the NAT gateway reaches the internet through the public subnet.
+- [ ] Part 3.2: only app → updates fails, at the private route table.
+- [ ] Part 3.3: client → web fails on the request, at web-sg.
+- [ ] Part 3.4: app → updates fails on the **reply**, at the private subnet's NACL. Nothing else changes.
+- [ ] Part 3.5: analytics → app fails on the **reply**: the app server's answer heads for the NAT gateway instead of the peering connection.
+- [ ] Part 3.6: admin → web fails at the VPN tunnel.
+
+## Questions
+
+1. What makes a subnet public?
+2. Why did switching off the **public** subnet's default route break the **private** server's updates?
+3. Part 3.4 broke only the updates. Why didn't it break web → app, whose reply also crosses the private subnet's boundary?
+4. In Part 3.5, the request arrived. Why did the reply go to the NAT gateway?
+5. A NAT gateway lets the app server start connections to the internet. Can someone on the internet start one to the app server through it?
+6. Map each AWS part to Azure.
+
+<Deeper title="Solutions and explanation">
+
+1. Its **route table**: a subnet is public when its route table sends `0.0.0.0/0` to an **internet gateway**. A server also needs a public address to be reachable, but a public address in a subnet without that route is still unreachable. Names mean nothing.
+2. The NAT gateway lives in the public subnet and uses the public subnet's route table to reach the internet. The private subnet sends its internet traffic to the NAT gateway, which then needs the internet gateway route. Remove it, and the NAT gateway is a dead end.
+3. Network ACLs are **stateless** and checked per direction at the subnet boundary. The rule that was removed allowed **inbound** traffic to high (ephemeral) ports into the private subnet. The updates' reply comes **into** the private subnet, to the app server's ephemeral port, so it's dropped. The web → app reply goes **out of** the private subnet, which the outbound rules allow; and the request came in on port 8080, which a separate rule allows. Security groups, being **stateful**, never need such a rule.
+4. Route tables match the **longest prefix**. Without 10.1.0.0/16 → peering, the only route covering 10.1.0.40 is the default, 0.0.0.0/0 → NAT gateway. The reply follows the routes, not the path the request took, so it leaves by the wrong door and never reaches the peered VPC. Routing must be configured in **both** directions, in both VPCs.
+5. No. A NAT gateway translates only connections started from inside (outbound), like PAT on an office router (Module 14). Inbound connections need a load balancer or a public address.
+6. VPC → **virtual network (VNet)**; subnet → **subnet** (an Azure subnet spans the whole region, not one zone); route table → **route table** (user-defined routes); internet gateway → no separate object (Azure manages outbound internet access differently, and newer VNets need an explicit method such as a NAT gateway); security group → **network security group (NSG)**, attached to a NIC or a subnet; network ACL → also an NSG on the subnet; NAT gateway → **NAT gateway**; VPC peering → **VNet peering**; virtual private gateway and VPN connection → **VPN gateway** and a **connection** to a **local network gateway**.
+
+</Deeper>
+
+<Deeper title="Optional appendix: building it in a real AWS account">
+
+**Not needed for this course.** If you ever choose to try the real thing, these are the guards and steps. Read the current pricing pages first: prices and free-tier terms change.
+
+**Before anything else:** a new AWS account can choose the **Free plan**, which AWS states isn't charged unless you upgrade; it limits which services you can use and closes after six months or when its credits run out. In **Billing and Cost Management → Budgets**, create a **Zero spend budget** so AWS emails you if any spend appears. Pick one region and stay in it.
+
+**Build (all free on their own; AWS states there's no additional charge for using a VPC):**
+
+1. VPC console → **Create VPC → VPC only**: `lab-vpc`, 10.50.0.0/16.
+2. Subnets `public-a` 10.50.1.0/24 and `private-a` 10.50.2.0/24, in one Availability Zone.
+3. An internet gateway, attached to `lab-vpc`.
+4. Route table `PUBLIC-RT` with 0.0.0.0/0 → the internet gateway, associated with `public-a`; `PRIVATE-RT` with no extra routes, associated with `private-a`. Enable auto-assign public IPv4 on `public-a`.
+5. Security group `web-sg` allowing HTTP (80) from anywhere; `app-sg` allowing HTTP from `web-sg`.
+6. A free-tier-eligible Amazon Linux 2023 instance in each subnet, with user data that installs a web server (`dnf install -y httpd`, then `systemctl enable --now httpd`). Browse to the public one; read the private one's system log (Actions → Monitor and troubleshoot → Get system log) to see its downloads fail with no route out.
+
+**Billed items to avoid unless you've checked the cost:** NAT gateways (billed per hour and per GB), public IPv4 addresses and Elastic IPs (billed per hour), and VPN connections (billed per hour).
+
+**Teardown, the same day:** terminate the instances; delete any NAT gateway and release any Elastic IP; delete `lab-vpc` (its subnets, route tables, gateway and security groups go with it); delete any leftover volumes; check **Bills** the next day.
+
+</Deeper>
+
+<ConsultantLens>
+  Cloud networking mistakes are usually the same mistakes as on premises, made faster: a security group open
+  to `0.0.0.0/0` on a management port, a "private" subnet with a route to an internet gateway, flow logs
+  turned off, and resources nobody owns still running months later. In a cloud review, start from the route
+  tables and security groups, export them, and ask who owns each one.
+</ConsultantLens>

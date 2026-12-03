@@ -1,0 +1,189 @@
+---
+number: 13
+title: 'Layer 2 security: port security, DHCP snooping, DAI and BPDU guard'
+summary: Lock down an access switch against four everyday attacks — an unknown laptop, a rogue DHCP server, ARP spoofing and a rogue switch — and watch each control catch its attack in the logs and show commands.
+tools: [Cisco Packet Tracer]
+level: Advanced
+estMinutes: 90
+topics: [07-switching/port-security, 16-secure-access/l2-security, 08-stp-lag/stp-protection]
+objectives: [ccna2:4.7, ccna2:2.5, np009:4.2, np009:4.3]
+sources:
+  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+    url: 'https://www.netacad.com/cisco-packet-tracer'
+  - title: 'RFC 2131 — Dynamic Host Configuration Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc2131'
+  - title: 'RFC 3046 — DHCP Relay Agent Information Option (option 82)'
+    url: 'https://www.rfc-editor.org/rfc/rfc3046'
+  - title: 'RFC 826 — An Ethernet Address Resolution Protocol'
+    url: 'https://www.rfc-editor.org/rfc/rfc826'
+  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (4.7 Layer 2 security)'
+    url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
+lastReviewed: '2026-12-02'
+---
+
+# L13 · Layer 2 security: port security, DHCP snooping, DAI and BPDU guard
+
+## Objectives
+
+1. Configure port security with sticky MAC addresses, and recover an err-disabled port.
+2. Stop a rogue DHCP server with DHCP snooping, and read the binding table.
+3. Use dynamic ARP inspection (DAI) to drop ARP from hosts that didn't get their address from DHCP.
+4. Stop a rogue switch with PortFast and BPDU guard.
+
+## Topology
+
+```
+                   R1 (2911)  Gi0/0 192.168.30.1/24 — the real DHCP server
+                     │
+                   Gi0/1 (uplink, trusted)
+ PC-1 ── Fa0/1 ┐
+ PC-2 ── Fa0/2 ├── [ SW1 2960 ]
+ ROGUE ─ Fa0/3 ┤      (all in VLAN 1)
+ (spare) Fa0/4 ┘
+```
+
+| Device | Connected to | Addressing                                                          |
+| ------ | ------------ | ------------------------------------------------------------------- |
+| R1     | SW1 Gi0/1    | 192.168.30.1/24; DHCP pool USERS (.100 upwards)                     |
+| PC-1   | SW1 Fa0/1    | DHCP                                                                |
+| PC-2   | SW1 Fa0/2    | DHCP                                                                |
+| ROGUE  | SW1 Fa0/3    | A **Server** with static 192.168.30.66/24, DHCP service on (Part 2) |
+
+## Part 1 — Build it, then port security
+
+1. Build the topology. On R1:
+
+   ```
+   interface GigabitEthernet0/0
+    ip address 192.168.30.1 255.255.255.0
+    no shutdown
+   ip dhcp excluded-address 192.168.30.1 192.168.30.99
+   ip dhcp pool USERS
+    network 192.168.30.0 255.255.255.0
+    default-router 192.168.30.1
+   ```
+
+   Leave ROGUE **disconnected** for now. Set PC-1 and PC-2 to DHCP and check they get .100 and .101.
+
+2. On SW1, protect the user ports:
+
+   ```
+   interface range FastEthernet0/1 - 2
+    switchport mode access
+    switchport port-security
+    switchport port-security maximum 1
+    switchport port-security mac-address sticky
+    switchport port-security violation shutdown
+   ```
+
+3. Ping R1 from both PCs, then run `show port-security` and `show running-config interface FastEthernet0/1`. The learned address is now in the configuration as a `sticky` line.
+
+4. **Attack:** an unknown laptop. Delete PC-1's cable, add a new PC (**LAPTOP-X**) and connect it to Fa0/1. Set it to DHCP.
+
+**Before you test, predict:** will LAPTOP-X get an address? What state will Fa0/1 be in?
+
+5. Run `show interfaces status` and `show port-security interface FastEthernet0/1`. Then recover: reconnect PC-1, and on Fa0/1 enter `shutdown`, then `no shutdown`.
+
+## Part 2 — DHCP snooping: a rogue DHCP server
+
+1. Connect **ROGUE** to Fa0/3. Give it 192.168.30.66/24, and in **Services → DHCP** turn the service on with a pool that hands out 192.168.30.200 upwards, **default gateway 192.168.30.66**.
+2. On PC-2, `ipconfig /release` then `ipconfig /renew`, a few times. Check the gateway each time.
+
+**Predict:** which server will win, and what does a user with the rogue's gateway lose?
+
+3. Turn on DHCP snooping on SW1:
+
+   ```
+   ip dhcp snooping
+   ip dhcp snooping vlan 1
+   no ip dhcp snooping information option
+   interface GigabitEthernet0/1
+    ip dhcp snooping trust
+   ```
+
+4. Renew PC-2 again, several times. Then run `show ip dhcp snooping binding`.
+
+<Callout type="warning" title="Why 'no ip dhcp snooping information option'?">
+  By default a Cisco switch running snooping inserts **option 82** into clients' DHCP messages, but leaves
+  giaddr empty because it isn't a relay. A Cisco IOS DHCP server receiving that combination drops the message,
+  so nobody gets an address. Turning the option off is the usual fix when the server is on the same VLAN; the
+  alternative is `ip dhcp relay information trust-all` on the server.
+</Callout>
+
+## Part 3 — Dynamic ARP inspection
+
+Snooping's binding table now knows which MAC address got which IP address on which port. DAI uses it to check every ARP message.
+
+1. On SW1:
+
+   ```
+   ip arp inspection vlan 1
+   interface GigabitEthernet0/1
+    ip arp inspection trust
+   ```
+
+2. Pings from PC-1 and PC-2 to R1 should still work: their addresses are in the binding table.
+3. **Attack:** set PC-2 to a **static** address, 192.168.30.150/24, gateway 192.168.30.1 (as an attacker who wants to avoid DHCP might).
+
+**Predict:** can PC-2 ping R1 now?
+
+4. Watch SW1's console and run `show ip arp inspection statistics`.
+
+<Callout type="info" title="If your Packet Tracer rejects 'ip arp inspection'">
+  Support for DAI varies between Packet Tracer versions. If the command isn't accepted, skip to Part 4 and
+  watch the same check in the Module 16 Layer 2 security simulation, which models DAI against an ARP poisoning
+  attack.
+</Callout>
+
+Set PC-2 back to DHCP afterwards.
+
+## Part 4 — PortFast and BPDU guard: a rogue switch
+
+1. On SW1, make the user ports edge ports and guard them:
+
+   ```
+   interface range FastEthernet0/1 - 4
+    spanning-tree portfast
+    spanning-tree bpduguard enable
+   ```
+
+2. **Attack:** someone brings a switch from home. Add a second 2960 (**HOME-SW**) and connect it to SW1's Fa0/4.
+
+**Predict:** what happens to Fa0/4, and why doesn't PortFast alone protect you?
+
+3. Read SW1's console and `show interfaces status err-disabled`.
+
+## Expected results
+
+- [ ] Part 1: LAPTOP-X gets no address; Fa0/1 is **err-disabled**, with a security violation count of 1 and the sticky MAC still PC-1's.
+- [ ] Part 2: before snooping, PC-2 sometimes gets a .200 address with gateway .66. After it, PC-2 only gets addresses from R1, and the binding table lists PC-1 and PC-2.
+- [ ] Part 3: with a static address, PC-2's pings fail; the switch logs denied ARP packets on Fa0/2.
+- [ ] Part 4: Fa0/4 goes err-disabled the moment HOME-SW's first BPDU arrives.
+
+## Questions
+
+1. What would `violation restrict` have done differently in Part 1? When might you choose it?
+2. In Part 2, how does a rogue gateway let an attacker read traffic, and why is a rogue DHCP server often an accident rather than an attack?
+3. Why must the uplink to R1 be **trusted** for snooping and DAI, but the user ports not?
+4. Why does DAI depend on DHCP snooping? What would you do for a printer with a static address?
+5. Why does a PortFast port need BPDU guard?
+6. Every control in this lab can be undone by a user with a console cable and the enable password. Which other controls would you check to make sure they can't?
+
+<Deeper title="Solutions and explanation">
+
+1. `restrict` drops frames from unknown MAC addresses, logs and counts them, but leaves the port **up**: PC-1 would still work after LAPTOP-X was removed, with no one needing to recover the port. `shutdown` stops everything and needs someone to bring the port back (or `errdisable recovery cause psecure-violation`). `restrict` suits ports where an outage would hurt more than a stray device, such as a meeting room with a docking station.
+2. Clients send all their off-subnet traffic to the default gateway. If the rogue is the gateway, it receives everything, can forward it on so nothing looks broken, and reads or changes what it likes: an on-path attack. Accidentally, it's usually a consumer router plugged in backwards, LAN port to the office: its built-in DHCP server starts answering, and users get its address range. Either way, users get the wrong network.
+3. Only the uplink leads to the legitimate DHCP server, so only there should DHCP **offers and acks** be accepted; snooping drops server messages arriving on untrusted ports. For DAI, the router's ARP replies come from an address that wasn't learned by snooping, so its port must be trusted too. User ports are where attacks come from.
+4. DAI validates ARP against the **binding table**, which snooping builds by watching DHCP. A host that didn't use DHCP has no binding, so its ARP is dropped. For static devices, add an **ARP ACL** (`arp access-list`) permitting that IP–MAC pair and apply it with `ip arp inspection filter`, or add a static binding.
+5. PortFast skips the listening and learning states so desktops connect at once, which is only safe if nothing behind the port can make a loop. A switch plugged into a PortFast port could create one before spanning tree reacts. BPDU guard turns "there's a switch here" into an immediate err-disable instead of a possible loop.
+6. Management-plane controls: AAA with individual accounts (Module 16), SSH only (no Telnet), `service password-encryption` at a minimum and type 8/9 secrets, physical security of the switch cabinet, and configuration change monitoring so changes are noticed (Module 20).
+
+</Deeper>
+
+<ConsultantLens>
+  Layer 2 controls are cheap and quietly effective, which is why their absence is a common finding. On an
+  access-switch review, sample user ports for port security, PortFast with BPDU guard, and an access VLAN
+  other than 1; check DHCP snooping and DAI are on for user VLANs with only uplinks trusted; and check unused
+  ports are shut down. Ask how err-disabled ports are noticed and recovered: a control that generates
+  help-desk calls nobody understands tends to get switched off.
+</ConsultantLens>

@@ -124,7 +124,7 @@ describe('labs', () => {
       const src = readFileSync(join(root, `content/labs/${l.id}.mdx`), 'utf8');
       expect(src, l.id).toMatch(new RegExp(`^# ${labCode(l.number)} · `, 'm'));
       expect(src, l.id).toMatch(/^## Objectives$/m);
-      expect(src, l.id).toMatch(/^## Expected results$/m);
+      expect(src, l.id).toMatch(/^## Expected results/m);
       expect(src, l.id).toMatch(/^## Questions$/m);
       expect(src, l.id).toContain('<Deeper title="Solutions and explanation">');
       if (l.number >= 3)

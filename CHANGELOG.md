@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Milestone 5.3 — Added: labs L10–L17
+
+Eight more hands-on labs; the course now has all 18 labs from the specification (L00–L17). Every lab can be completed with free tools.
+
+- **L10 DNS and DHCP on the wire** (Terminal and Wireshark): `dig +trace` from the root down, records and TTLs, then a DHCP renewal captured and read with `ipconfig getpacket`. Tested on macOS 14: it starts the trace at a root server, because many home routers break plain `dig +trace`, and it explains why a renewal shows only a Request and an Ack.
+- **L11 DHCP server and relay, NAT/PAT, standard and extended ACLs** (Packet Tracer), with three predict-and-break exercises: a missing `ip nat inside`, rule order, and an implicit deny that silently stops DHCP.
+- **L12 Linux firewall segmentation with nftables** (Docker): a three-tier application with a Linux router between the tiers. It starts flat; a stateful nftables policy then allows only web → app → db. Experiments cover drop vs reject, removing connection tracking, and egress filtering. Every command was run as written.
+- **L13 Layer 2 security** (Packet Tracer): port security against an unknown laptop, DHCP snooping against a rogue server (including the option 82 pitfall), DAI and BPDU guard.
+- **L14 Build a segmented network to a brief** (Packet Tracer): a fictional client's requirements, a VLSM plan, 12 acceptance tests, and a model solution.
+- **L15 Break/fix: five faulty networks** (Packet Tracer and the in-app tickets): one baseline and five fault scripts (VLAN, addressing, OSPF passive interface, an ACL that kills OSPF, a NAT typo), each worked from the user's complaint.
+- **L16 Hybrid cloud** (the in-app VPC packet walk, embedded in the lab): design on paper, walk six connections, break six settings, plan the VPN and peering, and map everything to Azure. No cloud account is needed; an optional appendix describes a cost-guarded build in a real AWS account.
+- **L17 Automation with Ansible and FRRouting** (Docker): gather facts, push OSPF from a template with `--check --diff` first, prove idempotence, then catch a hand-made change that a file-only playbook misses, using `frr-reload.py --test`. Every command was run as written.
+
+### Milestone 5.3 — Changed
+
+- The labs list mentions containers and Ansible; the lab format test accepts "Expected results: the acceptance tests" (L14).
+
 ### Milestone 5.2 — Added: tickets 7–10 and the Terminal view
 
 - **Four more help-desk tickets** (`troubleshooting-tickets-2`, in the Module 22 fault-catalogue lesson), on a new branch-to-head-office network: PCs get their address by DHCP from HQ through an 802.1Q trunk and a relay, and reach the expenses app over a WAN on static routes. Each ticket injects one fault, and the diagnosis is read from the trace:

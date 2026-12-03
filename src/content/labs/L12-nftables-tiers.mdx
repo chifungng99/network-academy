@@ -1,0 +1,209 @@
+---
+number: 12
+title: 'Linux firewall segmentation: web, app and db tiers with nftables'
+summary: Build a three-tier application network in Docker with a Linux firewall in the middle, prove it starts flat, then write an nftables policy that allows only web → app → db — and test drop versus reject, statefulness, and egress filtering.
+tools: [Docker (OrbStack), nftables]
+level: Advanced
+estMinutes: 75
+topics:
+  [15-firewalls/segmentation, 15-firewalls/stateful, 15-firewalls/allow-deny-drop, 15-firewalls/rule-design]
+objectives: [np009:4.3, np009:4.1, np009:1.8, ccna2:4.6]
+sources:
+  - title: 'nftables wiki — Quick reference: nftables in 10 minutes'
+    url: 'https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes'
+  - title: 'nftables wiki — Matching connection tracking stateful metainformation'
+    url: 'https://wiki.nftables.org/wiki-nftables/index.php/Matching_connection_tracking_stateful_metainformation'
+  - title: 'nftables wiki — Rejecting traffic'
+    url: 'https://wiki.nftables.org/wiki-nftables/index.php/Rejecting_traffic'
+  - title: 'Docker — docker network create'
+    url: 'https://docs.docker.com/reference/cli/docker/network/create/'
+  - title: 'Docker — Networking overview'
+    url: 'https://docs.docker.com/engine/network/'
+lastReviewed: '2026-12-02'
+---
+
+# L12 · Linux firewall segmentation: web, app and db tiers with nftables
+
+## Objectives
+
+1. Build a segmented network from Docker networks and a Linux router.
+2. Write an nftables forward policy that allows only the flows an application needs.
+3. See the difference between **drop** and **reject**, and why a firewall must be **stateful**.
+4. Add **egress** filtering so a compromised tier can't start connections it never needs.
+
+## What you need
+
+OrbStack (from L00), which provides the `docker` command. Everything runs in small Alpine Linux containers and is deleted at the end. The containers download two small packages from Alpine's mirrors when they start, so you need an internet connection.
+
+## The design
+
+```
+  client 172.30.0.10                         lab-outside 172.30.0.0/24
+        │
+   eth0 .254
+ [ fw: Linux router + nftables ]
+   eth1 .254          eth2 .254          eth3 .254
+        │                  │                  │
+  web 172.30.1.10    app 172.30.2.10    db 172.30.3.10
+  (port 80)          (port 8080)        (port 5432)
+  lab-web            lab-app            lab-db
+```
+
+The application's real flows: **anyone** uses the website; **web** calls **app** on 8080; **app** queries **db** on 5432. Nothing else is needed. Each "server" is a tiny web server that says which tier it is, so `wget` can test any port.
+
+## Part 1 — Build the network
+
+Run these in Terminal, one block at a time.
+
+1. Four networks, one per zone:
+
+   ```
+   docker network create --subnet 172.30.0.0/24 lab-outside
+   docker network create --subnet 172.30.1.0/24 lab-web
+   docker network create --subnet 172.30.2.0/24 lab-app
+   docker network create --subnet 172.30.3.0/24 lab-db
+   ```
+
+2. The firewall: a container with a leg in every network, allowed to forward packets (`ip_forward=1`) and to change its own network settings (`NET_ADMIN`):
+
+   ```
+   docker run -d --name fw --cap-add NET_ADMIN --sysctl net.ipv4.ip_forward=1 \
+     --network lab-outside --ip 172.30.0.254 alpine:3.20 sleep infinity
+   docker network connect --ip 172.30.1.254 lab-web fw
+   docker network connect --ip 172.30.2.254 lab-app fw
+   docker network connect --ip 172.30.3.254 lab-db fw
+   docker exec fw apk add --no-cache nftables
+   docker exec fw ip -4 -o addr
+   ```
+
+   You should see eth0–eth3 with the four .254 addresses.
+
+3. The three tiers. Each installs a small web server, then replaces its default route so all its traffic goes through **fw**:
+
+   ```
+   docker run -d --name web --cap-add NET_ADMIN --network lab-web --ip 172.30.1.10 alpine:3.20 \
+     sh -c "apk add --no-cache busybox-extras && ip route replace default via 172.30.1.254 && echo 'web tier' > /tmp/index.html && exec httpd -f -p 80 -h /tmp"
+   docker run -d --name app --cap-add NET_ADMIN --network lab-app --ip 172.30.2.10 alpine:3.20 \
+     sh -c "apk add --no-cache busybox-extras && ip route replace default via 172.30.2.254 && echo 'app tier' > /tmp/index.html && exec httpd -f -p 8080 -h /tmp"
+   docker run -d --name db --cap-add NET_ADMIN --network lab-db --ip 172.30.3.10 alpine:3.20 \
+     sh -c "apk add --no-cache busybox-extras && ip route replace default via 172.30.3.254 && echo 'db tier' > /tmp/index.html && exec httpd -f -p 5432 -h /tmp"
+   docker run -d --name client --cap-add NET_ADMIN --network lab-outside --ip 172.30.0.10 alpine:3.20 \
+     sh -c "ip route replace default via 172.30.0.254 && exec sleep infinity"
+   ```
+
+4. Wait ten seconds, then check: `docker ps` lists five running containers, and `docker exec web ip route` shows `default via 172.30.1.254`.
+
+## Part 2 — It starts flat
+
+With no firewall rules, fw forwards everything. From the outside client, try the database directly:
+
+```
+docker exec client wget -qO- -T 3 http://172.30.3.10:5432/
+```
+
+It answers `db tier`. Anyone who reaches the network can reach the database: a **flat network**.
+
+## Part 3 — The policy
+
+1. Save this as `tiers.nft` in your lab folder:
+
+   ```
+   flush ruleset
+
+   table inet tiers {
+     chain forward {
+       type filter hook forward priority filter; policy drop;
+
+       ct state established,related accept
+       ct state invalid drop
+
+       ip daddr 172.30.1.10 tcp dport 80 accept comment "anyone -> web"
+       ip saddr 172.30.1.10 ip daddr 172.30.2.10 tcp dport 8080 accept comment "web -> app"
+       ip saddr 172.30.2.10 ip daddr 172.30.3.10 tcp dport 5432 accept comment "app -> db"
+
+       counter comment "dropped by policy"
+     }
+   }
+   ```
+
+2. Load it into the firewall:
+
+   ```
+   docker cp tiers.nft fw:/etc/tiers.nft
+   docker exec fw nft -f /etc/tiers.nft
+   docker exec fw nft list ruleset
+   ```
+
+3. **Before you test, predict** each result in this table, then run it with `docker exec <from> wget -qO- -T 3 <url>`:
+
+   | From   | URL                        |
+   | ------ | -------------------------- |
+   | client | `http://172.30.1.10/`      |
+   | client | `http://172.30.2.10:8080/` |
+   | client | `http://172.30.3.10:5432/` |
+   | web    | `http://172.30.2.10:8080/` |
+   | web    | `http://172.30.3.10:5432/` |
+   | app    | `http://172.30.3.10:5432/` |
+   | db     | `http://172.30.1.10/`      |
+
+   Also try `docker exec client ping -c1 -W2 172.30.1.10`.
+
+4. Look at the counter on the last rule: `docker exec fw nft list chain inet tiers forward`.
+
+## Part 4 — Three experiments
+
+For each: edit `tiers.nft`, copy it in and load it again (step 2), test, then put the original back.
+
+1. **Drop versus reject.** Change the last rule to `counter reject comment "refused by policy"`. Test `client → db` again. What changed, and how long did it take?
+2. **Stateless.** Delete the `ct state established,related accept` line. Test `client → web`, which a rule still allows. **Predict first.**
+3. **Egress.** One result in Part 3 should have bothered you: the **db** tier could open the website. Change the first accept rule so only the outside network can reach web:
+
+   ```
+   ip saddr 172.30.0.0/24 ip daddr 172.30.1.10 tcp dport 80 accept comment "outside -> web"
+   ```
+
+   Test `client → web` and `db → web` again.
+
+## Part 5 — Tidy up
+
+```
+docker rm -f client web app db fw
+docker network rm lab-outside lab-web lab-app lab-db
+```
+
+## Expected results
+
+- [ ] Part 2: the client reaches the database before any rules are loaded.
+- [ ] Part 3: client → web, web → app and app → db work; client → app, client → db and web → db **time out**; the ping fails too. And db → web **works**.
+- [ ] The final rule's counter has risen by the number of packets you had dropped.
+- [ ] Part 4.1: `Connection refused`, at once, instead of a three-second timeout.
+- [ ] Part 4.2: client → web times out, even though it's allowed.
+- [ ] Part 4.3: client → web works; db → web now times out.
+
+## Questions
+
+1. Why did the database answer the outside client in Part 2, even though the networks are separate?
+2. Why could **db** open the website in Part 3, and why does that matter if the database server is ever compromised?
+3. In Part 4.1, what did the firewall send back, and why might you still prefer `drop` on an internet-facing firewall?
+4. In Part 4.2, the request was allowed. What exactly was dropped?
+5. Where would you add logging to this policy, and what would you log?
+6. This lab filters by IP address. What does a next-generation firewall add, and how do cloud security groups (L16) express "web → app" without addresses?
+
+<Deeper title="Solutions and explanation">
+
+1. Separate networks only separate traffic if nothing **routes** between them. fw has an interface in every network and forwarding turned on, and every tier uses fw as its gateway. A router with no filtering joins everything into one flat network.
+2. The first rule allowed **any** source to reach web on port 80, and db counts as "any". The application never needs the database to open connections to anything, so a compromised database server, or malware on it, could use that path to probe or attack the web tier. **Egress filtering** (Part 4.3) allows each tier only the connections it actually starts. Most real breaches spread by exactly this kind of unneeded internal path.
+3. nftables' `reject` sends an ICMP **port unreachable** by default, which the client reports at once as "Connection refused". `drop` sends nothing, so the client waits for its timeout. On the internet edge, `drop` gives scanners less information and costs you nothing; inside a network, `reject` makes mistakes faster to diagnose. The Module 15 lesson on allow, deny and drop compares the two on the wire.
+4. The **replies**. Rules match packets, not connections: the request matched "anyone → web", but the web server's reply goes from 172.30.1.10:80 to the client's random port, and no rule allows that. The `ct state established,related` rule uses connection tracking to accept every packet of a connection that was allowed to start. That's what **stateful** means.
+5. Just before the final drop: `log prefix "tiers-drop: " counter drop`, ideally with a rate limit (`limit rate 10/second`) so a scan can't flood the log. Log drops, not accepts, and send them to a central log server (Module 17), because a firewall that only counts can't tell you **who** was blocked.
+6. A next-generation firewall identifies **applications** and **users**, not just addresses and ports, and can inspect content (Module 15). Cloud security groups can name another security group as the source ("anything in web-sg may reach app-sg on 8080"), so rules follow the servers when their addresses change.
+
+</Deeper>
+
+<ConsultantLens>
+  "We have VLANs" is not segmentation; VLANs plus a router with no filtering is a flat network with extra
+  steps (Part 2). In a segmentation assessment, ask for the flow matrix the rules are supposed to implement,
+  then test it from each zone as this lab did, including from the most sensitive zones **outwards**. Rules
+  that allow "any" source, and the absence of egress filtering, are the findings that matter most when an
+  attacker is already inside.
+</ConsultantLens>
