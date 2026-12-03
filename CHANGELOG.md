@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Milestone 5.4 — Added: weak-area analytics, capture export, Module 00 questions
+
+- **Weak-area analytics** on the Progress page:
+  - **Data:** accuracy from your recent knowledge-check answers (the last 3 attempts per lesson) and module assessments (the last 2 per module).
+  - **Lessons to revisit:** the weakest lessons, with "Review" and "Retake the check" links.
+  - **By exam objective:** for CCNA and Network+, each exam domain shows how many of its objectives you've practised, your accuracy and the domain's exam weight. The weakest objectives list the lessons that cover them, the ones you answered first.
+  - **Dashboard:** its weak-areas panel now shows lessons, not raw tags, and links to the full view.
+- **Capture export:** the packet list's **.pcapng** button saves the frames so far as a pcapng file, for Wireshark or tcpdump. Each link is its own named interface, and each frame carries its step as a packet comment. It was checked against macOS tcpdump across all 133 scenario runs: every frame read, every checksum correct.
+- **Module 00:** four more questions (on the Terminal view, capture export, weak areas and "illustrative" fields), bringing the module to 23. The how-to-use lesson describes the new features.
+
 ### Milestone 5.3 — Added: labs L10–L17
 
 Eight more hands-on labs; the course now has all 18 labs from the specification (L00–L17). Every lab can be completed with free tools.

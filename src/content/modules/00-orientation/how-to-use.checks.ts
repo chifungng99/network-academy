@@ -146,4 +146,76 @@ export const questions: QuestionInput[] = [
     tags: ['course'],
     difficulty: 'foundation',
   },
+  {
+    id: 'htu-terminal',
+    type: 'single',
+    prompt:
+      'In a simulation, you want to read a router’s routing table exactly as `show ip route` would print it. Where do you look?',
+    options: [
+      { id: 'a', label: 'Device tables, with the router selected and the view switched to Terminal' },
+      { id: 'b', label: 'The packet inspector’s hex dump' },
+      { id: 'c', label: 'The Assumptions list' },
+      { id: 'd', label: 'The Sequence view' },
+    ],
+    answer: 'a',
+    explanation:
+      'The device tables show each device’s live state. Their Terminal view prints the same state as the real commands do, which is how you’ll read it on real equipment and in exam questions.',
+    tags: ['course'],
+    difficulty: 'foundation',
+  },
+  {
+    id: 'htu-pcap',
+    type: 'single',
+    prompt: 'You want to open a simulation’s frames in Wireshark. What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Use the .pcapng button on the packet list to save the frames so far as a capture file',
+      },
+      { id: 'b', label: 'Run Wireshark on your own network while the simulation plays' },
+      { id: 'c', label: 'Export your progress from the Progress page' },
+    ],
+    answer: 'a',
+    explanation:
+      'The simulated frames never touch your real network adapter, so capturing your own network shows nothing from them. The packet list can save them as a pcapng file, one interface per link, which Wireshark and tcpdump open.',
+    tags: ['course', 'wireshark'],
+    difficulty: 'foundation',
+  },
+  {
+    id: 'htu-weak',
+    type: 'single',
+    prompt: 'When does the Progress page list a lesson as a weak area?',
+    options: [
+      {
+        id: 'a',
+        label: 'When fewer than 70% of your recent answers on it are right, with at least 3 answers',
+      },
+      { id: 'b', label: 'Whenever you have failed its knowledge check at least once' },
+      { id: 'c', label: 'When you haven’t opened it for 60 days' },
+      { id: 'd', label: 'When its re-check is overdue' },
+    ],
+    answer: 'a',
+    explanation:
+      'Weak areas use your recent answers (the last few check attempts and module assessments), so they improve as you do. One old failure doesn’t make a weak area; an overdue re-check shows as “Needs review” instead.',
+    tags: ['course'],
+    difficulty: 'foundation',
+  },
+  {
+    id: 'htu-illustrative',
+    type: 'single',
+    prompt: 'In the packet inspector, some fields are marked “illustrative”. What does that mean?',
+    options: [
+      {
+        id: 'a',
+        label: 'The value is realistic but simplified, such as stand-in bytes where real encryption would be',
+      },
+      { id: 'b', label: 'The field is wrong and should be ignored' },
+      { id: 'c', label: 'The field only exists in IPv6' },
+    ],
+    answer: 'a',
+    explanation:
+      'The simulator builds real headers byte by byte, but some values (encrypted data, keys, random numbers) are stand-ins of a realistic size. The label tells you which ones, so you know what a real capture would show differently.',
+    tags: ['course'],
+    difficulty: 'foundation',
+  },
 ];

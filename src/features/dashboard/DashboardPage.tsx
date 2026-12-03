@@ -10,7 +10,8 @@ import { computeStreak } from '@/lib/streak';
 import { Panel, StatusPill } from '@/components/ui/primitives';
 import { ModuleCard, moduleNumber } from '@/components/cards/ModuleCard';
 import { ProgressRing } from '@/components/cards/ProgressRing';
-import { weakAreas, type MasteryStatus } from '@/state/mastery';
+import type { MasteryStatus } from '@/state/mastery';
+import { accuracyByTopic, weakest } from '@/lib/analytics';
 import { useProgress } from '@/state/progress';
 
 export function DashboardPage() {
@@ -34,7 +35,8 @@ export function DashboardPage() {
   );
   const next = pickNext(available, lastVisited?.moduleId, lastVisited?.topicId);
   const nextLesson = next ? lessonIndex[next.key] : undefined;
-  const weak = weakAreas(topics).slice(0, 5);
+  const assessments = useProgress((s) => s.assessments);
+  const weak = weakest(accuracyByTopic(topics, assessments)).slice(0, 3);
   const streak = computeStreak(activeDays ?? [], now);
 
   return (
@@ -194,19 +196,25 @@ export function DashboardPage() {
             >
               <ul className="space-y-2">
                 {weak.map((w) => (
-                  <li key={w.tag} className="text-sm">
-                    <div className="flex justify-between">
-                      <span className="font-mono">{w.tag}</span>
-                      <span className="text-muted">
-                        {w.wrong}/{w.total} wrong
-                      </span>
+                  <li key={w.key} className="text-sm">
+                    <div className="flex justify-between gap-2">
+                      <Link to={`/learn/${w.key}`} className="truncate hover:text-accent">
+                        {lessonIndex[w.key]?.title ?? w.key}
+                      </Link>
+                      <span className="shrink-0 text-muted">{Math.round(w.rate * 100)}%</span>
                     </div>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-3">
-                      <div className="h-full bg-warn" style={{ width: `${w.rate * 100}%` }} />
+                      <div className="h-full bg-warn" style={{ width: `${Math.max(2, w.rate * 100)}%` }} />
                     </div>
                   </li>
                 ))}
               </ul>
+              <Link
+                to="/progress#weak-areas"
+                className="mt-3 inline-block text-sm text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
+              >
+                All weak areas, by lesson and exam objective
+              </Link>
             </Panel>
           )}
         </div>

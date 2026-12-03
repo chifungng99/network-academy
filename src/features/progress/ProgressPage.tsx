@@ -1,9 +1,10 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, RotateCcw, Upload } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { computeTopicRows } from '@/lib/topic-status';
 import { Button, Panel, StatusPill } from '@/components/ui/primitives';
 import { useProgress } from '@/state/progress';
+import { WeakAreas } from './WeakAreas';
 
 const fmt = (t?: number) =>
   t ? new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
@@ -19,6 +20,10 @@ export function ProgressPage() {
   );
   const fileRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [hash]);
 
   const download = () => {
     const blob = new Blob([exportData()], { type: 'application/json' });
@@ -43,6 +48,8 @@ export function ProgressPage() {
           Your progress lives only in this browser. Export it to back it up or move it to another device.
         </p>
       </header>
+
+      <WeakAreas />
 
       <Panel title="Topics" bodyClassName="overflow-x-auto">
         <table className="w-full text-sm">

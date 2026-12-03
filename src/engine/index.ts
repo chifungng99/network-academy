@@ -6,6 +6,7 @@ export * from './core/types';
 export * from './core/simulator';
 export * from './pdu/types';
 export * from './pdu/dissect';
+export * from './pdu/pcapng';
 export * from './scenario';
 export * from './trace-utils';
 export * from './behaviours/acl';
