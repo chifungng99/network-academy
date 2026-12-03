@@ -363,6 +363,23 @@ Taught in prose with IOS configuration and output; not simulated. The lessons sa
 | Switches have 8 ports; MACs are generated                                   | Real switches have 8–52+ ports; MACs are burned in                  | Scenario assumptions |
 | Duplicate IPs are refused before running                                    | Real hosts detect conflicts with gratuitous ARP; traffic misbehaves | Validation message   |
 
+## Capture export (`engine/pdu/pcapng.ts`)
+
+| Simplification                                                                                                                                                                                  | Real behaviour                      | Disclosed in                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------- |
+| Frames are exported exactly as the packet inspector builds them; checksums are real and verified with `tcpdump`                                                                                 | —                                   | —                                                     |
+| Encrypted payloads, keys and some QUIC and IKEv2 fields are stand-in bytes, so decoders may report odd lengths or truncated payloads for those protocols (tcpdump shows `[\|quic]`, `[\|v2sa]`) | Real captures decode fully          | This table; "illustrative" fields in the inspector    |
+| Timestamps start at the Unix epoch (simulation time 0), so absolute times read 1 January 1970                                                                                                   | Real captures carry wall-clock time | Module 00 lesson (relative time is the useful column) |
+| Every link is one interface; a frame forwarded across three links appears three times, as if captured on every link at once                                                                     | A real capture sees one link        | Packet list title                                     |
+
+## Weak-area analytics (`lib/analytics.ts`)
+
+| Simplification                                                                                                | Real behaviour                               | Disclosed in                                        |
+| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------- |
+| Assessments record scores per lesson, not per question, so they count towards lessons but not exam objectives | —                                            | Progress page text                                  |
+| A question without its own objectives counts towards its lesson's objectives                                  | —                                            | ACCURACY only                                       |
+| Accuracy is a plain proportion of recent answers; it isn't weighted by difficulty or time                     | Exam readiness models (Phase 6) weight these | Progress page ("not a prediction of an exam score") |
+
 ## Labs (`content/labs/`)
 
 | Simplification                                                                                                                                                                         | Real behaviour                                                                                                                       | Disclosed in                     |

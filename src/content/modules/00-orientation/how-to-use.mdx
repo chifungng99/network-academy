@@ -10,7 +10,7 @@ sources:
     url: 'https://doi.org/10.1111/j.1467-9280.2006.01693.x'
   - title: 'Dunlosky et al. (2013) — Improving Students’ Learning With Effective Learning Techniques'
     url: 'https://doi.org/10.1177/1529100612453266'
-lastReviewed: '2026-11-24'
+lastReviewed: '2026-12-04'
 ---
 
 # How to use Network Academy
@@ -49,9 +49,9 @@ Below is a small simulation: one PC finds another PC's MAC address with <Term id
 
 - **Topology** shows the devices and links, with each frame moving across the wire. **Sequence** shows the same traffic as a ladder diagram over time.
 - **The step panel** on the right explains each decision: which device acted, and the rule it followed.
-- **The packet list** shows every frame on every link, like a capture in Wireshark. Click a row to inspect it.
+- **The packet list** shows every frame on every link, like a capture in Wireshark. Click a row to inspect it. The **.pcapng** button saves the frames so far as a capture file you can open in Wireshark itself. Its clock starts at the simulation's time zero (1 January 1970), so use Wireshark's relative time.
 - **The packet inspector** breaks a frame into its layers, field by field. Hover over a field to see its bytes highlighted in the hex dump. Fields marked _illustrative_ are realistic but simplified.
-- **Device tables** show each device's state at that moment: the ARP cache, the MAC address table, the routing table, NAT translations, DNS cache, TCP connections and console output. Click a device in the diagram to open its tables.
+- **Device tables** show each device's state at that moment: the ARP cache, the MAC address table, the routing table, NAT translations, DNS cache, TCP connections and console output. Click a device in the diagram to open its tables. Switch from **Tables** to **Terminal** to read the same state as the device's own commands would print it: `show ip route`, `show interfaces trunk`, `ipconfig /all` and so on.
 
 **Options**
 
@@ -82,6 +82,8 @@ Each lesson ends with a knowledge check. Every question is original, and every a
 | **Needs review** | A scheduled re-check is overdue, or a later attempt failed.                      |
 
 Re-checks come round after **3, 7, 21 and 60 days**. Spacing them out like this is what makes knowledge stick. Re-taking a check early records your score, but it does not move you along the schedule, because cramming is not the same as remembering. The dashboard shows what is due.
+
+The **Progress** page also shows your **weak areas**: the lessons, and the CCNA and Network+ objectives, where your recent answers are below 70% right, with links to review them.
 
 ## Your progress stays on your device
 

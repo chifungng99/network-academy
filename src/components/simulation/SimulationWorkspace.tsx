@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Compass, ListChecks } from 'lucide-react';
+import { Compass, Download, ListChecks } from 'lucide-react';
 import {
+  buildPcapng,
   packetRows,
   runScenario,
   type EthernetFrame,
@@ -16,6 +17,7 @@ import { useProgress } from '@/state/progress';
 import { useSettings } from '@/state/settings';
 import { useReducedMotion } from '@/lib/use-reduced-motion';
 import { cn } from '@/lib/cn';
+import { downloadFile } from '@/lib/download';
 import { playCue } from '@/lib/sound';
 import { readingTimeMs, speak, speechAvailable, stopSpeaking } from '@/lib/speech';
 import { AnimationControls } from './AnimationControls';
@@ -375,7 +377,47 @@ export function SimulationWorkspace({
 
       {/* Packet list + inspectors */}
       <div className="grid gap-2 @[48rem]:grid-cols-2">
-        <Panel title="Packet list — every frame on every link" className="h-72 @[48rem]:h-[26rem]">
+        <Panel
+          title="Packet list — every frame on every link"
+          className="h-72 @[48rem]:h-[26rem]"
+          actions={
+            <button
+              type="button"
+              disabled={visibleRows.length === 0}
+              onClick={() => {
+                const topo = run.trace.topology;
+                const names = Object.fromEntries(
+                  topo.links.map((l) => [
+                    l.id,
+                    `${l.id}: ${l.a.device} ${l.a.iface} – ${l.b.device} ${l.b.iface}`,
+                  ]),
+                );
+                const bytes = buildPcapng(
+                  visibleRows.map((r) => ({
+                    time: r.time,
+                    frame: r.transmission.frame,
+                    link: r.transmission.link,
+                  })),
+                  names,
+                  {
+                    comments: visibleRows.map(
+                      (r) => `Step ${r.stepIndex + 1}: ${run.trace.steps[r.stepIndex]?.summary ?? ''}`,
+                    ),
+                  },
+                );
+                downloadFile(
+                  bytes,
+                  `${scenarioId}${variantId ? `-${variantId}` : ''}.pcapng`,
+                  'application/octet-stream',
+                );
+              }}
+              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-2xs text-muted hover:bg-surface-2 hover:text-text disabled:opacity-40"
+              title="Save the frames so far as a capture file you can open in Wireshark"
+            >
+              <Download size={13} aria-hidden="true" /> .pcapng
+            </button>
+          }
+        >
           <PacketList
             rows={visibleRows}
             currentStep={index}

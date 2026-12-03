@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 2 Dec 2026, milestone 5.3 (labs L10–L17)._
+_Last updated: 4 Dec 2026, milestone 5.4 (weak-area analytics, pcap export)._
 
 ## Where things stand
 
@@ -72,6 +72,20 @@ npx playwright install chromium && npm run test:e2e
 - **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), port scanning, SPAN, an IDS sensor and NetFlow (4.19), and configuration management with drift and idempotent automation runs (4.21) are modelled. TCP clients abort on an ICMP unreachable that quotes their SYN (4.26). Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
 
+## Milestone 5.4 — analytics, capture export, Module 00
+
+- **Analytics** (`lib/analytics.ts`) are pure:
+  - `accuracyByTopic` takes checks (`RECENT_CHECKS` = 3) and assessments (`RECENT_ASSESSMENTS` = 2).
+  - `accuracyByObjective` joins check results to the question banks, falling back to the lesson's objectives.
+  - `weakest` applies the thresholds (below 70%, at least 3 answers).
+  - `domainSummaries` gives per-domain coverage and accuracy, counting sub-objectives towards their parent.
+  - The old tag-based `weakAreas` in `state/mastery.ts` is no longer used by the UI; it's kept, with its tests.
+- **UI:** `features/progress/WeakAreas.tsx`, shown on the Progress page (`#weak-areas`; the page scrolls to the hash). It loads all question banks for the objective view.
+- **pcapng** (`engine/pdu/pcapng.ts`): SHB, one IDB per link (snaplen 262144: macOS tcpdump rejects 0), one EPB per frame with an optional comment. Captured bytes are `dissectFrame(...).bytes` up to `captureLength` (no FCS, padded to 60).
+  - **Verification:** every scenario and variant (133 runs) was exported and read with `tcpdump -vv`. All frame counts matched and all checksums were correct.
+  - **Expected tcpdump markers:** `[|http]` (the page body has no closing CRLF) and `[|ospf2]` (tcpdump reads LS-Ack headers until it runs out). Stand-in QUIC and IKEv2 fields are listed in ACCURACY.
+- **Download:** `lib/download.ts` (`downloadFile`). The e2e test checks the download's magic numbers.
+
 ## Milestone 5.3 — labs L10–L17
 
 - **No paid services.** The project lead doesn't want to pay for AWS or other plans for now. Every lab must be completable with free tools. L16 therefore runs on the in-app VPC packet walk (embedded with `<VpcPacketWalk />`; its expected results were computed from `walk()` for every setting), and the real-AWS build is an optional, clearly marked appendix.
@@ -108,11 +122,11 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-The curriculum build-out (Phase 4) is done, and the redesign (R1–R6) is released as v0.9.0 (tagged). **Phase 5** (labs and assessment depth) has started: 5.1 (labs L04–L09) and 5.2 (tickets 7–10, the Terminal view) are merged, and 5.3 (labs L10–L17) is built: all 18 labs exist. Next is 5.4 (weak-area analytics, Module 00 questions, pcap export); the next release is v0.10.0. In order:
+The curriculum build-out (Phase 4) is done, and the redesign (R1–R6) is released as v0.9.0 (tagged). **Phase 5** (labs and assessment depth) has started: 5.1 (labs L04–L09) and 5.2 (tickets 7–10, the Terminal view) are merged, 5.3 (labs L10–L17) is merged, so all 18 labs exist, and 5.4 (weak-area analytics, pcap export, Module 00 questions) is built. Next is 5.5 (the casebook), then 5.6, release v0.10.0. In order:
 
 1. **Use it.** The project lead planned to work through the course; what confuses a learner is the best input for Phase 5. Note rough edges as you go.
 2. **Decide the open questions** above (licence, final name) — they block Phase 7, not Phase 5.
-3. **Phase 5** (see ROADMAP): weak-area analytics, pcap export, the casebook.
+3. **Phase 5** (see ROADMAP): the casebook, then release v0.10.0;, pcap export, the casebook.
 4. **Phase 6**: re-verify the CCNA v2.0 and Network+ blueprints against the official PDFs (the Network+ titles were entered from secondary sources), then mock exams and readiness scoring.
 5. **Still open from earlier:** a manual screen-reader pass; ESLint once TypeScript 7 tooling settles; EtherChannel, VRRP or BGP in the engine.
 
