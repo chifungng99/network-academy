@@ -94,6 +94,8 @@ const PAGES = [
   '/labs/L12-nftables-tiers',
   '/labs/L16-cloud-vpc',
   '/learn/07-switching/mac-table',
+  '/casebook',
+  '/casebook/firewall-review',
   '/sandbox',
   '/glossary',
   '/progress',

@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Milestone 5.5 — Added: the consulting casebook
+
+- **Eight cases** from the specification's §11.3. Each is a fictional client engagement with its artefacts to review, flagged line by line or row by row (configurations, rulebases, cloud exports, scan results, a draft report):
+  1. **"We're segmented":** VLANs routed together by an any-any ACL.
+  2. **Firewall rule review:** stale temporary access, a shadowed rule, admin any-any, a legacy service group, an unlogged default deny, no review process.
+  3. **Exposed management plane:** Telnet, default SNMP communities (one read-write), HTTP admin, a shared password, no AAA.
+  4. **Cloud security assessment:** RDP and SSH open to the internet, a public bucket of customer exports, flow logs off.
+  5. **Remote access:** no MFA, a shared IKEv1 group key, deprecated crypto, an unpatched gateway, unmanaged contractor devices.
+  6. **Wireless:** a shared WPA2 passphrase on the whiteboards, and a guest network that reaches the file server.
+  7. **PCI DSS segmentation test:** reading scan results against the rules, and what really is in scope.
+  8. **The weak-knowledge trap:** peer-review a draft report with a missed RDP port forward, a false positive about `established`, a misread ACL direction and an understated Telnet risk.
+- **Scoring:** submitting a review compares your flags with the model findings. Each finding is written in report style (observation, risk, recommendation, control references). The artefacts are then marked up: found, missed, and false positive. **Decoys**, lines that only look alarming, explain why they aren't findings.
+- **Consultant lens index:** the 89 lessons with a Consultant lens panel, grouped by module.
+- **Progress data schema 4:** casebook reviews are saved, exported and imported. Older progress upgrades automatically. The casebook is no longer "planned" in the sidebar.
+
 ### Milestone 5.4 — Added: weak-area analytics, capture export, Module 00 questions
 
 - **Weak-area analytics** on the Progress page:

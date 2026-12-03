@@ -8,12 +8,22 @@ import type { AssessmentAttempt } from './assessment';
 import { addActiveDay } from '@/lib/streak';
 import { emptyTopicProgress, recordAttempt, type QuestionResult, type TopicProgress } from './mastery';
 
-export const PROGRESS_SCHEMA_VERSION = 3;
+export const PROGRESS_SCHEMA_VERSION = 4;
 const STORAGE_KEY = 'network-academy:progress';
 
 export interface CheckpointAnswer {
   correct: boolean;
   at: number;
+}
+
+/** One review of a casebook case. */
+export interface CaseAttempt {
+  at: number;
+  found: string[];
+  missed: string[];
+  falsePositives: number;
+  /** found / findings, 0–1. */
+  score: number;
 }
 
 export interface ProgressData {
@@ -27,6 +37,8 @@ export interface ProgressData {
   lastVisited?: { moduleId: string; topicId: string; at: number };
   /** Local dates (YYYY-MM-DD) with learning activity, for the study streak. (Added in schema 3.) */
   activeDays: string[];
+  /** Casebook case id → reviews, oldest first. (Added in schema 4.) */
+  cases: Record<string, CaseAttempt[]>;
 }
 
 interface ProgressActions {
@@ -36,6 +48,7 @@ interface ProgressActions {
   submitCheck(topicKey: string, score: number, results: QuestionResult[], now?: number): void;
   submitAssessment(moduleId: string, attempt: AssessmentAttempt): void;
   setLabDone(labId: string, done: boolean, now?: number): void;
+  submitCase(caseId: string, attempt: CaseAttempt): void;
   reset(): void;
   importData(json: string): { ok: true } | { ok: false; error: string };
   exportData(): string;
@@ -47,6 +60,7 @@ const initial = (): ProgressData => ({
   assessments: {},
   labs: {},
   activeDays: [],
+  cases: {},
 });
 
 export const topicKey = (moduleId: string, topicId: string) => `${moduleId}/${topicId}`;
@@ -102,17 +116,21 @@ export const useProgress = create<ProgressData & ProgressActions>()(
           }));
           markActive(attempt.at);
         },
+        submitCase(caseId, attempt) {
+          set((s) => ({ cases: { ...s.cases, [caseId]: [...(s.cases?.[caseId] ?? []), attempt] } }));
+          markActive(attempt.at);
+        },
         reset() {
           set(initial());
         },
         exportData() {
-          const { topics, checkpoints, assessments, labs, lastVisited, activeDays } = get();
+          const { topics, checkpoints, assessments, labs, lastVisited, activeDays, cases } = get();
           return JSON.stringify(
             {
               app: 'network-academy',
               schemaVersion: PROGRESS_SCHEMA_VERSION,
               exportedAt: new Date().toISOString(),
-              data: { topics, checkpoints, assessments, labs, lastVisited, activeDays },
+              data: { topics, checkpoints, assessments, labs, lastVisited, activeDays, cases },
             },
             null,
             2,
@@ -150,6 +168,7 @@ export const useProgress = create<ProgressData & ProgressActions>()(
         labs: s.labs,
         lastVisited: s.lastVisited,
         activeDays: s.activeDays,
+        cases: s.cases,
       }),
       migrate: (persisted, version) => migrateProgress(persisted, version),
     },
@@ -167,6 +186,8 @@ export function migrateProgress(persisted: unknown, version: number): ProgressDa
     labs: version >= 2 ? (old.labs ?? {}) : {},
     lastVisited: old.lastVisited,
     activeDays: [],
+    // v3 → v4: casebook reviews.
+    cases: version >= 4 ? (old.cases ?? {}) : {},
   };
   // v2 → v3: the study streak. Rebuild the active days from every timestamp already stored.
   if (version >= 3 && Array.isArray(old.activeDays)) {
@@ -180,6 +201,7 @@ export function migrateProgress(persisted: unknown, version: number): ProgressDa
     for (const c of Object.values(data.checkpoints)) stamps.push(c.at);
     for (const list of Object.values(data.assessments)) for (const a of list) stamps.push(a.at);
     for (const l of Object.values(data.labs)) stamps.push(l.completedAt);
+    for (const list of Object.values(data.cases)) for (const a of list) stamps.push(a.at);
     if (data.lastVisited) stamps.push(data.lastVisited.at);
     data.activeDays = stamps.reduce<string[]>((days, t) => addActiveDay(days, t), []);
   }
