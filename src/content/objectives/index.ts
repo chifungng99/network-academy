@@ -42,6 +42,8 @@ export interface Blueprint {
   name: string;
   source: string;
   verified: Verification;
+  /** Exam facts from the official page, as checked on `verified.on`. */
+  facts: { label: string; value: string }[];
   domains: Domain[];
 }
 
@@ -56,6 +58,12 @@ export const ccnaV2: Blueprint = {
     notes:
       'First test date 3 February 2027; 120 minutes. Domain weights 25/25/20/20/10. Wording and sub-items match the official page.',
   },
+  facts: [
+    { label: 'Exam', value: '200-301 CCNA v2.0' },
+    { label: 'First test date', value: '3 February 2027' },
+    { label: 'Length', value: '120 minutes' },
+    { label: 'Question types', value: 'Multiple choice, drag-and-drop and performance-based' },
+  ],
   domains: [
     {
       id: '1',
@@ -352,6 +360,12 @@ export const networkPlus009: Blueprint = {
     notes:
       'N10-009 launched 20 June 2024; CompTIA says exams usually retire about three years after launch (around mid-2027). No N10-010 announced as of this check. Re-check the titles against the official PDF when it can be obtained.',
   },
+  facts: [
+    { label: 'Exam', value: 'N10-009' },
+    { label: 'Launched', value: '20 June 2024 (retirement expected around mid-2027)' },
+    { label: 'Length', value: 'Up to 90 questions in 90 minutes' },
+    { label: 'Passing score', value: '720 on a scale of 100–900' },
+  ],
   domains: [
     {
       id: '1',

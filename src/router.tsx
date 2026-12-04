@@ -120,13 +120,13 @@ export const router = createBrowserRouter(
             (m) => m.CasePage,
           ),
         },
-        ...(['certification'] as const).map((section) => ({
-          path: section,
-          lazy: async () => {
-            const { PlannedPage } = await import('./features/planned/PlannedPage');
-            return { Component: () => <PlannedPage section={section} /> };
-          },
-        })),
+        {
+          path: 'certification',
+          lazy: page(
+            () => import('./features/certification/CertificationPage'),
+            (m) => m.CertificationPage,
+          ),
+        },
         { path: '*', element: <NotFoundPage /> },
       ],
     },

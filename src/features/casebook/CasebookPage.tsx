@@ -1,5 +1,6 @@
+import { useEffect } from 'react';
 import { Briefcase, Check } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { ProgressRing } from '@/components/cards/ProgressRing';
 import { moduleNumber } from '@/components/cards/ModuleCard';
 import { cases } from '@/content/casebook';
@@ -12,6 +13,10 @@ import { useProgress } from '@/state/progress';
 /** The consulting casebook: fictional engagements to review, and an index of every Consultant Lens. */
 export function CasebookPage() {
   const reviews = useProgress((s) => s.cases ?? {});
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [hash]);
   const reviewed = cases.filter((c) => reviews[c.id]?.length).length;
   const byModule = new Map<string, string[]>();
   for (const key of consultantLensLessons) {

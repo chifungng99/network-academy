@@ -32,7 +32,7 @@ const nav = [
   { to: '/sandbox', label: 'Sandbox', icon: Boxes },
   { to: '/labs', label: 'Labs', icon: FlaskConical },
   { to: '/casebook', label: 'Casebook', icon: Briefcase },
-  { to: '/certification', label: 'Certification', icon: GraduationCap, planned: true },
+  { to: '/certification', label: 'Certification', icon: GraduationCap },
   { to: '/glossary', label: 'Glossary', icon: Library },
   { to: '/progress', label: 'Progress', icon: ChartNoAxesColumn },
 ];
@@ -106,9 +106,6 @@ export function AppLayout() {
                 >
                   <n.icon size={16} />
                   {n.label}
-                  {n.planned && (
-                    <span className="ml-auto rounded bg-surface-3 px-1.5 text-2xs text-faint">soon</span>
-                  )}
                 </NavLink>
               </li>
             ))}

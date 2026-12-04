@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import { ArrowRight, CalendarClock, Clock, Flame, MonitorPlay, Target } from 'lucide-react';
 import { Link } from 'react-router';
 import { modules, parts } from '@/content/curriculum';
@@ -13,6 +13,9 @@ import { ProgressRing } from '@/components/cards/ProgressRing';
 import type { MasteryStatus } from '@/state/mastery';
 import { accuracyByTopic, weakest } from '@/lib/analytics';
 import { useProgress } from '@/state/progress';
+
+// The exam card needs the full objective lists; load it after the dashboard, to keep first load small.
+const ExamCard = lazy(() => import('./ExamCard').then((m) => ({ default: m.ExamCard })));
 
 export function DashboardPage() {
   const topics = useProgress((s) => s.topics);
@@ -156,6 +159,10 @@ export function DashboardPage() {
               </p>
             </div>
           </section>
+
+          <Suspense fallback={null}>
+            <ExamCard rows={rows} />
+          </Suspense>
         </div>
       </div>
 

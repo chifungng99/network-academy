@@ -95,6 +95,7 @@ const PAGES = [
   '/labs/L16-cloud-vpc',
   '/learn/07-switching/mac-table',
   '/casebook',
+  '/certification',
   '/casebook/firewall-review',
   '/sandbox',
   '/glossary',

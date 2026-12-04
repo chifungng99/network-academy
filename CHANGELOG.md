@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Milestone 6.2 — Added: the Certification page
+
+- **Objective trackers** for CCNA v2.0 and Network+ N10-009, by exam domain with its weight:
+  - **Each objective** shows how many of its lessons you've practised, your recent accuracy on it, the labs that practise it, and a status: not started, learning, practised, strong or needs work. Expanding an objective lists its lessons, with your status in each, its labs, and Cisco's full wording.
+  - **Exam facts** come from the verified blueprint data: dates, length, question types and passing score.
+  - **The status rules** are documented on the page.
+- **Security consultant pathway:** your casebook and Consultant lens progress, with links. It runs alongside either exam.
+- **Your exam:** choose which exam you're preparing for (CCNA by default). The dashboard gains a card showing its objectives practised, loaded after the dashboard so first load stays at about 158 kB.
+- **No more placeholders:** the Certification page replaces the last "planned" page, and the sidebar has no "soon" items left.
+
 ### Milestone 6.1 — Changed: exam blueprints re-verified; coverage report
 
 - **CCNA 200-301 v2.0:** checked against Cisco's official exam topics page on 4 December 2026. The 29 objectives, the domain weights (25/25/20/20/10) and the first test date (3 February 2027) all match. Each objective now carries Cisco's full wording, and all 30 official sub-items (1.5.a–d, 2.1.a–d, 2.2.a–e, 2.5.a–d, 3.2.a–d, 3.3.a–d and 4.7.a–e) are listed, each mapped to the lessons that teach it. Tooltips on objective tags show the full wording.
