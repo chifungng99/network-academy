@@ -1,12 +1,12 @@
 # Handover notes
 
-_Last updated: 4 Dec 2026, milestone 5.5 (the casebook)._
+_Last updated: 4 Dec 2026, release v0.10.0 (Phase 5 complete)._
 
 ## Where things stand
 
 - **Phase 2 (Foundation) is complete.** v0.1.0 is a working vertical slice: the dashboard, the ARP lesson with its simulation, the knowledge check, mastery tracking and progress.
-- **Tests (v0.9.0):** 720 unit tests and 334 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean.
-- **Start-up size:** first load is about 156 kB of JavaScript gzipped (153 kB at v0.8.0, 150 kB at v0.7.0, 143 kB at v0.6.0, 138 kB just after code-splitting, 246 kB at v0.5.0). Growth comes from lesson metadata (every new lesson adds to it) and, at v0.9.0, the redesign's cards, rails and feedback components; question banks, simulations and Zod load on demand. See ARCHITECTURE, "Start-up budget".
+- **Tests (v0.10.0):** 807 unit tests and 374 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean.
+- **Start-up size:** first load is about 157 kB of JavaScript gzipped (156 kB at v0.9.0, 153 kB at v0.8.0, 150 kB at v0.7.0, 143 kB at v0.6.0, 138 kB just after code-splitting, 246 kB at v0.5.0). Growth comes from lesson metadata (every new lesson adds to it) and, at v0.9.0, the redesign's cards, rails and feedback components; question banks, simulations, labs, the casebook and Zod load on demand. Measure it by gzipping every script `dist/index.html` loads (the entry and its modulepreloads). See ARCHITECTURE, "Start-up budget".
 - **Phase 3, milestone 3.1 (routing)** is merged into `main` (PR #1).
 - **Milestone 3.2 (subnetting)** is merged (PR #2).
 - **Milestone 3.3 (transport and services)** is merged (PR #3): TCP, UDP, DNS, HTTP and NAT/PAT, plus the `tcp-handshake`, `dns-resolution` and `nat-pat` simulations.
@@ -140,13 +140,12 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-The curriculum build-out (Phase 4) is done, and the redesign (R1–R6) is released as v0.9.0 (tagged). **Phase 5** (labs and assessment depth) has started: 5.1 (labs L04–L09) and 5.2 (tickets 7–10, the Terminal view) are merged, 5.3 (labs L10–L17) is merged, so all 18 labs exist, 5.4 (weak-area analytics, pcap export, Module 00 questions) is merged, and 5.5 (the casebook) is built. Next is 5.6, release v0.10.0, which completes Phase 5. In order:
+Phases 1–5 are done. The curriculum (Phase 4) shipped by v0.8.0, the redesign as v0.9.0, and **Phase 5** (labs, tickets, analytics, capture export and the casebook) as **v0.10.0**. Every release is tagged. Next is **Phase 6**, certification pathways. In order:
 
-1. **Use it.** The project lead planned to work through the course; what confuses a learner is the best input for Phase 5. Note rough edges as you go.
-2. **Decide the open questions** above (licence, final name) — they block Phase 7, not Phase 5.
-3. **Phase 5** (see ROADMAP): release v0.10.0.
-4. **Phase 6**: re-verify the CCNA v2.0 and Network+ blueprints against the official PDFs (the Network+ titles were entered from secondary sources), then mock exams and readiness scoring.
-5. **Still open from earlier:** a manual screen-reader pass; ESLint once TypeScript 7 tooling settles; EtherChannel, VRRP or BGP in the engine.
+1. **Use it.** Work through the course, the labs and the casebook. What confuses a learner is the best input for Phase 6. Note rough edges as you go.
+2. **Decide the open questions** above (licence, final name) — they block Phase 7, not Phase 6.
+3. **Phase 6**: re-verify the CCNA v2.0 and Network+ blueprints against the official PDFs (the Network+ titles were entered from secondary sources), then mock exams and readiness scoring. Re-check the casebook's framework references at the same time. Labs L11 and L13–L15 haven't been run in Packet Tracer yet; trying them is a good use of a study session.
+4. **Still open from earlier:** a manual screen-reader pass; ESLint once TypeScript 7 tooling settles; EtherChannel, VRRP or BGP in the engine.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 

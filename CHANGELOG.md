@@ -4,6 +4,26 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-04 — Phase 5: Labs and assessment depth
+
+Phase 5, milestones 5.1–5.5 (PRs #42–#46): everything the specification planned for hands-on practice and assessment depth. Every lab can be completed with free tools.
+
+**Highlights**
+
+- **All 18 labs:** L04–L17 join L00–L03. They cover switching, VLANs, routing and OSPF in Packet Tracer; TCP and TLS 1.3, DNS and DHCP in Wireshark; DHCP relay, PAT and ACLs; Layer 2 security; a design brief with acceptance tests; five break/fix faults; and a cloud VPC that needs no account. The container labs (nftables tiers, and Ansible with FRRouting) were run command for command on an Apple-silicon Mac.
+- **Ten troubleshooting tickets:** tickets 7–10 add a native VLAN mismatch, a missing DHCP relay, a missing static route and a duplex mismatch, each diagnosed from the evidence.
+- **A Terminal view of every device:** IOS `show` commands, Windows `ipconfig`/`arp`/`netstat` and Linux `ip`/`ss` output, printed from the simulator's live state.
+- **Capture export:** save any simulation's frames as a pcapng file for Wireshark, one interface per link. Checked against tcpdump across all 133 scenario runs.
+- **Weak-area analytics:** your weakest lessons and exam objectives, by CCNA and Network+ domain, with links to review them.
+- **The consulting casebook:** eight fictional engagements to review, flagging lines in real-looking artefacts, scored against report-style model findings, with decoys that explain false positives. Plus an index of all 89 Consultant lens panels.
+- **Progress data schema 4:** casebook reviews are saved. Older progress and exports upgrade automatically.
+- **Tests:** 807 unit tests and 374 end-to-end runs (desktop and mobile, with the axe audit). First load is about 157 kB of JavaScript gzipped (156 kB at v0.9.0); everything new loads on demand.
+
+### Release review fixes
+
+- The README described v0.1. Its status and features now describe v0.10.0.
+- The ROADMAP showed merged milestones as "Built"; it now records each one's PR, and Phase 5 as done.
+
 ### Milestone 5.5 — Added: the consulting casebook
 
 - **Eight cases** from the specification's §11.3. Each is a fictional client engagement with its artefacts to review, flagged line by line or row by row (configurations, rulebases, cloud exports, scan results, a draft report):
