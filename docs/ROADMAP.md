@@ -2,15 +2,15 @@
 
 The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.md#14-roadmap). This file tracks status.
 
-| Phase                             | Status                | Notes                                                                   |
-| --------------------------------- | --------------------- | ----------------------------------------------------------------------- |
-| **1 · Discovery & planning**      | ✅ Done (23 Nov 2026) | Specification approved                                                  |
-| **2 · Foundation**                | ✅ Done (23 Nov 2026) | v0.1.0. Vertical slice: the ARP lesson, end to end                      |
-| **3 · First complete experience** | ✅ Done (24 Nov 2026) | v0.2.0. Modules 00–03, assessments, labs, sandbox                       |
-| **4 · Expand curriculum**         | ✅ Done (30 Nov 2026) | v0.3.0–v0.8.0. All 24 modules; then the redesign (R1–R6), v0.9.0        |
-| **5 · Labs & assessment depth**   | 🚧 In progress        | 5.1–5.4 merged (PRs #42–#45). Now: 5.5 (casebook); then release v0.10.0 |
-| 6 · Certification pathways        | Planned               | Re-verify blueprints first                                              |
-| 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0                                   |
+| Phase                             | Status                | Notes                                                                 |
+| --------------------------------- | --------------------- | --------------------------------------------------------------------- |
+| **1 · Discovery & planning**      | ✅ Done (23 Nov 2026) | Specification approved                                                |
+| **2 · Foundation**                | ✅ Done (23 Nov 2026) | v0.1.0. Vertical slice: the ARP lesson, end to end                    |
+| **3 · First complete experience** | ✅ Done (24 Nov 2026) | v0.2.0. Modules 00–03, assessments, labs, sandbox                     |
+| **4 · Expand curriculum**         | ✅ Done (30 Nov 2026) | v0.3.0–v0.8.0. All 24 modules; then the redesign (R1–R6), v0.9.0      |
+| **5 · Labs & assessment depth**   | ✅ Done (4 Dec 2026)  | v0.10.0. Labs L04–L17, tickets 7–10, analytics, pcap export, casebook |
+| 6 · Certification pathways        | Planned               | Re-verify blueprints first                                            |
+| 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0                                 |
 
 ## Phase 2 — exit criteria
 
@@ -112,16 +112,16 @@ From the UI audit of v0.8.0 (30 Nov 2026), and inspiration from another visual l
 
 ## Phase 5 — labs and assessment depth
 
-From the specification's Phase 5. Proposed order, CCNA first; to be confirmed with the project lead, ideally after a period of using the course:
+From the specification's Phase 5, built CCNA first. Every lab can be completed with free tools (the project lead's decision: no paid services for now).
 
 | Milestone                                                                                                                                                                               | Status             |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | **5.1 Labs L04–L09 (switching through routing, plus a TCP/TLS capture); a redesigned labs list; lessons link to their labs**                                                            | ✅ Merged (PR #42) |
-| **5.2 Tickets 7–10 (native VLAN mismatch, DHCP relay/APIPA, missing static route, duplex mismatch) and a Terminal view of the device tables (simulated `show`/`ipconfig`/`ip` output)** | Built              |
-| **5.3 Labs L10–L17 (DNS/DHCP capture, DHCP/NAT/ACLs, nftables tiers, Layer 2 security, a design brief, break/fix, cloud VPC, Ansible with FRR)**                                        | Built              |
-| **5.4 Weak-area analytics (by lesson and exam objective); Module 00 questions to ≥ 20; pcapng export from the packet list**                                                             | Built              |
-| **5.5 Casebook: eight consulting cases with artefact review, model findings and decoys; Consultant lens index**                                                                         | Built              |
-| 5.6 Release v0.10.0                                                                                                                                                                     | Proposed           |
+| **5.2 Tickets 7–10 (native VLAN mismatch, DHCP relay/APIPA, missing static route, duplex mismatch) and a Terminal view of the device tables (simulated `show`/`ipconfig`/`ip` output)** | ✅ Merged (PR #43) |
+| **5.3 Labs L10–L17 (DNS/DHCP capture, DHCP/NAT/ACLs, nftables tiers, Layer 2 security, a design brief, break/fix, cloud VPC, Ansible with FRR)**                                        | ✅ Merged (PR #44) |
+| **5.4 Weak-area analytics (by lesson and exam objective); Module 00 questions to ≥ 20; pcapng export from the packet list**                                                             | ✅ Merged (PR #45) |
+| **5.5 Casebook: eight consulting cases with artefact review, model findings and decoys; Consultant lens index**                                                                         | ✅ Merged (PR #46) |
+| **5.6 Release v0.10.0**                                                                                                                                                                 | Built (on branch)  |
 
 Phase 6 (certification pathways: re-verify blueprints against the official PDFs, mock exams, readiness scoring) and Phase 7 (publication: README, licences, v1.0.0) follow, as in the specification.
 

@@ -9,7 +9,7 @@ Most networking material shows diagrams. Network Academy runs a small network si
 - step backwards;
 - break something ("what if PC-B is switched off?") and watch what changes.
 
-> **Status: early development (v0.1, Phase 2 complete).** The foundation and one complete lesson — _ARP on a local network_ — are built. The full 24-module curriculum is being developed module by module; see the [roadmap](docs/ROADMAP.md).
+> **Status: v0.10.0 (Phase 5 complete).** All 24 modules (157 lessons), 32 simulations, 18 hands-on labs, ten troubleshooting tickets and an eight-case consulting casebook are built. Next is Phase 6, certification pathways; see the [roadmap](docs/ROADMAP.md).
 
 ## What makes it different
 
@@ -23,19 +23,16 @@ Most networking material shows diagrams. Network Academy runs a small network si
 | **Consultant lens**           | Each topic explains what a security consultant should ask, request as evidence, look for, map to frameworks (ISO 27001, NIST CSF 2.0, CIS, ACSC ISM) and write up as a finding.                                                                                              |
 | **Private by design**         | No accounts, no analytics, no server. Progress lives in your browser and can be exported and imported.                                                                                                                                                                       |
 
-## Features (v0.1)
+## Features (v0.10)
 
-- **Dashboard:** next recommended topic, mastery progress, reviews due, weak areas and a curriculum map.
-- **The 24-module curriculum structure,** mapped to the CCNA v2.0 and Network+ N10-009 objectives.
-- **Lesson: _ARP on a local network_.** A full MDX lesson with the simulation, four prediction checkpoints, four what-if variants, a consultant lens and an 11-question knowledge check.
-- **Simulation workspace:**
-  - topology and sequence (ladder) views;
-  - play, pause, step, scrub, speed and reset, with keyboard shortcuts;
-  - step explanations with the device's decision logic;
-  - a packet list, packet inspector and device tables (`arp -a`, `show mac address-table`);
-  - an assumptions drawer;
-  - reduced-motion support.
-- **Supporting pages:** glossary with hover definitions throughout lessons; progress page with export, import and reset; dark and light themes; responsive down to phone width.
+- **The curriculum:** 24 modules and 157 lessons, from first principles to CCNA v2.0 and Network+ N10-009 depth, each with a knowledge check (1,281 original questions in all). Module assessments, spaced re-checks and mastery tracking.
+- **32 simulations** on one deterministic network engine: Ethernet and ARP, switching and VLANs, STP, routing and OSPF, TCP, DNS, DHCP, NAT, ACLs and firewalls, IPsec, wireless, monitoring, automation and more, with prediction checkpoints and what-if variants.
+- **Simulation workspace:** topology and sequence views; a packet list with a Wireshark-style inspector and **pcapng export**; device tables with a **Terminal view** that prints `show`, `ipconfig` and `ip` output; guided mode and read-aloud.
+- **Troubleshooting:** ten help-desk tickets diagnosed from the evidence, including a native VLAN mismatch, a DHCP relay fault, a missing static route and a duplex mismatch.
+- **18 labs** with free tools (Packet Tracer, Wireshark, the terminal, Docker and Ansible), each with predictions, expected results and solutions.
+- **Consulting casebook:** eight fictional engagements to review, scored against model findings, and an index of every Consultant lens.
+- **Practice and progress:** subnetting drills, weak-area analytics by lesson and exam objective, a study streak, and progress export and import.
+- **Everywhere:** a glossary with hover definitions, dark and light themes, keyboard support, reduced motion, and layouts down to phone width.
 
 ## Quick start
 
