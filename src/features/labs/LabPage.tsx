@@ -57,7 +57,7 @@ export function LabPage() {
           const obj = getObjective(o);
           return (
             <Tag key={o}>
-              <span title={obj ? `${obj.blueprint.name} ${o.split(':')[1]}: ${obj.title}` : o}>
+              <span title={obj ? `${obj.blueprint.name} ${o.split(':')[1]}: ${obj.detail ?? obj.title}` : o}>
                 {objectiveShort(o)}
               </span>
             </Tag>
