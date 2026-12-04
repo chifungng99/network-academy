@@ -284,4 +284,68 @@ export const questions: QuestionInput[] = [
     objectives: ['np009:3.5'],
     difficulty: 'core',
   },
+  {
+    id: 'ma-console',
+    type: 'single',
+    prompt:
+      'A bad change has cut a branch switch off: SSH to it times out over the network, and there’s no out-of-band network at the branch. What is the way back in?',
+    options: [
+      {
+        id: 'a',
+        label: 'The console port, with a cable and someone on site (or a console server)',
+        why: 'Right: the console doesn’t depend on the switch’s IP configuration at all.',
+      },
+      {
+        id: 'b',
+        label: 'HTTPS to the switch’s web interface',
+        why: 'The web interface needs the same IP reachability that SSH has just lost.',
+      },
+      {
+        id: 'c',
+        label: 'An API call from the controller',
+        why: 'An API is in-band too: it needs a working path to the device.',
+      },
+      {
+        id: 'd',
+        label: 'Telnet instead of SSH',
+        why: 'Telnet needs the same network path, and sends credentials in clear text.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'SSH, HTTPS and APIs are all in-band methods: they need the network that the change has broken. The console port is the physical way in for initial set-up and recovery, which is why console servers (out-of-band) exist for remote sites.',
+    tags: ['management'],
+    objectives: ['np009:3.5'],
+    difficulty: 'core',
+  },
+  {
+    id: 'ma-inband',
+    type: 'single',
+    prompt:
+      'What is the main weakness of managing switches only in-band, through an SVI on the production network?',
+    options: [
+      {
+        id: 'a',
+        label: 'When the production network fails, you lose the path you need to fix it',
+        why: 'Right: in-band management shares fate with the network it manages.',
+      },
+      { id: 'b', label: 'In-band management can’t use SSH', why: 'SSH works perfectly well in-band.' },
+      {
+        id: 'c',
+        label: 'It needs a separate cable to every device',
+        why: 'That describes out-of-band management.',
+      },
+      {
+        id: 'd',
+        label: 'It only works for routers',
+        why: 'Switches are commonly managed in-band through an SVI.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'In-band management is simple and cheap, but it travels over the links it manages. Out-of-band management (a dedicated management network and console servers) keeps a way in when those links are down.',
+    tags: ['management'],
+    objectives: ['np009:3.5'],
+    difficulty: 'foundation',
+  },
 ];

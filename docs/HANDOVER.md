@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 4 Dec 2026, release v0.10.0 (Phase 5 complete)._
+_Last updated: 4 Dec 2026, milestone 6.1 (blueprints re-verified)._
 
 ## Where things stand
 
@@ -71,6 +71,20 @@ npx playwright install chromium && npm run test:e2e
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
 - **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), port scanning, SPAN, an IDS sensor and NetFlow (4.19), and configuration management with drift and idempotent automation runs (4.21) are modelled. TCP clients abort on an ICMP unreachable that quotes their SYN (4.26). Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
+
+## Milestone 6.1 — blueprints re-verified
+
+- **Objective data** (`content/objectives/index.ts`):
+  - **Blueprints:** each records `verified` (date, what it was checked against, notes).
+  - **Objectives:** each can carry `detail` (Cisco's full wording) and `subs` (official sub-items, each with the lessons that teach it).
+  - **Titles:** shortened titles stay as they were, because tags and lists use them.
+- **CCNA:** checked against the official page (learningnetwork.cisco.com). The official PDF is linked from it.
+- **Network+:** the official objectives PDF needs a CompTIA registration, so the titles were cross-checked against the Common Standards Project transcription. Code, dates and weights come from CompTIA's own page. **To do:** if the project lead downloads the official PDF (free, with registration), re-check the titles and the sub-topic lists.
+- **Coverage:** `lib/coverage.ts` is pure; `tests/unit/coverage.test.ts`:
+  - enforces at least 1 lesson and 3 questions per objective;
+  - checks that every sub-item's lessons exist, and that every cited objective exists;
+  - keeps `docs/COVERAGE.md` current with `toMatchFileSnapshot`. Regenerate it with `npx vitest run tests/unit/coverage.test.ts -u`. The file is in `.prettierignore`.
+- **Thin objectives** (enough for the target, but worth more questions before mock exams in 6.3): CCNA 4.2 (SFTP/SCP) and 5.4 (SNMP) have 3 each; 5.1 and 5.2 (AI) have 4 each.
 
 ## Milestone 5.5 — the casebook
 

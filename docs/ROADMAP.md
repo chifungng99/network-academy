@@ -9,7 +9,7 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 | **3 · First complete experience** | ✅ Done (24 Nov 2026) | v0.2.0. Modules 00–03, assessments, labs, sandbox                     |
 | **4 · Expand curriculum**         | ✅ Done (30 Nov 2026) | v0.3.0–v0.8.0. All 24 modules; then the redesign (R1–R6), v0.9.0      |
 | **5 · Labs & assessment depth**   | ✅ Done (4 Dec 2026)  | v0.10.0. Labs L04–L17, tickets 7–10, analytics, pcap export, casebook |
-| 6 · Certification pathways        | Planned               | Re-verify blueprints first                                            |
+| **6 · Certification pathways**    | 🚧 In progress        | Now: 6.1 (blueprints re-verified, coverage report)                    |
 | 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0                                 |
 
 ## Phase 2 — exit criteria
@@ -123,7 +123,17 @@ From the specification's Phase 5, built CCNA first. Every lab can be completed w
 | **5.5 Casebook: eight consulting cases with artefact review, model findings and decoys; Consultant lens index**                                                                         | ✅ Merged (PR #46) |
 | **5.6 Release v0.10.0**                                                                                                                                                                 | Built (on branch)  |
 
-Phase 6 (certification pathways: re-verify blueprints against the official PDFs, mock exams, readiness scoring) and Phase 7 (publication: README, licences, v1.0.0) follow, as in the specification.
+## Phase 6 — certification pathways
+
+| Milestone                                                                                                                                                                                        | Status   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| **6.1 Re-verify the CCNA v2.0 and Network+ N10-009 blueprints; official wording and CCNA sub-items mapped to lessons; generated coverage report (docs/COVERAGE.md) with a test for the targets** | Built    |
+| 6.2 Certification page: objective-by-objective trackers for each exam, and pathway-specific extensions                                                                                           | Proposed |
+| 6.3 Timed mock exams, weighted by exam domain, with review                                                                                                                                       | Proposed |
+| 6.4 Readiness scoring                                                                                                                                                                            | Proposed |
+| 6.5 Release v0.11.0                                                                                                                                                                              | Proposed |
+
+Phase 7 (publication: README, licences, v1.0.0) follows, as in the specification.
 
 ## Phase 3 — plan (detail)
 

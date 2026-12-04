@@ -228,4 +228,38 @@ export const questions: QuestionInput[] = [
     objectives: ['np009:4.2'],
     difficulty: 'core',
   },
+  {
+    id: 'vpn-clientless',
+    type: 'single',
+    prompt:
+      'Contractors need to use one internal web application from their own laptops, and nothing else on the network. Which remote-access method fits best?',
+    options: [
+      {
+        id: 'a',
+        label: 'A clientless VPN: a browser portal that publishes just that application',
+        why: 'Right: it gives access to the web app without putting the laptop on the network.',
+      },
+      {
+        id: 'b',
+        label: 'A full-tunnel client-to-site VPN',
+        why: 'That would put unmanaged laptops on the internal network, with far more access than they need.',
+      },
+      {
+        id: 'c',
+        label: 'A site-to-site VPN to each contractor',
+        why: 'Site-to-site VPNs join networks, not individual laptops.',
+      },
+      {
+        id: 'd',
+        label: 'Port-forwarding the application on the firewall',
+        why: 'That publishes the application to the whole internet.',
+      },
+    ],
+    answer: 'a',
+    explanation:
+      'A clientless (browser-based) VPN gives access to specific web applications through a portal, with no VPN client and no network-level access. It suits unmanaged devices that need one or two applications.',
+    tags: ['vpn', 'remote-access'],
+    objectives: ['np009:3.5'],
+    difficulty: 'core',
+  },
 ];

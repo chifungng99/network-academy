@@ -129,7 +129,9 @@ export function LessonPage() {
             const obj = getObjective(o);
             return (
               <Tag key={o} className="font-mono">
-                <span title={obj ? `${obj.blueprint.name} ${o.split(':')[1]}: ${obj.title}` : o}>
+                <span
+                  title={obj ? `${obj.blueprint.name} ${o.split(':')[1]}: ${obj.detail ?? obj.title}` : o}
+                >
                   {o.replace('ccna2:', 'CCNA ').replace('np009:', 'N+ ')}
                 </span>
               </Tag>
