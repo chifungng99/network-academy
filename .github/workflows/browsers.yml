@@ -23,7 +23,6 @@ jobs:
             browser: webkit
           - project: firefox
             browser: firefox
-    name: e2e (${{ matrix.project }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

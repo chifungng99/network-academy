@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { CheckCircle2, HelpCircle, Speech, XCircle } from 'lucide-react';
 import { speak, speechAvailable } from '@/lib/speech';
 import type { ResolvedCheckpoint, ScenarioRun, StateChange, Topology, TraceStep } from '@/engine';
@@ -178,6 +179,7 @@ function CheckpointCard({
   onContinue(): void;
 }) {
   const answered = chosen !== undefined;
+  const feedbackId = useId();
   const right = chosen === cp.correct;
   return (
     <div className="space-y-3 p-4 text-sm" role="group" aria-labelledby={`cp-${cp.checkpoint.id}`}>
@@ -217,11 +219,14 @@ function CheckpointCard({
       </div>
       {answered && (
         <div className="space-y-2">
-          <p className={cn('font-semibold', right ? 'text-ok' : 'text-bad')}>
-            {right ? 'Correct.' : 'Not quite.'}
-          </p>
-          <p className="leading-relaxed text-muted">{cp.checkpoint.explanation}</p>
-          <Button variant="primary" onClick={onContinue} autoFocus>
+          {/* Focus moves to "Show me"; describing it by the feedback means screen readers read the result too. */}
+          <div id={feedbackId}>
+            <p className={cn('font-semibold', right ? 'text-ok' : 'text-bad')}>
+              {right ? 'Correct.' : 'Not quite.'}
+            </p>
+            <p className="mt-2 leading-relaxed text-muted">{cp.checkpoint.explanation}</p>
+          </div>
+          <Button variant="primary" onClick={onContinue} autoFocus aria-describedby={feedbackId}>
             Show me
           </Button>
         </div>

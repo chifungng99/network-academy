@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { usePageAnnouncer } from './usePageAnnouncer';
 import { cn } from '@/lib/cn';
 import { useSettings } from '@/state/settings';
 import { Toaster } from '@/components/feedback/Toaster';
@@ -51,6 +52,7 @@ export function AppLayout() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
   useEffect(() => setMenuOpen(false), [location.pathname]);
+  usePageAnnouncer('main');
 
   return (
     <div className="flex min-h-full">

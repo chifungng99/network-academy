@@ -14,7 +14,7 @@ Thanks for helping people understand networks. Contributions of every size are w
 1. Fork the repository and create a branch.
 2. Run `npm install`, then `npm run dev`.
 3. Make your change. For content, follow [docs/CONTENT_GUIDE.md](docs/CONTENT_GUIDE.md); for engine work, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-4. Run `npm run format`, `npm run typecheck`, `npm test` and `npm run test:e2e`.
+4. Run `npm run format`, `npm run typecheck`, `npm run lint`, `npm test` and `npm run test:e2e` (and `npm run test:deploy` if you touched routing, the build or the base path).
 5. Open a pull request describing what changed and why, with sources for technical claims.
 
 ## End-to-end tests in other browsers

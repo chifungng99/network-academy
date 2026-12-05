@@ -20,7 +20,10 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm test
       - run: npx vite build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      # Deploy rehearsal: the app served like GitHub Pages, from a sub-path with a 404 fallback.
+      - run: npm run test:deploy

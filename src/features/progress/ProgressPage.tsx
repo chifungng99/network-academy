@@ -56,7 +56,7 @@ export function ProgressPage() {
       </header>
 
       <div id="backup" className="scroll-mt-20">
-        <Panel title="Backup" bodyClassName="flex flex-wrap items-center gap-2 p-4">
+        <Panel title="Backup" titleAs="h2" bodyClassName="flex flex-wrap items-center gap-2 p-4">
           <div className="w-full space-y-1 text-sm text-muted">
             <p>
               Last export: {lastExportAt ? fmt(lastExportAt) : 'never'}. Browsers can clear a site’s stored
@@ -75,7 +75,12 @@ export function ProgressPage() {
               </p>
             )}
           </div>
-          <Button onClick={() => exportProgressFile()}>
+          <Button
+            onClick={() => {
+              exportProgressFile();
+              setMessage('Progress exported. Keep the file somewhere safe, such as cloud storage or email.');
+            }}
+          >
             <Download size={15} /> Export progress
           </Button>
           <Button onClick={() => fileRef.current?.click()}>
@@ -123,7 +128,7 @@ export function ProgressPage() {
 
       <WeakAreas />
 
-      <Panel title="Topics" bodyClassName="overflow-x-auto">
+      <Panel title="Topics" titleAs="h2" bodyClassName="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left text-xs text-faint">
             <tr className="border-b border-border">

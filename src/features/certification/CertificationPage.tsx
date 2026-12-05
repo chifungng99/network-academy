@@ -191,8 +191,7 @@ function ExamTracker({ exam }: { exam: Exam }) {
         <section key={d.id} aria-labelledby={`domain-${exam}-${d.id}`}>
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
             <h3 id={`domain-${exam}-${d.id}`} className="font-display font-semibold">
-              <span className="mr-2 font-mono text-faint">{d.id}.0</span>
-              {d.title}
+              <span className="font-mono text-faint">{d.id}.0</span> {d.title}
             </h3>
             <span className="text-xs text-muted">
               {d.weight}% of the exam · {d.counts.practised + d.counts.strong} of {d.objectives.length}{' '}

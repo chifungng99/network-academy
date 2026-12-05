@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Milestone 7.2 — Pre-launch quality
+
+- **Screen readers** (audited from the accessibility tree; see `docs/ACCESSIBILITY.md`, which also has a 20-minute VoiceOver checklist):
+  - Each page now has its own title, from its heading ("ARP on a local network · Network Academy"). Every page used to be called "Network Academy".
+  - Moving to another page inside the app now moves focus to that page's heading, so screen readers announce it. Before, nothing was said.
+  - The simulation is a labelled region, so its name and keys ("Space to play, arrow keys to step") are read out.
+  - After answering a prediction, "Show me" is read together with the feedback ("Correct." or "Not quite." and the explanation).
+  - Headings that ran words together are fixed, and the Progress page's headings go H1 → H2.
+  - Exporting on the Progress page now confirms it.
+- **Linting:** `npm run lint` runs oxlint (correctness, React hooks, JSX accessibility and Vitest rules), in CI on every pull request. ESLint's TypeScript support (typescript-eslint 8.74) doesn't work with TypeScript 7, which has no JavaScript compiler API yet; oxlint doesn't need it.
+- **Secret and personal-data scan:** gitleaks over the whole git history found no secrets. The only email addresses anywhere in it are GitHub noreply addresses and `example.com`/`example.net`, and every IPv4 address in the course is a documentation, private or special-purpose one.
+- **Deploy rehearsal:** `npm run test:deploy` builds the app as the GitHub Pages workflow does (under `/network-academy/`, with the 404 fallback) and tests it against a server that behaves like Pages: assets, deep links and reloads, in-app links, on-demand code and the not-found page. It runs in CI too.
+
 ### Milestone 7.1 — Added: works everywhere, keeps your progress
 
 - **Back up your progress:** once you've studied on three days or more and haven't exported in 14 days (or ever), the dashboard asks you to export. One click saves the file; "Not now" hides it for a week. The Progress page shows when you last exported.

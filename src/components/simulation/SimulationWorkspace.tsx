@@ -190,8 +190,12 @@ export function SimulationWorkspace({
   );
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       className="not-prose @container my-6 flex flex-col gap-2 rounded-xl border border-border bg-canvas p-2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      // A labelled region, so screen readers announce it (and its keys) and can jump to it. It takes
+      // Space and the arrow keys itself, so it handles keys despite not being a form control.
+      role="region"
       tabIndex={0}
       onKeyDown={onKey}
       aria-label={`Simulation: ${scenario.title}. Space to play, arrow keys to step.`}
@@ -430,6 +434,7 @@ export function SimulationWorkspace({
         </Panel>
         <Panel
           className="h-[30rem] @[48rem]:h-[26rem]"
+          titleAs="div"
           title={
             <Tabs<'packet' | 'device'>
               label="Inspector"
