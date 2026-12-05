@@ -8,7 +8,7 @@ import type { AssessmentAttempt } from './assessment';
 import { addActiveDay } from '@/lib/streak';
 import { emptyTopicProgress, recordAttempt, type QuestionResult, type TopicProgress } from './mastery';
 
-export const PROGRESS_SCHEMA_VERSION = 4;
+export const PROGRESS_SCHEMA_VERSION = 5;
 const STORAGE_KEY = 'network-academy:progress';
 
 export interface CheckpointAnswer {
@@ -26,6 +26,21 @@ export interface CaseAttempt {
   score: number;
 }
 
+/** One timed mock exam. */
+export interface MockAttempt {
+  at: number;
+  length: 'quick' | 'half' | 'full';
+  questions: number;
+  /** Time allowed and used, in seconds. */
+  allowed: number;
+  used: number;
+  /** True when time ran out and the exam was submitted automatically. */
+  timedOut: boolean;
+  score: number;
+  domainScores: Record<string, { correct: number; total: number }>;
+  objectiveScores: Record<string, { correct: number; total: number }>;
+}
+
 export interface ProgressData {
   topics: Record<string, TopicProgress>;
   /** `${scenarioId}:${checkpointId}` → first answer. */
@@ -39,6 +54,8 @@ export interface ProgressData {
   activeDays: string[];
   /** Casebook case id → reviews, oldest first. (Added in schema 4.) */
   cases: Record<string, CaseAttempt[]>;
+  /** Exam (blueprint id) → mock exams, oldest first. (Added in schema 5.) */
+  mocks: Record<string, MockAttempt[]>;
 }
 
 interface ProgressActions {
@@ -49,6 +66,7 @@ interface ProgressActions {
   submitAssessment(moduleId: string, attempt: AssessmentAttempt): void;
   setLabDone(labId: string, done: boolean, now?: number): void;
   submitCase(caseId: string, attempt: CaseAttempt): void;
+  submitMock(exam: string, attempt: MockAttempt): void;
   reset(): void;
   importData(json: string): { ok: true } | { ok: false; error: string };
   exportData(): string;
@@ -61,6 +79,7 @@ const initial = (): ProgressData => ({
   labs: {},
   activeDays: [],
   cases: {},
+  mocks: {},
 });
 
 export const topicKey = (moduleId: string, topicId: string) => `${moduleId}/${topicId}`;
@@ -120,17 +139,21 @@ export const useProgress = create<ProgressData & ProgressActions>()(
           set((s) => ({ cases: { ...s.cases, [caseId]: [...(s.cases?.[caseId] ?? []), attempt] } }));
           markActive(attempt.at);
         },
+        submitMock(exam, attempt) {
+          set((s) => ({ mocks: { ...s.mocks, [exam]: [...(s.mocks?.[exam] ?? []), attempt] } }));
+          markActive(attempt.at);
+        },
         reset() {
           set(initial());
         },
         exportData() {
-          const { topics, checkpoints, assessments, labs, lastVisited, activeDays, cases } = get();
+          const { topics, checkpoints, assessments, labs, lastVisited, activeDays, cases, mocks } = get();
           return JSON.stringify(
             {
               app: 'network-academy',
               schemaVersion: PROGRESS_SCHEMA_VERSION,
               exportedAt: new Date().toISOString(),
-              data: { topics, checkpoints, assessments, labs, lastVisited, activeDays, cases },
+              data: { topics, checkpoints, assessments, labs, lastVisited, activeDays, cases, mocks },
             },
             null,
             2,
@@ -169,6 +192,7 @@ export const useProgress = create<ProgressData & ProgressActions>()(
         lastVisited: s.lastVisited,
         activeDays: s.activeDays,
         cases: s.cases,
+        mocks: s.mocks,
       }),
       migrate: (persisted, version) => migrateProgress(persisted, version),
     },
@@ -188,6 +212,8 @@ export function migrateProgress(persisted: unknown, version: number): ProgressDa
     activeDays: [],
     // v3 → v4: casebook reviews.
     cases: version >= 4 ? (old.cases ?? {}) : {},
+    // v4 → v5: mock exams.
+    mocks: version >= 5 ? (old.mocks ?? {}) : {},
   };
   // v2 → v3: the study streak. Rebuild the active days from every timestamp already stored.
   if (version >= 3 && Array.isArray(old.activeDays)) {
@@ -202,6 +228,7 @@ export function migrateProgress(persisted: unknown, version: number): ProgressDa
     for (const list of Object.values(data.assessments)) for (const a of list) stamps.push(a.at);
     for (const l of Object.values(data.labs)) stamps.push(l.completedAt);
     for (const list of Object.values(data.cases)) for (const a of list) stamps.push(a.at);
+    for (const list of Object.values(data.mocks)) for (const a of list) stamps.push(a.at);
     if (data.lastVisited) stamps.push(data.lastVisited.at);
     data.activeDays = stamps.reduce<string[]>((days, t) => addActiveDay(days, t), []);
   }

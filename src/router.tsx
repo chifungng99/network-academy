@@ -65,6 +65,13 @@ export const router = createBrowserRouter(
           ),
         },
         {
+          path: 'practice/mock/:exam',
+          lazy: page(
+            () => import('./features/practice/MockExamPage'),
+            (m) => m.MockExamPage,
+          ),
+        },
+        {
           path: 'practice/assessment/:moduleId',
           lazy: page(
             () => import('./features/practice/AssessmentPage'),

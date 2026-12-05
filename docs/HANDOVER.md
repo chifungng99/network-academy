@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 4 Dec 2026, milestone 6.2 (Certification page)._
+_Last updated: 5 Dec 2026, milestone 6.3 (mock exams)._
 
 ## Where things stand
 
@@ -52,6 +52,8 @@ _Last updated: 4 Dec 2026, milestone 6.2 (Certification page)._
 1. Licence: the proposal is MIT for code and CC BY-SA 4.0 for content. Until decided, `package.json` says `UNLICENSED` and there is no LICENSE file.
 2. ~~Certification priority~~ — **decided 28 Nov 2026: CCNA v2.0 first.** Network+ stays covered, but where depth or ordering has to be chosen (Phases 4d–4e, Phase 6 mock exams and trackers), CCNA wins.
 3. Final project or repository name, and the GitHub account it will live under (Phase 7). Shortlist from the project lead (28 Nov 2026): "Network Academy Coach", "Network Academy Trainer", "Network Project Coach", "Coach Network Academy", "Trainer Network Academy", "The Network Academy". None is taken as an exact GitHub repository name. Note the closeness of "Network Academy" to Cisco's Networking Academy (NetAcad) programme.
+   - **On hold (4 Dec 2026), no decision yet.** New idea from the project lead: "Disco the Network Coach". Advice given and kept for later: Disco works best as a **mascot**, not as a name chosen to sound like Cisco, which would be a trademark risk for a CCNA-prep product. Its own story: **DHCP Discover**, the first message a device sends when it joins a network. A possible shape is "_[Name]_, with Disco the network coach". As a mascot it could celebrate completions, voice the prediction prompts, fill empty states and play the "senior consultant" in the casebook. Avoid Cisco's blue and bridge-style logo.
+4. Hosting (Phase 7): the site is static and needs no accounts, because progress stays in each browser, with export and import between devices. Free GitHub Pages needs a **public** repository, so either make it public at launch or use a free host that accepts private repositories (for example Cloudflare Pages). A custom domain is optional and the only cost.
 
 ## How to run
 
@@ -71,6 +73,18 @@ npx playwright install chromium && npm run test:e2e
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
 - **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), port scanning, SPAN, an IDS sensor and NetFlow (4.19), and configuration management with drift and idempotent automation runs (4.21) are modelled. TCP clients abort on an ICMP unreachable that quotes their SYN (4.26). Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
+
+## Milestone 6.3 — mock exams
+
+- **Drawing and grading:** `lib/mock-exam.ts` is pure.
+  - `domainTargets`: largest remainder, in integer arithmetic, so ties are exact; a tie goes to the heavier domain.
+  - `drawMock`: each question is placed by its first objective on the exam (its own objectives, or its lesson's), dealt round-robin across each domain's objectives, with any shortfall made up from the heaviest domains.
+  - `gradeMock`: scores by domain and by objective.
+  - **Tests** check the weights, uniqueness, spread (over 80% of objectives in a full mock) and determinism by seed.
+- **UI:** `features/practice/MockExamPage.tsx` at `/practice/mock/:exam`, with three stages: setup, running and done. A one-second tick drives the clock, and time running out auto-submits. `useBlocker` confirms in-app navigation; its dialog is portalled to `<body>`, because the phone menu covered it; `beforeunload` covers closing the tab.
+- **Progress schema 5:** `mocks: Record<exam, MockAttempt[]>`, storing domain and objective scores for 6.4.
+- **Zustand selector rule:** select the stored value, then default it outside the selector (`useProgress((s) => s.cases) ?? {}`). A `?? []` inside the selector makes a new value every time and re-renders forever.
+- **Before readiness scoring:** the thin objectives from 6.1 (CCNA 4.2 and 5.4, with 3 questions each) appear rarely in mocks, which is fine for their exam weight.
 
 ## Milestone 6.2 — the Certification page
 

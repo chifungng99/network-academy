@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
-import { Infinity as InfinityIcon } from 'lucide-react';
+import { Infinity as InfinityIcon, Timer } from 'lucide-react';
 import { Link } from 'react-router';
 import { questionTopics, useQuestionBanks } from '@/content/checks';
 import { modules, parts } from '@/content/curriculum';
+import { blueprints } from '@/content/objectives';
 import { lessonIndex } from '@/content/lessons';
 import { cn } from '@/lib/cn';
 import { computeModuleStatus, hasAssessment, moduleStatusLabel } from '@/lib/module-status';
@@ -15,16 +16,44 @@ export function PracticePage() {
   const loaded = useQuestionBanks(keys);
   const topics = useProgress((s) => s.topics);
   const assessments = useProgress((s) => s.assessments);
+  const mocks = useProgress((s) => s.mocks) ?? {};
   const now = Date.now();
 
   return (
     <div className="mx-auto max-w-5xl">
       <h1 className="text-3xl font-semibold">Practice</h1>
-      <p className="mt-2 text-muted">
-        Drills, module assessments and knowledge checks. Timed mock exams arrive in a later phase.
-      </p>
+      <p className="mt-2 text-muted">Timed mock exams, drills, module assessments and knowledge checks.</p>
 
-      <h2 className="mt-8 mb-3 font-mono text-2xs tracking-[0.14em] text-muted uppercase">Drills</h2>
+      <h2 className="mt-8 mb-3 font-mono text-2xs tracking-[0.14em] text-muted uppercase">Mock exams</h2>
+      <ul className="grid gap-2.5 sm:grid-cols-2">
+        {blueprints.map((b) => {
+          const tries = mocks[b.id] ?? [];
+          const best = tries.length ? Math.round(Math.max(...tries.map((t) => t.score)) * 100) : undefined;
+          return (
+            <li key={b.id}>
+              <Link
+                to={`/practice/mock/${b.id}`}
+                className="flex h-full items-center gap-4 rounded-lg border border-border bg-surface px-5 py-4 shadow-1 hover:border-border-strong hover:shadow-2"
+              >
+                <span
+                  className="grid size-10 shrink-0 place-items-center rounded-md border border-border-strong text-muted"
+                  aria-hidden="true"
+                >
+                  <Timer size={20} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display font-semibold">{b.name}</span>
+                  <span className="block text-sm text-muted">
+                    Timed, weighted by domain{best !== undefined ? ` · best ${best}%` : ''}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+
+      <h2 className="mt-10 mb-3 font-mono text-2xs tracking-[0.14em] text-muted uppercase">Drills</h2>
       <Link
         to="/practice/subnetting"
         className="flex items-center gap-4 rounded-lg border border-accent/40 bg-accent/5 px-5 py-4 shadow-1 hover:border-accent hover:shadow-2"

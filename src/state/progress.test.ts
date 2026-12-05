@@ -78,7 +78,7 @@ describe('progress store', () => {
     const migrated = migrateProgress(v1, 1);
     expect(migrated.assessments).toEqual({});
     expect(migrated.topics[key]).toBeDefined();
-    expect(PROGRESS_SCHEMA_VERSION).toBe(4);
+    expect(PROGRESS_SCHEMA_VERSION).toBe(5);
   });
 
   it('migrates schema 2 data to schema 3, rebuilding active days from stored timestamps', () => {
@@ -108,6 +108,29 @@ describe('progress store', () => {
     expect(migrated.activeDays).toEqual(['2026-12-01']);
     const review = { at: 1, found: ['a'], missed: [], falsePositives: 0, score: 1 };
     expect(migrateProgress({ ...v3, cases: { c: [review] } }, 4).cases).toEqual({ c: [review] });
+  });
+
+  it('migrates schema 4 data to schema 5, adding mock exams', () => {
+    const v4 = { topics: {}, checkpoints: {}, assessments: {}, labs: {}, activeDays: [], cases: {} };
+    expect(migrateProgress(v4, 4).mocks).toEqual({});
+  });
+
+  it('records mock exams and exports them', () => {
+    const at = new Date(2026, 11, 5, 12).getTime();
+    const mock = {
+      at,
+      length: 'quick' as const,
+      questions: 20,
+      allowed: 1440,
+      used: 900,
+      timedOut: false,
+      score: 0.8,
+      domainScores: { '1': { correct: 4, total: 5 } },
+      objectiveScores: { 'ccna2:1.1': { correct: 1, total: 1 } },
+    };
+    useProgress.getState().submitMock('ccna2', mock);
+    expect(useProgress.getState().mocks['ccna2']).toHaveLength(1);
+    expect(JSON.parse(useProgress.getState().exportData()).data.mocks['ccna2'][0].score).toBe(0.8);
   });
 
   it('records casebook reviews and exports them', () => {

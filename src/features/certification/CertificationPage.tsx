@@ -137,6 +137,12 @@ function ExamTracker({ exam }: { exam: Exam }) {
               Official page <ExternalLink size={11} aria-hidden="true" />
             </a>
           </p>
+          <Link
+            to={`/practice/mock/${exam}`}
+            className="mt-4 mr-4 inline-flex min-h-10 items-center rounded-md bg-accent px-4 text-sm font-semibold text-accent-contrast shadow-1 hover:bg-accent-strong"
+          >
+            Take a mock exam
+          </Link>
           <label className="mt-4 inline-flex cursor-pointer items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -196,7 +202,7 @@ function ExamTracker({ exam }: { exam: Exam }) {
 }
 
 function ConsultantPathway() {
-  const reviews = useProgress((s) => s.cases ?? {});
+  const reviews = useProgress((s) => s.cases) ?? {};
   const topics = useProgress((s) => s.topics);
   const reviewed = cases.filter((c) => reviews[c.id]?.length).length;
   const lensOpened = consultantLensLessons.filter((k) => topics[k]?.openedAt).length;
