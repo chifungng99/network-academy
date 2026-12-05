@@ -7,17 +7,22 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const BASE = '/network-academy/';
 const PORT = 4175;
+/** DEPLOY_URL runs the same smoke tests against the live site instead (no local build or server):
+ * DEPLOY_URL=https://chifungng99.github.io/network-academy/ npm run test:deploy */
+const live = process.env.DEPLOY_URL;
 
 export default defineConfig({
   testDir: './tests/deploy',
   reporter: process.env.CI ? 'github' : 'list',
-  use: { baseURL: `http://localhost:${PORT}${BASE}`, trace: 'retain-on-failure' },
-  webServer: {
-    command: `BASE_PATH=${BASE} npx vite build && cp dist/index.html dist/404.html && node tooling/pages-preview.mjs ${PORT} ${BASE}`,
-    url: `http://localhost:${PORT}${BASE}`,
-    reuseExistingServer: false,
-    timeout: 180_000,
-  },
+  use: { baseURL: live ?? `http://localhost:${PORT}${BASE}`, trace: 'retain-on-failure' },
+  webServer: live
+    ? undefined
+    : {
+        command: `BASE_PATH=${BASE} npx vite build && cp dist/index.html dist/404.html && node tooling/pages-preview.mjs ${PORT} ${BASE}`,
+        url: `http://localhost:${PORT}${BASE}`,
+        reuseExistingServer: false,
+        timeout: 180_000,
+      },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },

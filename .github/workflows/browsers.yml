@@ -1,7 +1,8 @@
 name: Other browsers
 
-# WebKit (iPhone and desktop Safari) and Firefox. Every PR already runs Chromium (desktop and mobile)
-# in CI; these run on release PRs and on demand, to keep Actions minutes within the free allowance.
+# WebKit (iPhone and desktop Safari) and Firefox, on every pull request, alongside CI's Chromium runs.
+# (Actions minutes are free for public repositories; while the repository was private, these ran only
+# on release pull requests.)
 on:
   pull_request:
   workflow_dispatch:
@@ -11,7 +12,7 @@ permissions:
 
 jobs:
   e2e:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release/')
+    name: e2e (${{ matrix.project }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

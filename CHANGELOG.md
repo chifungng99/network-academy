@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Milestone 7.5 — Added: the site is live
+
+- **Network Academy is online** at <https://chifungng99.github.io/network-academy/>, free, with no account; progress stays in your browser. The repository is public.
+- **Every merge to `main` deploys the site** with GitHub Pages and then runs the deploy smoke tests against the live site.
+- **Every pull request now tests in five browser setups:** Chromium on desktop and phone, an iPhone and desktop Safari (WebKit), and Firefox. While the repository was private, the last three ran only on release pull requests, to save Actions minutes.
+- `npm run test:deploy` can target the live site with `DEPLOY_URL`.
+
 ### Milestone 7.2 — Pre-launch quality
 
 - **Screen readers** (audited from the accessibility tree; see `docs/ACCESSIBILITY.md`, which also has a 20-minute VoiceOver checklist):

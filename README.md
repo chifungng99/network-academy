@@ -1,5 +1,7 @@
 # Network Academy
 
+**▶ Use it now: [chifungng99.github.io/network-academy](https://chifungng99.github.io/network-academy/)** — free, no account, works on phones. On an iPhone, open it in Safari and choose Share → Add to Home Screen.
+
 **See how networks really work.** An open, simulation-driven networking course that takes you from first principles to the depth needed for the Cisco CCNA (200-301 v2.0) and CompTIA Network+, with a cybersecurity-consulting lens throughout.
 
 Most networking material shows diagrams. Network Academy runs a small network simulator in your browser, and every animation you see is something a simulated device actually did. You can:
@@ -9,7 +11,7 @@ Most networking material shows diagrams. Network Academy runs a small network si
 - step backwards;
 - break something ("what if PC-B is switched off?") and watch what changes.
 
-> **Status: v0.11.0 (Phase 6 complete).** All 24 modules (157 lessons), 32 simulations, 18 hands-on labs, ten troubleshooting tickets, an eight-case consulting casebook, and certification tracking with timed mock exams and readiness scoring are built. Next is Phase 7, publication; see the [roadmap](docs/ROADMAP.md).
+> **Status: v0.11.0 (Phase 6 complete).** All 24 modules (157 lessons), 32 simulations, 18 hands-on labs, ten troubleshooting tickets, an eight-case consulting casebook, and certification tracking with timed mock exams and readiness scoring are built. The site is live; the rest of Phase 7 (name, licence, v1.0.0) is under way. See the [roadmap](docs/ROADMAP.md).
 
 ## What makes it different
 
