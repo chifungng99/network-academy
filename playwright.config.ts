@@ -1,9 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Projects: `desktop` and `mobile` (Chromium) run on every PR (`npm run test:e2e`); `iphone` and
- * `safari` (WebKit) and `firefox` run on release PRs and on demand (the "Other browsers" workflow),
- * and locally with `npm run test:e2e:firefox` and `npm run test:e2e:webkit`.
+ * Projects: `desktop` and `mobile` (Chromium; `npm run test:e2e`, the CI workflow), and `iphone`,
+ * `safari` (WebKit) and `firefox` (the "Other browsers" workflow). All five run on every PR. Locally:
+ * `npm run test:e2e:firefox` and `npm run test:e2e:webkit`.
  *
  * PW_BASE_URL runs the tests against an app that is already being served (no web server is started).
  * `tooling/e2e-webkit.sh` uses it to run WebKit in Playwright's Docker image, for Macs where WebKit

@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 5 Dec 2026, milestone 7.2 (pre-launch quality)._
+_Last updated: 6 Dec 2026, milestone 7.5 (the site is live)._
 
 ## Where things stand
 
@@ -45,7 +45,7 @@ _Last updated: 5 Dec 2026, milestone 7.2 (pre-launch quality)._
 - **Redesign** (see ROADMAP): a UI audit and R1 (direction chosen: A, "Patch Panel", with C's rewards and B's light theme) are done; **R2 (design tokens)** is merged (PR #36); **R3 (cards and dashboard)** is merged (PR #37); **R4 (lessons and simulations)** is merged (PR #38); **R5 (feedback, motion and sound)** is merged (PR #39); **R6 (mobile and polish)** is merged (PR #40). **Release v0.9.0** is built on branch `release/v0.9.0`, not yet committed; after it merges, tag the merge commit `v0.9.0`. The audit page and the R1 design canvas are private claude.ai artifacts: UI audit https://claude.ai/artifact/T2maPajb2Xi1kFjk52JXp2 and directions https://claude.ai/artifact/CQnf3auWqeSh9Xqc64BR13.
 - **GitHub:** "Automatically delete head branches" is on (28 Nov 2026), so merged PR branches are removed from now on. Branches merged before that are still on GitHub; deleting them is the project lead's call.
 
-- **Git:** private repository at `github.com/chifungng99/network-academy`. `main` holds everything through v0.8.0. CI runs on every push. The Pages deploy workflow is **disabled** while the repo is private (free accounts cannot use Pages on private repos).
+- **Git:** public repository at `github.com/chifungng99/network-academy` (made public on 6 Dec 2026). CI runs on every push. Every merge to `main` deploys the site to GitHub Pages, <https://chifungng99.github.io/network-academy/>, and then smoke-tests it.
 
 ## Decisions still open (owner: project lead)
 
@@ -53,8 +53,8 @@ _Last updated: 5 Dec 2026, milestone 7.2 (pre-launch quality)._
 2. ~~Certification priority~~ — **decided 28 Nov 2026: CCNA v2.0 first.** Network+ stays covered, but where depth or ordering has to be chosen (Phases 4d–4e, Phase 6 mock exams and trackers), CCNA wins.
 3. Final project or repository name, and the GitHub account it will live under (Phase 7). Shortlist from the project lead (28 Nov 2026): "Network Academy Coach", "Network Academy Trainer", "Network Project Coach", "Coach Network Academy", "Trainer Network Academy", "The Network Academy". None is taken as an exact GitHub repository name. Note the closeness of "Network Academy" to Cisco's Networking Academy (NetAcad) programme.
    - **On hold (4 Dec 2026), no decision yet.** New idea from the project lead: "Disco the Network Coach". Advice given and kept for later: Disco works best as a **mascot**, not as a name chosen to sound like Cisco, which would be a trademark risk for a CCNA-prep product. Its own story: **DHCP Discover**, the first message a device sends when it joins a network. A possible shape is "_[Name]_, with Disco the network coach". As a mascot it could celebrate completions, voice the prediction prompts, fill empty states and play the "senior consultant" in the casebook. Avoid Cisco's blue and bridge-style logo.
-4. Hosting (Phase 7): the site is static and needs no accounts, because progress stays in each browser, with export and import between devices. Free GitHub Pages needs a **public** repository, so either make it public at launch or use a free host that accepts private repositories (for example Cloudflare Pages). A custom domain is optional and the only cost.
-5. Author name shown publicly (Phase 7, 7.4): commits use GitHub's private noreply email, but 54 commits carry the project lead's full name as author (the rest use the GitHub handle). Making the repository public shows it. Options: keep it; use the handle from now on (`git config user.name`); or rewrite history to the handle before going public (disruptive: every commit hash changes, and tags must be re-pointed). Hosting the site from a private repository avoids the question.
+4. ~~Hosting~~ — **decided 6 Dec 2026: public repository, GitHub Pages** (milestone 7.5). A custom domain is still optional (the only cost). The project lead also has a Cloudflare account, unused so far; it would be the place for a custom domain or preview links.
+5. ~~Author name shown publicly~~ — **decided 6 Dec 2026: keep it.** The project lead is happy for their name to show on commits; emails stay GitHub noreply addresses.
 
 ## How to run
 
@@ -75,6 +75,13 @@ npx playwright install chromium && npm run test:e2e
 - **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), port scanning, SPAN, an IDS sensor and NetFlow (4.19), and configuration management with drift and idempotent automation runs (4.21) are modelled. TCP clients abort on an ICMP unreachable that quotes their SYN (4.26). Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** CCNA v2.0 was re-checked against Cisco's official page in 6.1 (4 Dec 2026). The Network+ N10-009 titles were cross-checked against a published transcription, because the official CompTIA PDF needs registration; see "Milestone 6.1" below for the remaining check.
 
+## Milestone 7.5 — go live (done before 7.3 and 7.4)
+
+- **Hosting:** GitHub Pages from `.github/workflows/deploy.yml`, set to build from GitHub Actions (`gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow`), on every push to `main` and by hand. Base path `/<repo-name>/`; deep links work through `404.html`.
+- **Smoke test after each deploy:** the workflow's `smoke-test` job runs `npm run test:deploy` with `DEPLOY_URL` set to the live site. Locally: `DEPLOY_URL=https://chifungng99.github.io/network-academy/ npm run test:deploy`. The live site was also checked in WebKit as an iPhone.
+- **Renaming the repository later:** the Pages address changes with it (`<owner>.github.io/<new-name>/`), and GitHub doesn't redirect the old Pages path. Progress survives, because browser storage belongs to `<owner>.github.io`, not the path; Home Screen icons would need adding again. A custom domain would make the address independent of the name.
+- **Actions** warn that `actions/checkout@v4`, `setup-node@v4`, `upload-pages-artifact@v3` and `deploy-pages@v4` target Node.js 20, which is deprecated; they currently run on Node.js 24. Bump them when convenient.
+
 ## Milestone 7.2 — pre-launch quality
 
 - **Page announcer:** `features/layout/usePageAnnouncer.ts`, used once in `AppLayout`. A MutationObserver keeps `document.title` in step with `main h1`; after each in-app navigation (not the first load) it focuses that h1 (`tabindex="-1"`, `preventScroll`). CSS hides the ring on such headings. If a page ever lacks an h1, its title falls back to "Network Academy" and focus stays put.
@@ -85,7 +92,7 @@ npx playwright install chromium && npm run test:e2e
 
 ## Milestone 7.1 — other browsers; keeping progress safe
 
-- **Browsers:** Playwright projects `desktop` and `mobile` (Chromium), `iphone` and `safari` (WebKit) and `firefox`. `npm run test:e2e` runs only the Chromium two (CI, every PR). `.github/workflows/browsers.yml` runs the other three on PRs from `release/*` branches and by hand, because Actions minutes on a free private repository are limited (about 26 CI runs of 13–15 minutes in the first five days of December).
+- **Browsers:** Playwright projects `desktop` and `mobile` (Chromium), `iphone` and `safari` (WebKit) and `firefox`. `npm run test:e2e` runs only the Chromium two (the CI workflow). `.github/workflows/browsers.yml` runs the other three on every PR. (Until 7.5 it ran only on `release/*` PRs, because Actions minutes on a free private repository are limited; public repositories don't have that limit.)
 - **WebKit on this Mac:** Playwright 1.65's WebKit crashes on launch on macOS 14.2 ("Bus error"). `npm run test:e2e:webkit` (`tooling/e2e-webkit.sh`) builds, serves the app locally, and runs the WebKit projects in `mcr.microsoft.com/playwright:v<version>-noble` with host networking (`PW_BASE_URL` tells the config not to start its own server; Vite's preview rejects the `host.docker.internal` host name).
 - **WebKit is slow headless:** in Docker, the simulation tests take 3–5× as long as in Chromium (16–26 s against about 5 s), with nothing stuck (checked with a trace), so the WebKit projects get a 90 s time limit. Headless WebKit sometimes takes 100–400 ms to draw a frame; playback caps each frame at 100 ms, so simulations can lag real time there. Raising the cap didn't change the test times, so it was left alone.
 - **Backup:** `lib/backup.ts` (pure reminder rules; `navigator.storage` helpers) and `state/backup.ts` (its own small store, `network-academy:backup`, outside the progress data, so exports and imports don't carry it; `exportProgressFile()`). `features/dashboard/BackupReminder.tsx`; the Progress page's Backup section (`/progress#backup`).
@@ -206,7 +213,7 @@ Phases 1–6 are done. The curriculum (Phase 4) shipped by v0.8.0, the redesign 
 
 1. **Use it.** Work through the course, then take a quick mock exam and watch readiness move. What confuses a learner is the best input before publishing. Note rough edges as you go.
 2. **7.1 and 7.2 are done.** Running the VoiceOver checklist in `docs/ACCESSIBILITY.md` on your own Mac and iPhone is the one piece only a person can do.
-3. **Decide the open questions** above (licence, final name, hosting, author name): they block 7.3–7.5. The naming ideas so far are on hold.
+3. **Decide the open questions** above (licence and final name): they block 7.3 and 7.4. Hosting and the author name are decided, and the site is live (7.5).
 4. **Small checks:** if the project lead downloads the official Network+ objectives PDF (free, with registration), re-check the titles and sub-topics. Re-check the casebook's framework references. Labs L11 and L13–L15 haven't been run in Packet Tracer yet.
 5. **Still open from earlier:** EtherChannel, VRRP or BGP in the engine.
 

@@ -19,7 +19,7 @@ Thanks for helping people understand networks. Contributions of every size are w
 
 ## End-to-end tests in other browsers
 
-`npm run test:e2e` runs the browser tests in Chromium, on desktop and phone sizes. That's what CI runs on every pull request. The same tests also run in WebKit (`iphone` and `safari`) and Firefox; CI runs those on release pull requests, and anyone can start the "Other browsers" workflow by hand.
+`npm run test:e2e` runs the browser tests in Chromium, on desktop and phone sizes. Every pull request also runs them in WebKit (`iphone` and `safari`) and Firefox, in the "Other browsers" workflow.
 
 - **Firefox:** `npx playwright install firefox` once, then `npm run test:e2e:firefox`.
 - **WebKit:** `npm run test:e2e:webkit`. It runs the tests inside Playwright's own Docker image (free; needs Docker or OrbStack), against the app served from your machine, because Playwright's WebKit doesn't launch on some macOS versions (14.2, for example). Extra arguments go to Playwright: `npm run test:e2e:webkit -- tests/e2e/backup.spec.ts`.
