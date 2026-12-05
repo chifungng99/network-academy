@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 5 Dec 2026, milestone 7.1 (other browsers; keeping progress safe)._
+_Last updated: 5 Dec 2026, milestone 7.2 (pre-launch quality)._
 
 ## Where things stand
 
@@ -69,11 +69,19 @@ npx playwright install chromium && npm run test:e2e
 
 ## Known gaps and limitations
 
-- **ESLint is not configured.** TypeScript 7 is very new and tooling compatibility is unverified. Prettier, strict TypeScript and the architecture-boundary test cover for now.
-- **Accessibility:** the axe audit (WCAG 2.1 A/AA) is automated and clean on every main page. It can't judge everything, so a manual screen-reader pass (VoiceOver) is still to do. Keyboard controls, reduced motion and focus rings were checked by hand earlier.
+- **Linting is oxlint, not ESLint** (`npm run lint`, `.oxlintrc.json`). typescript-eslint needs TypeScript's JavaScript API, which TypeScript 7 doesn't have yet. Rules switched off are noted in the 7.2 section below.
+- **Accessibility:** see `docs/ACCESSIBILITY.md`. The axe audit (WCAG 2.1 A/AA) is automated and clean; 7.2 audited the screen-reader experience from the accessibility tree and fixed what it found. A hands-on VoiceOver pass by a person (the checklist in that file) is still worth doing on a Mac and an iPhone. Keyboard controls, reduced motion and focus rings were checked by hand earlier.
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
 - **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), port scanning, SPAN, an IDS sensor and NetFlow (4.19), and configuration management with drift and idempotent automation runs (4.21) are modelled. TCP clients abort on an ICMP unreachable that quotes their SYN (4.26). Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** CCNA v2.0 was re-checked against Cisco's official page in 6.1 (4 Dec 2026). The Network+ N10-009 titles were cross-checked against a published transcription, because the official CompTIA PDF needs registration; see "Milestone 6.1" below for the remaining check.
+
+## Milestone 7.2 — pre-launch quality
+
+- **Page announcer:** `features/layout/usePageAnnouncer.ts`, used once in `AppLayout`. A MutationObserver keeps `document.title` in step with `main h1`; after each in-app navigation (not the first load) it focuses that h1 (`tabindex="-1"`, `preventScroll`). CSS hides the ring on such headings. If a page ever lacks an h1, its title falls back to "Network Academy" and focus stays put.
+- **`Panel` takes `titleAs`** (`h2`, `h3` default, or `div` for non-heading titles such as the inspector's tabs).
+- **oxlint:** correctness errors fail CI; suspicious rules warn. Off, on purpose: React Compiler rules (`purity`, `refs`, `preserve-manual-memoization`; the app doesn't use the compiler), `jsx-a11y/no-noninteractive-tabindex` (scrollable panels are focusable for keyboard users), `jsx-a11y/prefer-tag-over-role` (`role="status"` is valid and more reliable than `<output>`), Jest-style Vitest rules that misread Vitest's `expect(value, message)` and assertion helpers, and a few style-only unicorn rules. About 25 warnings remain and are advisory.
+- **Scans:** gitleaks v8.28.0 in Docker (`docker run --rm -v "$PWD":/repo:ro zricethezav/gitleaks:v8.28.0 git /repo --redact`): no leaks in 55 commits. Re-run it before going public.
+- **Deploy rehearsal:** `playwright.deploy.config.ts`, `tests/deploy/pages.spec.ts` and `tooling/pages-preview.mjs` (a Pages-like static server; Vite's preview would serve index.html for every path and hide broken deep links).
 
 ## Milestone 7.1 — other browsers; keeping progress safe
 
@@ -197,7 +205,7 @@ npx playwright install chromium && npm run test:e2e
 Phases 1–6 are done. The curriculum (Phase 4) shipped by v0.8.0, the redesign as v0.9.0, **Phase 5** (labs, tickets, analytics, capture export and the casebook) as v0.10.0, and **Phase 6** (verified blueprints, the Certification page, mock exams and readiness scoring) as **v0.11.0**. Every release is tagged. Next is **Phase 7**, publication, planned in ROADMAP as 7.1–7.6. In order:
 
 1. **Use it.** Work through the course, then take a quick mock exam and watch readiness move. What confuses a learner is the best input before publishing. Note rough edges as you go.
-2. **7.2** needs no decisions: a VoiceOver pass, ESLint, a secret scan, and a rehearsal of the deploy workflow. (7.1 is built.)
+2. **7.1 and 7.2 are done.** Running the VoiceOver checklist in `docs/ACCESSIBILITY.md` on your own Mac and iPhone is the one piece only a person can do.
 3. **Decide the open questions** above (licence, final name, hosting, author name): they block 7.3–7.5. The naming ideas so far are on hold.
 4. **Small checks:** if the project lead downloads the official Network+ objectives PDF (free, with registration), re-check the titles and sub-topics. Re-check the casebook's framework references. Labs L11 and L13–L15 haven't been run in Packet Tracer yet.
 5. **Still open from earlier:** EtherChannel, VRRP or BGP in the engine.

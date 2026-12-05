@@ -29,12 +29,16 @@ export function Button({
 
 export function Panel({
   title,
+  titleAs: Title = 'h3',
   actions,
   children,
   className,
   bodyClassName,
 }: {
   title?: ReactNode;
+  /** The title's element: a heading level to fit the page's outline, or `div` when it isn't a heading
+   * (a tab strip, say). */
+  titleAs?: 'h2' | 'h3' | 'div';
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -46,7 +50,7 @@ export function Panel({
     >
       {(title || actions) && (
         <header className="flex min-h-10 items-center justify-between gap-2 border-b border-border px-3 py-1.5">
-          <h3
+          <Title
             className={
               typeof title === 'string'
                 ? 'font-mono text-2xs font-medium tracking-[0.12em] text-muted uppercase'
@@ -54,7 +58,7 @@ export function Panel({
             }
           >
             {title}
-          </h3>
+          </Title>
           {actions && <div className="flex items-center gap-1">{actions}</div>}
         </header>
       )}
