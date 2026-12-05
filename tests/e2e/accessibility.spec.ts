@@ -96,6 +96,7 @@ const PAGES = [
   '/learn/07-switching/mac-table',
   '/casebook',
   '/certification',
+  '/practice/mock/ccna2',
   '/casebook/firewall-review',
   '/sandbox',
   '/glossary',

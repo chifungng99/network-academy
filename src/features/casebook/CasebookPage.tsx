@@ -12,7 +12,7 @@ import { useProgress } from '@/state/progress';
 
 /** The consulting casebook: fictional engagements to review, and an index of every Consultant Lens. */
 export function CasebookPage() {
-  const reviews = useProgress((s) => s.cases ?? {});
+  const reviews = useProgress((s) => s.cases) ?? {};
   const { hash } = useLocation();
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });

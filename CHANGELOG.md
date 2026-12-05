@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Milestone 6.3 — Added: timed mock exams
+
+- **Mock exams** for CCNA v2.0 and Network+ N10-009 (Practice → Mock exams, or "Take a mock exam" on the Certification page):
+  - **Lengths:** quick (20 questions, 24 min), half (50, 60 min) and full (CCNA 100 questions in 120 min; Network+ 90 in 90). CCNA's 120 minutes are official; Cisco doesn't publish a question count, and the page says so.
+  - **Weighting:** questions are drawn in proportion to each exam domain's weight, taken in turn across each domain's objectives, so a full mock touches most of the exam's objectives.
+- **Exam simulation:** one question at a time with a countdown, a question navigator, flagging, and free movement. There's no feedback until you submit, unanswered questions count as wrong, and the exam submits itself when time runs out. Leaving mid-exam asks first, both in the app and when closing the tab.
+- **Results:** the overall score, each domain against its weight, the time used, and a review (wrong, flagged or all) with explanations and links to each question's lesson. The page explains why it aims for 80% rather than claiming a pass mark: both exams use scaled scores.
+- **Saved attempts:** mock results are saved by domain and objective, ready for readiness scoring (6.4). Progress data schema 5 adds them; older progress upgrades automatically. The Practice page shows each exam's best score.
+
+### Milestone 6.3 — Fixed
+
+- Store selectors that returned a new empty value on each render (`?? []`, `?? {}`) could re-render forever when the data was missing. The new mock page hit this; the same pattern in the casebook and Certification pages is fixed too.
+
 ### Milestone 6.2 — Added: the Certification page
 
 - **Objective trackers** for CCNA v2.0 and Network+ N10-009, by exam domain with its weight:
