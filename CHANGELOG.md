@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-05 — Phase 6: Certification pathways
+
+Phase 6, milestones 6.1–6.4 (PRs #48–#51): everything the specification planned for exam preparation. CCNA comes first; Network+ is fully supported alongside it.
+
+**Highlights**
+
+- **Verified blueprints:** CCNA 200-301 v2.0 checked against Cisco's official page, with Cisco's full wording for all 29 objectives and the 30 sub-items mapped to lessons. Network+ N10-009 code, dates and weights checked against CompTIA's page. A generated coverage report (`docs/COVERAGE.md`) shows all 54 objectives meet the target of at least 1 lesson and 3 questions.
+- **The Certification page:** an objective tracker for each exam, by domain and weight, with lessons, labs, accuracy and a status for every objective; exam facts; your chosen exam on the dashboard; and the security consultant pathway.
+- **Timed mock exams:** quick, half and full length, weighted by exam domain, in an exam-simulation mode with a countdown, flagging and no feedback until you submit. Results by domain, with a full review.
+- **Readiness scoring:** a score and band for each exam, each domain's score with its confidence and evidence, and what to work on first. Cautious by design: without a mock exam a domain is capped at 70, and the page says it isn't a prediction of a scaled exam score.
+- **Progress data schema 5:** mock exam attempts are saved. Older progress and exports upgrade automatically.
+- **Tests:** 837 unit tests and 394 end-to-end runs (desktop and mobile, with the axe audit). First load is about 158 kB of JavaScript gzipped (157 kB at v0.10.0); the trackers, mock exams and readiness load on demand.
+
+### Release review fixes
+
+- The README described v0.10.0. Its status and features now include the Certification page, mock exams and readiness, and the question count (1,284).
+- The HANDOVER still said the Network+ titles were unchecked and pointed to Phase 6 as next. It now records what 6.1 verified, what's left (the official PDF needs registration) and points to Phase 7.
+
 ### Milestone 6.4 — Added: readiness scoring
 
 - **Readiness** on the Certification page, for each exam: a score out of 100, a band (not yet, getting there, likely ready), each domain's score with its confidence and the evidence behind it, and the one or two domains to work on first (the biggest exam weight × gap).

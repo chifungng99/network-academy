@@ -9,7 +9,7 @@ Most networking material shows diagrams. Network Academy runs a small network si
 - step backwards;
 - break something ("what if PC-B is switched off?") and watch what changes.
 
-> **Status: v0.10.0 (Phase 5 complete).** All 24 modules (157 lessons), 32 simulations, 18 hands-on labs, ten troubleshooting tickets and an eight-case consulting casebook are built. Next is Phase 6, certification pathways; see the [roadmap](docs/ROADMAP.md).
+> **Status: v0.11.0 (Phase 6 complete).** All 24 modules (157 lessons), 32 simulations, 18 hands-on labs, ten troubleshooting tickets, an eight-case consulting casebook, and certification tracking with timed mock exams and readiness scoring are built. Next is Phase 7, publication; see the [roadmap](docs/ROADMAP.md).
 
 ## What makes it different
 
@@ -23,13 +23,14 @@ Most networking material shows diagrams. Network Academy runs a small network si
 | **Consultant lens**           | Each topic explains what a security consultant should ask, request as evidence, look for, map to frameworks (ISO 27001, NIST CSF 2.0, CIS, ACSC ISM) and write up as a finding.                                                                                              |
 | **Private by design**         | No accounts, no analytics, no server. Progress lives in your browser and can be exported and imported.                                                                                                                                                                       |
 
-## Features (v0.10)
+## Features (v0.11)
 
-- **The curriculum:** 24 modules and 157 lessons, from first principles to CCNA v2.0 and Network+ N10-009 depth, each with a knowledge check (1,281 original questions in all). Module assessments, spaced re-checks and mastery tracking.
+- **The curriculum:** 24 modules and 157 lessons, from first principles to CCNA v2.0 and Network+ N10-009 depth, each with a knowledge check (1,284 original questions in all). Module assessments, spaced re-checks and mastery tracking.
 - **32 simulations** on one deterministic network engine: Ethernet and ARP, switching and VLANs, STP, routing and OSPF, TCP, DNS, DHCP, NAT, ACLs and firewalls, IPsec, wireless, monitoring, automation and more, with prediction checkpoints and what-if variants.
 - **Simulation workspace:** topology and sequence views; a packet list with a Wireshark-style inspector and **pcapng export**; device tables with a **Terminal view** that prints `show`, `ipconfig` and `ip` output; guided mode and read-aloud.
 - **Troubleshooting:** ten help-desk tickets diagnosed from the evidence, including a native VLAN mismatch, a DHCP relay fault, a missing static route and a duplex mismatch.
 - **18 labs** with free tools (Packet Tracer, Wireshark, the terminal, Docker and Ansible), each with predictions, expected results and solutions.
+- **Certification:** objective trackers for CCNA 200-301 v2.0 and Network+ N10-009, timed mock exams weighted by exam domain, and readiness scoring that shows what to work on first.
 - **Consulting casebook:** eight fictional engagements to review, scored against model findings, and an index of every Consultant lens.
 - **Practice and progress:** subnetting drills, weak-area analytics by lesson and exam objective, a study streak, and progress export and import.
 - **Everywhere:** a glossary with hover definitions, dark and light themes, keyboard support, reduced motion, and layouts down to phone width.

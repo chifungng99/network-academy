@@ -9,7 +9,7 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 | **3 · First complete experience** | ✅ Done (24 Nov 2026) | v0.2.0. Modules 00–03, assessments, labs, sandbox                     |
 | **4 · Expand curriculum**         | ✅ Done (30 Nov 2026) | v0.3.0–v0.8.0. All 24 modules; then the redesign (R1–R6), v0.9.0      |
 | **5 · Labs & assessment depth**   | ✅ Done (4 Dec 2026)  | v0.10.0. Labs L04–L17, tickets 7–10, analytics, pcap export, casebook |
-| **6 · Certification pathways**    | 🚧 In progress        | 6.1–6.3 merged (PRs #48–#50). Now: 6.4 (readiness scoring)            |
+| **6 · Certification pathways**    | ✅ Done (5 Dec 2026)  | v0.11.0. Trackers, mock exams, readiness scoring                      |
 | 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0                                 |
 
 ## Phase 2 — exit criteria
@@ -130,8 +130,8 @@ From the specification's Phase 5, built CCNA first. Every lab can be completed w
 | **6.1 Re-verify the CCNA v2.0 and Network+ N10-009 blueprints; official wording and CCNA sub-items mapped to lessons; generated coverage report (docs/COVERAGE.md) with a test for the targets** | ✅ Merged (PR #48) |
 | **6.2 Certification page: objective trackers for each exam, exam facts, your chosen exam on the dashboard, and the security consultant pathway**                                                 | ✅ Merged (PR #49) |
 | **6.3 Timed mock exams: weighted by exam domain, exam-simulation mode, results by domain and a full review**                                                                                     | ✅ Merged (PR #50) |
-| **6.4 Readiness scoring: per-domain and overall, from mocks, checks and lessons, with confidence and what to work on first**                                                                     | Built              |
-| 6.5 Release v0.11.0                                                                                                                                                                              | Proposed           |
+| **6.4 Readiness scoring: per-domain and overall, from mocks, checks and lessons, with confidence and what to work on first**                                                                     | ✅ Merged (PR #51) |
+| **6.5 Release v0.11.0**                                                                                                                                                                          | Built (on branch)  |
 
 Phase 7 (publication: README, licences, v1.0.0) follows, as in the specification.
 

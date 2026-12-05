@@ -1,12 +1,12 @@
 # Handover notes
 
-_Last updated: 5 Dec 2026, milestone 6.4 (readiness scoring)._
+_Last updated: 5 Dec 2026, release v0.11.0 (Phase 6 complete)._
 
 ## Where things stand
 
 - **Phase 2 (Foundation) is complete.** v0.1.0 is a working vertical slice: the dashboard, the ARP lesson with its simulation, the knowledge check, mastery tracking and progress.
-- **Tests (v0.10.0):** 807 unit tests and 374 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean.
-- **Start-up size:** first load is about 157 kB of JavaScript gzipped (156 kB at v0.9.0, 153 kB at v0.8.0, 150 kB at v0.7.0, 143 kB at v0.6.0, 138 kB just after code-splitting, 246 kB at v0.5.0). Growth comes from lesson metadata (every new lesson adds to it) and, at v0.9.0, the redesign's cards, rails and feedback components; question banks, simulations, labs, the casebook and Zod load on demand. Measure it by gzipping every script `dist/index.html` loads (the entry and its modulepreloads). See ARCHITECTURE, "Start-up budget".
+- **Tests (v0.11.0):** 837 unit tests and 394 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean.
+- **Start-up size:** first load is about 158 kB of JavaScript gzipped (157 kB at v0.10.0, 156 kB at v0.9.0, 153 kB at v0.8.0, 150 kB at v0.7.0, 143 kB at v0.6.0, 138 kB just after code-splitting, 246 kB at v0.5.0). Growth comes from lesson metadata (every new lesson adds to it) and, at v0.9.0, the redesign's cards, rails and feedback components; question banks, simulations, labs, the casebook, the certification trackers, mock exams and Zod load on demand. Measure it by gzipping every script `dist/index.html` loads (the entry and its modulepreloads). See ARCHITECTURE, "Start-up budget".
 - **Phase 3, milestone 3.1 (routing)** is merged into `main` (PR #1).
 - **Milestone 3.2 (subnetting)** is merged (PR #2).
 - **Milestone 3.3 (transport and services)** is merged (PR #3): TCP, UDP, DNS, HTTP and NAT/PAT, plus the `tcp-handshake`, `dns-resolution` and `nat-pat` simulations.
@@ -72,7 +72,7 @@ npx playwright install chromium && npm run test:e2e
 - **Accessibility:** the axe audit (WCAG 2.1 A/AA) is automated and clean on every main page. It can't judge everything, so a manual screen-reader pass (VoiceOver) is still to do. Keyboard controls, reduced motion and focus rings were checked by hand earlier.
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
 - **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), port scanning, SPAN, an IDS sensor and NetFlow (4.19), and configuration management with drift and idempotent automation runs (4.21) are modelled. TCP clients abort on an ICMP unreachable that quotes their SYN (4.26). Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
-- **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
+- **Objective titles:** CCNA v2.0 was re-checked against Cisco's official page in 6.1 (4 Dec 2026). The Network+ N10-009 titles were cross-checked against a published transcription, because the official CompTIA PDF needs registration; see "Milestone 6.1" below for the remaining check.
 
 ## Milestone 6.4 — readiness scoring
 
@@ -185,11 +185,11 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-Phases 1–5 are done. The curriculum (Phase 4) shipped by v0.8.0, the redesign as v0.9.0, and **Phase 5** (labs, tickets, analytics, capture export and the casebook) as **v0.10.0**. Every release is tagged. Next is **Phase 6**, certification pathways. In order:
+Phases 1–6 are done. The curriculum (Phase 4) shipped by v0.8.0, the redesign as v0.9.0, **Phase 5** (labs, tickets, analytics, capture export and the casebook) as v0.10.0, and **Phase 6** (verified blueprints, the Certification page, mock exams and readiness scoring) as **v0.11.0**. Every release is tagged. Next is **Phase 7**, publication. In order:
 
-1. **Use it.** Work through the course, the labs and the casebook. What confuses a learner is the best input for Phase 6. Note rough edges as you go.
-2. **Decide the open questions** above (licence, final name) — they block Phase 7, not Phase 6.
-3. **Phase 6**: re-verify the CCNA v2.0 and Network+ blueprints against the official PDFs (the Network+ titles were entered from secondary sources), then mock exams and readiness scoring. Re-check the casebook's framework references at the same time. Labs L11 and L13–L15 haven't been run in Packet Tracer yet; trying them is a good use of a study session.
+1. **Use it.** Work through the course, then take a quick mock exam and watch readiness move. What confuses a learner is the best input before publishing. Note rough edges as you go.
+2. **Decide the open questions** above (licence, final name, hosting): they block Phase 7. The naming ideas so far are on hold.
+3. **Small checks:** if the project lead downloads the official Network+ objectives PDF (free, with registration), re-check the titles and sub-topics. Re-check the casebook's framework references. Labs L11 and L13–L15 haven't been run in Packet Tracer yet.
 4. **Still open from earlier:** a manual screen-reader pass; ESLint once TypeScript 7 tooling settles; EtherChannel, VRRP or BGP in the engine.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
@@ -430,4 +430,4 @@ Phases 1–5 are done. The curriculum (Phase 4) shipped by v0.8.0, the redesign 
 - **Layers view:** it needs no engine changes. It derives everything from the step's `layer`, `ingress`, `transmissions` and frame.
   - If a future device type works at a different layer (for example a firewall at Layer 4), extend `stepDepth` in `LayersView.tsx`.
 - **Spec coverage:** all three Module 01 explainers in the spec (packet vs circuit race, cast-type explorer, bandwidth/latency pipe) and the Module 02 elevator are built.
-- **Not yet checked by a reviewer:** the Module 01 and 02 content was written against the cited RFCs and standards, but objective coverage still needs the Phase 6 check against the official CompTIA PDF.
+- **Not yet checked by a reviewer:** the Module 01 and 02 content was written against the cited RFCs and standards, but objective coverage was checked in 6.1 (see `docs/COVERAGE.md`); the official CompTIA PDF check is still to do.
