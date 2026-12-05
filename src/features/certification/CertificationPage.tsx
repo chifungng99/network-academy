@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Briefcase, ChevronDown, ExternalLink, FlaskConical, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router';
 import { StatusPill, Tabs } from '@/components/ui/primitives';
@@ -12,6 +12,8 @@ import { STATUS_LABEL, trackerSummary, type ObjectiveStatus, type TrackedObjecti
 import { useProgress } from '@/state/progress';
 import { useSettings, type Exam } from '@/state/settings';
 import { useTracker } from './useTracker';
+import { ReadinessPanel } from './ReadinessPanel';
+import { examReadiness } from '@/lib/readiness';
 
 type View = Exam | 'consultant';
 
@@ -106,7 +108,12 @@ function ObjectiveRow({ o }: { o: TrackedObjective }) {
 }
 
 function ExamTracker({ exam }: { exam: Exam }) {
-  const { blueprint, domains, loading } = useTracker(exam);
+  const { blueprint, domains, accuracy, loading } = useTracker(exam);
+  const allMocks = useProgress((s) => s.mocks);
+  const readiness = useMemo(
+    () => examReadiness(blueprint, domains, accuracy, allMocks?.[exam] ?? []),
+    [blueprint, domains, accuracy, allMocks, exam],
+  );
   const myExam = useSettings((s) => s.exam);
   const setExam = useSettings((s) => s.setExam);
   const sum = trackerSummary(domains);
@@ -170,6 +177,8 @@ function ExamTracker({ exam }: { exam: Exam }) {
           {sum.needsWork > 0 && <span className="text-xs text-warn">{sum.needsWork} need work</span>}
         </div>
       </section>
+
+      {!loading && <ReadinessPanel readiness={readiness} exam={exam} />}
 
       <p className="text-sm text-muted">
         An objective is <strong>practised</strong> when at least half its lessons are, <strong>strong</strong>{' '}
