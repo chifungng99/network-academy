@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 5 Dec 2026, milestone 6.3 (mock exams)._
+_Last updated: 5 Dec 2026, milestone 6.4 (readiness scoring)._
 
 ## Where things stand
 
@@ -73,6 +73,13 @@ npx playwright install chromium && npm run test:e2e
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
 - **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), port scanning, SPAN, an IDS sensor and NetFlow (4.19), and configuration management with drift and idempotent automation runs (4.21) are modelled. TCP clients abort on an ICMP unreachable that quotes their SYN (4.26). Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** the Network+ N10-009 titles were entered from memory and secondary sources, and must be checked against the official CompTIA PDF in Phase 6. The CCNA v2.0 titles were taken from Cisco's page on 23 Nov 2026.
+
+## Milestone 6.4 — readiness scoring
+
+- **Scoring:** `lib/readiness.ts` is pure. `domainReadiness` blends mock, check and lesson evidence; `examReadiness` pools each domain's last `RECENT_MOCKS` (3) mocks, sums check accuracy over the domain's objectives (and their sub-items), and takes coverage from the tracker's lessons. The rules are in the file's header comment and on the page; keep the two in step.
+- **Caution by design:** a domain needs at least `MIN_MOCK_QUESTIONS` (5) mock questions to count as mock evidence; without it the score is capped at `CAP_WITHOUT_MOCK` (70). "Likely ready" also needs two strong half- or full-length mocks and high confidence everywhere.
+- **UI:** `features/certification/ReadinessPanel.tsx`, rendered by the exam tab once the question banks have loaded (`useTracker` now also returns `accuracy`).
+- **Not done:** the weights (60/25/15) are a judgement, not calibrated against real results. If learners ever report exam outcomes, they would be the data to tune them.
 
 ## Milestone 6.3 — mock exams
 

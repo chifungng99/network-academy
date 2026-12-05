@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Milestone 6.4 — Added: readiness scoring
+
+- **Readiness** on the Certification page, for each exam: a score out of 100, a band (not yet, getting there, likely ready), each domain's score with its confidence and the evidence behind it, and the one or two domains to work on first (the biggest exam weight × gap).
+- **Evidence and rules,** all shown on the page under "How this is worked out":
+  - **With a mock exam:** each domain blends your last 3 mock exams (60%), recent knowledge-check accuracy (25%) and lessons practised (15%).
+  - **Without one:** checks (60%) and lessons (40%), capped at 70, because knowledge checks are easier than exam conditions. With neither, lessons practised count for up to 50.
+  - **"Likely ready"** needs 80 or more overall, high confidence in every domain, and two recent half- or full-length mocks at 80% or more. Quick mocks don't count towards it.
+- **Honest framing:** the page says it's an estimate from your own practice, not a prediction of a scaled exam score.
+
 ### Milestone 6.3 — Added: timed mock exams
 
 - **Mock exams** for CCNA v2.0 and Network+ N10-009 (Practice → Mock exams, or "Take a mock exam" on the Certification page):
