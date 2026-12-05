@@ -13,6 +13,7 @@ import { ProgressRing } from '@/components/cards/ProgressRing';
 import type { MasteryStatus } from '@/state/mastery';
 import { accuracyByTopic, weakest } from '@/lib/analytics';
 import { useProgress } from '@/state/progress';
+import { BackupReminder } from './BackupReminder';
 
 // The exam card needs the full objective lists; load it after the dashboard, to keep first load small.
 const ExamCard = lazy(() => import('./ExamCard').then((m) => ({ default: m.ExamCard })));
@@ -48,6 +49,8 @@ export function DashboardPage() {
         <h1 className="text-3xl font-semibold">Dashboard</h1>
         <p className="mt-1 text-muted">Understand what really happens on a network — then prove it.</p>
       </header>
+
+      <BackupReminder />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <section
