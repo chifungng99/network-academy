@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Download, RotateCcw, Upload } from 'lucide-react';
+import { Download, RotateCcw, ShieldCheck, Upload } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 import { computeTopicRows } from '@/lib/topic-status';
 import { Button, Panel, StatusPill } from '@/components/ui/primitives';
+import { requestProtection, storageProtection, type Protection } from '@/lib/backup';
+import { exportProgressFile, useBackup } from '@/state/backup';
 import { useProgress } from '@/state/progress';
 import { WeakAreas } from './WeakAreas';
 
@@ -11,7 +13,6 @@ const fmt = (t?: number) =>
 
 export function ProgressPage() {
   const topics = useProgress((s) => s.topics);
-  const exportData = useProgress((s) => s.exportData);
   const importData = useProgress((s) => s.importData);
   const reset = useProgress((s) => s.reset);
   const rows = useMemo(
@@ -25,14 +26,19 @@ export function ProgressPage() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
   }, [hash]);
 
-  const download = () => {
-    const blob = new Blob([exportData()], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `network-academy-progress-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const lastExportAt = useBackup((s) => s.lastExportAt);
+  const [protection, setProtection] = useState<Protection | null>(null);
+  useEffect(() => {
+    void storageProtection().then(setProtection);
+  }, []);
+  const protect = async () => {
+    const p = await requestProtection();
+    setProtection(p);
+    setMessage(
+      p === 'persisted'
+        ? 'The browser has agreed to keep your progress.'
+        : 'The browser didn’t agree this time. Browsers decide for themselves; an export is still the sure backup.',
+    );
   };
 
   const upload = async (f: File) => {
@@ -48,6 +54,72 @@ export function ProgressPage() {
           Your progress lives only in this browser. Export it to back it up or move it to another device.
         </p>
       </header>
+
+      <div id="backup" className="scroll-mt-20">
+        <Panel title="Backup" bodyClassName="flex flex-wrap items-center gap-2 p-4">
+          <div className="w-full space-y-1 text-sm text-muted">
+            <p>
+              Last export: {lastExportAt ? fmt(lastExportAt) : 'never'}. Browsers can clear a site’s stored
+              data (Safari may after a week or so without a visit), so export now and then, and keep the file
+              somewhere safe.
+            </p>
+            {protection === 'persisted' && (
+              <p className="flex items-center gap-1.5 text-ok">
+                <ShieldCheck size={15} aria-hidden="true" /> This browser has agreed to keep your progress.
+              </p>
+            )}
+            {protection === 'not-persisted' && (
+              <p>
+                You can also ask this browser to keep your progress. It decides for itself, and some browsers
+                ask you first.
+              </p>
+            )}
+          </div>
+          <Button onClick={() => exportProgressFile()}>
+            <Download size={15} /> Export progress
+          </Button>
+          <Button onClick={() => fileRef.current?.click()}>
+            <Upload size={15} /> Import progress
+          </Button>
+          {protection === 'not-persisted' && (
+            <Button onClick={() => void protect()}>
+              <ShieldCheck size={15} /> Ask the browser to keep it
+            </Button>
+          )}
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void upload(f);
+              e.target.value = '';
+            }}
+          />
+          <Button
+            variant="ghost"
+            className="ml-auto text-bad"
+            onClick={() => {
+              if (
+                window.confirm(
+                  'Delete all progress stored in this browser? This cannot be undone unless you have an export.',
+                )
+              ) {
+                reset();
+                setMessage('Progress reset.');
+              }
+            }}
+          >
+            <RotateCcw size={15} /> Reset all progress
+          </Button>
+          {message && (
+            <p role="status" className="w-full text-sm text-muted">
+              {message}
+            </p>
+          )}
+        </Panel>
+      </div>
 
       <WeakAreas />
 
@@ -89,47 +161,6 @@ export function ProgressPage() {
             })}
           </tbody>
         </table>
-      </Panel>
-
-      <Panel title="Backup" bodyClassName="flex flex-wrap items-center gap-2 p-4">
-        <Button onClick={download}>
-          <Download size={15} /> Export progress
-        </Button>
-        <Button onClick={() => fileRef.current?.click()}>
-          <Upload size={15} /> Import progress
-        </Button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="application/json"
-          className="hidden"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) void upload(f);
-            e.target.value = '';
-          }}
-        />
-        <Button
-          variant="ghost"
-          className="ml-auto text-bad"
-          onClick={() => {
-            if (
-              window.confirm(
-                'Delete all progress stored in this browser? This cannot be undone unless you have an export.',
-              )
-            ) {
-              reset();
-              setMessage('Progress reset.');
-            }
-          }}
-        >
-          <RotateCcw size={15} /> Reset all progress
-        </Button>
-        {message && (
-          <p role="status" className="w-full text-sm text-muted">
-            {message}
-          </p>
-        )}
       </Panel>
     </div>
   );

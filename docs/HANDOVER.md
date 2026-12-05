@@ -1,6 +1,6 @@
 # Handover notes
 
-_Last updated: 5 Dec 2026, release v0.11.0 (Phase 6 complete)._
+_Last updated: 5 Dec 2026, milestone 7.1 (other browsers; keeping progress safe)._
 
 ## Where things stand
 
@@ -54,6 +54,7 @@ _Last updated: 5 Dec 2026, release v0.11.0 (Phase 6 complete)._
 3. Final project or repository name, and the GitHub account it will live under (Phase 7). Shortlist from the project lead (28 Nov 2026): "Network Academy Coach", "Network Academy Trainer", "Network Project Coach", "Coach Network Academy", "Trainer Network Academy", "The Network Academy". None is taken as an exact GitHub repository name. Note the closeness of "Network Academy" to Cisco's Networking Academy (NetAcad) programme.
    - **On hold (4 Dec 2026), no decision yet.** New idea from the project lead: "Disco the Network Coach". Advice given and kept for later: Disco works best as a **mascot**, not as a name chosen to sound like Cisco, which would be a trademark risk for a CCNA-prep product. Its own story: **DHCP Discover**, the first message a device sends when it joins a network. A possible shape is "_[Name]_, with Disco the network coach". As a mascot it could celebrate completions, voice the prediction prompts, fill empty states and play the "senior consultant" in the casebook. Avoid Cisco's blue and bridge-style logo.
 4. Hosting (Phase 7): the site is static and needs no accounts, because progress stays in each browser, with export and import between devices. Free GitHub Pages needs a **public** repository, so either make it public at launch or use a free host that accepts private repositories (for example Cloudflare Pages). A custom domain is optional and the only cost.
+5. Author name shown publicly (Phase 7, 7.4): commits use GitHub's private noreply email, but 54 commits carry the project lead's full name as author (the rest use the GitHub handle). Making the repository public shows it. Options: keep it; use the handle from now on (`git config user.name`); or rewrite history to the handle before going public (disruptive: every commit hash changes, and tags must be re-pointed). Hosting the site from a private repository avoids the question.
 
 ## How to run
 
@@ -73,6 +74,14 @@ npx playwright install chromium && npm run test:e2e
 - **Diagram zoom** (1×–3×) makes labels readable on phones. Pinch-to-zoom isn't implemented; the buttons are the way in.
 - **Behaviours:** host (ICMP, TCP, UDP, DNS stub, HTTP client/server, DNS resolver and authoritative services), switch and router (with NAT/PAT). TLS 1.3 and QUIC are modelled structurally (no real cryptography). VLANs, trunks and port security (4.3), spanning tree (4.4), static routing with IOS route selection (4.6), OSPFv2 (4.7), HSRP (4.8), TCP windowing (4.10), DHCP (4.11), traceroute, syslog and SNMP traps (4.12), static, dynamic and PAT NAT (4.13), IPv4 standard and extended ACLs (4.15), a stateful zone-based firewall (4.16), ARP spoofing with DHCP snooping bindings and Dynamic ARP Inspection (4.17), site-to-site IPsec (4.18), port scanning, SPAN, an IDS sensor and NetFlow (4.19), and configuration management with drift and idempotent automation runs (4.21) are modelled. TCP clients abort on an ICMP unreachable that quotes their SYN (4.26). Not yet modelled: EtherChannel in the engine (it is an explainer), OSPFv3, BGP, VRRP, NGFW features (application identification, IPS).
 - **Objective titles:** CCNA v2.0 was re-checked against Cisco's official page in 6.1 (4 Dec 2026). The Network+ N10-009 titles were cross-checked against a published transcription, because the official CompTIA PDF needs registration; see "Milestone 6.1" below for the remaining check.
+
+## Milestone 7.1 — other browsers; keeping progress safe
+
+- **Browsers:** Playwright projects `desktop` and `mobile` (Chromium), `iphone` and `safari` (WebKit) and `firefox`. `npm run test:e2e` runs only the Chromium two (CI, every PR). `.github/workflows/browsers.yml` runs the other three on PRs from `release/*` branches and by hand, because Actions minutes on a free private repository are limited (about 26 CI runs of 13–15 minutes in the first five days of December).
+- **WebKit on this Mac:** Playwright 1.65's WebKit crashes on launch on macOS 14.2 ("Bus error"). `npm run test:e2e:webkit` (`tooling/e2e-webkit.sh`) builds, serves the app locally, and runs the WebKit projects in `mcr.microsoft.com/playwright:v<version>-noble` with host networking (`PW_BASE_URL` tells the config not to start its own server; Vite's preview rejects the `host.docker.internal` host name).
+- **WebKit is slow headless:** in Docker, the simulation tests take 3–5× as long as in Chromium (16–26 s against about 5 s), with nothing stuck (checked with a trace), so the WebKit projects get a 90 s time limit. Headless WebKit sometimes takes 100–400 ms to draw a frame; playback caps each frame at 100 ms, so simulations can lag real time there. Raising the cap didn't change the test times, so it was left alone.
+- **Backup:** `lib/backup.ts` (pure reminder rules; `navigator.storage` helpers) and `state/backup.ts` (its own small store, `network-academy:backup`, outside the progress data, so exports and imports don't carry it; `exportProgressFile()`). `features/dashboard/BackupReminder.tsx`; the Progress page's Backup section (`/progress#backup`).
+- **Persistence is only ever requested from a click:** Chromium decides silently by engagement, Firefox prompts, and Safari's 7-day storage cap may still apply. An export is the only sure backup, and the page says so.
 
 ## Milestone 6.4 — readiness scoring
 
@@ -185,12 +194,13 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-Phases 1–6 are done. The curriculum (Phase 4) shipped by v0.8.0, the redesign as v0.9.0, **Phase 5** (labs, tickets, analytics, capture export and the casebook) as v0.10.0, and **Phase 6** (verified blueprints, the Certification page, mock exams and readiness scoring) as **v0.11.0**. Every release is tagged. Next is **Phase 7**, publication. In order:
+Phases 1–6 are done. The curriculum (Phase 4) shipped by v0.8.0, the redesign as v0.9.0, **Phase 5** (labs, tickets, analytics, capture export and the casebook) as v0.10.0, and **Phase 6** (verified blueprints, the Certification page, mock exams and readiness scoring) as **v0.11.0**. Every release is tagged. Next is **Phase 7**, publication, planned in ROADMAP as 7.1–7.6. In order:
 
 1. **Use it.** Work through the course, then take a quick mock exam and watch readiness move. What confuses a learner is the best input before publishing. Note rough edges as you go.
-2. **Decide the open questions** above (licence, final name, hosting): they block Phase 7. The naming ideas so far are on hold.
-3. **Small checks:** if the project lead downloads the official Network+ objectives PDF (free, with registration), re-check the titles and sub-topics. Re-check the casebook's framework references. Labs L11 and L13–L15 haven't been run in Packet Tracer yet.
-4. **Still open from earlier:** a manual screen-reader pass; ESLint once TypeScript 7 tooling settles; EtherChannel, VRRP or BGP in the engine.
+2. **7.2** needs no decisions: a VoiceOver pass, ESLint, a secret scan, and a rehearsal of the deploy workflow. (7.1 is built.)
+3. **Decide the open questions** above (licence, final name, hosting, author name): they block 7.3–7.5. The naming ideas so far are on hold.
+4. **Small checks:** if the project lead downloads the official Network+ objectives PDF (free, with registration), re-check the titles and sub-topics. Re-check the casebook's framework references. Labs L11 and L13–L15 haven't been run in Packet Tracer yet.
+5. **Still open from earlier:** EtherChannel, VRRP or BGP in the engine.
 
 **Phase 3 review (still open).** The spec asks for a review point between Phases 3 and 4. Suggested agenda:
 

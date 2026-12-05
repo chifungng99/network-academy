@@ -4,23 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-## [0.11.0] — 2026-12-05 — Phase 6: Certification pathways
+### Milestone 7.1 — Added: works everywhere, keeps your progress
 
-Phase 6, milestones 6.1–6.4 (PRs #48–#51): everything the specification planned for exam preparation. CCNA comes first; Network+ is fully supported alongside it.
-
-**Highlights**
-
-- **Verified blueprints:** CCNA 200-301 v2.0 checked against Cisco's official page, with Cisco's full wording for all 29 objectives and the 30 sub-items mapped to lessons. Network+ N10-009 code, dates and weights checked against CompTIA's page. A generated coverage report (`docs/COVERAGE.md`) shows all 54 objectives meet the target of at least 1 lesson and 3 questions.
-- **The Certification page:** an objective tracker for each exam, by domain and weight, with lessons, labs, accuracy and a status for every objective; exam facts; your chosen exam on the dashboard; and the security consultant pathway.
-- **Timed mock exams:** quick, half and full length, weighted by exam domain, in an exam-simulation mode with a countdown, flagging and no feedback until you submit. Results by domain, with a full review.
-- **Readiness scoring:** a score and band for each exam, each domain's score with its confidence and evidence, and what to work on first. Cautious by design: without a mock exam a domain is capped at 70, and the page says it isn't a prediction of a scaled exam score.
-- **Progress data schema 5:** mock exam attempts are saved. Older progress and exports upgrade automatically.
-- **Tests:** 837 unit tests and 394 end-to-end runs (desktop and mobile, with the axe audit). First load is about 158 kB of JavaScript gzipped (157 kB at v0.10.0); the trackers, mock exams and readiness load on demand.
-
-### Release review fixes
-
-- The README described v0.10.0. Its status and features now include the Certification page, mock exams and readiness, and the question count (1,284).
-- The HANDOVER still said the Network+ titles were unchecked and pointed to Phase 6 as next. It now records what 6.1 verified, what's left (the official PDF needs registration) and points to Phase 7.
+- **Back up your progress:** once you've studied on three days or more and haven't exported in 14 days (or ever), the dashboard asks you to export. One click saves the file; "Not now" hides it for a week. The Progress page shows when you last exported.
+- **Ask the browser to keep it:** the Progress page shows whether the browser has agreed to keep your stored progress, with a button to ask (`navigator.storage.persist()`). It's never asked silently, because Firefox shows a prompt, and the page is clear that an export is the sure backup: browsers can clear a site's data, Safari especially after a week or so without a visit.
+- **Tested in Safari and Firefox:** the end-to-end suite now also runs in WebKit (an iPhone and desktop Safari) and Firefox. Chromium still runs on every pull request; the other browsers run on release pull requests and on demand (the "Other browsers" workflow), to stay within the free Actions allowance. Locally: `npm run test:e2e:firefox`, and `npm run test:e2e:webkit`, which uses Playwright's Docker image because WebKit won't launch on macOS 14.2.
 
 ### Milestone 6.4 — Added: readiness scoring
 

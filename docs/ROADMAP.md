@@ -10,7 +10,7 @@ The full rationale is in [PROJECT_SPECIFICATION.md §14](PROJECT_SPECIFICATION.m
 | **4 · Expand curriculum**         | ✅ Done (30 Nov 2026) | v0.3.0–v0.8.0. All 24 modules; then the redesign (R1–R6), v0.9.0      |
 | **5 · Labs & assessment depth**   | ✅ Done (4 Dec 2026)  | v0.10.0. Labs L04–L17, tickets 7–10, analytics, pcap export, casebook |
 | **6 · Certification pathways**    | ✅ Done (5 Dec 2026)  | v0.11.0. Trackers, mock exams, readiness scoring                      |
-| 7 · Publication                   | Planned               | Licence decision, public repo, v1.0.0                                 |
+| **7 · Publication**               | 🚧 In progress        | 7.1 built. 7.3–7.5 wait on decisions (name, licence, hosting)         |
 
 ## Phase 2 — exit criteria
 
@@ -133,7 +133,22 @@ From the specification's Phase 5, built CCNA first. Every lab can be completed w
 | **6.4 Readiness scoring: per-domain and overall, from mocks, checks and lessons, with confidence and what to work on first**                                                                     | ✅ Merged (PR #51) |
 | **6.5 Release v0.11.0**                                                                                                                                                                          | Built (on branch)  |
 
-Phase 7 (publication: README, licences, v1.0.0) follows, as in the specification.
+## Phase 7 — publication
+
+From the specification's §13 and Phase 7. Exit criteria: a public repository (or a private one with a public site), a live site, and a clean secret scan, released as v1.0.0. Nothing is published until the project lead says so, and everything stays free (a custom domain is the only optional cost).
+
+Milestones 7.1 and 7.2 need no decisions and can start now. 7.3–7.5 each wait on one of the project lead's decisions (HANDOVER, "Decisions still open").
+
+| Milestone                                                                                                                                                                                                                                                                                                                                          | Status   | Waits on                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------- |
+| **7.1 Works everywhere, keeps your progress:** Safari/WebKit and Firefox added to the end-to-end suite (iPhones use WebKit; only Chromium is tested today); ask the browser to keep stored progress (`navigator.storage.persist()`) and remind learners to export it, because Safari may clear a site's storage after about a week without a visit | Built    | —                          |
+| **7.2 Pre-launch quality:** a manual VoiceOver pass (macOS and iOS) with fixes; ESLint if TypeScript 7 tooling allows; a secret and personal-data scan of the whole git history (gitleaks, free, in Docker); the deploy workflow rehearsed locally under a sub-path, with deep links checked through the 404 fallback                              | Proposed | —                          |
+| **7.3 Name and identity:** the chosen name through the app, README, `package.json`, page titles and favicon; the GitHub repository renamed (old links redirect); optionally the Disco mascot                                                                                                                                                       | Proposed | Final name                 |
+| **7.4 Licences and repository hygiene:** `LICENSE` (MIT, code) and `LICENSE-CONTENT` (CC BY-SA 4.0, content) or whatever is chosen; `package.json` licence; CODE_OF_CONDUCT, SECURITY.md, issue and PR templates; a README for newcomers with screenshots, a privacy note and the trademark notice                                                 | Proposed | Licence; author name shown |
+| **7.5 Go live:** make the repository public and switch on the existing GitHub Pages workflow, or connect a free host that accepts private repositories (for example Cloudflare Pages); a smoke test against the live URL; optional custom domain                                                                                                   | Proposed | Hosting; public or private |
+| 7.6 Release v1.0.0                                                                                                                                                                                                                                                                                                                                 | Proposed | 7.1–7.5                    |
+
+**Learner feedback** from the project lead's own study runs alongside: fixes go into whichever milestone is open, or a small milestone of their own.
 
 ## Phase 3 — plan (detail)
 

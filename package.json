@@ -16,7 +16,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --project=desktop --project=mobile",
+    "test:e2e:firefox": "playwright test --project=firefox",
+    "test:e2e:webkit": "bash tooling/e2e-webkit.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

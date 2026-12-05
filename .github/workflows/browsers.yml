@@ -1,0 +1,35 @@
+name: Other browsers
+
+# WebKit (iPhone and desktop Safari) and Firefox. Every PR already runs Chromium (desktop and mobile)
+# in CI; these run on release PRs and on demand, to keep Actions minutes within the free allowance.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'release/')
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: iphone
+            browser: webkit
+          - project: safari
+            browser: webkit
+          - project: firefox
+            browser: firefox
+    name: e2e (${{ matrix.project }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --project=${{ matrix.project }}
