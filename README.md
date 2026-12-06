@@ -120,6 +120,14 @@ Cisco, CCNA, CompTIA and Network+ are trademarks of their respective owners. Thi
 Network Academy is free and open, under two licences:
 
 - **Code** — the engine, the app, the tests and tooling — is under the [MIT licence](LICENSE).
-- **Learning content** — lessons, questions, labs, the casebook, the glossary, the simulations' narration and the docs — is under [CC BY-SA 4.0](LICENSE-CONTENT). You can share and adapt it, including commercially, if you credit Network Academy, link the licence and share your changes under the same licence. [LICENSE-CONTENT](LICENSE-CONTENT) says exactly which files that covers, and how to credit it.
+- **Learning content** — lessons, questions, labs, the casebook, the glossary, the simulations' narration and the docs — is under [CC BY-SA 4.0](LICENSE-CONTENT). You can share and adapt it, including commercially, if you credit Network Academy, link the licence and share your changes under the same licence.
+
+What counts as learning content, exactly:
+
+- everything in `src/content/` (lessons, knowledge-check and assessment questions, labs, the casebook, the glossary, consultant lenses and certification objective mappings);
+- the narration, prediction questions, explanations and what-if text written into the scenario files in `src/scenarios/` (the scenarios' logic is code);
+- the documentation in `docs/`.
+
+Everything else is code. To credit the content, a line like this is enough: _"Based on Network Academy (https://github.com/chifungng99/network-academy), CC BY-SA 4.0."_ Copyright © 2026 Chi Fung Ng.
 
 Exam objective titles are quoted from Cisco's and CompTIA's published objectives and aren't covered by either licence. Third-party packages, including the bundled fonts (SIL Open Font License), keep their own licences.

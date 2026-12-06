@@ -1,32 +1,3 @@
-Network Academy learning content
-Copyright (c) 2026 Chi Fung Ng
-
-The learning content of this project is licensed under the Creative Commons
-Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0), reproduced
-below and at https://creativecommons.org/licenses/by-sa/4.0/.
-
-"Learning content" means:
-  - everything in src/content/ (lessons, knowledge-check and assessment
-    questions, labs, the consulting casebook, the glossary, consultant lenses
-    and certification objective mappings);
-  - the narration, prediction questions, explanations and what-if text written
-    into the scenario files in src/scenarios/;
-  - the documentation in docs/.
-
-The code (everything else, including the logic of the scenario files) is under
-the MIT licence in LICENSE.
-
-Exam objective titles quoted in src/content/objectives/ belong to Cisco and
-CompTIA; they are quoted to map lessons to the published objectives and are not
-covered by this licence. Cisco, CCNA, CompTIA and Network+ are trademarks of
-their owners; this project is not affiliated with or endorsed by them.
-
-To attribute, a line like this is enough:
-  "Based on Network Academy (https://github.com/chifungng99/network-academy),
-   CC BY-SA 4.0."
-
-=======================================================================
-
 Attribution-ShareAlike 4.0 International
 
 =======================================================================
