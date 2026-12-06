@@ -26,7 +26,7 @@ Thanks for helping people understand networks. Contributions of every size are w
 
 ## Licensing your contribution
 
-By opening a pull request you agree that your contribution is licensed under the project's licences: code under MIT ([LICENSE](LICENSE)) and learning content under CC BY-SA 4.0 ([LICENSE-CONTENT](LICENSE-CONTENT), which lists what counts as content). Only contribute what you wrote yourself or have the right to license that way.
+By opening a pull request you agree that your contribution is licensed under the project's licences: code under MIT ([LICENSE](LICENSE)) and learning content under CC BY-SA 4.0 ([LICENSE-CONTENT](LICENSE-CONTENT); the README's [Licence](README.md#licence) section lists what counts as content). Only contribute what you wrote yourself or have the right to license that way.
 
 Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md). Security problems are reported privately: see [SECURITY.md](SECURITY.md).
 
