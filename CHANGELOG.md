@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-06 — Phase 7: Publication
+
+Phase 7, milestones 7.1, 7.2, 7.4 and 7.5 (PRs #53–#57). Network Academy is public, live and open source. It's the first stable release: the whole course, from first principles to CCNA v2.0 and Network+ N10-009, free in any browser, with no account. The final name (milestone 7.3) is deferred; it will arrive in a later release without affecting anyone's progress.
+
+**Highlights**
+
+- **Live** at <https://chifungng99.github.io/network-academy/>. Every merge to `main` deploys the site and then smoke-tests the live copy.
+- **Open source:** MIT for the code, CC BY-SA 4.0 for the learning content, with a code of conduct, a security policy with private reporting, issue forms and a pull request template.
+- **Works everywhere:** every pull request runs the end-to-end suite in Chromium (desktop and phone), WebKit (an iPhone and desktop Safari) and Firefox.
+- **Keeps your progress:** a reminder to export a backup, and a button that asks the browser to keep stored progress.
+- **Screen readers:** page titles follow each page's heading; focus moves to the new heading after navigation; the simulation is a labelled region; prediction feedback is read with "Show me".
+- **Quality gates:** oxlint in CI, a deploy rehearsal under the Pages sub-path, and a clean gitleaks scan of the whole history.
+- **Tests:** 843 unit tests and 406 end-to-end runs (desktop and mobile, with the axe audit), plus 8 deploy tests; the same suite in WebKit and Firefox in CI. First load is about 159 kB of JavaScript gzipped (158 kB at v0.11.0).
+
 ### Milestone 7.4 — Added: licences and repository hygiene
 
 - **Network Academy is open source.** The code is under the MIT licence (`LICENSE`) and the learning content (lessons, questions, labs, casebook, glossary, simulation narration and docs) under CC BY-SA 4.0 (`LICENSE-CONTENT`; the README defines what counts as content and how to credit it). Both files are the standard texts, so GitHub recognises them. `package.json` says `(MIT AND CC-BY-SA-4.0)`. The sidebar links to the licences.

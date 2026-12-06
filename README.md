@@ -11,7 +11,7 @@ Most networking material shows diagrams. Network Academy runs a small network si
 - step backwards;
 - break something ("what if PC-B is switched off?") and watch what changes.
 
-> **Status: v0.11.0 (Phase 6 complete).** All 24 modules (157 lessons), 32 simulations, 18 hands-on labs, ten troubleshooting tickets, an eight-case consulting casebook, and certification tracking with timed mock exams and readiness scoring are built. The site is live; it is open source (MIT and CC BY-SA 4.0), and the rest of Phase 7 (the final name, then v1.0.0) is under way. See the [roadmap](docs/ROADMAP.md).
+> **Status: v1.0.0, the first stable release.** All 24 modules (157 lessons), 32 simulations, 18 hands-on labs, ten troubleshooting tickets, an eight-case consulting casebook, and certification tracking with timed mock exams and readiness scoring are built. The site is live and open source (MIT and CC BY-SA 4.0). A final name may follow in a later release. See the [roadmap](docs/ROADMAP.md).
 
 <p align="center">
   <img src="docs/screenshots/simulation.png" alt="An ARP simulation: PC-A's request has reached switch SW1, which is highlighted, with the step list above the topology" width="49%">
@@ -34,7 +34,7 @@ Most networking material shows diagrams. Network Academy runs a small network si
 | **Consultant lens**           | Each topic explains what a security consultant should ask, request as evidence, look for, map to frameworks (ISO 27001, NIST CSF 2.0, CIS, ACSC ISM) and write up as a finding.                                                                                              |
 | **Private by design**         | No accounts, no analytics, no server. Progress lives in your browser and can be exported and imported.                                                                                                                                                                       |
 
-## Features (v0.11)
+## Features (v1.0)
 
 - **The curriculum:** 24 modules and 157 lessons, from first principles to CCNA v2.0 and Network+ N10-009 depth, each with a knowledge check (1,284 original questions in all). Module assessments, spaced re-checks and mastery tracking.
 - **32 simulations** on one deterministic network engine: Ethernet and ARP, switching and VLANs, STP, routing and OSPF, TCP, DNS, DHCP, NAT, ACLs and firewalls, IPsec, wireless, monitoring, automation and more, with prediction checkpoints and what-if variants.

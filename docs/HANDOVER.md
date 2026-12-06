@@ -1,12 +1,12 @@
 # Handover notes
 
-_Last updated: 6 Dec 2026, milestone 7.5 (the site is live)._
+_Last updated: 6 Dec 2026, release v1.0.0._
 
 ## Where things stand
 
 - **Phase 2 (Foundation) is complete.** v0.1.0 is a working vertical slice: the dashboard, the ARP lesson with its simulation, the knowledge check, mastery tracking and progress.
-- **Tests (v0.11.0):** 837 unit tests and 394 end-to-end runs (desktop and mobile, including the axe accessibility audit) pass. The production build is clean.
-- **Start-up size:** first load is about 158 kB of JavaScript gzipped (157 kB at v0.10.0, 156 kB at v0.9.0, 153 kB at v0.8.0, 150 kB at v0.7.0, 143 kB at v0.6.0, 138 kB just after code-splitting, 246 kB at v0.5.0). Growth comes from lesson metadata (every new lesson adds to it) and, at v0.9.0, the redesign's cards, rails and feedback components; question banks, simulations, labs, the casebook, the certification trackers, mock exams and Zod load on demand. Measure it by gzipping every script `dist/index.html` loads (the entry and its modulepreloads). See ARCHITECTURE, "Start-up budget".
+- **Tests (v1.0.0):** 843 unit tests, 406 end-to-end runs (desktop and mobile, including the axe accessibility audit) and 8 deploy tests pass; CI also runs the end-to-end suite in WebKit and Firefox. The production build is clean.
+- **Start-up size:** first load is about 159 kB of JavaScript gzipped (158 kB at v0.11.0, 157 kB at v0.10.0, 156 kB at v0.9.0, 153 kB at v0.8.0, 150 kB at v0.7.0, 143 kB at v0.6.0, 138 kB just after code-splitting, 246 kB at v0.5.0). Growth comes from lesson metadata (every new lesson adds to it) and, at v0.9.0, the redesign's cards, rails and feedback components; question banks, simulations, labs, the casebook, the certification trackers, mock exams and Zod load on demand. Measure it by gzipping every script `dist/index.html` loads (the entry and its modulepreloads). See ARCHITECTURE, "Start-up budget".
 - **Phase 3, milestone 3.1 (routing)** is merged into `main` (PR #1).
 - **Milestone 3.2 (subnetting)** is merged (PR #2).
 - **Milestone 3.3 (transport and services)** is merged (PR #3): TCP, UDP, DNS, HTTP and NAT/PAT, plus the `tcp-handshake`, `dns-resolution` and `nat-pat` simulations.
@@ -209,11 +209,11 @@ npx playwright install chromium && npm run test:e2e
 
 ## Where to start next
 
-Phases 1–6 are done. The curriculum (Phase 4) shipped by v0.8.0, the redesign as v0.9.0, **Phase 5** (labs, tickets, analytics, capture export and the casebook) as v0.10.0, and **Phase 6** (verified blueprints, the Certification page, mock exams and readiness scoring) as **v0.11.0**. Every release is tagged. Next is **Phase 7**, publication, planned in ROADMAP as 7.1–7.6. In order:
+Phases 1–7 are done. The curriculum (Phase 4) shipped by v0.8.0, the redesign as v0.9.0, **Phase 5** (labs, tickets, analytics, capture export and the casebook) as v0.10.0, **Phase 6** (verified blueprints, the Certification page, mock exams and readiness scoring) as v0.11.0, and **Phase 7** (publication: live, open source, tested in three browser engines) as **v1.0.0**. Every release is tagged. The project lead chose to release v1.0.0 as "Network Academy" and rename later (7.3, deferred). In order:
 
 1. **Use it.** Work through the course, then take a quick mock exam and watch readiness move. What confuses a learner is the best input before publishing. Note rough edges as you go.
 2. **7.1 and 7.2 are done.** Running the VoiceOver checklist in `docs/ACCESSIBILITY.md` on your own Mac and iPhone is the one piece only a person can do.
-3. **Decide the final name** (the last open question): it blocks 7.3, then 7.6 (v1.0.0). Hosting, the author name and the licence are decided; the site is live (7.5) and licensed (7.4).
+3. **The final name** (the last open question, 7.3) can land in any later minor release. Renaming the repository moves the site to `chifungng99.github.io/<new-name>/`: GitHub redirects the repository's own links, but **not the old Pages address**, so shared links to the site would break. Learners' progress survives, because it is stored per `chifungng99.github.io`, not per path. A small redirect page left at the old path (a repository with the old name serving Pages) would keep old links working.
 4. **Small checks:** if the project lead downloads the official Network+ objectives PDF (free, with registration), re-check the titles and sub-topics. Re-check the casebook's framework references. Labs L11 and L13–L15 haven't been run in Packet Tracer yet.
 5. **Still open from earlier:** EtherChannel, VRRP or BGP in the engine.
 
