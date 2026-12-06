@@ -49,7 +49,7 @@ _Last updated: 6 Dec 2026, milestone 7.5 (the site is live)._
 
 ## Decisions still open (owner: project lead)
 
-1. Licence: the proposal is MIT for code and CC BY-SA 4.0 for content. Until decided, `package.json` says `UNLICENSED` and there is no LICENSE file.
+1. ~~Licence~~ — **decided 6 Dec 2026: MIT for code, CC BY-SA 4.0 for learning content** (milestone 7.4). `LICENSE` and `LICENSE-CONTENT`; the latter defines "learning content" (src/content/, the narration in src/scenarios/, docs/). `package.json` says `(MIT AND CC-BY-SA-4.0)`.
 2. ~~Certification priority~~ — **decided 28 Nov 2026: CCNA v2.0 first.** Network+ stays covered, but where depth or ordering has to be chosen (Phases 4d–4e, Phase 6 mock exams and trackers), CCNA wins.
 3. Final project or repository name, and the GitHub account it will live under (Phase 7). Shortlist from the project lead (28 Nov 2026): "Network Academy Coach", "Network Academy Trainer", "Network Project Coach", "Coach Network Academy", "Trainer Network Academy", "The Network Academy". None is taken as an exact GitHub repository name. Note the closeness of "Network Academy" to Cisco's Networking Academy (NetAcad) programme.
    - **On hold (4 Dec 2026), no decision yet.** New idea from the project lead: "Disco the Network Coach". Advice given and kept for later: Disco works best as a **mascot**, not as a name chosen to sound like Cisco, which would be a trademark risk for a CCNA-prep product. Its own story: **DHCP Discover**, the first message a device sends when it joins a network. A possible shape is "_[Name]_, with Disco the network coach". As a mascot it could celebrate completions, voice the prediction prompts, fill empty states and play the "senior consultant" in the casebook. Avoid Cisco's blue and bridge-style logo.
@@ -213,7 +213,7 @@ Phases 1–6 are done. The curriculum (Phase 4) shipped by v0.8.0, the redesign 
 
 1. **Use it.** Work through the course, then take a quick mock exam and watch readiness move. What confuses a learner is the best input before publishing. Note rough edges as you go.
 2. **7.1 and 7.2 are done.** Running the VoiceOver checklist in `docs/ACCESSIBILITY.md` on your own Mac and iPhone is the one piece only a person can do.
-3. **Decide the open questions** above (licence and final name): they block 7.3 and 7.4. Hosting and the author name are decided, and the site is live (7.5).
+3. **Decide the final name** (the last open question): it blocks 7.3, then 7.6 (v1.0.0). Hosting, the author name and the licence are decided; the site is live (7.5) and licensed (7.4).
 4. **Small checks:** if the project lead downloads the official Network+ objectives PDF (free, with registration), re-check the titles and sub-topics. Re-check the casebook's framework references. Labs L11 and L13–L15 haven't been run in Packet Tracer yet.
 5. **Still open from earlier:** EtherChannel, VRRP or BGP in the engine.
 

@@ -11,7 +11,16 @@ Most networking material shows diagrams. Network Academy runs a small network si
 - step backwards;
 - break something ("what if PC-B is switched off?") and watch what changes.
 
-> **Status: v0.11.0 (Phase 6 complete).** All 24 modules (157 lessons), 32 simulations, 18 hands-on labs, ten troubleshooting tickets, an eight-case consulting casebook, and certification tracking with timed mock exams and readiness scoring are built. The site is live; the rest of Phase 7 (name, licence, v1.0.0) is under way. See the [roadmap](docs/ROADMAP.md).
+> **Status: v0.11.0 (Phase 6 complete).** All 24 modules (157 lessons), 32 simulations, 18 hands-on labs, ten troubleshooting tickets, an eight-case consulting casebook, and certification tracking with timed mock exams and readiness scoring are built. The site is live; it is open source (MIT and CC BY-SA 4.0), and the rest of Phase 7 (the final name, then v1.0.0) is under way. See the [roadmap](docs/ROADMAP.md).
+
+<p align="center">
+  <img src="docs/screenshots/simulation.png" alt="An ARP simulation: PC-A's request has reached switch SW1, which is highlighted, with the step list above the topology" width="49%">
+  <img src="docs/screenshots/dashboard.png" alt="The dashboard: a Start here card, the mastery ring and the course modules" width="49%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/certification.png" alt="The Certification page: CCNA 200-301 v2.0 exam facts and an objective tracker" width="49%">
+  <img src="docs/screenshots/lesson-phone.png" alt="A lesson on a phone: ARP on a local network, with its CCNA and Network+ objective tags" width="24%">
+</p>
 
 ## What makes it different
 
@@ -37,6 +46,12 @@ Most networking material shows diagrams. Network Academy runs a small network si
 - **Practice and progress:** subnetting drills, weak-area analytics by lesson and exam objective, a study streak, and progress export and import.
 - **Everywhere:** a glossary with hover definitions, dark and light themes, keyboard support, reduced motion, and layouts down to phone width.
 
+## Privacy
+
+There's nothing to sign up for. The site has no server of its own, no accounts, no cookies, no analytics and no tracking. Your progress is kept only in your browser's storage on that device; it never leaves it unless you export it to a file yourself. That also means progress doesn't sync between devices: use Export and Import on the Progress page to move it. Clearing the browser's data for the site erases it, and Safari may do that after a few weeks without a visit, so the app reminds you to export a backup.
+
+The site's fonts are bundled with it, so opening it contacts only GitHub Pages, which hosts it (see GitHub's privacy statement). Links to official exam pages and sources open other sites.
+
 ## Quick start
 
 Requires Node.js 22 or later.
@@ -58,6 +73,7 @@ Open http://localhost:5173.
 | `npm run typecheck` | TypeScript strict type check                                                                       |
 | `npm run build`     | Typecheck and production build to `dist/`                                                          |
 | `npm run format`    | Prettier                                                                                           |
+| `npm run lint`      | oxlint                                                                                             |
 
 ## Architecture
 
@@ -83,6 +99,10 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design, and [docs/CONTE
 - [Architecture](docs/ARCHITECTURE.md), [content guide](docs/CONTENT_GUIDE.md), [design system](docs/DESIGN_SYSTEM.md) and [accuracy log](docs/ACCURACY.md).
 - [Handover notes](docs/HANDOVER.md): the current state of the project, for whoever picks it up next.
 
+## Contributing
+
+Corrections, questions, lessons and code are all welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Found something technically wrong? [Report an inaccuracy](https://github.com/chifungng99/network-academy/issues/new?template=accuracy.yml). Security problems go privately, as [SECURITY.md](SECURITY.md) explains.
+
 ## Deployment
 
 `.github/workflows/deploy.yml` builds the site and publishes it to **GitHub Pages** on every push to `main`. It uses `BASE_PATH=/<repo-name>/`, and a `404.html` fallback so deep links work. Enable it under _Settings → Pages → Source: GitHub Actions_.
@@ -97,4 +117,9 @@ Cisco, CCNA, CompTIA and Network+ are trademarks of their respective owners. Thi
 
 ## Licence
 
-To be confirmed before public release. The proposal is MIT for code and CC BY-SA 4.0 for learning content; see the specification, §13.
+Network Academy is free and open, under two licences:
+
+- **Code** — the engine, the app, the tests and tooling — is under the [MIT licence](LICENSE).
+- **Learning content** — lessons, questions, labs, the casebook, the glossary, the simulations' narration and the docs — is under [CC BY-SA 4.0](LICENSE-CONTENT). You can share and adapt it, including commercially, if you credit Network Academy, link the licence and share your changes under the same licence. [LICENSE-CONTENT](LICENSE-CONTENT) says exactly which files that covers, and how to credit it.
+
+Exam objective titles are quoted from Cisco's and CompTIA's published objectives and aren't covered by either licence. Third-party packages, including the bundled fonts (SIL Open Font License), keep their own licences.

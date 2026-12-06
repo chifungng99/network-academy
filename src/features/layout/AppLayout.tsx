@@ -152,6 +152,16 @@ export function AppLayout() {
           <p className="px-3 pt-2 text-2xs leading-snug text-faint">
             Not affiliated with Cisco or CompTIA. Progress is stored only in this browser.
           </p>
+          <p className="px-3 pt-1 text-2xs leading-snug text-faint">
+            Free and open:{' '}
+            <a
+              href="https://github.com/chifungng99/network-academy#licence"
+              className="underline underline-offset-2 hover:text-muted"
+            >
+              code MIT, content CC BY-SA 4.0
+            </a>
+            .
+          </p>
         </div>
       </aside>
       {menuOpen && (

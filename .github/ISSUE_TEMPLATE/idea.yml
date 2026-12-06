@@ -1,0 +1,16 @@
+name: Idea
+description: Suggest a lesson, simulation, lab or feature.
+title: '[Idea] '
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Who it helps, and how
+      description: For example, which CCNA or Network+ objective it covers, or what was hard to understand without it.

@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Milestone 7.4 — Added: licences and repository hygiene
+
+- **Network Academy is open source.** The code is under the MIT licence (`LICENSE`) and the learning content (lessons, questions, labs, casebook, glossary, simulation narration and docs) under CC BY-SA 4.0 (`LICENSE-CONTENT`, which defines what counts as content and how to credit it). `package.json` says `(MIT AND CC-BY-SA-4.0)`. The sidebar links to the licences.
+- **For contributors:** a code of conduct, a security policy (`SECURITY.md`, with private reporting), issue forms for technical inaccuracies, bugs and ideas, and a pull request template with the accuracy and licensing checklist.
+- **README for newcomers:** screenshots (taken by `npm run screenshots`), a privacy section, contributing links and the licences.
+
 ### Milestone 7.5 — Added: the site is live
 
 - **Network Academy is online** at <https://chifungng99.github.io/network-academy/>, free, with no account; progress stays in your browser. The repository is public.
