@@ -24,6 +24,16 @@ Thanks for helping people understand networks. Contributions of every size are w
 - **Firefox:** `npx playwright install firefox` once, then `npm run test:e2e:firefox`.
 - **WebKit:** `npm run test:e2e:webkit`. It runs the tests inside Playwright's own Docker image (free; needs Docker or OrbStack), against the app served from your machine, because Playwright's WebKit doesn't launch on some macOS versions (14.2, for example). Extra arguments go to Playwright: `npm run test:e2e:webkit -- tests/e2e/backup.spec.ts`.
 
+## Licensing your contribution
+
+By opening a pull request you agree that your contribution is licensed under the project's licences: code under MIT ([LICENSE](LICENSE)) and learning content under CC BY-SA 4.0 ([LICENSE-CONTENT](LICENSE-CONTENT), which lists what counts as content). Only contribute what you wrote yourself or have the right to license that way.
+
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md). Security problems are reported privately: see [SECURITY.md](SECURITY.md).
+
+## Screenshots
+
+The README's screenshots come from `npm run screenshots`, with a build served by `npx vite preview --port 4173`. Re-take them after visible changes to the dashboard, a simulation, the Certification page or lessons on phones.
+
 ## Reporting inaccuracies
 
-Open an issue with the lesson or simulation, what it says, what is correct, and a source. Accuracy reports are the most valuable contributions this project can receive.
+Use the [Technical inaccuracy](https://github.com/chifungng99/network-academy/issues/new?template=accuracy.yml) issue form: the lesson or simulation, what it says, what is correct, and a source. Accuracy reports are the most valuable contributions this project can receive.

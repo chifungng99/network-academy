@@ -1,0 +1,35 @@
+name: Technical inaccuracy
+description: Something in a lesson, simulation, question or lab is wrong or misleading.
+title: '[Accuracy] '
+labels: ['accuracy']
+body:
+  - type: markdown
+    attributes:
+      value: Thank you — accuracy reports are the most valuable contribution this project gets. Please never paste real exam questions.
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: The page's link, or the lesson, simulation, question or lab name.
+      placeholder: https://chifungng99.github.io/network-academy/learn/05-ethernet-arp/arp
+    validations:
+      required: true
+  - type: textarea
+    id: says
+    attributes:
+      label: What it says
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What is correct
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: An RFC, vendor documentation, the official exam objectives, or a capture you made. A link is ideal.
+    validations:
+      required: true
