@@ -6,13 +6,13 @@ objectives: [np009:1.4]
 simulations: [web-request-journey]
 glossary: [http, https, tcp, quic, port]
 sources:
-  - title: 'RFC 9110 — HTTP Semantics'
+  - title: 'RFC 9110: HTTP Semantics'
     url: 'https://www.rfc-editor.org/rfc/rfc9110'
-  - title: 'RFC 9112 — HTTP/1.1'
+  - title: 'RFC 9112: HTTP/1.1'
     url: 'https://www.rfc-editor.org/rfc/rfc9112'
-  - title: 'RFC 9113 — HTTP/2'
+  - title: 'RFC 9113: HTTP/2'
     url: 'https://www.rfc-editor.org/rfc/rfc9113'
-  - title: 'RFC 9114 — HTTP/3'
+  - title: 'RFC 9114: HTTP/3'
     url: 'https://www.rfc-editor.org/rfc/rfc9114'
 lastReviewed: '2026-11-28'
 ---
@@ -20,7 +20,7 @@ lastReviewed: '2026-11-28'
 # HTTP/1.1, HTTP/2 and HTTP/3
 
 <Term id="http">HTTP</Term> is a request–response protocol: the client asks for a resource, the server
-answers. Its **semantics** — methods, status codes, headers — are defined once (RFC 9110) and shared by all
+answers. Its **semantics** (methods, status codes, headers) are defined once (RFC 9110) and shared by all
 three versions. What changes between versions is how those messages are carried.
 
 ## A request and a response
@@ -41,15 +41,15 @@ Cache-Control: max-age=300
 
 The `Host` header is mandatory in HTTP/1.1: it lets one server (one IP address) host many sites. HTTPS does the same job earlier, in the TLS ClientHello, with SNI.
 
-| Method   | Meaning                      | Status class | Meaning                                            |
-| -------- | ---------------------------- | ------------ | -------------------------------------------------- |
-| `GET`    | Retrieve a resource          | 1xx          | Informational                                      |
-| `POST`   | Submit data for processing   | 2xx          | Success — 200 OK, 201 Created, 204 No Content      |
-| `PUT`    | Create or replace a resource | 3xx          | Redirect — 301 Moved Permanently, 304 Not Modified |
-| `DELETE` | Remove a resource            | 4xx          | Client error — 401, 403 Forbidden, 404 Not Found   |
-| `HEAD`   | Like GET, headers only       | 5xx          | Server error — 500, 502 Bad Gateway, 503           |
+| Method   | Meaning                      | Status class | Meaning                                           |
+| -------- | ---------------------------- | ------------ | ------------------------------------------------- |
+| `GET`    | Retrieve a resource          | 1xx          | Informational                                     |
+| `POST`   | Submit data for processing   | 2xx          | Success: 200 OK, 201 Created, 204 No Content      |
+| `PUT`    | Create or replace a resource | 3xx          | Redirect: 301 Moved Permanently, 304 Not Modified |
+| `DELETE` | Remove a resource            | 4xx          | Client error: 401, 403 Forbidden, 404 Not Found   |
+| `HEAD`   | Like GET, headers only       | 5xx          | Server error: 500, 502 Bad Gateway, 503           |
 
-A `502` or `504` usually comes from a proxy or load balancer that couldn't get an answer from the server behind it — a useful clue about **where** a failure is.
+A `502` or `504` usually comes from a proxy or load balancer that couldn't get an answer from the server behind it: a useful clue about **where** a failure is.
 
 ## Three versions, one meaning
 
@@ -59,7 +59,7 @@ A `502` or `504` usually comes from a proxy or load balancer that couldn't get a
 | HTTP/2   | TCP + TLS (443)        | Binary frames, many requests **multiplexed** as streams on one connection, header compression (HPACK) |
 | HTTP/3   | QUIC over UDP 443      | Streams handled by QUIC, so one lost packet stalls only its own stream; TLS 1.3 built in              |
 
-HTTP/2 fixed head-of-line blocking at the HTTP layer but not underneath: TCP delivers bytes in order, so one lost segment holds up every stream. HTTP/3 moves to QUIC to remove that. A browser learns that a site speaks HTTP/3 from an `Alt-Svc` header (or a DNS HTTPS record) and tries it next time — falling back to TCP if UDP 443 is blocked.
+HTTP/2 fixed head-of-line blocking at the HTTP layer but not underneath: TCP delivers bytes in order, so one lost segment holds up every stream. HTTP/3 moves to QUIC to remove that. A browser learns that a site speaks HTTP/3 from an `Alt-Svc` header (or a DNS HTTPS record) and tries it next time: falling back to TCP if UDP 443 is blocked.
 
 Plain HTTP on port 80 survives mostly to redirect to HTTPS. Try the _plain HTTP_ and _HTTP/3_ what-ifs:
 
@@ -67,12 +67,12 @@ Plain HTTP on port 80 survives mostly to redirect to HTTPS. Try the _plain HTTP_
 
 ## Cookies, state and proxies
 
-HTTP itself is **stateless**: each request stands alone. Sessions are built on top with cookies (`Set-Cookie` from the server, `Cookie` back from the client) or tokens in headers. Between client and server there may be forward proxies, reverse proxies, load balancers and CDNs — each can terminate TLS, add headers such as `X-Forwarded-For`, cache responses or change them.
+HTTP itself is **stateless**: each request stands alone. Sessions are built on top with cookies (`Set-Cookie` from the server, `Cookie` back from the client) or tokens in headers. Between client and server there may be forward proxies, reverse proxies, load balancers and CDNs: each can terminate TLS, add headers such as `X-Forwarded-For`, cache responses or change them.
 
 <ConsultantLens>
   On a web assessment, read the response headers before anything else: `Server` and `X-Powered-By` give away
   versions; missing `Strict-Transport-Security` means a first visit can be downgraded to HTTP; cookies without
-  `Secure` and `HttpOnly` can leak. And check what answers on port 80 — it should only redirect.
+  `Secure` and `HttpOnly` can leak. And check what answers on port 80: it should only redirect.
 </ConsultantLens>
 
 ## Check your understanding

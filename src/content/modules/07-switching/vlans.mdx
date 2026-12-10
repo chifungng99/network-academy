@@ -6,16 +6,16 @@ objectives: [ccna2:2.1, ccna2:2.2, np009:2.2]
 simulations: [trunk-tagging]
 glossary: [vlan, broadcast-domain, access-port, trunk]
 sources:
-  - title: 'IEEE 802.1Q — Bridges and Bridged Networks'
+  - title: 'IEEE 802.1Q: Bridges and Bridged Networks'
     url: 'https://www.ieee802.org/1/'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-26'
 ---
 
 # VLANs
 
-A <Term id="vlan">VLAN</Term> (virtual LAN) splits one physical switched network into several separate Layer 2 networks. Each VLAN is its own <Term id="broadcast-domain">broadcast domain</Term> — as if each had its own switches — even though they share the same hardware.
+A <Term id="vlan">VLAN</Term> (virtual LAN) splits one physical switched network into several separate Layer 2 networks. Each VLAN is its own <Term id="broadcast-domain">broadcast domain</Term>, as if each had its own switches, even though they share the same hardware.
 
 ## Why use VLANs?
 
@@ -25,7 +25,7 @@ A <Term id="vlan">VLAN</Term> (virtual LAN) splits one physical switched network
 
 <Callout type="key" title="One VLAN = one subnet">
   The usual design is one IP subnet per VLAN: VLAN 10 = 192.168.10.0/24, VLAN 20 = 192.168.20.0/24. Getting
-  between them is routing — so it needs a router, a Layer 3 switch or a firewall.
+  between them is routing, so it needs a router, a Layer 3 switch or a firewall.
 </Callout>
 
 ## Watch VLANs at work
@@ -36,13 +36,13 @@ PC-A's broadcast in VLAN 10 never reaches PC-B in VLAN 20, even on the same swit
 
 ## VLAN numbers
 
-| Range     | Use                                                              |
-| --------- | ---------------------------------------------------------------- |
-| 0, 4095   | Reserved                                                         |
-| **1**     | The **default VLAN** — every port starts in it; can't be deleted |
-| 2–1001    | Normal range                                                     |
-| 1002–1005 | Reserved on Cisco for legacy FDDI and Token Ring                 |
-| 1006–4094 | Extended range                                                   |
+| Range     | Use                                                             |
+| --------- | --------------------------------------------------------------- |
+| 0, 4095   | Reserved                                                        |
+| **1**     | The **default VLAN**: every port starts in it; can't be deleted |
+| 2–1001    | Normal range                                                    |
+| 1002–1005 | Reserved on Cisco for legacy FDDI and Token Ring                |
+| 1006–4094 | Extended range                                                  |
 
 ## Configuring VLANs (Cisco IOS)
 
@@ -67,7 +67,7 @@ VLAN Name        Status    Ports
 20   Guest       active    Gi1/0/2
 ```
 
-Trunk ports don't appear in `show vlan brief` — they belong to many VLANs; see them with `show interfaces trunk` (next lesson).
+Trunk ports don't appear in `show vlan brief`: they belong to many VLANs; see them with `show interfaces trunk` (next lesson).
 
 <ProductionNote>
   Leaving everything in VLAN 1 is common and risky: VLAN 1 carries control traffic (CDP, VTP, DTP) on Cisco

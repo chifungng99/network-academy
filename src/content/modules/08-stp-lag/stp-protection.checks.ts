@@ -121,7 +121,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'Nothing — access ports ignore BPDUs',
+        label: 'Nothing: access ports ignore BPDUs',
       },
       {
         id: 'b',
@@ -137,7 +137,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation: 'Without BPDU guard or root guard, the lowest bridge ID wins — wherever it is plugged in.',
+    explanation: 'Without BPDU guard or root guard, the lowest bridge ID wins: wherever it is plugged in.',
     tags: ['stp', 'attacks'],
     objectives: ['ccna2:4.7', 'np009:4.2'],
     difficulty: 'core',

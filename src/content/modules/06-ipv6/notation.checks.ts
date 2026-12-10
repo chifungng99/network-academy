@@ -131,7 +131,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'c',
-    explanation: '/64 — SLAAC and many other features assume a 64-bit interface ID.',
+    explanation: '/64: SLAAC and many other features assume a 64-bit interface ID.',
     tags: ['notation', 'prefixes'],
     objectives: ['ccna2:1.4'],
     difficulty: 'foundation',

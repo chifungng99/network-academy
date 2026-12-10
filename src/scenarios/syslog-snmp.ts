@@ -11,7 +11,7 @@ export const syslogSnmp = defineScenario({
   id: 'syslog-snmp',
   title: 'Syslog and SNMP traps: who hears about a failure',
   summary:
-    'The R1–R2 link fails. Both routers log it and try to tell the management station NMS1 with syslog and an SNMP trap — but only one of them still has a path to it.',
+    'The R1–R2 link fails. Both routers log it and try to tell the management station NMS1 with syslog and an SNMP trap, but only one of them still has a path to it.',
   defaultLabel: 'Default: logging trap informational on R1 and R2',
   topology: managedWan,
   untilMs: 8_000,
@@ -25,12 +25,12 @@ export const syslogSnmp = defineScenario({
     {
       match: { kind: 'link-down', device: 'R1', rule: 'link-down' },
       title: 'A cable is cut',
-      body: 'The R1–R2 link fails at 5 s. Both routers notice at once — the signal is gone — and both have something to report. The question is who hears about it.',
+      body: 'The R1–R2 link fails at 5 s. Both routers notice at once (the signal is gone) and both have something to report. The question is who hears about it.',
     },
     {
       match: { kind: 'app', device: 'R1', rule: 'syslog-unreachable' },
       title: 'R1 can’t tell anyone',
-      body: 'R1 logs `%LINK-3-UPDOWN` and `%LINEPROTO-5-UPDOWN` to its buffer — but its only route to the management station was the default route through the link that just failed. The messages that would explain the outage are stuck on the device that’s cut off. This is why monitoring also needs **polling** (the NMS noticing R1 has stopped answering) and why syslog is often sent to more than one server.',
+      body: 'R1 logs `%LINK-3-UPDOWN` and `%LINEPROTO-5-UPDOWN` to its buffer, but its only route to the management station was the default route through the link that just failed. The messages that would explain the outage are stuck on the device that’s cut off. This is why monitoring also needs **polling** (the NMS noticing R1 has stopped answering) and why syslog is often sent to more than one server.',
     },
     {
       match: { kind: 'app', device: 'R2', rule: 'syslog-sent' },
@@ -48,7 +48,7 @@ export const syslogSnmp = defineScenario({
       variants: ['buffered'],
       match: { kind: 'app', device: 'R2', rule: 'syslog-local' },
       title: 'Logged, but nobody is told',
-      body: 'With no logging host and no SNMP, R2 keeps its messages in the local buffer (`logging buffered`). Nothing reaches the management station — the outage is found when users complain. The buffer is also lost on reload.',
+      body: 'With no logging host and no SNMP, R2 keeps its messages in the local buffer (`logging buffered`). Nothing reaches the management station: the outage is found when users complain. The buffer is also lost on reload.',
     },
     {
       match: { kind: 'app', device: 'NMS1', rule: 'syslog-received', nth: 1 },
@@ -60,7 +60,7 @@ export const syslogSnmp = defineScenario({
       match: { kind: 'app', device: 'NMS1', rule: 'snmp-trap-received' },
       exceptVariants: ['buffered'],
       title: 'An SNMP trap',
-      body: 'The trap is an SNMPv2c **notification** on UDP 162: snmpTrapOID says linkDown, and the variable bindings identify the interface by its IF-MIB index and name. v2c protects it only with a **community string** sent in clear text — readable by anyone on the path. SNMPv3 adds authentication and encryption.',
+      body: 'The trap is an SNMPv2c **notification** on UDP 162: snmpTrapOID says linkDown, and the variable bindings identify the interface by its IF-MIB index and name. v2c protects it only with a **community string** sent in clear text, readable by anyone on the path. SNMPv3 adds authentication and encryption.',
     },
   ],
   checkpoints: [
@@ -69,8 +69,8 @@ export const syslogSnmp = defineScenario({
       match: { kind: 'app', device: 'R1', rule: 'syslog-unreachable' },
       prompt: 'R1 has just logged the failure of its Gi0/1. Will NMS1 receive R1’s messages?',
       options: [
-        { id: 'yes', label: 'Yes — syslog is sent as soon as a message is logged' },
-        { id: 'no-route', label: 'No — R1’s route to NMS1 went down with the link' },
+        { id: 'yes', label: 'Yes: syslog is sent as soon as a message is logged' },
+        { id: 'no-route', label: 'No: R1’s route to NMS1 went down with the link' },
         { id: 'later', label: 'Yes, once the router retransmits it' },
       ],
       answer: (s) => (s.decision?.rule === 'syslog-unreachable' ? 'no-route' : 'yes'),

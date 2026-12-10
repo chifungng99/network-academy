@@ -1,16 +1,16 @@
 ---
 title: 'AAA: RADIUS and TACACS+'
-summary: Authentication, authorisation and accounting for network access and device administration — RADIUS vs TACACS+, configuring an IOS device as an AAA client with a local fallback, and why central AAA matters.
+summary: 'Authentication, authorisation and accounting for network access and device administration: RADIUS vs TACACS+, configuring an IOS device as an AAA client with a local fallback, and why central AAA matters.'
 estMinutes: 25
 objectives: [ccna2:4.1, np009:4.1, np009:4.3]
 simulations: []
 glossary: [aaa, radius, tacacs]
 sources:
-  - title: 'RFC 2865 — Remote Authentication Dial In User Service (RADIUS)'
+  - title: 'RFC 2865: Remote Authentication Dial In User Service (RADIUS)'
     url: 'https://www.rfc-editor.org/rfc/rfc2865'
-  - title: 'RFC 8907 — The Terminal Access Controller Access-Control System Plus (TACACS+) Protocol'
+  - title: 'RFC 8907: The Terminal Access Controller Access-Control System Plus (TACACS+) Protocol'
     url: 'https://www.rfc-editor.org/rfc/rfc8907'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (4.1 local usernames and AAA client)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (4.1 local usernames and AAA client)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-28'
 ---
@@ -19,11 +19,11 @@ lastReviewed: '2026-11-28'
 
 <Term id="aaa">AAA</Term> splits access control into three questions:
 
-- **Authentication** — who are you? (password, certificate, token)
-- **Authorisation** — what may you do? (which VLAN; which commands on a router)
-- **Accounting** — what did you do? (session start/stop, commands entered, for audit)
+- **Authentication**: who are you? (password, certificate, token)
+- **Authorisation**: what may you do? (which VLAN; which commands on a router)
+- **Accounting**: what did you do? (session start/stop, commands entered, for audit)
 
-Doing this centrally means one place to create and remove accounts, enforce MFA, and see who did what — instead of local usernames on hundreds of devices, never removed when people leave.
+Doing this centrally means one place to create and remove accounts, enforce MFA, and see who did what, instead of local usernames on hundreds of devices, never removed when people leave.
 
 ## RADIUS and TACACS+
 
@@ -31,7 +31,7 @@ Doing this centrally means one place to create and remove accounts, enforce MFA,
 | ------------- | ----------------------------------------- | --------------------------------------------------------------------------- |
 | Transport     | UDP 1812 (auth), 1813 (accounting)        | TCP 49                                                                      |
 | Encryption    | Only the password attribute               | The whole body                                                              |
-| AAA functions | Authentication and authorisation combined | Separate — authorisation per command possible                               |
+| AAA functions | Authentication and authorisation combined | Separate: authorisation per command possible                                |
 | Typical use   | **Network access**: 802.1X, Wi-Fi, VPN    | **Device administration**: who may log in to routers and run which commands |
 
 Older RADIUS deployments use UDP 1645/1646. RADIUS over TLS (RadSec) adds full encryption.

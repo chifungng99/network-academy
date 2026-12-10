@@ -89,7 +89,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'd',
-        label: 'Nobody — IPv6 packets cannot be fragmented',
+        label: 'Nobody: IPv6 packets cannot be fragmented',
       },
     ],
     answer: 'b',

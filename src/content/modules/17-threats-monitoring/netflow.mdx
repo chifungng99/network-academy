@@ -1,14 +1,14 @@
 ---
 title: NetFlow and IPFIX
-summary: Flow records — who talked to whom, how much and when — how routers build and export them, what flows reveal that logs and IDS miss, and how to configure basic NetFlow on IOS.
+summary: Flow records (who talked to whom, how much and when), how routers build and export them, what flows reveal that logs and IDS miss, and how to configure basic NetFlow on IOS.
 estMinutes: 20
 objectives: [np009:3.2, np009:4.3, ccna2:5.3]
 simulations: [attack-and-defend]
 glossary: [netflow, siem]
 sources:
-  - title: 'RFC 3954 — Cisco Systems NetFlow Services Export Version 9'
+  - title: 'RFC 3954: Cisco Systems NetFlow Services Export Version 9'
     url: 'https://www.rfc-editor.org/rfc/rfc3954'
-  - title: 'RFC 7011 — Specification of the IP Flow Information Export (IPFIX) Protocol'
+  - title: 'RFC 7011: Specification of the IP Flow Information Export (IPFIX) Protocol'
     url: 'https://www.rfc-editor.org/rfc/rfc7011'
 lastReviewed: '2026-11-28'
 ---
@@ -30,7 +30,7 @@ When a flow ends (a FIN or RST), goes idle (inactive timeout, 15 s by default), 
 
 | Version    | Notes                                                          |
 | ---------- | -------------------------------------------------------------- |
-| NetFlow v5 | Fixed format, IPv4 only — still common                         |
+| NetFlow v5 | Fixed format, IPv4 only: still common                          |
 | NetFlow v9 | Template-based: the exporter describes its fields first        |
 | **IPFIX**  | The IETF standard based on v9 (sometimes called "NetFlow v10") |
 | sFlow      | Samples one packet in N instead of tracking every flow         |
@@ -58,7 +58,7 @@ R1(config-if)# ip flow monitor MON input
 | A large outbound byte count at an odd hour                     | Data exfiltration                                |
 | A sudden surge to one destination                              | DoS, or a misbehaving application                |
 
-Flows contain **no payload**, so encryption doesn't hide these patterns, and they're compact enough to keep for months — invaluable when an investigation starts weeks after the fact.
+Flows contain **no payload**, so encryption doesn't hide these patterns, and they're compact enough to keep for months: invaluable when an investigation starts weeks after the fact.
 
 <Simulation id="attack-and-defend" topic="17-threats-monitoring/netflow" />
 

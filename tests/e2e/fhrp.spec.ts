@@ -28,7 +28,7 @@ test('HSRP: election, virtual MAC, failover and show standby brief', async ({ pa
   await answerAll(sim, [
     'R1 (priority 110)',
     'The virtual MAC 0000.0c07.ac01',
-    'When its hold timer expires — 10 s after R1’s last Hello',
+    'When its hold timer expires: 10 s after R1’s last Hello',
   ]);
   await expect(sim.getByText('Simulation complete.')).toBeVisible();
   await sim.getByRole('tab', { name: 'Device tables' }).click();

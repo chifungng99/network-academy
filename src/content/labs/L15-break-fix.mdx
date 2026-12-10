@@ -1,7 +1,7 @@
 ---
 number: 15
 title: 'Break/fix: five faulty networks'
-summary: Build one working network, then let five fault scripts break it — a VLAN, an address, OSPF, an ACL and NAT. For each, start from the user's complaint, predict the layer, prove the cause with show commands, fix it and verify.
+summary: "Build one working network, then let five fault scripts break it: a VLAN, an address, OSPF, an ACL and NAT. For each, start from the user's complaint, predict the layer, prove the cause with show commands, fix it and verify."
 tools: [Cisco Packet Tracer, In-app tickets]
 level: Advanced
 estMinutes: 150
@@ -15,13 +15,13 @@ topics:
   ]
 objectives: [ccna2:2.4, ccna2:3.1, ccna2:3.3, ccna2:4.3, ccna2:4.6, np009:5.1, np009:5.3]
 sources:
-  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+  - title: 'Cisco Networking Academy: Cisco Packet Tracer'
     url: 'https://www.netacad.com/cisco-packet-tracer'
-  - title: 'RFC 2328 — OSPF Version 2'
+  - title: 'RFC 2328: OSPF Version 2'
     url: 'https://www.rfc-editor.org/rfc/rfc2328'
-  - title: 'CompTIA — Network+ (N10-009) certification and exam objectives (5.1 troubleshooting methodology)'
+  - title: 'CompTIA: Network+ (N10-009) certification and exam objectives (5.1 troubleshooting methodology)'
     url: 'https://www.comptia.org/en-us/certifications/network/'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-12-02'
 ---
@@ -150,21 +150,21 @@ interface GigabitEthernet0/1
 
 <Deeper title="Solutions and explanation">
 
-**Fault 1 — wrong access VLAN.** SW1 Fa0/1 is in VLAN 20; the uplink to R1 is in VLAN 10. PC-A's ARP for 192.168.1.1 never reaches R1, so `arp -a` has no entry for the gateway, and `show mac address-table` lists PC-A in VLAN 20. Fix: `switchport access vlan 10`. Prevention: port configuration templates and a check of `show vlan brief` after every port change.
+**Fault 1: wrong access VLAN.** SW1 Fa0/1 is in VLAN 20; the uplink to R1 is in VLAN 10. PC-A's ARP for 192.168.1.1 never reaches R1, so `arp -a` has no entry for the gateway, and `show mac address-table` lists PC-A in VLAN 20. Fix: `switchport access vlan 10`. Prevention: port configuration templates and a check of `show vlan brief` after every port change.
 
-**Fault 2 — mismatched /30s.** R1 Gi0/1 is 10.0.12.5/30, in a different subnet (10.0.12.4/30) from R2's 10.0.12.2. Both interfaces are up/up, but they can't talk: `ping 10.0.12.2` fails. OSPF is hit twice: R1's `network 10.0.12.0 0.0.0.3 area 0` no longer matches the interface, so OSPF stops running on it altogether (`show ip ospf interface brief` no longer lists Gi0/1), and even if it ran, routers on different subnets don't become neighbours. No neighbour, so no O routes on R1. Fix: `ip address 10.0.12.1 255.255.255.252`. Prevention: an IP address plan that's actually used, and post-change verification (`show ip ospf neighbor`).
+**Fault 2: mismatched /30s.** R1 Gi0/1 is 10.0.12.5/30, in a different subnet (10.0.12.4/30) from R2's 10.0.12.2. Both interfaces are up/up, but they can't talk: `ping 10.0.12.2` fails. OSPF is hit twice: R1's `network 10.0.12.0 0.0.0.3 area 0` no longer matches the interface, so OSPF stops running on it altogether (`show ip ospf interface brief` no longer lists Gi0/1), and even if it ran, routers on different subnets don't become neighbours. No neighbour, so no O routes on R1. Fix: `ip address 10.0.12.1 255.255.255.252`. Prevention: an IP address plan that's actually used, and post-change verification (`show ip ospf neighbor`).
 
-**Fault 3 — passive interface.** R2 has `passive-interface GigabitEthernet0/0` under OSPF: it stops sending Hellos there, so no adjacency forms, even though the link and addresses are fine (that's why the ping works). `show ip protocols` lists it under Passive Interface(s); `show ip ospf interface Gi0/0` says no Hellos are sent. Fix: `no passive-interface GigabitEthernet0/0`. Passive interfaces belong on LANs with no routers on them, never on links between routers.
+**Fault 3: passive interface.** R2 has `passive-interface GigabitEthernet0/0` under OSPF: it stops sending Hellos there, so no adjacency forms, even though the link and addresses are fine (that's why the ping works). `show ip protocols` lists it under Passive Interface(s); `show ip ospf interface Gi0/0` says no Hellos are sent. Fix: `no passive-interface GigabitEthernet0/0`. Passive interfaces belong on LANs with no routers on them, never on links between routers.
 
-**Fault 4 — an ACL that kills OSPF.** The new inbound ACL on R2 Gi0/0 permits only web traffic to SRV. Its **implicit deny** also drops R1's OSPF Hellos (IP protocol 89), and everything else, even the DNS queries the "allowed" web page needs. After the 40-second dead interval, R2 logs `%OSPF-5-ADJCHG: … from FULL to DOWN, Neighbor Down: Dead timer expired` and the routes go. Fix: allow OSPF (`permit ospf host 10.0.12.1 any`), or better, apply the policy where it belongs: outbound on R2 Gi0/1 towards the server LAN, with `permit ip any any` at the end of an ACL meant for one destination. Prevention: review ACLs for what they **also** block, and test routing after every ACL change.
+**Fault 4: an ACL that kills OSPF.** The new inbound ACL on R2 Gi0/0 permits only web traffic to SRV. Its **implicit deny** also drops R1's OSPF Hellos (IP protocol 89), and everything else, even the DNS queries the "allowed" web page needs. After the 40-second dead interval, R2 logs `%OSPF-5-ADJCHG: … from FULL to DOWN, Neighbor Down: Dead timer expired` and the routes go. Fix: allow OSPF (`permit ospf host 10.0.12.1 any`), or better, apply the policy where it belongs: outbound on R2 Gi0/1 towards the server LAN, with `permit ip any any` at the end of an ACL meant for one destination. Prevention: review ACLs for what they **also** block, and test routing after every ACL change.
 
-**Fault 5 — a NAT ACL that matches nothing.** ACL 1 permits 192.168.0.0 0.0.0.255, not 192.168.1.0. PC-A's packets don't match, so they leave untranslated and the ISP can't return them; the intranet works because it needs no NAT. `show ip nat translations` stays empty while PC-A browses, and `show access-lists 1` shows no matches. Fix: correct the ACL. Prevention: verify NAT with a translation, not just with the configuration.
+**Fault 5: a NAT ACL that matches nothing.** ACL 1 permits 192.168.0.0 0.0.0.255, not 192.168.1.0. PC-A's packets don't match, so they leave untranslated and the ISP can't return them; the intranet works because it needs no NAT. `show ip nat translations` stays empty while PC-A browses, and `show access-lists 1` shows no matches. Fix: correct the ACL. Prevention: verify NAT with a translation, not just with the configuration.
 
 **Answers.** 1: `ping 10.0.12.2` from R1 (fails in fault 2, works in fault 3), or `show ip interface brief` compared with your notes. 2: OSPF waits for the dead interval (four Hellos, 40 s) before declaring R1 down; the ADJCHG message marks it. 3: `show ip nat translations` (empty) proves nothing is translated; `show access-lists 1` (no matches) shows why. 4: see the prevention notes above. Most come down to change control: a plan, a peer review, and a verification step after every change.
 
 </Deeper>
 
-<Deeper title="Fault scripts — for the person setting the lab">
+<Deeper title="Fault scripts: for the person setting the lab">
 
 Apply one at a time, each to a fresh copy of the baseline.
 

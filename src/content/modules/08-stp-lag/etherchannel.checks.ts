@@ -97,7 +97,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'No proper bundle — on sends no LACP; this mismatch can cause a loop or black hole',
+        label: 'No proper bundle: on sends no LACP; this mismatch can cause a loop or black hole',
       },
       {
         id: 'c',

@@ -1,6 +1,6 @@
 /**
  * Module assessments (docs/PROJECT_SPECIFICATION.md §9): a module is complete when its assessment
- * is passed — at least 80% overall AND no topic below 60% — and every published topic is at least
+ * is passed, at least 80% overall AND no topic below 60%, and every published topic is at least
  * practised. Questions are drawn from the topic banks with a seed, so each attempt is different.
  * Pure functions, so the rules are testable.
  */
@@ -27,7 +27,7 @@ export interface AssessmentResult {
   score: number;
   topicScores: Record<string, TopicScore>;
   passed: boolean;
-  /** Topics below the floor — the reason an attempt with a high overall score can still fail. */
+  /** Topics below the floor: the reason an attempt with a high overall score can still fail. */
   belowFloor: string[];
 }
 

@@ -49,7 +49,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: ['248', '128', '254'],
     explanation:
-      'Mask octets must be a run of 1s then 0s: 128 (10000000), 248 (11111000) and 254 (11111110) qualify. 250 is 11111010 and 96 is 01100000 — both have 0s between 1s.',
+      'Mask octets must be a run of 1s then 0s: 128 (10000000), 248 (11111000) and 254 (11111110) qualify. 250 is 11111010 and 96 is 01100000. Both have 0s between 1s.',
     tags: ['binary', 'masks'],
     objectives: ['ccna2:1.3'],
     difficulty: 'core',

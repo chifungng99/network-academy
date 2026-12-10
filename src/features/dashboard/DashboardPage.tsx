@@ -47,7 +47,7 @@ export function DashboardPage() {
     <div className="mx-auto max-w-6xl space-y-8">
       <header>
         <h1 className="text-3xl font-semibold">Dashboard</h1>
-        <p className="mt-1 text-muted">Understand what really happens on a network — then prove it.</p>
+        <p className="mt-1 text-muted">Understand what really happens on a network, then prove it.</p>
       </header>
 
       <BackupReminder />
@@ -235,7 +235,7 @@ export function DashboardPage() {
           Your course
         </h2>
         <p className="mt-1 text-sm text-muted">
-          24 modules in 7 parts. Topics you pass come back for a re-check after 3, 7, 21 and 60 days — that
+          24 modules in 7 parts. Topics you pass come back for a re-check after 3, 7, 21 and 60 days: that
           turns “practised” into “mastered”.
         </p>
         <div className="mt-6 space-y-8">

@@ -41,7 +41,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Nothing — a timeout after retries',
+        label: 'Nothing: a timeout after retries',
       },
       {
         id: 'c',
@@ -53,7 +53,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation: 'Silent drops are slow and uninformative for the sender — and for scanners.',
+    explanation: 'Silent drops are slow and uninformative for the sender, and for scanners.',
     tags: ['firewall'],
     objectives: ['np009:4.3'],
     difficulty: 'foundation',

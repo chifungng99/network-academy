@@ -1,7 +1,7 @@
 /**
  * Subnetting drill: an endless supply of generated questions, each with a worked answer using the
  * "block size" (a.k.a. magic number) method taught in Module 03:
- *   1. Find the "interesting" octet — the one where the mask is neither 255 nor 0.
+ *   1. Find the "interesting" octet: the one where the mask is neither 255 nor 0.
  *   2. Block size = 256 − (mask value in that octet).
  *   3. Network = the largest multiple of the block size ≤ the address's value in that octet.
  *   4. Broadcast = network + block size − 1 in that octet, with 255 in every later octet.

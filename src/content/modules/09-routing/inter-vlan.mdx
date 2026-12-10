@@ -1,14 +1,14 @@
 ---
 title: Inter-VLAN routing
-summary: Three ways to route between VLANs — a port per VLAN, router-on-a-stick and Layer 3 switch SVIs — with their configuration, trade-offs and common faults.
+summary: Three ways to route between VLANs (a port per VLAN, router-on-a-stick and Layer 3 switch SVIs) with their configuration, trade-offs and common faults.
 estMinutes: 30
 objectives: [ccna2:2.1, ccna2:2.4, ccna2:3.1, np009:2.2]
 simulations: [inter-vlan]
 glossary: [vlan, router-on-a-stick, svi, trunk, default-gateway]
 sources:
-  - title: 'IEEE 802.1Q — Bridges and Bridged Networks'
+  - title: 'IEEE 802.1Q: Bridges and Bridged Networks'
     url: 'https://www.ieee802.org/1/'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (2.1)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (2.1)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-26'
 ---
@@ -19,7 +19,7 @@ Each VLAN is a separate IP subnet, so traffic between VLANs must be **routed**. 
 
 ## Option 1: one router port per VLAN
 
-Each VLAN gets an access port on the switch cabled to its own router interface. Simple, but it needs a router port and a cable per VLAN — it doesn't scale.
+Each VLAN gets an access port on the switch cabled to its own router interface. Simple, but it needs a router port and a cable per VLAN: it doesn't scale.
 
 ## Option 2: router-on-a-stick
 
@@ -58,7 +58,7 @@ DSW1(config-if)# ip address 192.168.20.1 255.255.255.0
 DSW1(config-if)# no shutdown
 ```
 
-An SVI is **up/up** only if the VLAN exists, at least one port in that VLAN is up and forwarding (or a trunk carries it), and the SVI isn't shut down. Without `ip routing`, the switch won't route between them. A switch port can also be made a **routed port** (`no switchport`, then an IP address) — common on uplinks between Layer 3 switches.
+An SVI is **up/up** only if the VLAN exists, at least one port in that VLAN is up and forwarding (or a trunk carries it), and the SVI isn't shut down. Without `ip routing`, the switch won't route between them. A switch port can also be made a **routed port** (`no switchport`, then an IP address): common on uplinks between Layer 3 switches.
 
 | Method            | Scales?    | Performance                                 | Typical use                       |
 | ----------------- | ---------- | ------------------------------------------- | --------------------------------- |

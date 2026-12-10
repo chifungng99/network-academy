@@ -3,7 +3,7 @@
  *   - ARP spoofing: a host broadcasts forged ARP replies ("the gateway's IP is at MY MAC"). Hosts
  *     that already have an entry for that IP update it (RFC 826 merge), and from then on send their
  *     off-subnet traffic to the attacker.
- *   - An attacker with IP forwarding passes the traffic on to the real gateway after reading it —
+ *   - An attacker with IP forwarding passes the traffic on to the real gateway after reading it:
  *     a man in the middle. Without forwarding, the victim's traffic simply disappears.
  *   - DHCP snooping's binding table: a switch records MAC, IP, VLAN and port from each DHCP Ack it
  *     lets through from a trusted port.
@@ -46,10 +46,10 @@ export function arpSpoof(
     device: d.id,
     kind: 'attack',
     layer: 2,
-    summary: `${d.label} broadcasts a forged ARP reply: “${impersonate} is at ${ifc.mac}”${n > 1 ? ` (again — #${n})` : ''}`,
+    summary: `${d.label} broadcasts a forged ARP reply: “${impersonate} is at ${ifc.mac}”${n > 1 ? ` (again, #${n})` : ''}`,
     decision: {
       rule: 'arp-spoof',
-      detail: `ARP has no authentication: anyone can claim any IP address. ${d.label} (really ${ipOf(ifc) ?? 'no address'}) sends an unsolicited ARP reply saying ${impersonate} — the default gateway — is at its own MAC. Every host that already has an ARP entry for ${impersonate} overwrites it. Attackers repeat this every few seconds so the real gateway's own ARP traffic doesn't undo it.`,
+      detail: `ARP has no authentication: anyone can claim any IP address. ${d.label} (really ${ipOf(ifc) ?? 'no address'}) sends an unsolicited ARP reply saying ${impersonate}, the default gateway, is at its own MAC. Every host that already has an ARP entry for ${impersonate} overwrites it. Attackers repeat this every few seconds so the real gateway's own ARP traffic doesn't undo it.`,
     },
   });
   transmit(
@@ -82,7 +82,7 @@ export function mitmForward(
   const app = (l4.kind === 'tcp' || l4.kind === 'udp') && l4.app ? l4.app : undefined;
   const seen =
     app?.kind === 'http'
-      ? `the HTTP request “${app.startLine}” — its headers, cookies and anything typed into a form, all in clear text`
+      ? `the HTTP request “${app.startLine}”: its headers, cookies and anything typed into a form, all in clear text`
       : l4.kind === 'tcp'
         ? `TCP ${l4.srcPort} → ${l4.dstPort}${l4.flags.syn ? ' (a new connection)' : ''}`
         : l4.kind === 'icmp'
@@ -97,7 +97,7 @@ export function mitmForward(
     summary: `${d.label} intercepts ${ip.src} → ${ip.dst} and forwards it on`,
     decision: {
       rule: 'mitm-forward',
-      detail: `This frame came to ${d.label}'s MAC because the victim's ARP cache was poisoned. The packet is addressed to ${ip.dst}, so a normal host would drop it — but the attacker has IP forwarding on. It reads ${seen}, then sends the packet on to the real gateway, so the victim notices nothing. (Replies come back straight from the router, which wasn't poisoned: only one direction is intercepted.)`,
+      detail: `This frame came to ${d.label}'s MAC because the victim's ARP cache was poisoned. The packet is addressed to ${ip.dst}, so a normal host would drop it, but the attacker has IP forwarding on. It reads ${seen}, then sends the packet on to the real gateway, so the victim notices nothing. (Replies come back straight from the router, which wasn't poisoned: only one direction is intercepted.)`,
     },
   });
   sendIp(ctx, d, { ...ip, ttl: ip.ttl - 1 }, true);
@@ -140,7 +140,7 @@ export function snoopingLearn(
     summary: `DHCP snooping: ${d.label} records the binding ${b.ip} ↔ ${b.mac} on ${b.port}`,
     decision: {
       rule: 'snooping-binding',
-      detail: `The Ack came from the trusted uplink, so it's genuine. Snooping notes what it says — ${b.mac} has leased ${b.ip}, in VLAN ${vlan}, and that MAC lives on port ${b.port} — in the binding table (show ip dhcp snooping binding). Dynamic ARP Inspection and IP Source Guard use this table to tell real addresses from forged ones.`,
+      detail: `The Ack came from the trusted uplink, so it's genuine. Snooping notes what it says (${b.mac} has leased ${b.ip}, in VLAN ${vlan}, and that MAC lives on port ${b.port}) in the binding table (show ip dhcp snooping binding). Dynamic ARP Inspection and IP Source Guard use this table to tell real addresses from forged ones.`,
     },
     changes: [{ device: d.id, table: 'binding', op: 'add', key: b.mac, after: b }],
   });

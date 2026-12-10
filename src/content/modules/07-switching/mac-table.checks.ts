@@ -122,7 +122,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: 'b',
     explanation:
-      'With the table full, frames for unlearned destinations are flooded — including to the attacker.',
+      'With the table full, frames for unlearned destinations are flooded, including to the attacker.',
     tags: ['mac-table', 'attacks'],
     objectives: ['ccna2:4.7', 'np009:4.2'],
     difficulty: 'core',

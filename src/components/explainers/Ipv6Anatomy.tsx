@@ -21,7 +21,7 @@ const KIND_LABEL: Record<string, string> = {
   'link-local': 'Link-local (fe80::/10)',
   'unique-local': 'Unique local (fc00::/7)',
   multicast: 'Multicast (ff00::/8)',
-  documentation: 'Global unicast — documentation prefix 2001:db8::/32',
+  documentation: 'Global unicast: documentation prefix 2001:db8::/32',
   'global-unicast': 'Global unicast (2000::/3)',
   'ipv4-mapped': 'IPv4-mapped (::ffff:0:0/96)',
   other: 'Reserved / other',
@@ -52,7 +52,7 @@ export function Ipv6Anatomy() {
   return (
     <ExplainerFrame
       title="IPv6 address anatomy"
-      hint="Type an address — or a MAC to see its EUI-64"
+      hint="Type an address, or a MAC to see its EUI-64"
       testId="ipv6-anatomy"
     >
       <Field label="IPv6 address">
@@ -107,7 +107,7 @@ export function Ipv6Anatomy() {
                 label="Interface ID"
                 value={
                   info.eui
-                    ? `Modified EUI-64 — from MAC ${info.fromMac}`
+                    ? `Modified EUI-64: from MAC ${info.fromMac}`
                     : 'Not EUI-64 (random, manual or DHCPv6)'
                 }
                 mono={false}

@@ -1,22 +1,22 @@
 ---
 title: SNMP and syslog
-summary: How devices report what is happening to them — syslog message format, severity levels and facilities, SNMP managers, agents, MIBs and traps, and why the device with the problem can't always tell you.
+summary: "How devices report what is happening to them: syslog message format, severity levels and facilities, SNMP managers, agents, MIBs and traps, and why the device with the problem can't always tell you."
 estMinutes: 30
 objectives: [ccna2:5.4, ccna2:5.6, np009:3.2]
 simulations: [syslog-snmp]
 glossary: [syslog, snmp, mib]
 sources:
-  - title: 'RFC 5424 — The Syslog Protocol'
+  - title: 'RFC 5424: The Syslog Protocol'
     url: 'https://www.rfc-editor.org/rfc/rfc5424'
-  - title: 'RFC 3164 — The BSD syslog Protocol'
+  - title: 'RFC 3164: The BSD syslog Protocol'
     url: 'https://www.rfc-editor.org/rfc/rfc3164'
-  - title: 'RFC 3416 — Version 2 of the Protocol Operations for SNMP'
+  - title: 'RFC 3416: Version 2 of the Protocol Operations for SNMP'
     url: 'https://www.rfc-editor.org/rfc/rfc3416'
-  - title: 'RFC 3414 — User-based Security Model (USM) for SNMPv3'
+  - title: 'RFC 3414: User-based Security Model (USM) for SNMPv3'
     url: 'https://www.rfc-editor.org/rfc/rfc3414'
-  - title: 'RFC 2863 — The Interfaces Group MIB'
+  - title: 'RFC 2863: The Interfaces Group MIB'
     url: 'https://www.rfc-editor.org/rfc/rfc2863'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (5.4 SNMP, 5.6 syslog)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (5.4 SNMP, 5.6 syslog)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-28'
 ---
@@ -42,7 +42,7 @@ A network you can't see is a network you can't run. Two old, simple protocols do
 | 0     | Emergencies   | System unusable                            |
 | 1     | Alerts        | Immediate action needed (e.g. temperature) |
 | 2     | Critical      | Critical conditions (hardware failure)     |
-| 3     | Errors        | `%LINK-3-UPDOWN` — interface down          |
+| 3     | Errors        | `%LINK-3-UPDOWN`: interface down           |
 | 4     | Warnings      | Configuration or resource warnings         |
 | 5     | Notifications | `%LINEPROTO-5-UPDOWN`, `%OSPF-5-ADJCHG`    |
 | 6     | Informational | ACL log hits, normal events                |
@@ -50,7 +50,7 @@ A network you can't see is a network you can't run. Two old, simple protocols do
 
 **Lower number = more severe.** Setting a level includes it and everything more severe: `logging trap warnings` sends 0–4. (A common mnemonic: "Every Awesome Cisco Engineer Will Need Ice cream Daily".)
 
-"Facility" has two meanings. In the IOS message it is the subsystem (`LINK`, `OSPF`, `SEC`). On the wire, syslog also carries a **syslog facility** — IOS uses `local7` by default — which the server uses to sort messages. The two combine with severity in the **priority** at the start of each message: facility × 8 + severity, so `<187>` is local7 (23 × 8 = 184) plus severity 3.
+"Facility" has two meanings. In the IOS message it is the subsystem (`LINK`, `OSPF`, `SEC`). On the wire, syslog also carries a **syslog facility** (IOS uses `local7` by default), which the server uses to sort messages. The two combine with severity in the **priority** at the start of each message: facility × 8 + severity, so `<187>` is local7 (23 × 8 = 184) plus severity 3.
 
 ## Where messages go
 
@@ -66,7 +66,7 @@ The console gets messages by default; SSH sessions only after `terminal monitor`
 
 ## SNMP
 
-An SNMP **manager** (the network management system, NMS) talks to an **agent** on each device. The agent exposes a **MIB**: a tree of objects, each named by an **OID** — for example, `1.3.6.1.2.1.2.2.1.8` is `ifOperStatus` in the IF-MIB.
+An SNMP **manager** (the network management system, NMS) talks to an **agent** on each device. The agent exposes a **MIB**: a tree of objects, each named by an **OID**. For example, `1.3.6.1.2.1.2.2.1.8` is `ifOperStatus` in the IF-MIB.
 
 | Operation             | Direction       | Port    | Purpose                                       |
 | --------------------- | --------------- | ------- | --------------------------------------------- |
@@ -77,7 +77,7 @@ An SNMP **manager** (the network management system, NMS) talks to an **agent** o
 
 | Version | Security                                                                  |
 | ------- | ------------------------------------------------------------------------- |
-| v1, v2c | A **community string** sent in clear text — effectively a shared password |
+| v1, v2c | A **community string** sent in clear text: effectively a shared password  |
 | v3      | Users, with **authentication** (authNoPriv) and **encryption** (authPriv) |
 
 ```
@@ -89,11 +89,11 @@ R1(config)# snmp-server enable traps snmp linkdown linkup
 
 ## Try it
 
-The R1–R2 link fails. Both routers log it; watch which messages reach NMS1 — and why R1's never do. Then try _logging trap warnings_ and _no logging host_:
+The R1–R2 link fails. Both routers log it; watch which messages reach NMS1, and why R1's never do. Then try _logging trap warnings_ and _no logging host_:
 
 <Simulation id="syslog-snmp" topic="13-app-protocols/snmp-syslog" />
 
-The lesson of R1: a device can't report a failure that cuts it off from its management station. Polling notices the silence (R1 stops answering), and a management network that doesn't depend on the production links — out-of-band management — keeps the path open.
+The lesson of R1: a device can't report a failure that cuts it off from its management station. Polling notices the silence (R1 stops answering), and a management network that doesn't depend on the production links, out-of-band management, keeps the path open.
 
 ## Beyond SNMP and syslog
 
@@ -102,7 +102,7 @@ Network+ also expects you to know **flow data** (NetFlow, IPFIX, sFlow: who talk
 <ConsultantLens>
   SNMP v1/v2c with `public`/`private` (or any guessable community), especially with write access, is a classic
   finding: read access leaks the whole configuration picture; write access can change it. Also ask whether
-  logs are sent anywhere at all, kept long enough, and timestamped from NTP — without them, incident response
+  logs are sent anywhere at all, kept long enough, and timestamped from NTP: without them, incident response
   starts blind.
 </ConsultantLens>
 

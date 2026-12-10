@@ -1,16 +1,16 @@
 ---
 title: Build a segmented enterprise network
-summary: From requirements to a verified design — VLANs and an addressing plan, inter-VLAN routing, a guest policy written as an ACL, NAT to the internet, the services and management around it — then tested against the policy, including what must fail.
+summary: From requirements to a verified design (VLANs and an addressing plan, inter-VLAN routing, a guest policy written as an ACL, NAT to the internet, the services and management around it), then tested against the policy, including what must fail.
 estMinutes: 45
 objectives: [np009:1.6, ccna2:2.1, ccna2:4.3, ccna2:4.6]
 simulations: [enterprise-reference]
 glossary: [vlan, trunk, router-on-a-stick, segmentation, acl, pat]
 sources:
-  - title: 'Cisco — Campus LAN and Wireless LAN Solution Design Guide'
+  - title: 'Cisco: Campus LAN and Wireless LAN Solution Design Guide'
     url: 'https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-campus-lan-wlan-design-guide.html'
-  - title: 'RFC 1918 — Address Allocation for Private Internets'
+  - title: 'RFC 1918: Address Allocation for Private Internets'
     url: 'https://www.rfc-editor.org/info/rfc1918/'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-30'
 ---
@@ -29,14 +29,14 @@ A design starts with **requirements**, not with devices. Here is a small one, fo
 
 One VLAN per group with a different policy, one subnet per VLAN, and room to grow:
 
-| VLAN | Name    | Subnet          | Gateway | DHCP                               |
-| ---- | ------- | --------------- | ------- | ---------------------------------- |
-| 10   | STAFF   | 192.168.10.0/24 | .1      | Yes; DNS = 192.168.30.53           |
-| 20   | GUEST   | 192.168.20.0/24 | .1      | Yes; DNS = a public resolver       |
-| 30   | SERVERS | 192.168.30.0/24 | .1      | No — static addresses, documented  |
-| 99   | MGMT    | 192.168.99.0/24 | .1      | No — switch and AP management only |
+| VLAN | Name    | Subnet          | Gateway | DHCP                              |
+| ---- | ------- | --------------- | ------- | --------------------------------- |
+| 10   | STAFF   | 192.168.10.0/24 | .1      | Yes; DNS = 192.168.30.53          |
+| 20   | GUEST   | 192.168.20.0/24 | .1      | Yes; DNS = a public resolver      |
+| 30   | SERVERS | 192.168.30.0/24 | .1      | No: static addresses, documented  |
+| 99   | MGMT    | 192.168.99.0/24 | .1      | No: switch and AP management only |
 
-Two decisions hide in that table. The guests' DNS server must be **outside** — the policy forbids them the internal one. And the third octet matches the VLAN number, so anyone reading an address knows where it lives. Wi-Fi follows the same plan: the staff SSID maps to VLAN 10, the guest SSID to VLAN 20 (Module 18).
+Two decisions hide in that table. The guests' DNS server must be **outside**: the policy forbids them the internal one. And the third octet matches the VLAN number, so anyone reading an address knows where it lives. Wi-Fi follows the same plan: the staff SSID maps to VLAN 10, the guest SSID to VLAN 20 (Module 18).
 
 ## 2. Switching
 
@@ -98,7 +98,7 @@ ip access-list extended GUEST-IN
  20 permit ip any any
 ```
 
-Applied **inbound on the guest subinterface** — as close to the source as possible, for an extended ACL (Module 15). Line 10 denies the whole 192.168.0.0/16, not just VLANs 10 and 30, so a VLAN added later is protected without anyone remembering to edit the ACL.
+Applied **inbound on the guest subinterface**: as close to the source as possible, for an extended ACL (Module 15). Line 10 denies the whole 192.168.0.0/16, not just VLANs 10 and 30, so a VLAN added later is protected without anyone remembering to edit the ACL.
 
 ## 5. NAT
 
@@ -107,7 +107,7 @@ access-list 1 permit 192.168.0.0 0.0.255.255
 ip nat inside source list 1 interface GigabitEthernet0/1 overload
 ```
 
-PAT (Module 14): every inside host shares 203.0.113.2. Every inside subinterface needs `ip nat inside` — the last what-if in the simulation shows what happens when one doesn't have it.
+PAT (Module 14): every inside host shares 203.0.113.2. Every inside subinterface needs `ip nat inside`: the last what-if in the simulation shows what happens when one doesn't have it.
 
 ## 6. Prove it
 
@@ -124,7 +124,7 @@ That is exactly what the simulation runs:
 
 <Simulation id="enterprise-reference" topic="23-capstone/enterprise-build" />
 
-Then try the what-ifs: a forgotten `ip access-group`, an ACL that denies too much, a VLAN left off the trunk, and a subinterface without `ip nat inside`. Each passes some tests and fails others — which is why every requirement needs its own.
+Then try the what-ifs: a forgotten `ip access-group`, an ACL that denies too much, a VLAN left off the trunk, and a subinterface without `ip nat inside`. Each passes some tests and fails others, which is why every requirement needs its own.
 
 ## 7. Around the design
 

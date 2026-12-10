@@ -65,7 +65,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: 'a',
     explanation:
-      'The cabling is a star, but a hub repeats everything to everyone — a shared medium, like a bus.',
+      'The cabling is a star, but a hub repeats everything to everyone: a shared medium, like a bus.',
     tags: ['topologies'],
     objectives: ['np009:1.6'],
     difficulty: 'core',
@@ -147,7 +147,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'd',
-        label: 'Nothing — a bus has no single point of failure',
+        label: 'Nothing: a bus has no single point of failure',
       },
     ],
     answer: 'b',
@@ -180,7 +180,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: 'a',
     explanation:
-      'Every leaf has a link to every spine — a partial mesh — so any server reaches any other in the same number of hops.',
+      'Every leaf has a link to every spine, a partial mesh, so any server reaches any other in the same number of hops.',
     tags: ['topologies'],
     objectives: ['np009:1.6'],
     difficulty: 'stretch',

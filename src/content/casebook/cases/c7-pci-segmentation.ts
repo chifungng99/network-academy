@@ -1,7 +1,7 @@
 import { ln, row, type Case } from '../types';
 
 const SCOPE = [
-  'Cardholder data environment (CDE): VLAN 100, 10.90.100.0/24 — the payment application (10.90.100.10) and card database (10.90.100.20).',
+  'Cardholder data environment (CDE): VLAN 100, 10.90.100.0/24, the payment application (10.90.100.10) and card database (10.90.100.20).',
   'Out of scope: staff (10.90.10.0/24), guest Wi-Fi (10.90.60.0/24), backup (10.90.40.0/24), IT administration (10.90.99.0/27).',
   'Only the IT jump host, 10.90.99.10, may connect to the CDE: RDP, with MFA.',
   'Firewall FW-CDE filters all traffic into and out of VLAN 100.',
@@ -169,7 +169,7 @@ export const pciSegmentation: Case = {
         lines: [
           s('Firewall FW-CDE filters all traffic into and out of VLAN 100.'),
           s(
-            'Cardholder data environment (CDE): VLAN 100, 10.90.100.0/24 — the payment application (10.90.100.10) and card database (10.90.100.20).',
+            'Cardholder data environment (CDE): VLAN 100, 10.90.100.0/24, the payment application (10.90.100.10) and card database (10.90.100.20).',
           ),
         ],
       },

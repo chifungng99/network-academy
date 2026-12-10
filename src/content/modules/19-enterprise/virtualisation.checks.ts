@@ -54,8 +54,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation:
-      'That is why they are light and start quickly — and why their isolation is weaker than VMs’.',
+    explanation: 'That is why they are light and start quickly, and why their isolation is weaker than VMs’.',
     tags: ['enterprise', 'virtualisation'],
     objectives: ['ccna2:1.2'],
     difficulty: 'core',
@@ -140,7 +139,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation: 'It never leaves the server — the physical network can’t see or filter it.',
+    explanation: 'It never leaves the server: the physical network can’t see or filter it.',
     tags: ['enterprise', 'virtualisation'],
     objectives: ['ccna2:1.2'],
     difficulty: 'stretch',

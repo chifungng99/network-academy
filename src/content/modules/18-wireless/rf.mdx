@@ -1,27 +1,27 @@
 ---
 title: RF fundamentals
-summary: The physics behind Wi-Fi — frequency and wavelength, power in dBm, gain and loss, signal-to-noise ratio, and what walls, people and reflections do to a signal.
+summary: 'The physics behind Wi-Fi: frequency and wavelength, power in dBm, gain and loss, signal-to-noise ratio, and what walls, people and reflections do to a signal.'
 estMinutes: 25
 objectives: [ccna2:1.5, np009:2.3]
 simulations: []
 glossary: [dbm, snr, ssid]
 sources:
-  - title: 'NIST SP 800-153 — Guidelines for Securing Wireless Local Area Networks (WLANs)'
+  - title: 'NIST SP 800-153: Guidelines for Securing Wireless Local Area Networks (WLANs)'
     url: 'https://csrc.nist.gov/pubs/sp/800/153/final'
-  - title: 'ACMA — Low Interference Potential Devices (LIPD) class licence (Australian Wi-Fi bands and power limits)'
+  - title: 'ACMA: Low Interference Potential Devices (LIPD) class licence (Australian Wi-Fi bands and power limits)'
     url: 'https://www.acma.gov.au/licences/low-interference-potential-devices-lipd-class-licence'
 lastReviewed: '2026-11-29'
 ---
 
 # RF fundamentals
 
-Wi-Fi carries Ethernet-like frames on radio waves. A cable either works or doesn't; radio is shared, invisible and constantly changing — which is why wireless problems feel mysterious until you think in RF terms.
+Wi-Fi carries Ethernet-like frames on radio waves. A cable either works or doesn't; radio is shared, invisible and constantly changing, which is why wireless problems feel mysterious until you think in RF terms.
 
 ## Frequency and wavelength
 
 Wi-Fi uses unlicensed bands around **2.4 GHz**, **5 GHz** and (newer) **6 GHz**. Higher frequency means a shorter wavelength (12.5 cm at 2.4 GHz, 6 cm at 5 GHz), which in practice means:
 
-- **2.4 GHz** travels further and penetrates walls better — but has few channels and is crowded (Bluetooth, microwave ovens, neighbours).
+- **2.4 GHz** travels further and penetrates walls better, but has few channels and is crowded (Bluetooth, microwave ovens, neighbours).
 - **5 and 6 GHz** have far more channels and less interference, but shorter range and weaker penetration.
 
 ## Power: milliwatts and dBm
@@ -40,7 +40,7 @@ From transmitter to receiver, add the gains and subtract the losses:
 - **Antenna gain** (dBi) focuses energy in some directions: an **omnidirectional** antenna covers all around; a **directional** (patch, Yagi) one reaches further in one direction.
 - **EIRP** (effective isotropic radiated power) = transmit power − cable loss + antenna gain; regulators cap it.
 - **Free-space path loss** grows with distance and frequency.
-- **Absorption** by walls, water and people; **reflection** off metal and glass; **refraction**, **scattering** and **diffraction** around obstacles. Reflections arriving at slightly different times cause **multipath** — once a problem, now exploited by MIMO.
+- **Absorption** by walls, water and people; **reflection** off metal and glass; **refraction**, **scattering** and **diffraction** around obstacles. Reflections arriving at slightly different times cause **multipath**: once a problem, now exploited by MIMO.
 
 ## Signal-to-noise ratio
 

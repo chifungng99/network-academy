@@ -6,15 +6,15 @@ objectives: [ccna2:5.3, ccna2:5.5, np009:3.5]
 simulations: []
 glossary: [sdn, iac, yang]
 sources:
-  - title: 'RFC 3535 — Overview of the 2002 IAB Network Management Workshop'
+  - title: 'RFC 3535: Overview of the 2002 IAB Network Management Workshop'
     url: 'https://www.rfc-editor.org/rfc/rfc3535'
-  - title: 'RFC 6241 — Network Configuration Protocol (NETCONF)'
+  - title: 'RFC 6241: Network Configuration Protocol (NETCONF)'
     url: 'https://www.rfc-editor.org/rfc/rfc6241'
-  - title: 'RFC 8040 — RESTCONF Protocol'
+  - title: 'RFC 8040: RESTCONF Protocol'
     url: 'https://www.rfc-editor.org/rfc/rfc8040'
-  - title: 'RFC 7950 — The YANG 1.1 Data Modeling Language'
+  - title: 'RFC 7950: The YANG 1.1 Data Modeling Language'
     url: 'https://www.rfc-editor.org/rfc/rfc7950'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (5.3 network management approaches)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (5.3 network management approaches)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-28'
 ---
@@ -25,9 +25,9 @@ lastReviewed: '2026-11-28'
 
 Every network device does three jobs:
 
-- **Data plane:** forwarding packets and frames — the switching and routing lookups.
-- **Control plane:** deciding _how_ to forward — OSPF, STP, ARP, building the tables the data plane uses.
-- **Management plane:** how people and systems configure and monitor the device — SSH, SNMP, APIs, syslog.
+- **Data plane:** forwarding packets and frames: the switching and routing lookups.
+- **Control plane:** deciding _how_ to forward: OSPF, STP, ARP, building the tables the data plane uses.
+- **Management plane:** how people and systems configure and monitor the device: SSH, SNMP, APIs, syslog.
 
 ## Three ways to manage
 
@@ -43,17 +43,17 @@ In **software-defined networking**, the controller is a central brain for the co
 
 However a device is managed, someone or something has to reach its management plane:
 
-- **Console**: a serial or USB cable into the console port — the way in for initial set-up and recovery, needing physical access.
+- **Console**: a serial or USB cable into the console port, the way in for initial set-up and recovery, needing physical access.
 - **SSH** for the CLI; **HTTPS** for a web **GUI**; **APIs** (REST, NETCONF) for software. Telnet and plain HTTP send passwords in clear text and belong only in labs.
-- **In-band** management uses the production network itself — an SVI or loopback reached over the same links as user traffic. Simple, but when the network breaks, so does your access to fix it.
+- **In-band** management uses the production network itself: an SVI or loopback reached over the same links as user traffic. Simple, but when the network breaks, so does your access to fix it.
 - **Out-of-band (OOB)** management uses a separate path: a dedicated management network on the devices' management ports, and **console servers** (often with a 4G/5G backup link) wired to every console port. When a change cuts a core switch off, OOB still reaches its CLI.
 - A **jump box** (bastion host) is the one hardened, logged, MFA-protected host allowed to reach management interfaces; admins connect to it first, rather than from their laptops. ACLs on the VTY lines (Module 15) and AAA (Module 16) enforce the same idea on the devices.
 
-Remote access for **people** to the network's services, rather than to its devices — site-to-site, client-to-site and clientless VPNs — is in Module 16.
+Remote access for **people** to the network's services, rather than to its devices (site-to-site, client-to-site and clientless VPNs) is in Module 16.
 
 ## Model-driven management
 
-CLI output is written for people, so automating it means scraping text — fragile. Model-driven management uses structured data instead:
+CLI output is written for people, so automating it means scraping text: fragile. Model-driven management uses structured data instead:
 
 - **YANG** describes what can be configured or read on a device (interfaces, VLANs, routing…) as a data model.
 - **NETCONF** (over SSH, TCP 830) carries YANG-modelled configuration and state as XML, with transactions: validate, commit, roll back.
@@ -66,7 +66,7 @@ CLI output is written for people, so automating it means scraping text — fragi
 - the desired configuration lives in files (templates, variables, playbooks) in **version control**;
 - changes go through review (pull requests), and automated tests where possible;
 - tools apply them consistently and idempotently;
-- the repository is the source of truth — devices are brought to match it, and drift is detected against it.
+- the repository is the source of truth: devices are brought to match it, and drift is detected against it.
 
 The previous lesson's simulation is a small example: one desired state, enforced on every router.
 

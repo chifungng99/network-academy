@@ -1,14 +1,14 @@
 ---
 title: EtherChannel and LACP
-summary: Bundling parallel links into one logical link — why spanning tree needs it, LACP and PAgP negotiation, what must match, and how traffic is spread over the members.
+summary: 'Bundling parallel links into one logical link: why spanning tree needs it, LACP and PAgP negotiation, what must match, and how traffic is spread over the members.'
 estMinutes: 25
 objectives: [ccna2:2.1, np009:2.2]
 simulations: []
 glossary: [etherchannel, lacp, stp]
 sources:
-  - title: 'IEEE 802.1AX — Link Aggregation'
+  - title: 'IEEE 802.1AX: Link Aggregation'
     url: 'https://www.ieee802.org/1/'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-26'
 ---
@@ -23,9 +23,9 @@ Two switches joined by two cables form a loop, so spanning tree blocks one: you 
 | -------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------- |
 | **<Term id="lacp">LACP</Term>** (IEEE 802.3ad / 802.1AX) | **active** (initiates), **passive** (responds) | Open standard: use it, especially between vendors |
 | **PAgP** (Cisco)                                         | **desirable** (initiates), **auto** (responds) | Cisco only                                        |
-| **Static**                                               | **on**                                         | No negotiation — both ends must be on             |
+| **Static**                                               | **on**                                         | No negotiation: both ends must be on              |
 
-A bundle forms only if at least one end initiates, both speak the same protocol, and — for static — both ends are `on`. Try the combinations:
+A bundle forms only if at least one end initiates, both speak the same protocol, and, for static, both ends are `on`. Try the combinations:
 
 <EtherChannelLab />
 
@@ -56,11 +56,11 @@ Group  Port-channel  Protocol    Ports
 
 ## How traffic is spread
 
-A bundle isn't one fat pipe. For each frame, the switch **hashes** some address fields to pick a member — so a given flow always takes the same link (which keeps its frames in order). Choose the fields with `port-channel load-balance`:
+A bundle isn't one fat pipe. For each frame, the switch **hashes** some address fields to pick a member, so a given flow always takes the same link (which keeps its frames in order). Choose the fields with `port-channel load-balance`:
 
-- **dst-mac** looks fine until every frame goes to the same router MAC — then everything uses one link (see the lab above).
+- **dst-mac** looks fine until every frame goes to the same router MAC, then everything uses one link (see the lab above).
 - **src-dst-ip** (or including ports, on platforms that support it) usually spreads best.
-- A single large flow — one backup job — never gets more than one member's speed.
+- A single large flow, one backup job, never gets more than one member's speed.
 
 LACP allows up to 16 members per bundle, with 8 active (the others on standby); PAgP and static allow 8. Bundles of 2, 4 or 8 members spread most evenly.
 

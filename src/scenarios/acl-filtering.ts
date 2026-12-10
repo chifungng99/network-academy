@@ -37,7 +37,7 @@ const STANDARD_20: AclSpec = {
   ],
 };
 
-/** Module 15 flagship: one policy — guests must not reach the servers — written well and badly. */
+/** Module 15 flagship: one policy, guests must not reach the servers, written well and badly. */
 export const aclFiltering = defineScenario({
   id: 'acl-filtering',
   title: 'Access lists: first match, implicit deny and placement',
@@ -62,7 +62,7 @@ export const aclFiltering = defineScenario({
       variants: ['default'],
       match: { kind: 'acl', device: 'R1', nth: 1 },
       title: 'Checked on the way in',
-      body: 'GUEST-IN is applied **inbound** on Gi0/1, the guest interface, so R1 checks PC-G’s ping the moment it arrives, before routing. Line 10 matches — guest source, server destination — so it is **denied**. R1 drops it and sends back ICMP “administratively prohibited”, which is why PC-G sees a reply from 192.168.20.1 rather than a timeout.',
+      body: 'GUEST-IN is applied **inbound** on Gi0/1, the guest interface, so R1 checks PC-G’s ping the moment it arrives, before routing. Line 10 matches (guest source, server destination), so it is **denied**. R1 drops it and sends back ICMP “administratively prohibited”, which is why PC-G sees a reply from 192.168.20.1 rather than a timeout.',
     },
     {
       variants: ['default'],
@@ -74,7 +74,7 @@ export const aclFiltering = defineScenario({
       variants: ['default'],
       match: { kind: 'acl', device: 'R1', rule: 'acl-permit', nth: 1 },
       title: 'Line 10 doesn’t match, line 20 does',
-      body: 'PC-G pinging the staff PC isn’t going to the server network, so line 10 doesn’t match. Line 20, `permit ip any any`, does. Without it, the invisible **implicit deny** at the end would drop this too — see the _No permit line_ what-if.',
+      body: 'PC-G pinging the staff PC isn’t going to the server network, so line 10 doesn’t match. Line 20, `permit ip any any`, does. Without it, the invisible **implicit deny** at the end would drop this too: see the _No permit line_ what-if.',
     },
     {
       variants: ['default'],
@@ -86,13 +86,13 @@ export const aclFiltering = defineScenario({
       variants: ['web-allowed'],
       match: { kind: 'acl', device: 'R1', rule: 'acl-permit', nth: 1 },
       title: 'A more specific permit goes first',
-      body: '`10 permit tcp 192.168.20.0 0.0.0.255 host 192.168.30.10 eq www` matches PC-G’s web request before the deny on line 20 is ever reached. **Order is everything:** the specific exception above the general rule. Every segment of the connection is checked, including PC-G’s ACKs — an ACL is stateless and remembers nothing between packets.',
+      body: '`10 permit tcp 192.168.20.0 0.0.0.255 host 192.168.30.10 eq www` matches PC-G’s web request before the deny on line 20 is ever reached. **Order is everything:** the specific exception above the general rule. Every segment of the connection is checked, including PC-G’s ACKs: an ACL is stateless and remembers nothing between packets.',
     },
     {
       variants: ['wrong-order'],
       match: { kind: 'acl', device: 'R1', nth: 1 },
       title: 'The first line matches everything',
-      body: '`permit ip any any` is now line 10, and it matches every packet, so the deny on line 20 is never reached — it is **shadowed**. PC-G gets everywhere. `show access-lists` gives it away: line 20 has no matches at all.',
+      body: '`permit ip any any` is now line 10, and it matches every packet, so the deny on line 20 is never reached: it is **shadowed**. PC-G gets everywhere. `show access-lists` gives it away: line 20 has no matches at all.',
     },
     {
       variants: ['missing-permit'],
@@ -104,7 +104,7 @@ export const aclFiltering = defineScenario({
       variants: ['standard-near-source'],
       match: { kind: 'acl', device: 'R1', nth: 3 },
       title: 'Standard ACLs only see the source',
-      body: '`access-list 20 deny 192.168.20.0 0.0.0.255` can’t say “to the servers” — a standard ACL matches only the **source** address. Placed inbound on the guest interface, it blocks guests from **everything**, including the staff PC. Standard ACLs belong as close to the **destination** as possible.',
+      body: '`access-list 20 deny 192.168.20.0 0.0.0.255` can’t say “to the servers”: a standard ACL matches only the **source** address. Placed inbound on the guest interface, it blocks guests from **everything**, including the staff PC. Standard ACLs belong as close to the **destination** as possible.',
     },
     {
       variants: ['standard-near-destination'],
@@ -116,7 +116,7 @@ export const aclFiltering = defineScenario({
       variants: ['wrong-direction'],
       match: { kind: 'acl', device: 'R1', nth: 1 },
       title: 'Outbound on the guest interface',
-      body: 'GUEST-IN is applied **out** on Gi0/1, so it checks traffic **leaving towards** the guests — the replies, from the server (192.168.30.10) and the staff PC. None of them has a guest source address, so line 10 never matches and line 20 permits them all. The guests’ own packets arrive inbound, where there is no ACL. In from the guests’ point of view is **in** on the router’s interface.',
+      body: 'GUEST-IN is applied **out** on Gi0/1, so it checks traffic **leaving towards** the guests: the replies, from the server (192.168.30.10) and the staff PC. None of them has a guest source address, so line 10 never matches and line 20 permits them all. The guests’ own packets arrive inbound, where there is no ACL. In from the guests’ point of view is **in** on the router’s interface.',
     },
   ],
   checkpoints: [
@@ -141,8 +141,8 @@ export const aclFiltering = defineScenario({
       match: { kind: 'app', device: 'PC-G', nth: 3 },
       prompt: 'Now PC-G pings the staff PC, 192.168.10.10. Will GUEST-IN let it through?',
       options: [
-        { id: 'yes', label: 'Yes — line 20 permits it' },
-        { id: 'no', label: 'No — guests are denied' },
+        { id: 'yes', label: 'Yes: line 20 permits it' },
+        { id: 'no', label: 'No: guests are denied' },
       ],
       answer: () => 'yes',
       explanation:
@@ -155,8 +155,8 @@ export const aclFiltering = defineScenario({
       prompt:
         'Now PC-G pings the staff PC, 192.168.10.10. The policy only forbids the servers. Will the ping get through?',
       options: [
-        { id: 'yes', label: 'Yes — it isn’t going to the servers' },
-        { id: 'no', label: 'No — this ACL blocks it too' },
+        { id: 'yes', label: 'Yes: it isn’t going to the servers' },
+        { id: 'no', label: 'No: this ACL blocks it too' },
       ],
       answer: () => 'no',
       explanation:
@@ -170,7 +170,7 @@ export const aclFiltering = defineScenario({
         'After this run, how many matches will show next to the deny line (line 20) in show access-lists?',
       options: [
         { id: '0', label: 'None' },
-        { id: '2', label: '2 — the guest’s ping and web request' },
+        { id: '2', label: '2: the guest’s ping and web request' },
         { id: 'all', label: 'One for every guest packet' },
       ],
       answer: () => '0',
@@ -189,7 +189,7 @@ export const aclFiltering = defineScenario({
       ],
       answer: () => 'to',
       explanation:
-        'Outbound on an interface means leaving through it — here, towards the guests. The guests’ own traffic enters Gi0/1 inbound, where nothing is applied.',
+        'Outbound on an interface means leaving through it: here, towards the guests. The guests’ own traffic enters Gi0/1 inbound, where nothing is applied.',
     },
   ],
   variants: [

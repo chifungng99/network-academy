@@ -44,7 +44,7 @@ export const tcpWindow = defineScenario({
   actions: transfer(),
   maxSteps: 1500,
   assumptions: [
-    'Classic slow start from a congestion window of 1 segment (modern stacks start at 10 — try the what-if). Reno-style loss recovery. Every segment is acknowledged (no delayed ACKs); no SACK or window scaling.',
+    'Classic slow start from a congestion window of 1 segment (modern stacks start at 10: try the what-if). Reno-style loss recovery. Every segment is acknowledged (no delayed ACKs); no SACK or window scaling.',
     'SRV1’s receive buffer is 65,535 bytes and its application reads data as soon as it arrives, unless a what-if says otherwise.',
     'The retransmission timeout starts at 1 second (RFC 6298); this model doesn’t measure the round-trip time to shorten it. Link delays are tiny, so a round trip here is about 0.2 ms.',
   ],
@@ -52,7 +52,7 @@ export const tcpWindow = defineScenario({
     {
       match: { kind: 'tcp', rule: 'tcp-accept' },
       title: 'The receiver announces its window',
-      body: 'In the SYN-ACK, SRV1 advertises a **window** of 65,535 bytes: the free space in its receive buffer. PC-A may never have more unacknowledged data in flight than that — **flow control**, protecting the receiver.',
+      body: 'In the SYN-ACK, SRV1 advertises a **window** of 65,535 bytes: the free space in its receive buffer. PC-A may never have more unacknowledged data in flight than that: **flow control**, protecting the receiver.',
     },
     {
       match: { kind: 'tcp', rule: 'tcp-send', nth: 1 },
@@ -64,13 +64,13 @@ export const tcpWindow = defineScenario({
       match: { kind: 'tcp', rule: 'tcp-send', nth: 3 },
       variants: ['default'],
       title: 'Slow start: doubling every round trip',
-      body: 'Each ACK adds one segment to cwnd. One ACK came back, so cwnd is 2; two more come back, it becomes 4; then 8. The number of segments sent per round trip doubles — "slow" start is exponential growth, slow only compared with sending everything at once.',
+      body: 'Each ACK adds one segment to cwnd. One ACK came back, so cwnd is 2; two more come back, it becomes 4; then 8. The number of segments sent per round trip doubles: "slow" start is exponential growth, slow only compared with sending everything at once.',
     },
     {
       match: { kind: 'tcp', rule: 'tcp-fin' },
       variants: ['default', 'iw10'],
       title: 'Done',
-      body: 'All 23,360 bytes acknowledged after a handful of round trips. On a real path with a 50 ms round trip, those round trips are the cost of slow start — which is why modern stacks start with 10 segments, and why one large connection beats many tiny ones.',
+      body: 'All 23,360 bytes acknowledged after a handful of round trips. On a real path with a 50 ms round trip, those round trips are the cost of slow start, which is why modern stacks start with 10 segments, and why one large connection beats many tiny ones.',
     },
     {
       variants: ['iw10'],
@@ -106,7 +106,7 @@ export const tcpWindow = defineScenario({
       variants: ['loss-timeout'],
       match: { kind: 'tcp', rule: 'tcp-rto' },
       title: 'One second of silence',
-      body: 'Only the retransmission timer can rescue it: after the RTO (1 s here — nearly 5,000 round trips), PC-A resends. Timeouts are the expensive way to recover, and they also reset cwnd to one segment. Tail losses like this are why modern TCP adds tail-loss probes (RACK-TLP).',
+      body: 'Only the retransmission timer can rescue it: after the RTO (1 s here: nearly 5,000 round trips), PC-A resends. Timeouts are the expensive way to recover, and they also reset cwnd to one segment. Tail losses like this are why modern TCP adds tail-loss probes (RACK-TLP).',
     },
     {
       variants: ['slow-reader'],
@@ -118,7 +118,7 @@ export const tcpWindow = defineScenario({
       variants: ['slow-reader'],
       match: { kind: 'tcp', rule: 'tcp-send-window-update', nth: 1 },
       title: 'Window update',
-      body: 'The application reads 2,920 bytes, freeing room for two segments, and SRV1 says so with an ACK carrying the new window. PC-A sends exactly that much and stops again. The transfer runs at the speed of the slow reader, not the network — flow control at work. A capture showing "TCP ZeroWindow" points to a slow receiver, not a slow network.',
+      body: 'The application reads 2,920 bytes, freeing room for two segments, and SRV1 says so with an ACK carrying the new window. PC-A sends exactly that much and stops again. The transfer runs at the speed of the slow reader, not the network: flow control at work. A capture showing "TCP ZeroWindow" points to a slow receiver, not a slow network.',
     },
   ],
   checkpoints: [
@@ -129,8 +129,8 @@ export const tcpWindow = defineScenario({
       prompt:
         'PC-A started with cwnd = 1 segment, and the first segment has just been acknowledged. In slow start, how big is cwnd now?',
       options: [
-        { id: '1', label: '1 segment — it never changes' },
-        { id: '2', label: '2 segments — one more per ACK' },
+        { id: '1', label: '1 segment: it never changes' },
+        { id: '2', label: '2 segments: one more per ACK' },
         { id: '4', label: '4 segments' },
         { id: '44.9', label: 'The whole receive window (65,535 bytes)' },
       ],
@@ -151,7 +151,7 @@ export const tcpWindow = defineScenario({
       ],
       answer: (s) => (s.decision?.rule === 'tcp-fast-retransmit' ? 'fast' : 'wait'),
       explanation:
-        'Three duplicate ACKs mean data is still flowing but one segment is missing: fast retransmit resends it straight away, and TCP treats it as mild congestion — cwnd is halved rather than reset.',
+        'Three duplicate ACKs mean data is still flowing but one segment is missing: fast retransmit resends it straight away, and TCP treats it as mild congestion; cwnd is halved rather than reset.',
     },
     {
       id: 'tail-loss',

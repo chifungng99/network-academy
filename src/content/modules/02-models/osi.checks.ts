@@ -38,7 +38,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: ['phy', 'dl', 'net', 'tra', 'ses', 'pre', 'app'],
     explanation:
-      'Physical, Data link, Network, Transport, Session, Presentation, Application — “Please Do Not Throw Sausage Pizza Away”.',
+      'Physical, Data link, Network, Transport, Session, Presentation, Application: “Please Do Not Throw Sausage Pizza Away”.',
     tags: ['osi'],
     objectives: ['np009:1.1'],
     difficulty: 'foundation',
@@ -123,7 +123,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation: 'Forwarding by IP address is routing — Layer 3.',
+    explanation: 'Forwarding by IP address is routing: Layer 3.',
     tags: ['osi', 'devices'],
     objectives: ['np009:1.1', 'np009:1.2'],
     difficulty: 'foundation',

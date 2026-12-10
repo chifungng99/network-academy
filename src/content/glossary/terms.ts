@@ -17,7 +17,7 @@ export const terms: Term[] = [
     id: 'arp-spoofing',
     term: 'ARP spoofing',
     definition:
-      'An attack in which a device sends forged ARP replies so that others associate the attacker’s MAC address with someone else’s IP address — typically the default gateway — putting the attacker on-path. Also called ARP poisoning.',
+      'An attack in which a device sends forged ARP replies so that others associate the attacker’s MAC address with someone else’s IP address, typically the default gateway, putting the attacker on-path. Also called ARP poisoning.',
     seeAlso: ['arp', 'dai'],
   },
   {
@@ -80,7 +80,7 @@ export const terms: Term[] = [
     term: 'ICMP',
     expansion: 'Internet Control Message Protocol',
     definition:
-      'Carries control and error messages for IP — echo request/reply (ping), destination unreachable, time exceeded (traceroute). Runs directly inside IP (protocol 1); it has no ports.',
+      'Carries control and error messages for IP: echo request/reply (ping), destination unreachable, time exceeded (traceroute). Runs directly inside IP (protocol 1); it has no ports.',
   },
   {
     id: 'ip-address',
@@ -94,7 +94,7 @@ export const terms: Term[] = [
     term: 'MAC address',
     expansion: 'Media Access Control address',
     definition:
-      'A 48-bit Layer 2 address assigned to a network interface by its manufacturer, written as six hex bytes (e.g. 00:1a:a0:10:00:14). Only meaningful on the local link — it is replaced at every router hop.',
+      'A 48-bit Layer 2 address assigned to a network interface by its manufacturer, written as six hex bytes (e.g. 00:1a:a0:10:00:14). Only meaningful on the local link: it is replaced at every router hop.',
     seeAlso: ['arp'],
   },
   {
@@ -237,14 +237,14 @@ export const terms: Term[] = [
     term: 'NAT',
     expansion: 'Network Address Translation',
     definition:
-      'Rewriting IP addresses (and usually ports) as packets pass through a router or firewall — typically so many devices with private addresses can share one public address. Covered in Module 14.',
+      'Rewriting IP addresses (and usually ports) as packets pass through a router or firewall, typically so many devices with private addresses can share one public address. Covered in Module 14.',
     seeAlso: ['private-address'],
   },
   {
     id: 'network-address',
     term: 'Network address',
     definition:
-      'The first address in a subnet (all host bits set to 0). It identifies the subnet itself — it appears in routing tables — and cannot be assigned to a host. Example: 192.168.10.64 in 192.168.10.64/26.',
+      'The first address in a subnet (all host bits set to 0). It identifies the subnet itself (it appears in routing tables) and cannot be assigned to a host. Example: 192.168.10.64 in 192.168.10.64/26.',
     seeAlso: ['broadcast-address', 'subnet-mask'],
   },
   {
@@ -257,7 +257,7 @@ export const terms: Term[] = [
     id: 'private-address',
     term: 'Private address',
     definition:
-      'An address from the RFC 1918 ranges — 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16 — which anyone may use internally but which are not routed on the public internet.',
+      'An address from the RFC 1918 ranges (10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16), which anyone may use internally but which are not routed on the public internet.',
     seeAlso: ['nat'],
   },
   {
@@ -384,7 +384,7 @@ export const terms: Term[] = [
     term: 'LAN',
     expansion: 'Local Area Network',
     definition:
-      'A network covering one building or site, owned and run by the organisation that uses it — usually Ethernet and Wi-Fi.',
+      'A network covering one building or site, owned and run by the organisation that uses it, usually Ethernet and Wi-Fi.',
     seeAlso: ['wan'],
   },
   {
@@ -441,7 +441,7 @@ export const terms: Term[] = [
     id: 'firewall',
     term: 'Firewall',
     definition:
-      'A device or software that allows or blocks traffic according to rules — by address and port, by connection state, or by application.',
+      'A device or software that allows or blocks traffic according to rules: by address and port, by connection state, or by application.',
     seeAlso: ['router'],
   },
   {
@@ -491,7 +491,7 @@ export const terms: Term[] = [
     id: 'auto-negotiation',
     term: 'Auto-negotiation',
     definition:
-      'How two Ethernet ports agree on the best common speed and duplex. If one side is forced and the other negotiates, the negotiating side can detect the speed but must assume half duplex — the usual cause of duplex mismatches.',
+      'How two Ethernet ports agree on the best common speed and duplex. If one side is forced and the other negotiates, the negotiating side can detect the speed but must assume half duplex: the usual cause of duplex mismatches.',
     seeAlso: ['duplex'],
   },
   {
@@ -505,7 +505,7 @@ export const terms: Term[] = [
     id: 'crc',
     term: 'CRC error',
     definition:
-      'A frame whose Frame Check Sequence doesn’t match its contents — it was damaged in transit. Climbing CRC errors point to a bad cable, connector, transceiver or interference, or to a duplex mismatch (on the full-duplex side).',
+      'A frame whose Frame Check Sequence doesn’t match its contents: it was damaged in transit. Climbing CRC errors point to a bad cable, connector, transceiver or interference, or to a duplex mismatch (on the full-duplex side).',
     seeAlso: ['fcs'],
   },
   {
@@ -544,14 +544,14 @@ export const terms: Term[] = [
     term: 'DAD',
     expansion: 'Duplicate Address Detection',
     definition:
-      'Before using a new IPv6 address, a host sends a Neighbor Solicitation for it from :: — if anyone answers, the address is already taken and is not used.',
+      'Before using a new IPv6 address, a host sends a Neighbor Solicitation for it from ::: if anyone answers, the address is already taken and is not used.',
     seeAlso: ['ndp'],
   },
   {
     id: 'solicited-node',
     term: 'Solicited-node multicast',
     definition:
-      'The IPv6 multicast group ff02::1:ffXX:XXXX built from the last 24 bits of an address. Neighbor Solicitations go to it, so only the target (and rare look-alikes) process them — unlike an ARP broadcast.',
+      'The IPv6 multicast group ff02::1:ffXX:XXXX built from the last 24 bits of an address. Neighbor Solicitations go to it, so only the target (and rare look-alikes) process them: unlike an ARP broadcast.',
     seeAlso: ['ndp'],
   },
   {
@@ -572,7 +572,7 @@ export const terms: Term[] = [
     id: 'access-port',
     term: 'Access port',
     definition:
-      'A switch port that belongs to one VLAN and sends and receives untagged frames — the normal port for a PC, printer or phone.',
+      'A switch port that belongs to one VLAN and sends and receives untagged frames: the normal port for a PC, printer or phone.',
     seeAlso: ['trunk', 'vlan'],
   },
   {
@@ -682,7 +682,7 @@ export const terms: Term[] = [
     id: 'bpdu-guard',
     term: 'BPDU guard',
     definition:
-      'Err-disables an edge port as soon as a BPDU arrives on it — stops anyone plugging a switch into a port meant for a PC.',
+      'Err-disables an edge port as soon as a BPDU arrives on it: stops anyone plugging a switch into a port meant for a PC.',
     seeAlso: ['portfast', 'root-guard', 'err-disabled'],
   },
   {
@@ -696,7 +696,7 @@ export const terms: Term[] = [
     id: 'broadcast-storm',
     term: 'Broadcast storm',
     definition:
-      'Broadcast frames circulating endlessly — and multiplying — around a Layer 2 loop. Ethernet has no TTL, so a storm continues until the loop is broken, saturating links and switch CPUs.',
+      'Broadcast frames circulating endlessly, and multiplying, around a Layer 2 loop. Ethernet has no TTL, so a storm continues until the loop is broken, saturating links and switch CPUs.',
     seeAlso: ['stp'],
   },
   {
@@ -739,7 +739,7 @@ export const terms: Term[] = [
     id: 'routing-loop',
     term: 'Routing loop',
     definition:
-      'Routers forwarding a packet round in a circle because their routes point at each other — often two default routes. The IP TTL ends each looping packet, but the loop wastes bandwidth until it is fixed.',
+      'Routers forwarding a packet round in a circle because their routes point at each other, often two default routes. The IP TTL ends each looping packet, but the loop wastes bandwidth until it is fixed.',
     seeAlso: ['ttl', 'default-route'],
   },
   {
@@ -808,7 +808,7 @@ export const terms: Term[] = [
     term: 'BGP',
     expansion: 'Border Gateway Protocol',
     definition:
-      'The path-vector routing protocol between autonomous systems — the routing protocol of the internet. Runs over TCP port 179 between configured neighbours; chooses paths by attributes such as AS path length. eBGP AD 20, iBGP 200.',
+      'The path-vector routing protocol between autonomous systems: the routing protocol of the internet. Runs over TCP port 179 between configured neighbours; chooses paths by attributes such as AS path length. eBGP AD 20, iBGP 200.',
     seeAlso: ['autonomous-system'],
   },
   {
@@ -901,7 +901,7 @@ export const terms: Term[] = [
     term: 'SNMP',
     expansion: 'Simple Network Management Protocol',
     definition:
-      'Lets a management station read (and set) values on devices — the agent listens on UDP 161 — and receive traps and informs on UDP 162. v1/v2c use clear-text community strings; v3 adds authentication and encryption.',
+      'Lets a management station read (and set) values on devices (the agent listens on UDP 161) and receive traps and informs on UDP 162. v1/v2c use clear-text community strings; v3 adds authentication and encryption.',
     seeAlso: ['mib', 'syslog'],
   },
   {
@@ -1029,7 +1029,7 @@ export const terms: Term[] = [
     term: 'TACACS+',
     expansion: 'Terminal Access Controller Access-Control System Plus',
     definition:
-      'A Cisco-originated AAA protocol on TCP 49 that encrypts the whole message and separates authentication, authorisation and accounting — so it can authorise individual commands. The usual choice for device administration.',
+      'A Cisco-originated AAA protocol on TCP 49 that encrypts the whole message and separates authentication, authorisation and accounting, so it can authorise individual commands. The usual choice for device administration.',
     seeAlso: ['aaa', 'radius'],
   },
   {
@@ -1098,7 +1098,7 @@ export const terms: Term[] = [
     term: 'DoS / DDoS',
     expansion: 'Denial of service / distributed denial of service',
     definition:
-      'Exhausting a finite resource — bandwidth, connection tables, CPU — so legitimate users can’t be served. Distributed attacks use many machines (often a botnet); amplification attacks abuse open servers that send large replies to spoofed requests.',
+      'Exhausting a finite resource (bandwidth, connection tables, CPU), so legitimate users can’t be served. Distributed attacks use many machines (often a botnet); amplification attacks abuse open servers that send large replies to spoofed requests.',
     seeAlso: ['ids'],
   },
   {
@@ -1129,7 +1129,7 @@ export const terms: Term[] = [
     id: 'netflow',
     term: 'NetFlow / IPFIX',
     definition:
-      'Flow records exported by routers and switches: for each conversation (addresses, protocol, ports, ingress interface), packet and byte counts, times and TCP flags — but no payload. Sent to a collector over UDP; IPFIX is the IETF standard.',
+      'Flow records exported by routers and switches: for each conversation (addresses, protocol, ports, ingress interface), packet and byte counts, times and TCP flags, but no payload. Sent to a collector over UDP; IPFIX is the IETF standard.',
     seeAlso: ['siem', 'ids'],
   },
   {
@@ -1144,7 +1144,7 @@ export const terms: Term[] = [
     id: 'baseline',
     term: 'Baseline',
     definition:
-      'A record of normal behaviour — utilisation, errors, CPU, traffic patterns by time of day — or of a standard configuration, used to recognise what is abnormal.',
+      'A record of normal behaviour (utilisation, errors, CPU, traffic patterns by time of day) or of a standard configuration, used to recognise what is abnormal.',
     seeAlso: ['telemetry', 'config-drift'],
   },
   {
@@ -1158,14 +1158,14 @@ export const terms: Term[] = [
     id: 'idempotence',
     term: 'Idempotence',
     definition:
-      'The property that applying the same automation again changes nothing once the target already matches the desired state — so it is safe to run repeatedly.',
+      'The property that applying the same automation again changes nothing once the target already matches the desired state, so it is safe to run repeatedly.',
     seeAlso: ['config-drift', 'iac'],
   },
   {
     id: 'telemetry',
     term: 'Streaming telemetry',
     definition:
-      'Devices pushing chosen data (often defined by YANG models) at short intervals or on change, over gRPC/gNMI or NETCONF — instead of being polled by SNMP.',
+      'Devices pushing chosen data (often defined by YANG models) at short intervals or on change, over gRPC/gNMI or NETCONF, instead of being polled by SNMP.',
     seeAlso: ['snmp', 'yang'],
   },
   {
@@ -1187,7 +1187,7 @@ export const terms: Term[] = [
     id: 'iac',
     term: 'Infrastructure as code',
     definition:
-      'Managing configuration as files in version control — reviewed, tested and applied by automation — so the repository is the source of truth and drift can be detected against it.',
+      'Managing configuration as files in version control (reviewed, tested and applied by automation), so the repository is the source of truth and drift can be detected against it.',
     seeAlso: ['idempotence', 'config-drift'],
   },
   {
@@ -1217,7 +1217,7 @@ export const terms: Term[] = [
     term: 'LLM',
     expansion: 'Large language model',
     definition:
-      'A generative AI model that produces text — explanations, configurations, scripts — from a prompt. Useful, but its output can be confidently wrong and must be checked.',
+      'A generative AI model that produces text (explanations, configurations, scripts) from a prompt. Useful, but its output can be confidently wrong and must be checked.',
     seeAlso: ['agentic-ai'],
   },
   {
@@ -1231,7 +1231,7 @@ export const terms: Term[] = [
     id: 'dbm',
     term: 'dBm',
     definition:
-      'Power relative to 1 milliwatt on a logarithmic scale: 0 dBm = 1 mW, +3 dB doubles, +10 dB multiplies by ten. Received Wi-Fi signals are negative — around −67 dBm is a common design minimum.',
+      'Power relative to 1 milliwatt on a logarithmic scale: 0 dBm = 1 mW, +3 dB doubles, +10 dB multiplies by ten. Received Wi-Fi signals are negative: around −67 dBm is a common design minimum.',
     seeAlso: ['snr'],
   },
   {
@@ -1278,7 +1278,7 @@ export const terms: Term[] = [
     term: 'OFDMA',
     expansion: 'Orthogonal frequency-division multiple access',
     definition:
-      'Wi-Fi 6’s way of dividing a channel’s subcarriers among several clients in one transmission — a large efficiency gain in busy networks.',
+      'Wi-Fi 6’s way of dividing a channel’s subcarriers among several clients in one transmission: a large efficiency gain in busy networks.',
     seeAlso: ['mimo'],
   },
   {
@@ -1360,7 +1360,7 @@ export const terms: Term[] = [
     id: 'collapsed-core',
     term: 'Collapsed core',
     definition:
-      'A two-tier campus design in which one pair of switches performs both the distribution and core roles — common in a single building.',
+      'A two-tier campus design in which one pair of switches performs both the distribution and core roles: common in a single building.',
     seeAlso: ['three-tier'],
   },
   {
@@ -1382,7 +1382,7 @@ export const terms: Term[] = [
     id: 'oversubscription',
     term: 'Oversubscription',
     definition:
-      'The ratio of the bandwidth a switch’s ports can receive to the bandwidth of its uplinks — for example 3:1. A ratio of 1:1 is non-blocking.',
+      'The ratio of the bandwidth a switch’s ports can receive to the bandwidth of its uplinks: for example 3:1. A ratio of 1:1 is non-blocking.',
     seeAlso: ['spine-leaf', 'bandwidth'],
   },
   {
@@ -1420,21 +1420,21 @@ export const terms: Term[] = [
     term: 'VIP',
     expansion: 'Virtual IP address',
     definition:
-      'An IP address not tied to one physical device — for example a load balancer’s service address, or the shared gateway address of an FHRP group.',
+      'An IP address not tied to one physical device: for example a load balancer’s service address, or the shared gateway address of an FHRP group.',
     seeAlso: ['load-balancer', 'fhrp'],
   },
   {
     id: 'forward-proxy',
     term: 'Forward proxy',
     definition:
-      'A proxy that makes requests on behalf of clients — used for web filtering, caching and TLS inspection, and hiding clients’ addresses from the sites they visit.',
+      'A proxy that makes requests on behalf of clients: used for web filtering, caching and TLS inspection, and hiding clients’ addresses from the sites they visit.',
     seeAlso: ['reverse-proxy'],
   },
   {
     id: 'reverse-proxy',
     term: 'Reverse proxy',
     definition:
-      'A proxy in front of servers that receives clients’ requests on their behalf — used for TLS termination, load balancing, caching and web application firewalls, and hiding the servers.',
+      'A proxy in front of servers that receives clients’ requests on their behalf: used for TLS termination, load balancing, caching and web application firewalls, and hiding the servers.',
     seeAlso: ['forward-proxy', 'load-balancer'],
   },
   {
@@ -1448,7 +1448,7 @@ export const terms: Term[] = [
     id: 'single-point-of-failure',
     term: 'Single point of failure',
     definition:
-      'Any one component — a device, link, power feed or site — whose failure on its own stops the service.',
+      'Any one component (a device, link, power feed or site) whose failure on its own stops the service.',
     seeAlso: ['high-availability'],
   },
   {
@@ -1470,7 +1470,7 @@ export const terms: Term[] = [
     id: 'container',
     term: 'Container',
     definition:
-      'An application packaged with its libraries that shares the host operating system’s kernel rather than running its own — much lighter than a virtual machine, with weaker isolation.',
+      'An application packaged with its libraries that shares the host operating system’s kernel rather than running its own: much lighter than a virtual machine, with weaker isolation.',
     seeAlso: ['virtual-machine', 'hypervisor'],
   },
   {
@@ -1524,7 +1524,7 @@ export const terms: Term[] = [
     id: 'elasticity',
     term: 'Elasticity',
     definition:
-      'Cloud capacity growing and shrinking automatically with demand — for example adding servers behind a load balancer when load rises and removing them when it falls.',
+      'Cloud capacity growing and shrinking automatically with demand: for example adding servers behind a load balancer when load rises and removing them when it falls.',
     seeAlso: ['multitenancy', 'load-balancer'],
   },
   {
@@ -1589,21 +1589,21 @@ export const terms: Term[] = [
     id: 'direct-connect',
     term: 'Dedicated cloud connection',
     definition:
-      'A private circuit between an organisation’s network and a cloud provider — AWS Direct Connect, Azure ExpressRoute — with predictable bandwidth and latency, unlike a VPN over the internet. Not encrypted by default.',
+      'A private circuit between an organisation’s network and a cloud provider (AWS Direct Connect, Azure ExpressRoute) with predictable bandwidth and latency, unlike a VPN over the internet. Not encrypted by default.',
     seeAlso: ['vpn', 'bgp'],
   },
   {
     id: 'health-check',
     term: 'Health check',
     definition:
-      'A regular test — a TCP connection or a request for a status page — that a load balancer or DNS service makes to decide whether a server or site is fit to receive traffic.',
+      'A regular test (a TCP connection or a request for a status page) that a load balancer or DNS service makes to decide whether a server or site is fit to receive traffic.',
     seeAlso: ['load-balancer'],
   },
   {
     id: 'root-cause',
     term: 'Root cause',
     definition:
-      'The underlying fault that, once fixed, stops a problem recurring — as opposed to the symptom the user reports, which usually appears at a higher layer than the fault.',
+      'The underlying fault that, once fixed, stops a problem recurring: as opposed to the symptom the user reports, which usually appears at a higher layer than the fault.',
     seeAlso: ['baseline'],
   },
   {
@@ -1617,28 +1617,28 @@ export const terms: Term[] = [
     id: 'packet-capture',
     term: 'Packet capture',
     definition:
-      'A recording of the frames that crossed an interface, taken with tools such as tcpdump or Wireshark (often saved as a .pcap file) — the evidence of what actually happened on the wire.',
+      'A recording of the frames that crossed an interface, taken with tools such as tcpdump or Wireshark (often saved as a .pcap file): the evidence of what actually happened on the wire.',
     seeAlso: ['span'],
   },
   {
     id: 'risk',
     term: 'Risk',
     definition:
-      'The chance that a threat exploits a weakness, combined with the harm that would cause — often rated as likelihood × impact to decide what to fix first.',
+      'The chance that a threat exploits a weakness, combined with the harm that would cause, often rated as likelihood × impact to decide what to fix first.',
     seeAlso: ['defence-in-depth'],
   },
   {
     id: 'defence-in-depth',
     term: 'Defence in depth',
     definition:
-      'Layering independent controls — segmentation, ACLs and firewalls, authentication, monitoring, backups — so that one failing control doesn’t expose everything.',
+      'Layering independent controls (segmentation, ACLs and firewalls, authentication, monitoring, backups), so that one failing control doesn’t expose everything.',
     seeAlso: ['segmentation', 'least-privilege'],
   },
   {
     id: 'least-privilege',
     term: 'Least privilege',
     definition:
-      'Giving each user, device or network segment only the access it needs and nothing more — for example, guests permitted to reach the internet but no internal network.',
+      'Giving each user, device or network segment only the access it needs and nothing more: for example, guests permitted to reach the internet but no internal network.',
     seeAlso: ['segmentation', 'zero-trust'],
   },
 ];

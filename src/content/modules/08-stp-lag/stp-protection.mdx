@@ -6,9 +6,9 @@ objectives: [ccna2:2.5, ccna2:4.7, np009:2.2, np009:4.2]
 simulations: [root-election]
 glossary: [portfast, bpdu-guard, root-guard, err-disabled, root-bridge]
 sources:
-  - title: 'IEEE 802.1D-2004 — MAC Bridges (edge ports)'
+  - title: 'IEEE 802.1D-2004: MAC Bridges (edge ports)'
     url: 'https://www.ieee802.org/1/'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-26'
 ---
@@ -20,7 +20,7 @@ Spanning tree trusts every BPDU it hears. These features limit that trust, and s
 ## PortFast
 
 <Term id="portfast">PortFast</Term> marks a port as an **edge port**: it goes straight to forwarding instead
-of waiting 30 seconds. Use it on every port to a PC, printer, phone or server — never on a link to another
+of waiting 30 seconds. Use it on every port to a PC, printer, phone or server: never on a link to another
 switch.
 
 ```
@@ -34,7 +34,7 @@ SW1(config)# spanning-tree portfast default
 
 ## BPDU guard
 
-A <Term id="bpdu-guard">BPDU guard</Term> port is **err-disabled** the moment a BPDU arrives — a switch has been plugged in where only a host belongs. It protects against loops through a desk switch, and against someone deliberately injecting BPDUs.
+A <Term id="bpdu-guard">BPDU guard</Term> port is **err-disabled** the moment a BPDU arrives: a switch has been plugged in where only a host belongs. It protects against loops through a desk switch, and against someone deliberately injecting BPDUs.
 
 ```
 SW1(config-if)# spanning-tree bpduguard enable
@@ -61,11 +61,11 @@ Run the rogue switch what-if: a switch with priority 0 plugged into an access po
 
 ## Loop guard (and UDLD)
 
-A fibre link can fail in one direction only. The switch at the far end stops receiving BPDUs on its alternate port, concludes the path is gone, and makes the port designated and forwarding — creating a loop. **Loop guard** (`spanning-tree guard loop`) puts such a port into **loop-inconsistent** (blocking) state instead. **UDLD** (Unidirectional Link Detection, Cisco) detects one-way links directly and err-disables them.
+A fibre link can fail in one direction only. The switch at the far end stops receiving BPDUs on its alternate port, concludes the path is gone, and makes the port designated and forwarding: creating a loop. **Loop guard** (`spanning-tree guard loop`) puts such a port into **loop-inconsistent** (blocking) state instead. **UDLD** (Unidirectional Link Detection, Cisco) detects one-way links directly and err-disables them.
 
 | Feature    | Where                                | Reacts to           | Action                    |
 | ---------- | ------------------------------------ | ------------------- | ------------------------- |
-| PortFast   | Edge ports                           | —                   | Forward immediately       |
+| PortFast   | Edge ports                           | n/a                 | Forward immediately       |
 | BPDU guard | Edge ports                           | Any BPDU            | Err-disable               |
 | Root guard | Ports that must not lead to the root | Superior BPDU       | Root-inconsistent (block) |
 | Loop guard | Root and alternate ports             | BPDUs stop arriving | Loop-inconsistent (block) |

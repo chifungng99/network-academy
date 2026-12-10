@@ -310,7 +310,7 @@ export function writeOspf(w: W, o: OspfPacket, bytes: number[]) {
             o.dbd.headers.map((h) => `${lsaName(h.type)} ${h.lsId} seq ${hex(h.seq, 8)}`).join('; ') ||
             'none',
           meaning:
-            'A summary of every LSA the sender has — just the headers. The receiver compares them with its own LSDB and requests anything missing or newer.',
+            'A summary of every LSA the sender has: just the headers. The receiver compares them with its own LSDB and requests anything missing or newer.',
         },
         body.slice(8),
       );
@@ -349,7 +349,7 @@ export function writeOspf(w: W, o: OspfPacket, bytes: number[]) {
                 : `adv ${l.advRouter} (the DR), seq ${hex(l.seq, 8)}, mask ${l.mask}, attached ${l.attached.join(', ')}`,
             meaning:
               l.type === 1
-                ? 'Router-LSA (type 1): every router describes its own links — point-to-point links to neighbours, links to transit networks (via the DR), and stub networks — each with its cost. The Fletcher checksum at bytes 16–17 protects it as it is flooded.'
+                ? 'Router-LSA (type 1): every router describes its own links (point-to-point links to neighbours, links to transit networks (via the DR), and stub networks) each with its cost. The Fletcher checksum at bytes 16–17 protects it as it is flooded.'
                 : 'Network-LSA (type 2): originated by the DR of a multi-access network, listing every router attached to it. In the SPF graph the network becomes a node, so N routers don’t need N × (N−1) links.',
           },
           b,

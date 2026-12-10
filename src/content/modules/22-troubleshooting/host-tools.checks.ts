@@ -66,7 +66,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'Nothing answered ARP for the gateway address — wrong gateway, wrong VLAN or a link problem',
+        label: 'Nothing answered ARP for the gateway address: wrong gateway, wrong VLAN or a link problem',
       },
       {
         id: 'b',

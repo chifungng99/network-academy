@@ -174,7 +174,7 @@ Learner feedback from the project lead (11 Dec 2026), fixed in steps:
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
 | **Slower simulations:** default playback 0.5× (a stored 1×, the old default, moves to 0.5×)                                                                                             | Built (on branch) |
 | **Show where the page changed:** a soft glow around the content area after in-app navigation                                                                                            | Built (on branch) |
-| **Writing style:** remove em dashes from everything a learner reads (lessons, questions, examples, quizzes, simulation narration, the interface), and add the rule to the content guide | Next              |
+| **Writing style:** remove em dashes from everything a learner reads (lessons, questions, examples, quizzes, simulation narration, the interface), and add the rule to the content guide | Built (on branch) |
 
 Still open (none started):
 

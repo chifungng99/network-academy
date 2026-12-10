@@ -61,7 +61,7 @@ export function WpaHandshake() {
             disabled={security === 'wpa3'}
             onChange={(e) => reset(setPmf)(e.target.checked)}
           />
-          Protected Management Frames (802.11w){security === 'wpa3' ? ' — required by WPA3' : ''}
+          Protected Management Frames (802.11w){security === 'wpa3' ? ', required by WPA3' : ''}
         </label>
       </div>
 

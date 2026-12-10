@@ -1,16 +1,16 @@
 ---
 title: VLSM design
-summary: Sizing each subnet to its need with variable-length masks — the method, the reason for "largest first", point-to-point links, and how addressing plans show up in assessments.
+summary: 'Sizing each subnet to its need with variable-length masks: the method, the reason for "largest first", point-to-point links, and how addressing plans show up in assessments.'
 estMinutes: 35
 objectives: [ccna2:1.3, np009:1.7]
 simulations: []
 glossary: [vlsm, cidr, subnet-mask]
 sources:
-  - title: 'RFC 4632 — Classless Inter-domain Routing (CIDR)'
+  - title: 'RFC 4632: Classless Inter-domain Routing (CIDR)'
     url: 'https://www.rfc-editor.org/rfc/rfc4632'
-  - title: 'RFC 1878 — Variable Length Subnet Table for IPv4'
+  - title: 'RFC 1878: Variable Length Subnet Table for IPv4'
     url: 'https://www.rfc-editor.org/rfc/rfc1878'
-  - title: 'RFC 3021 — Using 31-Bit Prefixes on IPv4 Point-to-Point Links'
+  - title: 'RFC 3021: Using 31-Bit Prefixes on IPv4 Point-to-Point Links'
     url: 'https://www.rfc-editor.org/rfc/rfc3021'
 lastReviewed: '2026-11-24'
 ---
@@ -42,7 +42,7 @@ What remains free is 192.168.1.228 – .255, which is one /30, one /29 and one /
 
 Every subnet must start on a multiple of its own block size. A /25 can only start at .0 or .128; a /26 only at .0, .64, .128 or .192. Allocating in decreasing size from the start guarantees that every subnet lands on a valid boundary with no gaps between them.
 
-If you place the small subnets first — a /30 at .0, then a /27 — the next /25 can no longer start at .0. It must jump to .128, leaving a hole you may never be able to fill.
+If you place the small subnets first (a /30 at .0, then a /27), the next /25 can no longer start at .0. It must jump to .128, leaving a hole you may never be able to fill.
 
 <Callout type="info" title="VLSM needs classless routing">
   With different masks inside one block, the mask must travel with every route. OSPF, EIGRP, BGP and RIPv2

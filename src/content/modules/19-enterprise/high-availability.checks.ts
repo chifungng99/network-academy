@@ -37,7 +37,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'Nothing — the other takes 70%',
+        label: 'Nothing: the other takes 70%',
       },
       {
         id: 'b',
@@ -109,8 +109,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation:
-      'Each thinks the other is gone and takes over — look for a VLAN or ACL problem between them.',
+    explanation: 'Each thinks the other is gone and takes over: look for a VLAN or ACL problem between them.',
     tags: ['enterprise', 'high-availability', 'hsrp'],
     objectives: ['ccna2:3.4'],
     difficulty: 'core',
@@ -210,7 +209,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Nothing — the virtual IP and MAC move to the new router',
+        label: 'Nothing: the virtual IP and MAC move to the new router',
       },
       {
         id: 'c',

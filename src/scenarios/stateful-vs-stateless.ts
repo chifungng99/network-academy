@@ -28,7 +28,7 @@ export const statefulVsStateless = defineScenario({
   id: 'stateful-vs-stateless',
   title: 'Stateful vs stateless filtering at the edge',
   summary:
-    'The policy: inside users may go out; the internet may reach only the DMZ web server; the DMZ may not reach inside. A stateful zone-based firewall enforces it — then try the same policy with stateless access lists, and with no filtering at all.',
+    'The policy: inside users may go out; the internet may reach only the DMZ web server; the DMZ may not reach inside. A stateful zone-based firewall enforces it, then try the same policy with stateless access lists, and with no filtering at all.',
   defaultLabel: 'Default: zone-based firewall (INSIDE, DMZ, OUTSIDE)',
   topology: edgeZones,
   actions: [
@@ -50,25 +50,25 @@ export const statefulVsStateless = defineScenario({
       variants: ['default'],
       match: { kind: 'firewall', device: 'FW1', rule: 'fw-inspect-new', nth: 1 },
       title: 'Inspected on the way out',
-      body: 'PC-A’s connection goes from the INSIDE zone to OUTSIDE. The INSIDE→OUTSIDE policy says **inspect**: let it through, and record it in the **session table** — PC-A’s address and port, WEB1’s address and port, TCP. Open FW1’s device tables to watch the table fill.',
+      body: 'PC-A’s connection goes from the INSIDE zone to OUTSIDE. The INSIDE→OUTSIDE policy says **inspect**: let it through, and record it in the **session table**: PC-A’s address and port, WEB1’s address and port, TCP. Open FW1’s device tables to watch the table fill.',
     },
     {
       variants: ['default'],
       match: { kind: 'firewall', device: 'FW1', rule: 'fw-session-return', nth: 1 },
       title: 'The reply is recognised',
-      body: 'WEB1’s SYN-ACK arrives from OUTSIDE heading INSIDE. There is **no** OUTSIDE→INSIDE policy at all — but this packet is the mirror image of a session in the table, so it is let in. That is what “stateful” means: the firewall remembers who started the conversation, and only that conversation’s replies get back in.',
+      body: 'WEB1’s SYN-ACK arrives from OUTSIDE heading INSIDE. There is **no** OUTSIDE→INSIDE policy at all, but this packet is the mirror image of a session in the table, so it is let in. That is what “stateful” means: the firewall remembers who started the conversation, and only that conversation’s replies get back in.',
     },
     {
       variants: ['default'],
       match: { kind: 'firewall', device: 'FW1', rule: 'fw-inspect-new', nth: 3 },
       title: 'Published: the DMZ web server only',
-      body: 'EXT1 connects to the DMZ web server on TCP 80. The OUTSIDE→DMZ policy has exactly one rule — inspect TCP to 203.0.113.10 port 80 — and this matches, so a session is created and the replies flow back.',
+      body: 'EXT1 connects to the DMZ web server on TCP 80. The OUTSIDE→DMZ policy has exactly one rule (inspect TCP to 203.0.113.10 port 80), and this matches, so a session is created and the replies flow back.',
     },
     {
       variants: ['default'],
       match: { kind: 'firewall', device: 'FW1', rule: 'fw-default-drop' },
       title: 'Anything else: dropped, silently',
-      body: 'EXT1’s ping to the same server doesn’t match the web rule, so it falls to the default: **drop**. No ICMP error goes back — EXT1 just times out, and learns nothing about what is there.',
+      body: 'EXT1’s ping to the same server doesn’t match the web rule, so it falls to the default: **drop**. No ICMP error goes back: EXT1 just times out, and learns nothing about what is there.',
     },
     {
       variants: ['default'],
@@ -80,31 +80,31 @@ export const statefulVsStateless = defineScenario({
       variants: ['acl-only'],
       match: { kind: 'acl', device: 'FW1', rule: 'acl-implicit-deny', nth: 1 },
       title: 'A stateless ACL can’t tell a reply',
-      body: 'OUTSIDE-IN permits only web traffic to the DMZ server. WEB1’s reply to PC-A (from port 80 to PC-A’s translated address and port) matches neither — so the implicit deny drops it. PC-A’s **own** browsing is broken by a rule meant to protect it. The ACL judges each packet alone, with no idea that PC-A asked for this.',
+      body: 'OUTSIDE-IN permits only web traffic to the DMZ server. WEB1’s reply to PC-A (from port 80 to PC-A’s translated address and port) matches neither, so the implicit deny drops it. PC-A’s **own** browsing is broken by a rule meant to protect it. The ACL judges each packet alone, with no idea that PC-A asked for this.',
     },
     {
       variants: ['acl-established'],
       match: { kind: 'acl', device: 'FW1', rule: 'acl-permit', nth: 1 },
       title: '`established` lets TCP replies in',
-      body: '`permit tcp any any established` matches TCP segments with ACK or RST set — replies, normally. PC-A’s browsing works again. But it lets in **any** TCP segment with ACK set, from anyone, to anything inside: a crafted packet passes just as well. It’s a heuristic, not state.',
+      body: '`permit tcp any any established` matches TCP segments with ACK or RST set: replies, normally. PC-A’s browsing works again. But it lets in **any** TCP segment with ACK set, from anyone, to anything inside: a crafted packet passes just as well. It’s a heuristic, not state.',
     },
     {
       variants: ['acl-established'],
       match: { kind: 'acl', device: 'FW1', rule: 'acl-implicit-deny', nth: 1 },
       title: '…and only TCP',
-      body: 'The echo reply to PC-A’s ping isn’t TCP, so `established` can’t match it, and the implicit deny drops it. UDP replies (DNS, for one) have the same problem. To make a stateless ACL work you end up permitting broad ranges of traffic inbound — which is how stateless rule sets grow holes.',
+      body: 'The echo reply to PC-A’s ping isn’t TCP, so `established` can’t match it, and the implicit deny drops it. UDP replies (DNS, for one) have the same problem. To make a stateless ACL work you end up permitting broad ranges of traffic inbound, which is how stateless rule sets grow holes.',
     },
     {
       variants: ['acl-only', 'acl-established'],
       match: { kind: 'complete', device: 'DMZ-WEB', rule: 'echo-reply' },
       title: 'And the DMZ reaches inside',
-      body: 'The ACL only filters what comes **in** from the outside. Nothing checks traffic from the DMZ to the inside, so the DMZ server pings PC-A freely. With zones, every pair of zones has a policy — and no policy means no traffic.',
+      body: 'The ACL only filters what comes **in** from the outside. Nothing checks traffic from the DMZ to the inside, so the DMZ server pings PC-A freely. With zones, every pair of zones has a policy, and no policy means no traffic.',
     },
     {
       variants: ['no-filtering'],
       match: { kind: 'complete', device: 'EXT1', rule: 'echo-reply' },
-      title: 'Everything works — including what shouldn’t',
-      body: 'With no filtering, EXT1 can ping the DMZ server and the DMZ server can reach PC-A. Only PAT stands between the internet and PC-A — and, as Module 14 showed, NAT isn’t a firewall: it does nothing for the DMZ, or for anything inside that connects out.',
+      title: 'Everything works, including what shouldn’t',
+      body: 'With no filtering, EXT1 can ping the DMZ server and the DMZ server can reach PC-A. Only PAT stands between the internet and PC-A, and, as Module 14 showed, NAT isn’t a firewall: it does nothing for the DMZ, or for anything inside that connects out.',
     },
   ],
   checkpoints: [
@@ -114,9 +114,9 @@ export const statefulVsStateless = defineScenario({
       match: { kind: 'firewall', device: 'FW1', rule: 'fw-session-return', nth: 1 },
       prompt: 'There is no OUTSIDE→INSIDE policy. Will WEB1’s reply to PC-A get through FW1?',
       options: [
-        { id: 'session', label: 'Yes — it matches a session PC-A opened' },
-        { id: 'no', label: 'No — there’s no policy for OUTSIDE→INSIDE' },
-        { id: 'any', label: 'Yes — firewalls allow all replies from port 80' },
+        { id: 'session', label: 'Yes: it matches a session PC-A opened' },
+        { id: 'no', label: 'No: there’s no policy for OUTSIDE→INSIDE' },
+        { id: 'any', label: 'Yes: firewalls allow all replies from port 80' },
       ],
       answer: (s) => (s.decision?.rule === 'fw-session-return' ? 'session' : 'no'),
       explanation:
@@ -129,7 +129,7 @@ export const statefulVsStateless = defineScenario({
       prompt: 'OUTSIDE-IN permits only TCP 80 to the DMZ server. What happens to WEB1’s reply to PC-A?',
       options: [
         { id: 'denied', label: 'Denied by the implicit deny' },
-        { id: 'permitted', label: 'Permitted — it’s a reply' },
+        { id: 'permitted', label: 'Permitted: it’s a reply' },
         { id: 'line10', label: 'Permitted by line 10 (it’s web traffic)' },
       ],
       answer: () => 'denied',
@@ -142,12 +142,12 @@ export const statefulVsStateless = defineScenario({
       match: { kind: 'app', device: 'PC-A', nth: 2 },
       prompt: 'With permit tcp any any established added, PC-A’s browsing works. Will its ping to WEB1 work?',
       options: [
-        { id: 'no', label: 'No — the echo reply isn’t TCP' },
-        { id: 'yes', label: 'Yes — it’s a reply too' },
+        { id: 'no', label: 'No: the echo reply isn’t TCP' },
+        { id: 'yes', label: 'Yes: it’s a reply too' },
       ],
       answer: () => 'no',
       explanation:
-        'established only matches TCP segments with ACK or RST set. ICMP and UDP replies need their own rules — or a stateful firewall.',
+        'established only matches TCP segments with ACK or RST set. ICMP and UDP replies need their own rules, or a stateful firewall.',
     },
     {
       id: 'dmz-inside',
@@ -161,7 +161,7 @@ export const statefulVsStateless = defineScenario({
       ],
       answer: () => 'drop',
       explanation:
-        'Between zones, the default is drop. Traffic is allowed only where a zone-pair policy says so — so a compromised DMZ server can’t reach the inside network.',
+        'Between zones, the default is drop. Traffic is allowed only where a zone-pair policy says so, so a compromised DMZ server can’t reach the inside network.',
     },
   ],
   variants: [

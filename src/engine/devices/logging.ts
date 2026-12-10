@@ -119,7 +119,7 @@ export function routerLog(
         host
           ? src
             ? ` logging trap ${SYSLOG_SEVERITY[level]} sends severities 0–${level} to ${host} over UDP 514${held.length ? `; ${held.map((m) => m.text.split(':')[0]).join(', ')} ${held.length > 1 ? 'are' : 'is'} less severe than that and stay${held.length > 1 ? '' : 's'} local` : ''}.`
-            : ` ${d.label} has no route to its syslog server ${host} any more${trapHost && !trapSrc ? ' (nor to its SNMP trap receiver)' : ''} — the failure it is reporting cut it off. The messages stay in its buffer, unseen until someone logs in.`
+            : ` ${d.label} has no route to its syslog server ${host} any more${trapHost && !trapSrc ? ' (nor to its SNMP trap receiver)' : ''}: the failure it is reporting cut it off. The messages stay in its buffer, unseen until someone logs in.`
           : ' No logging host is configured, so nobody is told: the messages wait in the buffer until someone runs show logging.'
       }${trapHost && trapSrc ? ` SNMP: a linkDown trap goes to the management station ${trapHost} (UDP 162).` : ''}`,
       data: { sent: toSend.length, held: held.length },
@@ -199,7 +199,7 @@ export function nmsInput(
       summary: `${d.label} stores ${fl.length} flow records from ${ip.src}`,
       decision: {
         rule: 'netflow-received',
-        detail: `The collector keeps flow records for weeks or months — far longer than full packet captures could be kept. Analysts query them later: who talked to this server, which host sent the most data out, which source touched dozens of ports.`,
+        detail: `The collector keeps flow records for weeks or months: far longer than full packet captures could be kept. Analysts query them later: who talked to this server, which host sent the most data out, which source touched dozens of ports.`,
       },
     });
     return true;
@@ -221,7 +221,7 @@ export function nmsInput(
       rule: u.app.kind === 'syslog' ? 'syslog-received' : 'snmp-trap-received',
       detail:
         u.app.kind === 'syslog'
-          ? `The syslog server stores it with everything else it receives, so messages from every device can be searched and correlated in one place — and kept even if the router reboots and loses its buffer. Nothing is acknowledged: a message lost on the way is simply gone.`
+          ? `The syslog server stores it with everything else it receives, so messages from every device can be searched and correlated in one place, and kept even if the router reboots and loses its buffer. Nothing is acknowledged: a message lost on the way is simply gone.`
           : `The management station decodes the trap with the IF-MIB: interface ${u.app.varbinds.find((v) => v.name.startsWith('ifDescr'))?.value} is administratively up (1) but operationally down (2). A monitoring dashboard would turn it red and alert someone.`,
     },
   });

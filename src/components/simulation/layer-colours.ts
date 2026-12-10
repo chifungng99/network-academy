@@ -1,4 +1,4 @@
-/** Colour token for each dissected layer — shared by the packet inspector and the Layers view. */
+/** Colour token for each dissected layer: shared by the packet inspector and the Layers view. */
 export const layerVar: Record<string, string> = {
   eth: 'var(--l2)',
   dot1q: 'var(--l2)',

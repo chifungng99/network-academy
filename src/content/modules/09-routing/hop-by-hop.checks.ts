@@ -203,7 +203,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'd',
-        label: 'Nothing — it loops for ever',
+        label: 'Nothing: it loops for ever',
       },
     ],
     answer: 'b',

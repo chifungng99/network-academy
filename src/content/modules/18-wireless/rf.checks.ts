@@ -192,7 +192,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'The BSSID — the AP radio’s MAC address',
+        label: 'The BSSID: the AP radio’s MAC address',
       },
       {
         id: 'c',

@@ -294,11 +294,11 @@ function HostView({
               <dt className="font-sans text-muted">Physical address</dt>
               <dd>{toWindowsMac(ifc.mac)}</dd>
               <dt className="font-sans text-muted">IPv4 address</dt>
-              <dd>{cidr?.address ?? '—'}</dd>
+              <dd>{cidr?.address ?? 'none'}</dd>
               <dt className="font-sans text-muted">Subnet mask</dt>
-              <dd>{cidr ? prefixToMask(cidr.prefix) : '—'}</dd>
+              <dd>{cidr ? prefixToMask(cidr.prefix) : 'none'}</dd>
               <dt className="font-sans text-muted">Default gateway</dt>
-              <dd>{gateway ?? '—'}</dd>
+              <dd>{gateway ?? 'none'}</dd>
               {dns && (
                 <>
                   <dt className="font-sans text-muted">DNS server</dt>
@@ -309,7 +309,7 @@ function HostView({
                 <>
                   <dt className="font-sans text-muted">DHCP enabled</dt>
                   <dd className={cn(changes.some((c) => c.table === 'dhcp') && 'bg-changed')}>
-                    Yes —{' '}
+                    Yes,{' '}
                     {state.dhcp?.state === 'BOUND'
                       ? `lease from ${lease!.server}, ${Math.round(lease!.leaseSeconds / 3600)} h`
                       : state.dhcp?.state === 'APIPA'
@@ -324,13 +324,13 @@ function HostView({
               <dd className={ifc.up === false ? 'text-bad' : 'text-ok'}>
                 {ifc.up === false
                   ? 'Media disconnected'
-                  : `Up — ${(ifc.speedMbps ?? 1000) >= 1000 ? `${(ifc.speedMbps ?? 1000) / 1000} Gb/s` : `${ifc.speedMbps} Mb/s`}, ${ifc.duplex ?? 'full'} duplex`}
+                  : `Up, ${(ifc.speedMbps ?? 1000) >= 1000 ? `${(ifc.speedMbps ?? 1000) / 1000} Gb/s` : `${ifc.speedMbps} Mb/s`}, ${ifc.duplex ?? 'full'} duplex`}
               </dd>
             </dl>
           </Section>
           <Section title="ARP cache" hint="arp -a">
             {state.arp.length === 0 ? (
-              <p className="text-faint">Empty — no dynamic entries.</p>
+              <p className="text-faint">Empty: no dynamic entries.</p>
             ) : (
               <table className="w-full font-mono">
                 <thead className="text-left text-faint">
@@ -366,7 +366,7 @@ function HostView({
           <ul className="font-mono">
             {state.pending.map((p, i) => (
               <li key={i}>
-                packet to {p.frame.payload.kind === 'ipv4' ? p.frame.payload.dst : '?'} — next hop {p.nextHop}
+                packet to {p.frame.payload.kind === 'ipv4' ? p.frame.payload.dst : '?'}: next hop {p.nextHop}
               </li>
             ))}
           </ul>
@@ -378,22 +378,22 @@ function HostView({
             {device.services!.map((sv, i) => (
               <li key={i}>
                 {sv.type === 'http'
-                  ? `HTTP server — listening on TCP ${sv.port}`
+                  ? `HTTP server: listening on TCP ${sv.port}`
                   : sv.type === 'https'
-                    ? `HTTPS server for ${sv.site} — TCP ${sv.port} (TLS 1.3, HTTP/2)${sv.http3 ? ` and UDP ${sv.port} (QUIC, HTTP/3)` : ''}`
+                    ? `HTTPS server for ${sv.site}: TCP ${sv.port} (TLS 1.3, HTTP/2)${sv.http3 ? ` and UDP ${sv.port} (QUIC, HTTP/3)` : ''}`
                     : sv.type === 'tcp-listener'
-                      ? `${sv.name} — listening on TCP ${sv.port}`
+                      ? `${sv.name}: listening on TCP ${sv.port}`
                       : sv.type === 'nms'
-                        ? 'Network management station — syslog (UDP 514), SNMP traps (UDP 162) and NetFlow (UDP 2055)'
+                        ? 'Network management station: syslog (UDP 514), SNMP traps (UDP 162) and NetFlow (UDP 2055)'
                         : sv.type === 'ids'
-                          ? `IDS sensor — inspects every frame mirrored to it${sv.siem ? `; alerts go to ${sv.siem} as syslog` : ''}`
+                          ? `IDS sensor: inspects every frame mirrored to it${sv.siem ? `; alerts go to ${sv.siem} as syslog` : ''}`
                           : sv.type === 'dhcp-server'
-                            ? `DHCP server — UDP 67 (${sv.scopes.length} scope${sv.scopes.length === 1 ? '' : 's'}: ${sv.scopes.map((x) => x.network).join(', ')})`
+                            ? `DHCP server: UDP 67 (${sv.scopes.length} scope${sv.scopes.length === 1 ? '' : 's'}: ${sv.scopes.map((x) => x.network).join(', ')})`
                             : sv.type === 'tcp-sink'
-                              ? `File receiver — listening on TCP ${sv.port} (receive buffer ${sv.bufferBytes ?? 65535} bytes)`
+                              ? `File receiver: listening on TCP ${sv.port} (receive buffer ${sv.bufferBytes ?? 65535} bytes)`
                               : sv.type === 'dns-recursive'
-                                ? 'Recursive DNS resolver — UDP 53'
-                                : `Authoritative DNS for “${sv.zone || '.'}” — UDP 53 (${sv.records.length} records)`}
+                                ? 'Recursive DNS resolver: UDP 53'
+                                : `Authoritative DNS for “${sv.zone || '.'}”, UDP 53 (${sv.records.length} records)`}
               </li>
             ))}
           </ul>
@@ -438,7 +438,7 @@ function HostView({
             >
               <dt className="text-faint">Connection</dt>
               <dd>
-                :{f.localPort} ↔ {f.remoteIp}:{f.remotePort} — {f.state} ({f.role})
+                :{f.localPort} ↔ {f.remoteIp}:{f.remotePort}: {f.state} ({f.role})
               </dd>
               {f.role === 'sender' ? (
                 <>
@@ -580,7 +580,7 @@ function SwitchView({
             {state.macTable.length === 0 && (
               <tr>
                 <td colSpan={4} className="py-1 font-sans text-faint">
-                  Empty — the switch hasn’t seen any frames yet.
+                  Empty: the switch hasn’t seen any frames yet.
                 </td>
               </tr>
             )}
@@ -703,7 +703,7 @@ function SwitchView({
             </table>
           ) : (
             <p className="text-faint">
-              No bindings yet — they’re learned from DHCP Acks arriving on a trusted port.
+              No bindings yet: they’re learned from DHCP Acks arriving on a trusted port.
             </p>
           )}
         </Section>
@@ -731,7 +731,7 @@ function SwitchView({
                     <td className="py-0.5 pr-3">{i.id}</td>
                     <td className="py-0.5 pr-3">{i.portSecurity!.maximum ?? 1}</td>
                     <td className="py-0.5 pr-3">
-                      {(state.secureMacs[i.id] ?? []).map(toCiscoMac).join(', ') || '—'}
+                      {(state.secureMacs[i.id] ?? []).map(toCiscoMac).join(', ') || 'none'}
                       {i.portSecurity!.sticky && (state.secureMacs[i.id] ?? []).length > 0 && ' (sticky)'}
                     </td>
                     <td className="py-0.5 pr-3">{state.violations[i.id] ?? 0}</td>
@@ -992,7 +992,7 @@ function RouterView({
               </tbody>
             </table>
           ) : (
-            <p className="text-faint">The cache is empty — no traffic since the last export.</p>
+            <p className="text-faint">The cache is empty: no traffic since the last export.</p>
           )}
         </Section>
       )}
@@ -1011,7 +1011,7 @@ function RouterView({
             <dd>
               {(() => {
                 const s = state.ipsec;
-                if (!s || s.state === 'idle') return 'none — waiting for interesting traffic';
+                if (!s || s.state === 'idle') return 'none: waiting for interesting traffic';
                 if (s.state === 'established') return `READY (${s.role})`;
                 if (s.state === 'failed') return `failed: ${s.failure}`;
                 return `negotiating (${s.state})`;

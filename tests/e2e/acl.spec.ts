@@ -25,7 +25,7 @@ async function answerAll(sim: Locator, answers: string[], max = 6) {
 test('ACLs: first match and hit counts, then a shadowed rule', async ({ page }) => {
   await page.goto('/simulations/acl-filtering');
   const sim = page.getByTestId('simulation');
-  await answerAll(sim, ['Line 10 matches: denied', 'Yes — line 20 permits it']);
+  await answerAll(sim, ['Line 10 matches: denied', 'Yes: line 20 permits it']);
   await expect(sim.getByText('Simulation complete.')).toBeVisible();
   await sim.getByRole('tab', { name: 'Device tables' }).click();
   await sim.getByRole('tab', { name: 'R1' }).click();

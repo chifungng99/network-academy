@@ -54,7 +54,7 @@ const FAULTS: Record<string, (t: Topology) => Topology> = {
 };
 const TICKETS = Object.keys(FAULTS);
 
-/** The cause, read from the trace itself — never from the ticket id. */
+/** The cause, read from the trace itself: never from the ticket id. */
 export function diagnose(trace: Trace): string {
   const rule = (r: string) => trace.steps.some((s) => s.decision?.rule === r);
   const arpFailed = trace.steps.find((s) => s.kind === 'arp-failed' && s.device === 'PC-A');
@@ -73,7 +73,7 @@ export function diagnose(trace: Trace): string {
 
 const DIAGNOSIS = {
   prompt:
-    'Diagnosis time. From the evidence so far — the trace, the packet list and the device tables — what is the cause?',
+    'Diagnosis time. From the evidence so far (the trace, the packet list and the device tables), what is the cause?',
   options: [
     { id: 'gateway', label: 'PC-A’s default gateway is wrong' },
     { id: 'mask', label: 'PC-A’s subnet mask is wrong' },
@@ -81,7 +81,7 @@ const DIAGNOSIS = {
     { id: 'acl', label: 'An access list on R1 blocks the traffic' },
     { id: 'return', label: 'WEB1 can’t send replies back (no default gateway)' },
     { id: 'service', label: 'The web service on WEB1 isn’t running' },
-    { id: 'none', label: 'Nothing — it works' },
+    { id: 'none', label: 'Nothing: it works' },
   ],
   explanation:
     'Every fault leaves a different fingerprint. ARP requests nobody answers: a host-configuration problem (which address is PC-A asking for?). NXDOMAIN from the authoritative server: the name, not the network. A denied ACL line and an “administratively prohibited” ICMP from the router: policy. A SYN that arrives but no SYN-ACK that leaves: the return path. An RST from the server: reachable, but nothing listening.',
@@ -104,13 +104,13 @@ export const troubleshootingTickets = defineScenario({
   id: 'troubleshooting-tickets',
   title: 'Help-desk tickets: find the fault',
   summary:
-    'PC-A opens the intranet: a DNS lookup, a TCP connection, an HTTP request — through one router to the server LAN. Watch the healthy baseline first, then work six tickets. Each injects one fault; the evidence is all in the trace, the packet list and the device tables. Before the step that settles it, you are asked for your diagnosis.',
+    'PC-A opens the intranet: a DNS lookup, a TCP connection, an HTTP request, through one router to the server LAN. Watch the healthy baseline first, then work six tickets. Each injects one fault; the evidence is all in the trace, the packet list and the device tables. Before the step that settles it, you are asked for your diagnosis.',
   defaultLabel: 'Baseline: everything working',
   topology: helpdeskBranch,
   actions: [{ at: 0, device: 'PC-A', action: { type: 'http-get', url: URL } }],
   untilMs: 10_000,
   assumptions: [
-    'Users: 192.168.10.0/24 (PC-A at .10, gateway R1 at .1). Servers: 192.168.30.0/24 — DNS1 at .53 (authoritative for corp.example, and PC-A’s DNS server) and WEB1 at .80 (the intranet, HTTP on port 80). R1 joins them with two connected routes.',
+    'Users: 192.168.10.0/24 (PC-A at .10, gateway R1 at .1). Servers: 192.168.30.0/24: DNS1 at .53 (authoritative for corp.example, and PC-A’s DNS server) and WEB1 at .80 (the intranet, HTTP on port 80). R1 joins them with two connected routes.',
     'In the baseline there are no ACLs, every device is configured correctly, and every cache starts empty.',
     'The trace ends where a packet’s fate is decided. SYN retransmissions and the browser’s eventual timeout message are not shown.',
     'Hosts behave like Windows 11; the servers like Linux. R1 behaves like Cisco IOS and sends ICMP unreachables for denied packets.',
@@ -128,7 +128,7 @@ export const troubleshootingTickets = defineScenario({
       variants: ['default'],
       match: { kind: 'route-decision', device: 'PC-A', nth: 1 },
       title: 'The DNS server is remote',
-      body: 'DNS1 (192.168.30.53) is on a different subnet, so PC-A sends the query to its default gateway. So even the DNS lookup depends on PC-A’s address, mask and gateway being right — which is why a gateway fault can look like a DNS fault to the user.',
+      body: 'DNS1 (192.168.30.53) is on a different subnet, so PC-A sends the query to its default gateway. So even the DNS lookup depends on PC-A’s address, mask and gateway being right, which is why a gateway fault can look like a DNS fault to the user.',
     },
     {
       variants: ['default'],
@@ -153,7 +153,7 @@ export const troubleshootingTickets = defineScenario({
       variants: TICKETS,
       match: { kind: 'app', device: 'PC-A' },
       title: 'New ticket',
-      body: 'Read the complaint (in the what-if description), then work it like an engineer: start at the user, follow the evidence, and compare every step with the baseline. Open the device tables and the packet list as you go — the cause is visible before it is named.\n\nYou will be asked for your diagnosis just before the step that settles it.',
+      body: 'Read the complaint (in the what-if description), then work it like an engineer: start at the user, follow the evidence, and compare every step with the baseline. Open the device tables and the packet list as you go: the cause is visible before it is named.\n\nYou will be asked for your diagnosis just before the step that settles it.',
     },
     // ── Ticket 1: wrong default gateway ──
     {
@@ -166,20 +166,20 @@ export const troubleshootingTickets = defineScenario({
       variants: ['ticket-1'],
       match: { kind: 'arp-failed', device: 'PC-A' },
       title: 'Cause: wrong default gateway',
-      body: '**Evidence.** PC-A correctly decided DNS1 is remote, then ARPed three times for **192.168.10.254** — its configured gateway, which no device owns. Nothing left the subnet: not even the DNS query.\n\n**What the user sees.** The browser can’t resolve the name, so it reports a *DNS* error — even though DNS is fine. Symptoms point at the layer that noticed, not the layer that failed.\n\n**Confirm.** `ipconfig /all` shows Default Gateway 192.168.10.254; `arp -a` has no entry for it; `ping 192.168.10.1` works.\n\n**Fix.** Set the gateway to 192.168.10.1 — or better, use DHCP so typing mistakes can’t happen.',
+      body: '**Evidence.** PC-A correctly decided DNS1 is remote, then ARPed three times for **192.168.10.254**: its configured gateway, which no device owns. Nothing left the subnet: not even the DNS query.\n\n**What the user sees.** The browser can’t resolve the name, so it reports a *DNS* error, even though DNS is fine. Symptoms point at the layer that noticed, not the layer that failed.\n\n**Confirm.** `ipconfig /all` shows Default Gateway 192.168.10.254; `arp -a` has no entry for it; `ping 192.168.10.1` works.\n\n**Fix.** Set the gateway to 192.168.10.1, or better, use DHCP so typing mistakes can’t happen.',
     },
     // ── Ticket 2: missing DNS record ──
     {
       variants: ['ticket-2'],
       match: { kind: 'app-data', device: 'DNS1' },
       title: 'The DNS server answers',
-      body: 'The query reached DNS1 through the router — so PC-A’s addressing and R1’s routing are fine. Read the answer.',
+      body: 'The query reached DNS1 through the router, so PC-A’s addressing and R1’s routing are fine. Read the answer.',
     },
     {
       variants: ['ticket-2'],
       match: { kind: 'complete', device: 'PC-A' },
       title: 'Cause: the DNS record is missing',
-      body: '**Evidence.** DNS1 is authoritative for corp.example and says intranet.corp.example **does not exist** (NXDOMAIN). The reply came back through R1, so the network works both ways. No TCP connection was ever attempted.\n\n**Confirm.** `nslookup intranet.corp.example` → “Non-existent domain”; `ping 192.168.30.80` (by address) works; the DNS server’s zone has no A record for intranet.\n\n**Fix.** Recreate the A record (192.168.30.80). Clients may have cached the negative answer, so `ipconfig /flushdns` speeds things up. Then find out how it disappeared — a change record, or a dynamic-update scavenging job.',
+      body: '**Evidence.** DNS1 is authoritative for corp.example and says intranet.corp.example **does not exist** (NXDOMAIN). The reply came back through R1, so the network works both ways. No TCP connection was ever attempted.\n\n**Confirm.** `nslookup intranet.corp.example` → “Non-existent domain”; `ping 192.168.30.80` (by address) works; the DNS server’s zone has no A record for intranet.\n\n**Fix.** Recreate the A record (192.168.30.80). Clients may have cached the negative answer, so `ipconfig /flushdns` speeds things up. Then find out how it disappeared: a change record, or a dynamic-update scavenging job.',
     },
     // ── Ticket 3: ACL on R1 ──
     {
@@ -192,7 +192,7 @@ export const troubleshootingTickets = defineScenario({
       variants: ['ticket-3'],
       match: { kind: 'complete', device: 'PC-A' },
       title: 'Cause: an access list on R1',
-      body: '**Evidence.** DNS worked (UDP 53 is permitted by line 20). PC-A’s SYN to 192.168.30.80 port 80 hit **line 10, deny tcp any host 192.168.30.80 eq www**, and R1 sent back ICMP **“administratively prohibited”** — from 192.168.10.1, the router, not the server. PC-A’s TCP stack gave up at once.\n\n**Confirm.** `show access-lists` (line 10’s hit counter rising); `show ip interface Gi0/0` (USERS-IN applied inbound); from PC-A, `ping 192.168.30.80` works but `Test-NetConnection 192.168.30.80 -Port 80` fails.\n\n**Fix.** Correct the ACL — then check the change record: the 06:00 router work introduced it.',
+      body: '**Evidence.** DNS worked (UDP 53 is permitted by line 20). PC-A’s SYN to 192.168.30.80 port 80 hit **line 10, deny tcp any host 192.168.30.80 eq www**, and R1 sent back ICMP **“administratively prohibited”**: from 192.168.10.1, the router, not the server. PC-A’s TCP stack gave up at once.\n\n**Confirm.** `show access-lists` (line 10’s hit counter rising); `show ip interface Gi0/0` (USERS-IN applied inbound); from PC-A, `ping 192.168.30.80` works but `Test-NetConnection 192.168.30.80 -Port 80` fails.\n\n**Fix.** Correct the ACL, then check the change record: the 06:00 router work introduced it.',
     },
     // ── Ticket 4: wrong subnet mask ──
     {
@@ -205,7 +205,7 @@ export const troubleshootingTickets = defineScenario({
       variants: ['ticket-4'],
       match: { kind: 'arp-failed', device: 'PC-A' },
       title: 'Cause: wrong subnet mask',
-      body: '**Evidence.** PC-A decided 192.168.30.53 is on its **own** subnet and ARPed for it directly. With a /16 mask (255.255.0.0), 192.168.10.10 and 192.168.30.53 are both in 192.168.0.0/16. But ARP doesn’t cross routers, so nobody answered.\n\n**Why printing still works.** The printer is in 192.168.10.0/24, which is inside the wrong /16 too, so local traffic is unaffected. Only remote destinations inside 192.168.0.0/16 break (internet destinations would still go to the gateway).\n\n**Confirm.** `ipconfig` shows Subnet Mask 255.255.0.0; `route print` shows 192.168.0.0/16 on-link.\n\n**Fix.** 255.255.255.0 — and use DHCP.',
+      body: '**Evidence.** PC-A decided 192.168.30.53 is on its **own** subnet and ARPed for it directly. With a /16 mask (255.255.0.0), 192.168.10.10 and 192.168.30.53 are both in 192.168.0.0/16. But ARP doesn’t cross routers, so nobody answered.\n\n**Why printing still works.** The printer is in 192.168.10.0/24, which is inside the wrong /16 too, so local traffic is unaffected. Only remote destinations inside 192.168.0.0/16 break (internet destinations would still go to the gateway).\n\n**Confirm.** `ipconfig` shows Subnet Mask 255.255.0.0; `route print` shows 192.168.0.0/16 on-link.\n\n**Fix.** 255.255.255.0, and use DHCP.',
     },
     // ── Ticket 5: WEB1 has no default gateway ──
     {
@@ -218,20 +218,20 @@ export const troubleshootingTickets = defineScenario({
       variants: ['ticket-5'],
       match: { kind: 'no-route', device: 'WEB1' },
       title: 'Cause: WEB1 has no default gateway',
-      body: '**Evidence.** The SYN reached WEB1, which built a SYN-ACK — but 192.168.10.10 isn’t on WEB1’s subnet and WEB1 has **no default gateway**, so the reply is discarded inside the server. PC-A waits, retransmits its SYN, and eventually times out.\n\n**Why the server team says it works.** From WEB1 itself, or from DNS1 on the same subnet, the page loads: no gateway needed. Only remote clients fail.\n\n**Confirm.** On WEB1, `ip route` has no default route; `tcpdump -i eth0 port 80` shows SYNs arriving and nothing leaving.\n\n**Fix.** `ip route add default via 192.168.30.1`, and make it persistent in the server’s network configuration.',
+      body: '**Evidence.** The SYN reached WEB1, which built a SYN-ACK, but 192.168.10.10 isn’t on WEB1’s subnet and WEB1 has **no default gateway**, so the reply is discarded inside the server. PC-A waits, retransmits its SYN, and eventually times out.\n\n**Why the server team says it works.** From WEB1 itself, or from DNS1 on the same subnet, the page loads: no gateway needed. Only remote clients fail.\n\n**Confirm.** On WEB1, `ip route` has no default route; `tcpdump -i eth0 port 80` shows SYNs arriving and nothing leaving.\n\n**Fix.** `ip route add default via 192.168.30.1`, and make it persistent in the server’s network configuration.',
     },
     // ── Ticket 6: web service stopped ──
     {
       variants: ['ticket-6'],
       match: { kind: 'tcp', device: 'WEB1', nth: 1 },
-      title: 'WEB1 answers — but how?',
+      title: 'WEB1 answers, but how?',
       body: 'The SYN reached WEB1, so DNS, addressing and routing all work. In the baseline WEB1 replied with a SYN-ACK. Look at the flags in this reply.',
     },
     {
       variants: ['ticket-6'],
       match: { kind: 'complete', device: 'PC-A' },
       title: 'Cause: the web service isn’t running',
-      body: '**Evidence.** WEB1 answered the SYN with **RST** (reset): “connection refused”. The server is up and reachable — its operating system replied — but no application is listening on port 80. That’s why it answers ping.\n\n**Refused versus timed out.** An RST comes back at once from the host; a firewall dropping silently, or a missing return route, gives a timeout; an ACL with ICMP gives “administratively prohibited” from a router. Three different fingerprints.\n\n**Confirm.** On WEB1, `ss -tlnp` shows nothing on :80; `systemctl status nginx` shows it failed after the reboot.\n\n**Fix.** Start the service and enable it at boot (`systemctl enable --now nginx`), then find out why it failed.',
+      body: '**Evidence.** WEB1 answered the SYN with **RST** (reset): “connection refused”. The server is up and reachable (its operating system replied), but no application is listening on port 80. That’s why it answers ping.\n\n**Refused versus timed out.** An RST comes back at once from the host; a firewall dropping silently, or a missing return route, gives a timeout; an ACL with ICMP gives “administratively prohibited” from a router. Three different fingerprints.\n\n**Confirm.** On WEB1, `ss -tlnp` shows nothing on :80; `systemctl status nginx` shows it failed after the reboot.\n\n**Fix.** Start the service and enable it at boot (`systemctl enable --now nginx`), then find out why it failed.',
     },
   ],
   checkpoints: [
@@ -241,13 +241,13 @@ export const troubleshootingTickets = defineScenario({
       match: { kind: 'route-decision', device: 'PC-A', nth: 1 },
       prompt: 'PC-A must send its DNS query to DNS1 at 192.168.30.53. Where does it send the frame?',
       options: [
-        { id: 'direct', label: 'Directly to DNS1 — it ARPs for 192.168.30.53' },
+        { id: 'direct', label: 'Directly to DNS1: it ARPs for 192.168.30.53' },
         { id: 'gateway', label: 'To its default gateway, R1 (192.168.10.1)' },
         { id: 'broadcast', label: 'As a broadcast, so any DNS server can answer' },
       ],
       answer: (step) => (step.decision?.rule === 'same-subnet' ? 'direct' : 'gateway'),
       explanation:
-        '192.168.30.53 is outside PC-A’s 192.168.10.0/24, so the query goes via the default gateway. That makes DNS depend on PC-A’s mask and gateway — remember this when a ticket says “DNS is broken”.',
+        '192.168.30.53 is outside PC-A’s 192.168.10.0/24, so the query goes via the default gateway. That makes DNS depend on PC-A’s mask and gateway: remember this when a ticket says “DNS is broken”.',
     },
     diagnosisAt('ticket-1', { kind: 'arp-failed', device: 'PC-A' }),
     diagnosisAt('ticket-2', { kind: 'complete', device: 'PC-A' }),
@@ -289,7 +289,7 @@ export const troubleshootingTickets = defineScenario({
       id: 'ticket-5',
       label: 'Ticket 5: “The rebuilt web server doesn’t answer”',
       description:
-        'WEB1 was rebuilt yesterday. The server team says the web service is running — they can open the page from the server itself.',
+        'WEB1 was rebuilt yesterday. The server team says the web service is running: they can open the page from the server itself.',
       patchTopology: FAULTS['ticket-5'],
     },
     {

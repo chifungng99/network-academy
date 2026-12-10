@@ -97,7 +97,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Yes — negative caching, for a time set by the zone’s SOA',
+        label: 'Yes: negative caching, for a time set by the zone’s SOA',
       },
       {
         id: 'c',

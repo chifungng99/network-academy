@@ -161,7 +161,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: ['a', 'b', 'c'],
     explanation:
-      'CDP announces device, platform, version, addresses and VLANs in clear text — but not passwords.',
+      'CDP announces device, platform, version, addresses and VLANs in clear text, but not passwords.',
     tags: ['cdp-lldp', 'security'],
     objectives: ['ccna2:4.7'],
     difficulty: 'core',

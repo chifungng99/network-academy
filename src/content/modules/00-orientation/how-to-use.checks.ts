@@ -8,7 +8,7 @@ export const questions: QuestionInput[] = [
     prompt: 'A simulation pauses with “Predict before you see”. What is the most useful thing to do?',
     options: [
       { id: 'a', label: 'Commit to your best answer, then read the explanation' },
-      { id: 'b', label: 'Skip it — predictions don’t affect anything' },
+      { id: 'b', label: 'Skip it: predictions don’t affect anything' },
       { id: 'c', label: 'Look the answer up in the packet list first' },
     ],
     answer: 'a',
@@ -39,7 +39,7 @@ export const questions: QuestionInput[] = [
     prompt: 'You passed a topic’s check today and pass it again tomorrow. What is its status?',
     options: [
       { id: 'a', label: 'Mastered' },
-      { id: 'b', label: 'Practised — a re-check only counts once at least 3 days have passed' },
+      { id: 'b', label: 'Practised: a re-check only counts once at least 3 days have passed' },
       { id: 'c', label: 'Needs review' },
     ],
     answer: 'b',
@@ -72,7 +72,7 @@ export const questions: QuestionInput[] = [
       {
         id: 'b',
         label:
-          'They still happen and their frames appear in the packet list — they just aren’t animated one by one',
+          'They still happen and their frames appear in the packet list: they just aren’t animated one by one',
       },
       { id: 'c', label: 'They are replayed at the end' },
     ],
@@ -112,7 +112,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: 'a',
     explanation:
-      'Every model simplifies. Stating the simplifications keeps you from mistaking the model for the whole truth — the same discipline you need when you write up a network assessment.',
+      'Every model simplifies. Stating the simplifications keeps you from mistaking the model for the whole truth: the same discipline you need when you write up a network assessment.',
     tags: ['course'],
     difficulty: 'foundation',
   },
@@ -122,7 +122,7 @@ export const questions: QuestionInput[] = [
     prompt: 'Where is your progress stored?',
     options: [
       { id: 'a', label: 'In an online account' },
-      { id: 'b', label: 'In this browser’s local storage, on this device — export it to back it up' },
+      { id: 'b', label: 'In this browser’s local storage, on this device: export it to back it up' },
       { id: 'c', label: 'It isn’t stored; it resets each visit' },
     ],
     answer: 'b',
@@ -142,7 +142,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: 'a',
     explanation:
-      'Variants change one condition — a device off, a cache already full, a different protocol — and the engine re-runs everything from scratch.',
+      'Variants change one condition (a device off, a cache already full, a different protocol) and the engine re-runs everything from scratch.',
     tags: ['course'],
     difficulty: 'foundation',
   },

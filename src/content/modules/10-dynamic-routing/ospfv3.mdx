@@ -1,14 +1,14 @@
 ---
 title: OSPFv3 for IPv6
-summary: What changes when OSPF carries IPv6 — link-local neighbours, a 32-bit router ID that still needs setting, new LSA types — and how to configure and verify it.
+summary: What changes when OSPF carries IPv6 (link-local neighbours, a 32-bit router ID that still needs setting, new LSA types) and how to configure and verify it.
 estMinutes: 20
 objectives: [ccna2:3.3, ccna2:1.4]
 simulations: []
 glossary: [ospf, router-id, link-local, lsa]
 sources:
-  - title: 'RFC 5340 — OSPF for IPv6'
+  - title: 'RFC 5340: OSPF for IPv6'
     url: 'https://www.rfc-editor.org/rfc/rfc5340'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.3 OSPFv2 and OSPFv3)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (3.3 OSPFv2 and OSPFv3)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-26'
 ---
@@ -26,7 +26,7 @@ plumbing.
 | Packets sent from              | The interface's IPv4 address             | The interface's **link-local** address                                                               |
 | Multicast groups               | 224.0.0.5 / 224.0.0.6                    | **FF02::5** / **FF02::6**                                                                            |
 | Enabled by                     | `network` statements or `ip ospf … area` | Per interface: `ipv6 ospf 1 area 0`                                                                  |
-| Router ID                      | 32-bit, from IPv4 addresses if not set   | Still 32-bit — **set it manually** if the router has no IPv4 addresses                               |
+| Router ID                      | 32-bit, from IPv4 addresses if not set   | Still 32-bit: **set it manually** if the router has no IPv4 addresses                                |
 | Prefixes in LSAs               | Inside Router/Network LSAs               | Moved to separate LSAs (Link-LSA, Intra-Area-Prefix LSA); Router/Network LSAs describe topology only |
 | Authentication                 | Built into OSPF                          | Uses IPsec (or the authentication trailer of RFC 7166)                                               |
 | Next hops in the routing table | Neighbour's IPv4 address                 | Neighbour's **link-local** address                                                                   |
@@ -63,8 +63,8 @@ O   2001:DB8:30::/64 [110/2]
 The next hop is R2's link-local address, as with the IPv6 static routes in Module 09.
 
 <Callout type="info" title="Not simulated here">
-  The simulator runs OSPFv2. OSPFv3 behaves the same way at the level this course models — same states, same
-  election, same SPF — with the differences listed above.
+  The simulator runs OSPFv2. OSPFv3 behaves the same way at the level this course models: same states, same
+  election, same SPF: with the differences listed above.
 </Callout>
 
 ## Check your understanding

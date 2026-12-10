@@ -8,11 +8,11 @@ estMinutes: 60
 topics: [09-routing/inter-vlan, 07-switching/dot1q, 07-switching/access-trunk]
 objectives: [ccna2:2.1, ccna2:2.4, ccna2:3.1, np009:2.2]
 sources:
-  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+  - title: 'Cisco Networking Academy: Cisco Packet Tracer'
     url: 'https://www.netacad.com/cisco-packet-tracer'
-  - title: 'IEEE 802.1 Working Group — 802.1Q Bridges and Bridged Networks'
+  - title: 'IEEE 802.1 Working Group: 802.1Q Bridges and Bridged Networks'
     url: 'https://www.ieee802.org/1/'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (2.1, 3.1)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (2.1, 3.1)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-12-02'
 ---
@@ -48,10 +48,10 @@ lastReviewed: '2026-12-02'
 | ------------------------- | ---- | ------------- | ------------- | ------------ |
 | PC-S                      | 10   | 192.168.10.11 | 255.255.255.0 | 192.168.10.1 |
 | PC-G                      | 20   | 192.168.20.11 | 255.255.255.0 | 192.168.20.1 |
-| R1 Gi0/0.10 / MLS1 Vlan10 | 10   | 192.168.10.1  | 255.255.255.0 | —            |
-| R1 Gi0/0.20 / MLS1 Vlan20 | 20   | 192.168.20.1  | 255.255.255.0 | —            |
+| R1 Gi0/0.10 / MLS1 Vlan10 | 10   | 192.168.10.1  | 255.255.255.0 | n/a          |
+| R1 Gi0/0.20 / MLS1 Vlan20 | 20   | 192.168.20.1  | 255.255.255.0 | n/a          |
 
-## Part 1 — Router-on-a-stick
+## Part 1: Router-on-a-stick
 
 1. Place a **2960** switch, a **2911** router and two PCs. Cable the PCs to Fa0/1 and Fa0/2, and SW1 Gi0/1 to R1 Gi0/0 (straight-through).
 2. Address the PCs, **including the default gateway**.
@@ -85,7 +85,7 @@ lastReviewed: '2026-12-02'
 
    The physical interface has no IP address. It only needs `no shutdown`; the subinterfaces inherit its state.
 
-## Part 2 — Verify it, then break it
+## Part 2: Verify it, then break it
 
 1. On R1, `show ip interface brief`. Gi0/0, Gi0/0.10 and Gi0/0.20 should all be **up / up**.
 2. `show ip route`. Expect two **C** (connected) and two **L** (local) entries:
@@ -113,7 +113,7 @@ interface GigabitEthernet0/0.20
 
 Test, then find the fault using R1's `show running-config`, and fix it.
 
-## Part 3 — The same thing on a Layer 3 switch
+## Part 3: The same thing on a Layer 3 switch
 
 1. In a fresh workspace (or after deleting R1 and SW1), place a **3560-24PS** multilayer switch and the two PCs on Fa0/1 and Fa0/2. Keep the PC addresses.
 2. On MLS1:

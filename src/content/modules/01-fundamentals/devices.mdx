@@ -1,23 +1,23 @@
 ---
 title: Network devices and their roles
-summary: NICs, switches, routers, firewalls, access points, controllers, load balancers and servers — what each one does, and the layer it works at.
+summary: 'NICs, switches, routers, firewalls, access points, controllers, load balancers and servers: what each one does, and the layer it works at.'
 estMinutes: 25
 objectives: [np009:1.2]
 simulations: [protocol-stack-elevator]
 glossary: [nic, switch, router, firewall, access-point, mac-address, ip-address]
 sources:
-  - title: 'IEEE 802.1D — MAC Bridges (switch forwarding)'
+  - title: 'IEEE 802.1D: MAC Bridges (switch forwarding)'
     url: 'https://www.ieee802.org/1/'
-  - title: 'RFC 1812 — Requirements for IP Version 4 Routers'
+  - title: 'RFC 1812: Requirements for IP Version 4 Routers'
     url: 'https://www.rfc-editor.org/rfc/rfc1812'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-24'
 ---
 
 # Network devices and their roles
 
-Every network device does one main job. The best way to remember each one is to ask **what it reads to make its decision** — which is also the layer it works at.
+Every network device does one main job. The best way to remember each one is to ask **what it reads to make its decision**, which is also the layer it works at.
 
 | Device                          | Main job                                                                | Decides using                         | Layer        |
 | ------------------------------- | ----------------------------------------------------------------------- | ------------------------------------- | ------------ |
@@ -39,13 +39,13 @@ Every network device does one main job. The best way to remember each one is to 
 - A <Term id="router">router</Term> connects **different** networks. It reads the destination IP address, looks it up in its routing table and forwards the packet towards the next hop. Your home "router" is actually a router, a switch, an access point, a firewall and a DHCP server in one box.
 - A <Term id="firewall">firewall</Term> enforces **policy**: which traffic is allowed between zones. Modern next-generation firewalls (NGFW) also identify applications and users.
 
-Watch a switch and a router handle the same request — the switch stops at Layer 2, the router goes up to Layer 3:
+Watch a switch and a router handle the same request. The switch stops at Layer 2; the router goes up to Layer 3:
 
 <Simulation id="protocol-stack-elevator" topic="01-fundamentals/devices" view="layers" />
 
 <Callout type="info" title="Physical and virtual">
   All of these also exist as software: virtual switches inside hypervisors, cloud routers and firewalls, load
-  balancers as a service. Same jobs, same layers — just no box to plug in (Modules 19 and 21).
+  balancers as a service. Same jobs, same layers: just no box to plug in (Modules 19 and 21).
 </Callout>
 
 <ConsultantLens>

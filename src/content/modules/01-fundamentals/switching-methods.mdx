@@ -6,9 +6,9 @@ objectives: [np009:1.6]
 simulations: []
 glossary: [bandwidth, latency, router]
 sources:
-  - title: 'Paul Baran — On Distributed Communications (RAND, 1964)'
+  - title: 'Paul Baran: On Distributed Communications (RAND, 1964)'
     url: 'https://www.rand.org/pubs/research_memoranda/RM3420.html'
-  - title: 'RFC 1122 — Requirements for Internet Hosts'
+  - title: 'RFC 1122: Requirements for Internet Hosts'
     url: 'https://www.rfc-editor.org/rfc/rfc1122'
 lastReviewed: '2026-11-24'
 ---
@@ -22,13 +22,13 @@ There are two fundamentally different ways to share a network between many users
 The traditional telephone network set up a **circuit** for each call: a path through the exchanges, with a fixed share of capacity on every link **reserved** for that call until you hung up.
 
 - **Good:** once the call is set up, delivery is steady and predictable: constant bandwidth, constant delay, no queues.
-- **Bad:** setting up the circuit takes time, and the reserved capacity is **wasted** whenever you're silent. A link split into 10 circuits can carry 10 calls — and the 11th caller gets a busy signal even if the line is mostly idle.
+- **Bad:** setting up the circuit takes time, and the reserved capacity is **wasted** whenever you're silent. A link split into 10 circuits can carry 10 calls, and the 11th caller gets a busy signal even if the line is mostly idle.
 
 ## Packet switching
 
 The internet breaks data into **packets**, each carrying its own destination address. Every link is **shared**: routers forward each packet as it arrives, and packets from many conversations interleave on the wire.
 
-- **Good:** no setup, and no idle reservations — when others are quiet, you get the whole link. Bursty traffic (like almost all computer traffic) shares links extremely efficiently. And if a link fails, routers simply send packets another way.
+- **Good:** no setup, and no idle reservations: when others are quiet, you get the whole link. Bursty traffic (like almost all computer traffic) shares links extremely efficiently. And if a link fails, routers simply send packets another way.
 - **Bad:** no guarantees. When many people send at once, packets **queue**, so delay varies (jitter) and queues can overflow (loss). Each router also has to receive a whole packet before forwarding it (**store-and-forward**), adding a little delay per hop.
 
 ## Race them
@@ -37,8 +37,8 @@ The internet breaks data into **packets**, each carrying its own destination add
 
 <Callout type="key" title="Why packet switching won">
   Computer traffic is **bursty**: long silences, then a burst. Reserving capacity for bursty traffic wastes
-  most of it. Sharing by packets lets far more users use the same links — and routing around failures makes
-  the network resilient, the property Paul Baran was designing for at RAND in the early 1960s.
+  most of it. Sharing by packets lets far more users use the same links, and routing around failures makes the
+  network resilient, the property Paul Baran was designing for at RAND in the early 1960s.
 </Callout>
 
 ## The ideas didn't disappear

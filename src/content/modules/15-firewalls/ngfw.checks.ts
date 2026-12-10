@@ -13,7 +13,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Almost every application — and plenty of malware — uses 443',
+        label: 'Almost every application, and plenty of malware, uses 443',
       },
       {
         id: 'c',
@@ -69,7 +69,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'The directory or SSO — e.g. Active Directory logins mapped to IP addresses',
+        label: 'The directory or SSO: e.g. Active Directory logins mapped to IP addresses',
       },
       {
         id: 'c',
@@ -209,7 +209,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'The NGFW features aren’t being used — it is effectively a stateful firewall',
+        label: 'The NGFW features aren’t being used: it is effectively a stateful firewall',
       },
       {
         id: 'c',

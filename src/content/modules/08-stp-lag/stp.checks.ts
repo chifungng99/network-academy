@@ -135,7 +135,7 @@ export const questions: QuestionInput[] = [
       {
         id: 'a',
         label:
-          'Otherwise the switch with the lowest MAC — often the oldest — becomes root, and traffic follows the tree to it',
+          'Otherwise the switch with the lowest MAC, often the oldest, becomes root, and traffic follows the tree to it',
       },
       {
         id: 'b',

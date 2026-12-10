@@ -174,7 +174,7 @@ export function aclPermits(
     layer: acl.type === 'standard' ? 3 : 4,
     ingress: direction === 'in' ? ifc.id : undefined,
     frame,
-    summary: `${device.label} ${permit ? 'permits' : 'denies'} ${describePacket(p)}: ${line ? `ACL ${acl.name} line ${line}` : `no line of ACL ${acl.name} matches — implicit deny`}`,
+    summary: `${device.label} ${permit ? 'permits' : 'denies'} ${describePacket(p)}: ${line ? `ACL ${acl.name} line ${line}` : `no line of ACL ${acl.name} matches, implicit deny`}`,
     decision: {
       rule: permit ? 'acl-permit' : index === null ? 'acl-implicit-deny' : 'acl-deny',
       detail: `Access list ${acl.name} (${acl.type}) is applied ${where}${direction === 'in' ? ', so it is checked as the packet arrives, before routing' : ', so it is checked after routing, as the packet leaves'}. ${
@@ -183,11 +183,11 @@ export function aclPermits(
           : `An extended ACL can match protocol, source, destination and ports: here ${describePacket(p)}. `
       }${
         earlier > 0
-          ? `${earlier === 1 ? 'The first line does' : `The first ${earlier} lines do`} not match${index === null ? '' : ';'} `
+          ? `${earlier === 1 ? 'The first line does' : `The first ${earlier} lines do`} not match${index === null ? ',' : ';'} `
           : ''
       }${
         index === null
-          ? `${earlier > 0 ? '— and ' : ''}nothing else is left: every ACL ends with an invisible "deny any", so the packet is dropped.`
+          ? `${earlier > 0 ? 'and ' : ''}nothing else is left: every ACL ends with an invisible "deny any", so the packet is dropped.`
           : `line ${seqOf(acl, index)} (${aclEntryText(acl, acl.entries[index]!)}) matches first, so the packet is ${permit ? 'permitted' : 'denied'} and no later line is checked.`
       }${permit ? '' : ` ${device.label} drops it and tells the sender with ICMP Destination Unreachable, code 13 (administratively prohibited).`}`,
       data: { acl: acl.name, line: index === null ? null : seqOf(acl, index), permit },

@@ -8,13 +8,13 @@ estMinutes: 75
 topics: [10-dynamic-routing/ospf-neighbours, 10-dynamic-routing/ospf-dr, 10-dynamic-routing/ospf-spf]
 objectives: [ccna2:3.3, ccna2:3.1, np009:2.1]
 sources:
-  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+  - title: 'Cisco Networking Academy: Cisco Packet Tracer'
     url: 'https://www.netacad.com/cisco-packet-tracer'
-  - title: 'RFC 2328 — OSPF Version 2 (§9.4 electing the Designated Router; §10 the neighbour data structure)'
+  - title: 'RFC 2328: OSPF Version 2 (§9.4 electing the Designated Router; §10 the neighbour data structure)'
     url: 'https://www.rfc-editor.org/rfc/rfc2328'
-  - title: 'FRRouting documentation — OSPFv2'
+  - title: 'FRRouting documentation: OSPFv2'
     url: 'https://docs.frrouting.org/en/latest/ospfd.html'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.3)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (3.3)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-12-02'
 ---
@@ -48,7 +48,7 @@ All four routers' Gi0/0 ports connect to one **2960** switch (not shown), so the
 | R3     | 3.3.3.3   | 10.0.0.3/24 | 172.16.3.1/24 |
 | R4     | 4.4.4.4   | 10.0.0.4/24 | 172.16.4.1/24 |
 
-## Part 1 — Build and configure
+## Part 1: Build and configure
 
 1. Place four **2911** routers and a **2960** switch. Connect each router's Gi0/0 to the switch.
 2. On each router (R1 shown; change the numbers for the others):
@@ -72,7 +72,7 @@ All four routers' Gi0/0 ports connect to one **2960** switch (not shown), so the
 
 4. The first router you configured probably elected itself DR while it was alone. Elections depend on who is up when, so start from a clean slate: shut down **Gi0/0 on all four routers**, then bring them back up (`no shutdown`) quickly, one after another. Wait for the adjacencies to reach FULL again.
 
-## Part 2 — Read the neighbour table
+## Part 2: Read the neighbour table
 
 1. On **R1**, run `show ip ospf neighbor`. Expect something like:
 
@@ -94,7 +94,7 @@ All four routers' Gi0/0 ports connect to one **2960** switch (not shown), so the
 
    Look closely at the prefix length. You configured /24 on the loopbacks.
 
-## Part 3 — Steer the election
+## Part 3: Steer the election
 
 1. On any router, `show ip ospf interface GigabitEthernet0/0`. Note the **Designated Router** and **Backup Designated Router** lines. **Predict first:** after the clean restart in Part 1, which routers should have won, and why?
 2. Make R1 the preferred DR, by raising its priority:
@@ -109,7 +109,7 @@ All four routers' Gi0/0 ports connect to one **2960** switch (not shown), so the
 5. Now take the current DR down: `shutdown` on its Gi0/0. Wait (or press **Fast Forward Time**), then check the DR and BDR again from R1.
 6. Bring it back (`no shutdown`). Once it's FULL again, check its role.
 
-## Part 4 — A router fails
+## Part 4: A router fails
 
 Unlike a cable pull at R1's own port, a failure elsewhere on a shared segment isn't seen as a link-down by the others.
 

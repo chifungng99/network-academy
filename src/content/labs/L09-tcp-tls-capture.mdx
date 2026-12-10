@@ -8,19 +8,19 @@ estMinutes: 50
 topics: [11-transport/tcp-handshake, 11-transport/teardown, 13-app-protocols/tls]
 objectives: [np009:1.1, np009:1.4, np009:4.1, np009:5.5]
 sources:
-  - title: 'RFC 9293 — Transmission Control Protocol (TCP)'
+  - title: 'RFC 9293: Transmission Control Protocol (TCP)'
     url: 'https://www.rfc-editor.org/rfc/rfc9293'
-  - title: 'RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3'
+  - title: 'RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3'
     url: 'https://www.rfc-editor.org/rfc/rfc8446'
-  - title: 'Wireshark — Display filter reference: TCP'
+  - title: 'Display filter reference: TCP (Wireshark)'
     url: 'https://www.wireshark.org/docs/dfref/t/tcp.html'
-  - title: 'Wireshark — Display filter reference: TLS'
+  - title: 'Display filter reference: TLS (Wireshark)'
     url: 'https://www.wireshark.org/docs/dfref/t/tls.html'
-  - title: 'Wireshark wiki — TLS (decrypting with a key log file)'
+  - title: 'Wireshark wiki: TLS (decrypting with a key log file)'
     url: 'https://wiki.wireshark.org/TLS'
-  - title: 'curl — command-line manual'
+  - title: 'curl: command-line manual'
     url: 'https://curl.se/docs/manpage.html'
-  - title: 'RFC 2606 — Reserved Top Level DNS Names (example.com)'
+  - title: 'RFC 2606: Reserved Top Level DNS Names (example.com)'
     url: 'https://www.rfc-editor.org/rfc/rfc2606'
 lastReviewed: '2026-12-02'
 ---
@@ -44,7 +44,7 @@ Wireshark (from L00) and the Terminal. The target is **example.com**, a domain r
   203.0.113.10 (a documentation address); your capture shows the real ones.
 </Callout>
 
-## Step 1 — Capture one connection
+## Step 1: Capture one connection
 
 1. In Wireshark, choose your Wi-Fi or Ethernet interface, and set the **capture filter** to `tcp port 443`. Start capturing.
 2. In Terminal:
@@ -63,13 +63,13 @@ Wireshark (from L00) and the Terminal. The target is **example.com**, a domain r
 
 4. Right-click the ClientHello → **Conversation Filter → TCP**. Now only this one connection is shown (the filter becomes `tcp.stream eq N`).
 
-## Step 2 — The three-way handshake
+## Step 2: The three-way handshake
 
 Look at the first three packets. In the packet details, expand **Transmission Control Protocol**.
 
 | #   | From → to         | Flags    | Seq (relative) | Ack (relative) |
 | --- | ----------------- | -------- | -------------- | -------------- |
-| 1   | Mac → example.com | SYN      | 0              | —              |
+| 1   | Mac → example.com | SYN      | 0              | n/a            |
 | 2   | example.com → Mac | SYN, ACK | 0              | 1              |
 | 3   | Mac → example.com | ACK      | 1              | 1              |
 
@@ -78,7 +78,7 @@ Look at the first three packets. In the packet details, expand **Transmission Co
 3. Do the same for packet 2. **Predict first:** will the server's MSS be the same as yours?
 4. Wireshark shows **relative** sequence numbers. Click the `Sequence Number (raw)` field to see the real one.
 
-## Step 3 — The TLS 1.3 handshake
+## Step 3: The TLS 1.3 handshake
 
 1. The next packet from your Mac is the **ClientHello** (filter `tls.handshake.type == 1`). Expand **Transport Layer Security → Handshake Protocol: Client Hello**. Find:
    - **Version**: what does it say?
@@ -88,7 +88,7 @@ Look at the first three packets. In the packet details, expand **Transmission Co
 3. Look at the packets that follow the ServerHello. **Predict first:** will you be able to see the server's certificate?
 4. Compare with curl's `-v` output in Terminal. It lists Certificate, CERT verify and Finished messages, and a line like `SSL connection using TLSv1.3 / AEAD-CHACHA20-POLY1305-SHA256`. curl can see them because it holds the keys.
 
-## Step 4 — The teardown
+## Step 4: The teardown
 
 Scroll to the end of the stream (or filter `tcp.stream eq N && tcp.flags.fin == 1`).
 
@@ -96,7 +96,7 @@ Scroll to the end of the stream (or filter `tcp.stream eq N && tcp.flags.fin == 
 2. Find the FIN from the other side, and the final ACK. Note whether there's a **RST** too.
 3. Is there one more small TLS record just before the first FIN? What could it be?
 
-## Step 5 — Count the round trips
+## Step 5: Count the round trips
 
 Run this, which prints how long each stage took:
 

@@ -1,9 +1,9 @@
 /**
  * Site-to-site IPsec between two routers (IKEv2, RFC 7296; ESP tunnel mode, RFC 4303), modelled
- * structurally — the messages, states and headers are real; the cryptography is not:
+ * structurally, the messages, states and headers are real; the cryptography is not:
  *   - "Interesting traffic" (from the local protected network to the remote one, leaving the
  *     tunnel interface) triggers IKE if no SA exists. The triggering packet is dropped while the
- *     tunnel comes up, as on IOS — the classic first lost ping.
+ *     tunnel comes up, as on IOS: the classic first lost ping.
  *   - IKE_SA_INIT agrees algorithms and does the Diffie-Hellman exchange; IKE_AUTH (encrypted)
  *     authenticates both peers with the pre-shared key and creates the IPsec (child) SA.
  *     NO_PROPOSAL_CHOSEN and AUTHENTICATION_FAILED stop it.
@@ -111,7 +111,7 @@ export function ipsecOutbound(
       summary: `${d.label} encrypts ${p.src} → ${p.dst} into ESP and sends it through the tunnel to ${cfg.peer}`,
       decision: {
         rule: 'esp-encrypt',
-        detail: `The packet matches the protected traffic (${cfg.local} → ${cfg.remote}) and an IPsec SA is up, so ${d.label} encrypts the whole original packet with ${propText(s.proposal!)} and wraps it in ESP (SPI 0x${s.spiOut!.toString(16)}, sequence ${s.seq + 1}) inside a new IP header: ${localAddress(d, cfg)} → ${cfg.peer}, protocol 50. On the internet only the two gateways' addresses are visible — not the private addresses, ports or data inside.`,
+        detail: `The packet matches the protected traffic (${cfg.local} → ${cfg.remote}) and an IPsec SA is up, so ${d.label} encrypts the whole original packet with ${propText(s.proposal!)} and wraps it in ESP (SPI 0x${s.spiOut!.toString(16)}, sequence ${s.seq + 1}) inside a new IP header: ${localAddress(d, cfg)} → ${cfg.peer}, protocol 50. On the internet only the two gateways' addresses are visible, not the private addresses, ports or data inside.`,
       },
     });
     send(outer);
@@ -123,10 +123,10 @@ export function ipsecOutbound(
       device: d.id,
       kind: 'ipsec',
       layer: 3,
-      summary: `${d.label}: ${p.src} → ${p.dst} needs the VPN, but there is no IPsec SA — the packet is dropped and IKE starts`,
+      summary: `${d.label}: ${p.src} → ${p.dst} needs the VPN, but there is no IPsec SA; the packet is dropped and IKE starts`,
       decision: {
         rule: 'ipsec-trigger',
-        detail: `This packet is “interesting traffic”: it is going from ${cfg.local} to ${cfg.remote} out of ${cfg.iface}, so it must be encrypted to ${cfg.peer}. No security association exists yet${retry ? ' (the last attempt failed)' : ''}, so ${d.label} drops the packet and starts IKEv2 to build one. That is why the first ping over a new tunnel usually times out — later packets go through once the tunnel is up.`,
+        detail: `This packet is “interesting traffic”: it is going from ${cfg.local} to ${cfg.remote} out of ${cfg.iface}, so it must be encrypted to ${cfg.peer}. No security association exists yet${retry ? ' (the last attempt failed)' : ''}, so ${d.label} drops the packet and starts IKEv2 to build one. That is why the first ping over a new tunnel usually times out: later packets go through once the tunnel is up.`,
       },
     });
     startIke(ctx, d, cfg, send);
@@ -136,7 +136,7 @@ export function ipsecOutbound(
     device: d.id,
     kind: 'ipsec',
     layer: 3,
-    summary: `${d.label}: the tunnel to ${cfg.peer} is still being negotiated — ${p.src} → ${p.dst} is dropped`,
+    summary: `${d.label}: the tunnel to ${cfg.peer} is still being negotiated; ${p.src} → ${p.dst} is dropped`,
     decision: {
       rule: 'ipsec-negotiating',
       detail: 'IKE hasn’t finished, so there are no keys to encrypt with yet.',
@@ -172,7 +172,7 @@ function startIke(ctx: SimContext, d: DeviceSpec, cfg: IpsecConfig, send: Send) 
     summary: `${d.label} sends IKE_SA_INIT to ${cfg.peer}: proposals, a Diffie-Hellman public value and a nonce`,
     decision: {
       rule: 'ike-init-request',
-      detail: `The first IKEv2 message (UDP 500), in the clear: ${d.label} offers ${cfg.proposals.map(propText).join(' or ')}, sends its Diffie-Hellman public value (KE) and a random nonce (Ni). Nothing secret is in it — that's the point of Diffie-Hellman: both sides will compute the same shared secret without it ever crossing the network.`,
+      detail: `The first IKEv2 message (UDP 500), in the clear: ${d.label} offers ${cfg.proposals.map(propText).join(' or ')}, sends its Diffie-Hellman public value (KE) and a random nonce (Ni). Nothing secret is in it. That's the point of Diffie-Hellman: both sides will compute the same shared secret without it ever crossing the network.`,
     },
   });
   send(udp(ctx, d, cfg, msg));
@@ -218,7 +218,7 @@ export function ipsecInput(
       summary: `${d.label} decrypts ESP from ${p.src}: inside is ${l4.inner.src} → ${l4.inner.dst}, which it routes on`,
       decision: {
         rule: 'esp-decrypt',
-        detail: `SPI 0x${l4.spi.toString(16)} identifies the IPsec SA. ${d.label} checks the integrity tag (a changed bit would mean a drop) and the sequence number (a repeat would be a replay), decrypts, and removes the outer header. What's left is the original packet, private addresses and all — routed onwards as if it had arrived on the LAN.`,
+        detail: `SPI 0x${l4.spi.toString(16)} identifies the IPsec SA. ${d.label} checks the integrity tag (a changed bit would mean a drop) and the sequence number (a repeat would be a replay), decrypts, and removes the outer header. What's left is the original packet, private addresses and all: routed onwards as if it had arrived on the LAN.`,
       },
     });
     forward(l4.inner);
@@ -261,7 +261,7 @@ function ikeInput(
         summary: `${d.label} rejects ${m.proposals?.length === 1 ? 'the proposal' : 'every proposal'} from ${cfg.peer}: NO_PROPOSAL_CHOSEN`,
         decision: {
           rule: 'ike-no-proposal',
-          detail: `${cfg.peer} offered ${(m.proposals ?? []).map(propText).join(' or ')}; ${d.label} only accepts ${cfg.proposals.map(propText).join(' or ')}. With nothing in common there is no safe way to continue, so it answers with the notification NO_PROPOSAL_CHOSEN. On IOS: “%IKEV2-5-…: Failed to find a matching policy” — compare both ends' proposals.`,
+          detail: `${cfg.peer} offered ${(m.proposals ?? []).map(propText).join(' or ')}; ${d.label} only accepts ${cfg.proposals.map(propText).join(' or ')}. With nothing in common there is no safe way to continue, so it answers with the notification NO_PROPOSAL_CHOSEN. On IOS: “%IKEV2-5-…: Failed to find a matching policy”. Compare both ends' proposals.`,
         },
       });
       reply({
@@ -307,7 +307,7 @@ function ikeInput(
       ctx.step({
         ...base,
         kind: 'ipsec',
-        summary: `${d.label}: ${cfg.peer} answered NO_PROPOSAL_CHOSEN — the tunnel can’t come up`,
+        summary: `${d.label}: ${cfg.peer} answered NO_PROPOSAL_CHOSEN; the tunnel can’t come up`,
         decision: {
           rule: 'ike-failed',
           detail: `The two gateways have no proposal in common. Until one of them is changed, every packet for ${cfg.remote} is dropped. This is one of the most common VPN faults: compare encryption, integrity, PRF and DH group on both ends.`,
@@ -319,7 +319,7 @@ function ikeInput(
     set(ctx, d, { state: 'auth-sent', responderSpi: m.responderSpi, proposal: m.proposals?.[0], spiIn });
     ctx.step({
       ...base,
-      summary: `${d.label} sends IKE_AUTH to ${cfg.peer} — now encrypted — proving its identity`,
+      summary: `${d.label} sends IKE_AUTH to ${cfg.peer}, now encrypted, proving its identity`,
       decision: {
         rule: 'ike-auth-request',
         detail: `Both sides have the keys, so IKE_AUTH travels inside an encrypted SK payload. It carries ${d.label}'s identity (IDi), an AUTH value computed from the pre-shared key and the earlier messages, the IPsec proposal for the data, and the traffic selectors: ${cfg.local} ↔ ${cfg.remote}. It also proposes the SPI ${cfg.peer} should use when sending to ${d.label}.`,
@@ -352,7 +352,7 @@ function ikeInput(
         summary: `${d.label} can’t verify ${cfg.peer}’s AUTH value: AUTHENTICATION_FAILED`,
         decision: {
           rule: 'ike-auth-failed',
-          detail: `${d.label} computes what the AUTH value should be from its own pre-shared key and gets something different: the two ends have different keys. It answers AUTHENTICATION_FAILED and deletes the half-built IKE SA. Note the algorithms matched — the failure is in the second exchange, not the first.`,
+          detail: `${d.label} computes what the AUTH value should be from its own pre-shared key and gets something different: the two ends have different keys. It answers AUTHENTICATION_FAILED and deletes the half-built IKE SA. Note the algorithms matched: the failure is in the second exchange, not the first.`,
         },
       });
       reply({
@@ -392,7 +392,7 @@ function ikeInput(
       set(ctx, d, { state: 'failed', failure: m.notify ?? 'AUTHENTICATION_FAILED' });
       ctx.step({
         ...base,
-        summary: `${d.label}: authentication with ${cfg.peer} failed — the tunnel can’t come up`,
+        summary: `${d.label}: authentication with ${cfg.peer} failed; the tunnel can’t come up`,
         decision: {
           rule: 'ike-failed',
           detail: `${cfg.peer} rejected ${d.label}'s AUTH: the pre-shared keys differ. Every packet for ${cfg.remote} will be dropped until they match.`,

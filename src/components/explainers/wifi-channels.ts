@@ -3,8 +3,8 @@
  *
  * 2.4 GHz channels are 5 MHz apart but about 20 MHz wide (22 MHz for 802.11b), so channels fewer
  * than 5 apart overlap: only 1, 6 and 11 (in most regions) are clear of each other. Two APs on the
- * same channel share it — co-channel contention: they take turns, halving the airtime. Two APs on
- * overlapping channels interfere — adjacent-channel interference: each is noise to the other, which
+ * same channel share it, co-channel contention: they take turns, halving the airtime. Two APs on
+ * overlapping channels interfere, adjacent-channel interference: each is noise to the other, which
  * is worse.
  *
  * 5 GHz channels are 20 MHz apart (36, 40, 44…) and don't overlap at 20 MHz. Bonding them into

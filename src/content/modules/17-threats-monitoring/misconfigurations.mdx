@@ -1,21 +1,21 @@
 ---
 title: Common misconfigurations
-summary: The network weaknesses that turn up in assessment after assessment — defaults, flat networks, clear-text management, unused services and missing logging — and why they persist.
+summary: The network weaknesses that turn up in assessment after assessment (defaults, flat networks, clear-text management, unused services and missing logging) and why they persist.
 estMinutes: 20
 objectives: [np009:4.1, np009:4.3, np009:5.3]
 simulations: []
 glossary: [segmentation, aaa]
 sources:
-  - title: 'NSA and CISA — Top Ten Cybersecurity Misconfigurations (AA23-278A)'
+  - title: 'NSA and CISA: Top Ten Cybersecurity Misconfigurations (AA23-278A)'
     url: 'https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-278a'
-  - title: 'ACSC — Best practices for event logging and threat detection'
+  - title: 'ACSC: Best practices for event logging and threat detection'
     url: 'https://www.cyber.gov.au/resources-business-and-government/maintaining-devices-and-systems/system-hardening-and-administration/system-monitoring/best-practices-event-logging-threat-detection'
 lastReviewed: '2026-11-28'
 ---
 
 # Common misconfigurations
 
-Most network compromises don't need exotic exploits. They use settings nobody changed, services nobody turned off, and networks nobody divided. The NSA and CISA red and blue teams published their top ten after years of assessments — and every item on it has appeared somewhere in this course.
+Most network compromises don't need exotic exploits. They use settings nobody changed, services nobody turned off, and networks nobody divided. The NSA and CISA red and blue teams published their top ten after years of assessments, and every item on it has appeared somewhere in this course.
 
 | Misconfiguration                                       | Why it matters                                                            | Fix (and where it was covered)                         |
 | ------------------------------------------------------ | ------------------------------------------------------------------------- | ------------------------------------------------------ |
@@ -32,12 +32,12 @@ Most network compromises don't need exotic exploits. They use settings nobody ch
 
 ## Why they persist
 
-- **"It works"** — the default configuration passes traffic, so nobody revisits it.
-- **Fear of breaking things** — old rules stay because nobody knows what depends on them.
-- **No ownership** — a switch installed years ago by a contractor has no owner today.
-- **Configuration drift** — devices start from a standard and diverge with every quick fix.
+- **"It works"**: the default configuration passes traffic, so nobody revisits it.
+- **Fear of breaking things**: old rules stay because nobody knows what depends on them.
+- **No ownership**: a switch installed years ago by a contractor has no owner today.
+- **Configuration drift**: devices start from a standard and diverge with every quick fix.
 
-Configuration management (Module 20) — templates, automated compliance checks, version-controlled configurations — attacks the root cause rather than the symptoms.
+Configuration management (Module 20) (templates, automated compliance checks, version-controlled configurations) attacks the root cause rather than the symptoms.
 
 <Callout type="info" title="Not simulated here">
   Each of these appears in a simulation elsewhere in the course; this lesson brings them together as a
@@ -46,7 +46,7 @@ Configuration management (Module 20) — templates, automated compliance checks,
 
 <ConsultantLens>
   This table is a ready-made assessment checklist. For each finding, record the evidence (a config excerpt, a
-  scan result), the attack it enables, and the fix — and lead the report with the two or three that open the
+  scan result), the attack it enables, and the fix, and lead the report with the two or three that open the
   most doors, usually flat networks, clear-text or default credentials, and missing monitoring.
 </ConsultantLens>
 

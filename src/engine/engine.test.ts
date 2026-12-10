@@ -243,7 +243,7 @@ const twoSwitches: Topology = {
 
 describe('switch edge cases', () => {
   it('filters a frame whose destination is behind the port it arrived on', () => {
-    // SW2's table is empty, so PC-B's echo to PC-C is flooded — including up to SW1. SW1 already
+    // SW2's table is empty, so PC-B's echo to PC-C is flooded, including up to SW1. SW1 already
     // knows PC-C is behind its uplink (the port the frame arrived on), so it filters the frame.
     const trace = simulate(twoSwitches, {
       actions: [{ at: 0, device: 'PC-B', action: { type: 'ping', to: '192.168.10.30' } }],

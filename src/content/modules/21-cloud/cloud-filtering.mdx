@@ -1,16 +1,16 @@
 ---
 title: Security groups, NACLs and NSGs
-summary: The cloud's two layers of filtering — stateful security groups on each instance and stateless network ACLs on each subnet — and Azure's network security groups, with the ephemeral-port trap that catches everyone once.
+summary: The cloud's two layers of filtering, stateful security groups on each instance and stateless network ACLs on each subnet, and Azure's network security groups, with the ephemeral-port trap that catches everyone once.
 estMinutes: 25
 objectives: [np009:1.3]
 simulations: []
 glossary: [security-group, nacl, stateful-firewall, port]
 sources:
-  - title: 'AWS — Control subnet traffic with network access control lists'
+  - title: 'AWS: Control subnet traffic with network access control lists'
     url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html'
-  - title: 'AWS — Security group rules'
+  - title: 'AWS: Security group rules'
     url: 'https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html'
-  - title: 'Microsoft — How network security groups filter network traffic'
+  - title: 'Microsoft: How network security groups filter network traffic'
     url: 'https://learn.microsoft.com/en-us/azure/virtual-network/network-security-group-how-it-works'
 lastReviewed: '2026-11-29'
 ---
@@ -19,20 +19,20 @@ lastReviewed: '2026-11-29'
 
 ## Security groups: a stateful firewall on every instance
 
-A **security group** (AWS) is attached to an instance's network interface. Its rules only **allow** — anything not allowed is denied — and it is **stateful**: once a connection is allowed in, the replies go out automatically, and vice versa (Module 15's stateful firewall).
+A **security group** (AWS) is attached to an instance's network interface. Its rules only **allow**: anything not allowed is denied, and it is **stateful**: once a connection is allowed in, the replies go out automatically, and vice versa (Module 15's stateful firewall).
 
 | Direction | Default            | Typical rule                              |
 | --------- | ------------------ | ----------------------------------------- |
 | Inbound   | Nothing allowed    | TCP 443 from 0.0.0.0/0 on the web servers |
 | Outbound  | Everything allowed | (often left as is)                        |
 
-A rule's source can be a prefix **or another security group**: "allow TCP 8080 from _web-sg_" means "from any instance in the web tier" — it stays correct as web servers are added, removed or change address. All of a group's rules are evaluated together; order doesn't matter.
+A rule's source can be a prefix **or another security group**: "allow TCP 8080 from _web-sg_" means "from any instance in the web tier". It stays correct as web servers are added, removed or change address. All of a group's rules are evaluated together; order doesn't matter.
 
 ## Network ACLs: a stateless filter on every subnet
 
-A **network ACL** is attached to a subnet. Its rules are **numbered** and evaluated in order, first match wins, with a final deny (`*`) — just like an IOS ACL (Module 15) — and it can **allow or deny**. The default NACL allows everything; a custom one denies everything until you add rules.
+A **network ACL** is attached to a subnet. Its rules are **numbered** and evaluated in order, first match wins, with a final deny (`*`), just like an IOS ACL (Module 15), and it can **allow or deny**. The default NACL allows everything; a custom one denies everything until you add rules.
 
-The crucial difference: NACLs are **stateless**. A reply is just another packet to them. When a server in the subnet makes an outbound HTTPS request from port 49152, the response comes back **to port 49152** — so the NACL needs an inbound rule allowing the **ephemeral port range** (1024–65535), or every reply is dropped.
+The crucial difference: NACLs are **stateless**. A reply is just another packet to them. When a server in the subnet makes an outbound HTTPS request from port 49152, the response comes back **to port 49152**, so the NACL needs an inbound rule allowing the **ephemeral port range** (1024–65535), or every reply is dropped.
 
 |            | Security group            | Network ACL                              |
 | ---------- | ------------------------- | ---------------------------------------- |
@@ -44,7 +44,7 @@ The crucial difference: NACLs are **stateless**. A reply is just another packet 
 
 ## Try it
 
-Select _App server → update server on the internet_, then untick the NACL's ephemeral-port rule. The request leaves fine — the security group and NACL both allow outbound — but the reply is dropped at the subnet's edge:
+Select _App server → update server on the internet_, then untick the NACL's ephemeral-port rule. The request leaves fine (the security group and NACL both allow outbound), but the reply is dropped at the subnet's edge:
 
 <VpcPacketWalk />
 

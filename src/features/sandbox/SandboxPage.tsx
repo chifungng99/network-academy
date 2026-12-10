@@ -259,7 +259,7 @@ function Sandbox() {
       <h1 className="text-2xl font-semibold tracking-tight">Sandbox</h1>
       <p className="mt-1 text-muted">
         Build your own network: add hosts and switches, drag from a device’s bottom dot to another device to
-        cable them, set addresses, and — in the Switch Lab — put switch ports into VLANs or make them trunks.
+        cable them, set addresses, and, in the Switch Lab, put switch ports into VLANs or make them trunks.
         Then send pings and watch them on the same engine as the lessons, with live MAC tables and show
         output. Your network is saved in this browser.
       </p>

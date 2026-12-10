@@ -52,7 +52,7 @@ export const questions: QuestionInput[] = [
     prompt: 'With mask 255.255.255.224, are 192.168.5.60 and 192.168.5.66 on the same subnet?',
     options: [
       { id: 'yes', label: 'Yes' },
-      { id: 'no', label: 'No — .60 is in .32–.63 and .66 is in .64–.95' },
+      { id: 'no', label: 'No: .60 is in .32–.63 and .66 is in .64–.95' },
     ],
     answer: 'no',
     explanation: 'Block size 32. The boundary at .64 separates them, so traffic between them must be routed.',
@@ -99,9 +99,9 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'No — 10.0.0.0/23 spans 10.0.0.0–10.0.1.255, so 10.0.1.0 is an ordinary host address',
+        label: 'No: 10.0.0.0/23 spans 10.0.0.0–10.0.1.255, so 10.0.1.0 is an ordinary host address',
       },
-      { id: 'b', label: 'Yes — any address ending in .0 is a network address' },
+      { id: 'b', label: 'Yes: any address ending in .0 is a network address' },
     ],
     answer: 'a',
     explanation:

@@ -51,7 +51,7 @@ test('broadcast storm: the loop never ends', async ({ page }) => {
   const sim = page.getByTestId('simulation');
   await answerAll(sim, [
     'The entry moves to Gi0/2',
-    'Floods it again — there is nothing to tell it the frame is old',
+    'Floods it again: there is nothing to tell it the frame is old',
   ]);
   await expect(sim.getByText(/Simulation stopped after 150 steps/).first()).toBeVisible();
 });

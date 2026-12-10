@@ -1,21 +1,21 @@
 ---
 title: UDP
-summary: The minimal transport protocol — its 8-byte header, what it doesn't do, why DNS, DHCP, VoIP, streaming and QUIC use it anyway, and what that means for security.
+summary: "The minimal transport protocol: its 8-byte header, what it doesn't do, why DNS, DHCP, VoIP, streaming and QUIC use it anyway, and what that means for security."
 estMinutes: 15
 objectives: [np009:1.4, np009:1.1]
 simulations: [dns-resolution]
 glossary: [udp, port, dns]
 sources:
-  - title: 'RFC 768 — User Datagram Protocol'
+  - title: 'RFC 768: User Datagram Protocol'
     url: 'https://www.rfc-editor.org/rfc/rfc768'
-  - title: 'RFC 8085 — UDP Usage Guidelines'
+  - title: 'RFC 8085: UDP Usage Guidelines'
     url: 'https://www.rfc-editor.org/rfc/rfc8085'
 lastReviewed: '2026-11-26'
 ---
 
 # UDP
 
-<Term id="udp">UDP</Term> (RFC 768, 1980 — three pages) adds just two things to IP: **port numbers** and an
+<Term id="udp">UDP</Term> (RFC 768, 1980, three pages) adds just two things to IP: **port numbers** and an
 optional **checksum**. Its whole header is 8 bytes:
 
 | Field            | Size    |
@@ -29,7 +29,7 @@ No connection, no handshake, no acknowledgements, no retransmission, no ordering
 
 ## Why use it?
 
-- **Speed for small exchanges.** A DNS query and its answer are one datagram each — no handshake round trip first.
+- **Speed for small exchanges.** A DNS query and its answer are one datagram each: no handshake round trip first.
 - **Real-time traffic.** For a voice call, a late packet is useless; retransmitting it would only add delay. Applications conceal the gap instead.
 - **Broadcast and multicast.** TCP connections are one-to-one; DHCP discovery, syslog and multicast video use UDP.
 - **Building your own transport.** QUIC (HTTP/3) runs over UDP and implements reliability, congestion control and encryption itself, in user space.
@@ -50,7 +50,7 @@ Follow DNS queries over UDP from a resolver to the root, TLD and authoritative s
 | QUIC / HTTP/3    | 443       |
 
 <ConsultantLens>
-  With no handshake, a UDP source address is never verified — so UDP services that send big replies to small
+  With no handshake, a UDP source address is never verified, so UDP services that send big replies to small
   requests (open DNS resolvers, NTP `monlist`, memcached, SSDP) can be abused for **reflection and
   amplification** DDoS attacks with spoofed sources. Check that internet-facing UDP services answer only the
   clients they should.

@@ -118,7 +118,7 @@ export const questions: QuestionInput[] = [
       {
         id: 'b',
         label:
-          'Our Hellos aren’t being received (or accepted) by the neighbour — it never lists our router ID',
+          'Our Hellos aren’t being received (or accepted) by the neighbour: it never lists our router ID',
       },
       {
         id: 'c',

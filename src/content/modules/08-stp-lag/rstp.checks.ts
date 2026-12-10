@@ -189,7 +189,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'd',
-        label: 'Nothing — one tree for all VLANs',
+        label: 'Nothing: one tree for all VLANs',
       },
     ],
     answer: 'a',

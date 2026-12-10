@@ -18,7 +18,7 @@ export const enterpriseReferenceScenario = defineScenario({
   id: 'enterprise-reference',
   title: 'Enterprise reference: segmentation, policy and the internet',
   summary:
-    'One building, three VLANs — staff, guests and servers — on one access switch, routed by R1, which also enforces the guest policy and translates everything to one public address. Four tests check the design: staff open the intranet, a guest tries to reach a server, then a guest and a staff member browse the internet. Then see what four common design mistakes do.',
+    'One building, three VLANs (staff, guests and servers) on one access switch, routed by R1, which also enforces the guest policy and translates everything to one public address. Four tests check the design: staff open the intranet, a guest tries to reach a server, then a guest and a staff member browse the internet. Then see what four common design mistakes do.',
   defaultLabel: 'Default: the design as specified',
   topology,
   actions: [
@@ -42,7 +42,7 @@ export const enterpriseReferenceScenario = defineScenario({
       variants: ['default'],
       match: { kind: 'app', device: 'PC-S', nth: 1 },
       title: 'Test 1: staff open the intranet',
-      body: 'Everything in this course comes together here. PC-S (VLAN 10) opens http://intranet.corp.example/. That needs DNS from DNS1 and HTTP from WEB1 — both in VLAN 30, a different subnet — so every packet goes up the trunk to R1 and back down.',
+      body: 'Everything in this course comes together here. PC-S (VLAN 10) opens http://intranet.corp.example/. That needs DNS from DNS1 and HTTP from WEB1 (both in VLAN 30, a different subnet), so every packet goes up the trunk to R1 and back down.',
     },
     {
       variants: ['default'],
@@ -66,47 +66,47 @@ export const enterpriseReferenceScenario = defineScenario({
       variants: ['default'],
       match: { kind: 'complete', device: 'PC-G', nth: 1 },
       title: 'Test 2 passes: denied',
-      body: 'GUEST-IN line 10 matched — guest source, any 192.168.x.x destination — so R1 dropped the ping and said so: “administratively prohibited”, from 192.168.20.1. Line 10 uses 192.168.0.0/16 rather than listing VLANs 10 and 30, so a VLAN added next year is protected too.',
+      body: 'GUEST-IN line 10 matched (guest source, any 192.168.x.x destination), so R1 dropped the ping and said so: “administratively prohibited”, from 192.168.20.1. Line 10 uses 192.168.0.0/16 rather than listing VLANs 10 and 30, so a VLAN added next year is protected too.',
     },
     {
       variants: ['default', 'no-acl'],
       match: { kind: 'nat-translate', device: 'R1', nth: 1 },
-      title: 'Test 3: a guest on the internet — PAT',
+      title: 'Test 3: a guest on the internet: PAT',
       body: 'The guest’s web request is permitted by line 20 and routed by the default route to ISP1. On the way out, R1 rewrites the source 192.168.20.21 to its public address **203.0.113.2**, keeping the port so it can tell the conversations apart. Open R1’s device tables to see the translation.',
     },
     {
       variants: ['default'],
       match: { kind: 'complete', device: 'PC-S', nth: 2 },
       title: 'All four tests pass',
-      body: 'Staff reach the servers and the internet; guests reach the internet and nothing else; every inside host shares one public address.\n\nA design isn’t finished until it’s **verified against the policy** — including the things that must fail — and documented. Now try the what-ifs: four mistakes that are easy to make and easy to miss without tests like these.',
+      body: 'Staff reach the servers and the internet; guests reach the internet and nothing else; every inside host shares one public address.\n\nA design isn’t finished until it’s **verified against the policy**, including the things that must fail, and documented. Now try the what-ifs: four mistakes that are easy to make and easy to miss without tests like these.',
     },
     // ── No ACL ──
     {
       variants: ['no-acl'],
       match: { kind: 'complete', device: 'PC-G', nth: 1 },
-      title: 'Test 2 fails — by succeeding',
-      body: 'Without GUEST-IN, R1 routes the guest’s ping to WEB1 like any other packet, and WEB1 answers. Connectivity is perfect; the **policy** is broken. Nobody would raise a ticket — which is why security requirements need their own tests.',
+      title: 'Test 2 fails: by succeeding',
+      body: 'Without GUEST-IN, R1 routes the guest’s ping to WEB1 like any other packet, and WEB1 answers. Connectivity is perfect; the **policy** is broken. Nobody would raise a ticket, which is why security requirements need their own tests.',
     },
     // ── ACL too broad ──
     {
       variants: ['acl-too-broad'],
       match: { kind: 'acl', device: 'R1', rule: 'acl-deny', nth: 2 },
       title: 'Guests lose the internet too',
-      body: 'Line 10 is now `deny ip 192.168.20.0 0.0.0.255 any` — it matches every destination, not just internal ones. The guest’s web request to 198.51.100.80 is denied before it is ever routed. Test 2 still “passes”, which is why one test per requirement isn’t enough: test 3 catches it.',
+      body: 'Line 10 is now `deny ip 192.168.20.0 0.0.0.255 any`: it matches every destination, not just internal ones. The guest’s web request to 198.51.100.80 is denied before it is ever routed. Test 2 still “passes”, which is why one test per requirement isn’t enough: test 3 catches it.',
     },
     // ── VLAN missing from the trunk ──
     {
       variants: ['trunk-missing-vlan'],
       match: { kind: 'arp-failed', device: 'PC-G', nth: 1 },
       title: 'The guest VLAN never reaches R1',
-      body: 'The trunk on SW1 Gi1/0/24 allows only VLANs 10 and 30. PC-G’s ARP for its gateway, 192.168.20.1, is flooded in VLAN 20 — but VLAN 20 isn’t allowed on the trunk, so it never reaches R1. Guests have no gateway at all: not just no servers, no internet.\n\n`show interfaces trunk` on SW1 shows it at once (Module 07).',
+      body: 'The trunk on SW1 Gi1/0/24 allows only VLANs 10 and 30. PC-G’s ARP for its gateway, 192.168.20.1, is flooded in VLAN 20, but VLAN 20 isn’t allowed on the trunk, so it never reaches R1. Guests have no gateway at all: not just no servers, no internet.\n\n`show interfaces trunk` on SW1 shows it at once (Module 07).',
     },
     // ── NAT not covering guests ──
     {
       variants: ['nat-missing-guests'],
       match: { kind: 'no-route', device: 'ISP1' },
       title: 'A private address on the internet',
-      body: 'Gi0/0.20 isn’t marked as a NAT inside interface, so R1 forwarded the guest’s packet with its private source, 192.168.20.21. It reached the web server, and the reply went to ISP1 — which has no route to a private address. The reply is dropped and the guest’s page never loads.\n\nPrivate addresses (RFC 1918) are never routed on the internet; NAT must cover every inside network that needs the internet (Module 14).',
+      body: 'Gi0/0.20 isn’t marked as a NAT inside interface, so R1 forwarded the guest’s packet with its private source, 192.168.20.21. It reached the web server, and the reply went to ISP1, which has no route to a private address. The reply is dropped and the guest’s page never loads.\n\nPrivate addresses (RFC 1918) are never routed on the internet; NAT must cover every inside network that needs the internet (Module 14).',
     },
   ],
   checkpoints: [
@@ -117,10 +117,10 @@ export const enterpriseReferenceScenario = defineScenario({
       prompt:
         'R1 receives PC-S’s DNS query on Gi0/0.10 (VLAN 10). DNS1 is 192.168.30.53. Out of which interface does R1 forward it?',
       options: [
-        { id: 'sub30', label: 'Gi0/0.30 — back down the same trunk, tagged VLAN 30' },
-        { id: 'sub10', label: 'Gi0/0.10 — back the way it came' },
-        { id: 'out', label: 'Gi0/1 — towards the ISP' },
-        { id: 'none', label: 'None — SW1 already delivered it inside VLAN 10' },
+        { id: 'sub30', label: 'Gi0/0.30: back down the same trunk, tagged VLAN 30' },
+        { id: 'sub10', label: 'Gi0/0.10: back the way it came' },
+        { id: 'out', label: 'Gi0/1: towards the ISP' },
+        { id: 'none', label: 'None: SW1 already delivered it inside VLAN 10' },
       ],
       answer: (step) =>
         /out of Gi0\/0\.30/.test(step.summary)
@@ -154,9 +154,9 @@ export const enterpriseReferenceScenario = defineScenario({
       prompt:
         'PC-G’s web request leaves R1 towards the internet. What source address will the web server see?',
       options: [
-        { id: 'public', label: '203.0.113.2 — R1’s outside address' },
-        { id: 'private', label: '192.168.20.21 — PC-G’s own address' },
-        { id: 'gateway', label: '192.168.20.1 — the guest gateway' },
+        { id: 'public', label: '203.0.113.2: R1’s outside address' },
+        { id: 'private', label: '192.168.20.21: PC-G’s own address' },
+        { id: 'gateway', label: '192.168.20.1: the guest gateway' },
       ],
       answer: (step) =>
         /→ 203\.0\.113\.2:/.test(step.summary)

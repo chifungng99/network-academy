@@ -53,9 +53,9 @@ export const slaacNdp = defineScenario({
     { at: 6000, device: 'PC-A', action: { type: 'ping6', to: '2001:db8:20::10' } },
   ],
   assumptions: [
-    'IPv6 only — no IPv4 on any device — so you can see that nothing here uses ARP or broadcasts.',
+    'IPv6 only: no IPv4 on any device, so you can see that nothing here uses ARP or broadcasts.',
     'Addresses come from the documentation prefix 2001:db8::/32 (RFC 3849). R1 uses fe80::1 as its link-local address, a common practice.',
-    'PC-A uses modified EUI-64 interface IDs (Linux and Cisco can; Windows, macOS and phones use random IDs by default — try the what-if). PC-B and SRV1 are configured statically.',
+    'PC-A uses modified EUI-64 interface IDs (Linux and Cisco can; Windows, macOS and phones use random IDs by default: try the what-if). PC-B and SRV1 are configured statically.',
     'R1 only sends RAs when asked (in reality routers also send them every few minutes). MLD membership reports, random start-up delays and RA retransmissions are not modelled; DAD sends one probe and waits 1 second.',
     'Routing is between R1’s two connected /64s only.',
   ],
@@ -68,17 +68,17 @@ export const slaacNdp = defineScenario({
     {
       match: { kind: 'transmit', device: 'PC-A', nth: 1 },
       title: 'Duplicate Address Detection',
-      body: 'Before using the address, PC-A asks whether anyone already has it: a **Neighbor Solicitation** for its own address, sent **from ::** (the unspecified address — it isn’t allowed to use the new one yet). If someone answers, the address is taken.',
+      body: 'Before using the address, PC-A asks whether anyone already has it: a **Neighbor Solicitation** for its own address, sent **from ::** (the unspecified address, since it isn’t allowed to use the new one yet). If someone answers, the address is taken.',
     },
     {
       match: { kind: 'nic-drop', device: 'PC-B', rule: 'nic-mcast-filter', nth: 1 },
       title: 'Multicast, not broadcast',
-      body: 'The switch floods the frame, but it’s addressed to the **solicited-node multicast group** `ff02::1:ff10:a` (MAC `33:33:ff:10:00:0a`) — built from the **last 24 bits** of the address being checked. PC-B’s NIC hasn’t joined that group, so it drops the frame in hardware. Compare ARP, where every host processes every request.',
+      body: 'The switch floods the frame, but it’s addressed to the **solicited-node multicast group** `ff02::1:ff10:a` (MAC `33:33:ff:10:00:0a`): built from the **last 24 bits** of the address being checked. PC-B’s NIC hasn’t joined that group, so it drops the frame in hardware. Compare ARP, where every host processes every request.',
     },
     {
       match: { kind: 'ndp', device: 'PC-A', rule: 'rs-sent' },
       title: 'Is there a router?',
-      body: 'Nobody objected, so the link-local address is now **preferred**. To get a global address, PC-A needs the network’s prefix — so it asks the routers: a **Router Solicitation** to **ff02::2** (all-routers).',
+      body: 'Nobody objected, so the link-local address is now **preferred**. To get a global address, PC-A needs the network’s prefix, so it asks the routers: a **Router Solicitation** to **ff02::2** (all-routers).',
     },
     {
       match: { kind: 'ndp', device: 'R1', rule: 'rs-received' },
@@ -88,12 +88,12 @@ export const slaacNdp = defineScenario({
     {
       match: { kind: 'ndp', device: 'PC-A', rule: 'ra-received' },
       title: 'A gateway that is link-local',
-      body: 'PC-A’s default gateway is **fe80::1** — a link-local address. That’s normal in IPv6: the gateway only needs to be reachable on this link, and link-local addresses never change even if the network is renumbered.',
+      body: 'PC-A’s default gateway is **fe80::1**: a link-local address. That’s normal in IPv6: the gateway only needs to be reachable on this link, and link-local addresses never change even if the network is renumbered.',
     },
     {
       match: { kind: 'ndp', device: 'PC-A', rule: 'slaac-address' },
       title: 'SLAAC: the host builds its own address',
-      body: '**Stateless Address Autoconfiguration**: prefix **2001:db8:10::/64** + the same interface ID = **2001:db8:10:0:21a:a0ff:fe10:a**. Nobody assigned it, and R1 keeps no record of it — that’s what “stateless” means. One more DAD check, then it’s usable.',
+      body: '**Stateless Address Autoconfiguration**: prefix **2001:db8:10::/64** + the same interface ID = **2001:db8:10:0:21a:a0ff:fe10:a**. Nobody assigned it, and R1 keeps no record of it: that’s what “stateless” means. One more DAD check, then it’s usable.',
     },
     {
       match: { kind: 'ndp', device: 'PC-A', rule: 'nd-miss', nth: 1 },
@@ -103,7 +103,7 @@ export const slaacNdp = defineScenario({
     {
       match: { kind: 'ndp', device: 'PC-B', rule: 'ns-for-me' },
       title: 'The Neighbor Advertisement',
-      body: 'PC-B answers with a unicast **Neighbor Advertisement** carrying its MAC — the S (solicited) and O (override) flags set — and caches PC-A’s MAC from the solicitation. Same idea as an ARP request and reply, but inside IPv6.',
+      body: 'PC-B answers with a unicast **Neighbor Advertisement** carrying its MAC, the S (solicited) and O (override) flags set, and caches PC-A’s MAC from the solicitation. Same idea as an ARP request and reply, but inside IPv6.',
     },
     {
       match: { kind: 'complete', device: 'PC-A', nth: 1 },
@@ -114,36 +114,36 @@ export const slaacNdp = defineScenario({
       match: { kind: 'route-decision', device: 'PC-A', rule: 'v6-via-router' },
       exceptVariants: ['rogue-ra'],
       title: 'Off-link: via the router',
-      body: '2001:db8:20::10 isn’t in any on-link prefix, so PC-A sends it to its default router, **fe80::1**. It already knows R1’s MAC — from the RA’s source link-layer address option — so no solicitation is needed.',
+      body: '2001:db8:20::10 isn’t in any on-link prefix, so PC-A sends it to its default router, **fe80::1**. It already knows R1’s MAC, from the RA’s source link-layer address option, so no solicitation is needed.',
     },
     {
       match: { kind: 'route-lookup', device: 'R1', nth: 1 },
       title: 'Routing IPv6',
-      body: 'Longest-prefix match, just like IPv4: **2001:db8:20::/64** is connected on Gi0/1. The **hop limit** drops by one. There’s no header checksum to recompute — IPv6 removed it. Then R1 resolves SRV1’s MAC with its own Neighbor Solicitation.',
+      body: 'Longest-prefix match, just like IPv4: **2001:db8:20::/64** is connected on Gi0/1. The **hop limit** drops by one. There’s no header checksum to recompute: IPv6 removed it. Then R1 resolves SRV1’s MAC with its own Neighbor Solicitation.',
     },
     {
       match: { kind: 'complete', device: 'PC-A', nth: 2 },
       title: 'IPv6, end to end',
-      body: 'Everything worked without a DHCP server, without ARP and without a single broadcast frame: link-local addresses, DAD, RS/RA, SLAAC and Neighbor Discovery — all ICMPv6.\n\nTry the what-ifs: privacy addresses, a duplicate address, and a **rogue Router Advertisement**.',
+      body: 'Everything worked without a DHCP server, without ARP and without a single broadcast frame: link-local addresses, DAD, RS/RA, SLAAC and Neighbor Discovery, all ICMPv6.\n\nTry the what-ifs: privacy addresses, a duplicate address, and a **rogue Router Advertisement**.',
     },
     // ── What-ifs ──
     {
       variants: ['random-iid'],
       match: { kind: 'ndp', device: 'PC-A', rule: 'v6-link-local' },
       title: 'A random interface ID',
-      body: 'This time PC-A’s interface ID is **random** — no `ff:fe` in the middle, nothing derived from the MAC. That’s the default on Windows, macOS, iOS and Android, so that a device can’t be tracked by the end of its address as it moves between networks (RFC 7217 stable IDs, RFC 8981 temporary addresses).',
+      body: 'This time PC-A’s interface ID is **random**: no `ff:fe` in the middle, nothing derived from the MAC. That’s the default on Windows, macOS, iOS and Android, so that a device can’t be tracked by the end of its address as it moves between networks (RFC 7217 stable IDs, RFC 8981 temporary addresses).',
     },
     {
       variants: ['duplicate'],
       match: { kind: 'ndp', device: 'PC-B', rule: 'dad-defend' },
       title: 'Somebody already has it',
-      body: 'PC-B has been configured — by mistake — with exactly the address PC-A wants to form. It hears PC-A’s DAD probe and **defends** the address with a Neighbor Advertisement to all-nodes.',
+      body: 'PC-B has been configured, by mistake, with exactly the address PC-A wants to form. It hears PC-A’s DAD probe and **defends** the address with a Neighbor Advertisement to all-nodes.',
     },
     {
       variants: ['duplicate'],
       match: { kind: 'ndp', device: 'PC-A', rule: 'dad-duplicate' },
       title: 'Duplicate address detected',
-      body: 'PC-A marks the address **duplicate** and never uses it — the conflict is caught before it causes any harm (in IPv4, both hosts would fight over the address). PC-A keeps its link-local address but has no global one.',
+      body: 'PC-A marks the address **duplicate** and never uses it: the conflict is caught before it causes any harm (in IPv4, both hosts would fight over the address). PC-A keeps its link-local address but has no global one.',
     },
     {
       variants: ['duplicate'],
@@ -161,13 +161,13 @@ export const slaacNdp = defineScenario({
       variants: ['rogue-ra'],
       match: { kind: 'ndp', device: 'PC-A', rule: 'ra-received', nth: 2 },
       title: 'Hosts believe it',
-      body: 'PC-A accepts EVIL as a second default router and forms an extra address in the rogue prefix. PC-B does the same. Real hosts choose between routers using RA preference flags and reachability — an attacker simply advertises **high** preference.',
+      body: 'PC-A accepts EVIL as a second default router and forms an extra address in the rogue prefix. PC-B does the same. Real hosts choose between routers using RA preference flags and reachability: an attacker simply advertises **high** preference.',
     },
     {
       variants: ['rogue-ra'],
       match: { kind: 'nic-drop', device: 'EVIL', rule: 'v6-not-mine' },
       title: 'Traffic goes to the attacker',
-      body: 'PC-A’s ping to SRV1 is sent to EVIL instead of R1. Here EVIL just drops it — a denial of service. A real attacker would forward it on and read or change everything: a man-in-the-middle.\n\nThe fix is on the switch: **RA Guard** (only trusted ports may send RAs), together with DHCPv6 Guard and ND inspection.',
+      body: 'PC-A’s ping to SRV1 is sent to EVIL instead of R1. Here EVIL just drops it: a denial of service. A real attacker would forward it on and read or change everything: a man-in-the-middle.\n\nThe fix is on the switch: **RA Guard** (only trusted ports may send RAs), together with DHCPv6 Guard and ND inspection.',
     },
   ],
   checkpoints: [
@@ -180,11 +180,11 @@ export const slaacNdp = defineScenario({
         { id: 'll', label: 'Its new link-local address, fe80::21a:a0ff:fe10:a' },
         { id: 'unspec', label: 'The unspecified address, ::' },
         { id: 'allnodes', label: 'ff02::1' },
-        { id: 'mac', label: 'No IP source — only its MAC address' },
+        { id: 'mac', label: 'No IP source: only its MAC address' },
       ],
       answer: (step) => (ipv6Of(step)?.src === '::' ? 'unspec' : 'll'),
       explanation:
-        'A tentative address must not be used as a source until DAD passes, so the probe comes from :: — “I have no address yet”.',
+        'A tentative address must not be used as a source until DAD passes, so the probe comes from ::: “I have no address yet”.',
     },
     {
       id: 'who-assigns',
@@ -237,7 +237,7 @@ export const slaacNdp = defineScenario({
       ],
       answer: (step) => (/Next hop fe80::1/.test(step.decision?.detail ?? '') ? 'll' : 'global'),
       explanation:
-        'Default routers learned from RAs are identified by their link-local addresses — the address the RA came from.',
+        'Default routers learned from RAs are identified by their link-local addresses: the address the RA came from.',
     },
   ],
   variants: [
@@ -266,7 +266,7 @@ export const slaacNdp = defineScenario({
         { at: 6000, device: 'PC-A', action: { type: 'ping6', to: '2001:db8:20::10' } },
       ],
       assumptions: [
-        `PC-B is misconfigured with ${PC_A_EUI64} — the address PC-A’s modified EUI-64 SLAAC produces.`,
+        `PC-B is misconfigured with ${PC_A_EUI64}: the address PC-A’s modified EUI-64 SLAAC produces.`,
       ],
     },
     {

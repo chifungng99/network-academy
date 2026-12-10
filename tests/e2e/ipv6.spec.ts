@@ -66,7 +66,7 @@ test('rogue RA what-if sends the traffic to the attacker', async ({ page }) => {
 test('address anatomy decodes EUI-64 and the drill grades answers', async ({ page }) => {
   await page.goto('/learn/06-ipv6/address-types');
   const ex = page.getByTestId('ipv6-anatomy');
-  await expect(ex.getByText('Modified EUI-64 — from MAC 00:1a:a0:10:00:0a')).toBeVisible();
+  await expect(ex.getByText('Modified EUI-64: from MAC 00:1a:a0:10:00:0a')).toBeVisible();
   await ex.getByLabel('IPv6 address').fill('FE80:0000:0000:0000:0000:0000:0000:0001');
   await expect(ex.getByText('Link-local (fe80::/10)')).toBeVisible();
   await expect(ex.getByText('fe80::1', { exact: true })).toBeVisible();

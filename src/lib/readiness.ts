@@ -10,7 +10,7 @@
  * Readiness (0–100):
  *  - with mock evidence (≥ MIN_MOCK_QUESTIONS in the domain): 60% mock, 25% accuracy, 15% coverage
  *    (accuracy falls back to the mock score when there are no check answers);
- *  - with check answers but no mock evidence: 60% accuracy + 40% coverage, capped at CAP_WITHOUT_MOCK —
+ *  - with check answers but no mock evidence: 60% accuracy + 40% coverage, capped at CAP_WITHOUT_MOCK:
  *    knowledge checks are easier than exam conditions, so they can't show a domain as ready alone;
  *  - with neither: coverage × 50 (studying counts for something, but not much).
  * Confidence: high with ≥ 20 mock questions and ≥ 10 check answers in the domain; medium with any mock

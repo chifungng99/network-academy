@@ -66,7 +66,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'DNS — whether the name resolves to the private IP',
+        label: 'DNS: whether the name resolves to the private IP',
       },
       {
         id: 'b',

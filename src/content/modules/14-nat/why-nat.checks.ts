@@ -177,7 +177,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'Nothing — the IP identifies it',
+        label: 'Nothing: the IP identifies it',
       },
       {
         id: 'b',

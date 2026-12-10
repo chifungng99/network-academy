@@ -1,34 +1,34 @@
 ---
 title: Wireless attacks
-summary: Rogue APs and evil twins, deauthentication, handshake capture and offline cracking, WPS and KRACK, jamming — and the defences, from WPA3 and PMF to wireless intrusion prevention.
+summary: Rogue APs and evil twins, deauthentication, handshake capture and offline cracking, WPS and KRACK, jamming, and the defences, from WPA3 and PMF to wireless intrusion prevention.
 estMinutes: 25
 objectives: [np009:4.2, np009:4.3, np009:2.3]
 simulations: []
 glossary: [evil-twin, rogue-ap, pmf]
 sources:
-  - title: 'NIST SP 800-153 — Guidelines for Securing Wireless Local Area Networks (WLANs)'
+  - title: 'NIST SP 800-153: Guidelines for Securing Wireless Local Area Networks (WLANs)'
     url: 'https://csrc.nist.gov/pubs/sp/800/153/final'
-  - title: 'Vanhoef and Piessens — Key Reinstallation Attacks (KRACK), 2017'
+  - title: 'Vanhoef and Piessens: Key Reinstallation Attacks (KRACK), 2017'
     url: 'https://www.krackattacks.com/'
-  - title: 'Wi-Fi Alliance — Wi-Fi security (WPA3)'
+  - title: 'Wi-Fi Alliance: Wi-Fi security (WPA3)'
     url: 'https://www.wi-fi.org/discover-wi-fi/security'
 lastReviewed: '2026-11-29'
 ---
 
 # Wireless attacks
 
-A wireless attacker doesn't need to get into the building — the car park often does.
+A wireless attacker doesn't need to get into the building: the car park often does.
 
-| Attack                                   | How it works                                                                                                 | Defence                                                                          |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| **Rogue AP**                             | An unauthorised AP plugged into the wired network (often by a staff member) opens a back door                | WIPS rogue detection, 802.1X on switch ports, port security                      |
-| **Evil twin**                            | An attacker's AP with the same SSID lures clients; for PEAP, it can capture credentials                      | 802.1X with server-certificate validation, WIPS, EAP-TLS                         |
-| **Deauthentication**                     | Forged deauth frames disconnect clients — denial of service, or forcing a reconnect to capture the handshake | **PMF** (802.11w); WPA3 makes it mandatory                                       |
-| **Handshake capture + offline cracking** | Capture WPA2-PSK messages 1 and 2, then test passphrase guesses offline                                      | Long random passphrases; **WPA3 SAE**; Enterprise mode                           |
-| **WPS PIN brute force**                  | The 8-digit WPS PIN is checked in two halves, so it falls quickly; it reveals the passphrase                 | Disable WPS                                                                      |
-| **KRACK** (2017)                         | Replaying handshake messages made clients reinstall keys and reuse nonces, breaking WPA2 encryption          | Patched clients and APs                                                          |
-| **Jamming**                              | Flooding the band with noise                                                                                 | Detect and locate (WIPS, spectrum analysis); wired fallback for critical systems |
-| **Eavesdropping on open networks**       | Unencrypted Wi-Fi is readable by anyone in range                                                             | OWE (Enhanced Open), and TLS/VPN for everything                                  |
+| Attack                                   | How it works                                                                                                | Defence                                                                          |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Rogue AP**                             | An unauthorised AP plugged into the wired network (often by a staff member) opens a back door               | WIPS rogue detection, 802.1X on switch ports, port security                      |
+| **Evil twin**                            | An attacker's AP with the same SSID lures clients; for PEAP, it can capture credentials                     | 802.1X with server-certificate validation, WIPS, EAP-TLS                         |
+| **Deauthentication**                     | Forged deauth frames disconnect clients: denial of service, or forcing a reconnect to capture the handshake | **PMF** (802.11w); WPA3 makes it mandatory                                       |
+| **Handshake capture + offline cracking** | Capture WPA2-PSK messages 1 and 2, then test passphrase guesses offline                                     | Long random passphrases; **WPA3 SAE**; Enterprise mode                           |
+| **WPS PIN brute force**                  | The 8-digit WPS PIN is checked in two halves, so it falls quickly; it reveals the passphrase                | Disable WPS                                                                      |
+| **KRACK** (2017)                         | Replaying handshake messages made clients reinstall keys and reuse nonces, breaking WPA2 encryption         | Patched clients and APs                                                          |
+| **Jamming**                              | Flooding the band with noise                                                                                | Detect and locate (WIPS, spectrum analysis); wired fallback for critical systems |
+| **Eavesdropping on open networks**       | Unencrypted Wi-Fi is readable by anyone in range                                                            | OWE (Enhanced Open), and TLS/VPN for everything                                  |
 
 ## Wireless intrusion prevention
 

@@ -77,7 +77,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'd',
-        label: 'Nothing — LLMs are always right',
+        label: 'Nothing: LLMs are always right',
       },
     ],
     answer: 'b',
@@ -183,7 +183,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Prompt injection — untrusted input trying to steer the agent',
+        label: 'Prompt injection: untrusted input trying to steer the agent',
       },
       {
         id: 'c',

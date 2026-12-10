@@ -215,7 +215,7 @@ function sgAllows(sg: Sg, p: Packet, s: WalkSettings): { ok: boolean; rule: stri
   return { ok: false, rule: '' };
 }
 
-/** The private subnet's NACL (the public subnet keeps the default allow-all NACL). Inbound only — outbound allows all. */
+/** The private subnet's NACL (the public subnet keeps the default allow-all NACL). Inbound only: outbound allows all. */
 function privateNaclIn(p: Packet, s: WalkSettings): { ok: boolean; text: string } {
   if (p.dport === 8080 && inPrefix(p.src, '10.0.0.0/8'))
     return { ok: true, text: 'rule 100 allows TCP 8080 from 10.0.0.0/8' };
@@ -223,13 +223,13 @@ function privateNaclIn(p: Packet, s: WalkSettings): { ok: boolean; text: string 
     return { ok: true, text: 'rule 110 allows TCP 1024–65535 (return traffic)' };
   return {
     ok: false,
-    text: `no rule allows TCP ${p.dport} from ${p.src} — the final rule (*) denies it. NACLs are stateless: they don’t know this is a reply`,
+    text: `no rule allows TCP ${p.dport} from ${p.src}: the final rule (*) denies it. NACLs are stateless: they don’t know this is a reply`,
   };
 }
 
 /**
  * Carry a packet from `from` towards p.dst. Returns the steps, and the packet as delivered (addresses
- * may have been translated) with the receiving host — or null if it was dropped.
+ * may have been translated) with the receiving host, or null if it was dropped.
  */
 function carry(
   p0: Packet,
@@ -251,7 +251,7 @@ function carry(
     step(
       from.sg,
       reply
-        ? 'Outbound: allowed — security groups are stateful, so the reply to an allowed connection is let out automatically.'
+        ? 'Outbound: allowed. Security groups are stateful, so the reply to an allowed connection is let out automatically.'
         : 'Outbound: allowed (the default rule allows all outbound traffic).',
     );
   if (from.place === 'public' || from.place === 'private')
@@ -270,13 +270,13 @@ function carry(
       step('public subnet NACL', 'Inbound: the default NACL allows all traffic.');
     }
     if (reply) {
-      step(host.sg!, 'Inbound: allowed — the security group remembers the connection this reply belongs to.');
+      step(host.sg!, 'Inbound: allowed. The security group remembers the connection this reply belongs to.');
     } else {
       const r = sgAllows(host.sg!, p, s);
       if (!r.ok)
         return fail(
           host.sg!,
-          `Inbound: no rule allows TCP ${p.dport} from ${p.src}. Security groups deny anything not allowed — dropped.`,
+          `Inbound: no rule allows TCP ${p.dport} from ${p.src}. Security groups deny anything not allowed: dropped.`,
         );
       step(host.sg!, `Inbound: allowed by ${r.rule}.`);
     }
@@ -286,7 +286,7 @@ function carry(
 
   const toInternet = (where: string) => {
     const host = hostByIp(p.dst);
-    if (!host || host.place !== 'internet') return fail(where, `${p.dst} isn’t on the internet — dropped.`);
+    if (!host || host.place !== 'internet') return fail(where, `${p.dst} isn’t on the internet: dropped.`);
     step(host.label, `Delivered across the internet: ${show(p)}.`);
     return { steps, delivered: { p, host } };
   };
@@ -318,7 +318,7 @@ function carry(
         if (isPrivate(p.dst))
           return fail(
             'NAT gateway',
-            `${p.dst} is a private address; the NAT gateway only reaches the internet. Dropped — the specific route for it is missing.`,
+            `${p.dst} is a private address; the NAT gateway only reaches the internet. Dropped: the specific route for it is missing.`,
           );
         step(
           'NAT gateway',
@@ -373,7 +373,7 @@ function carry(
       if (isPrivate(p.dst))
         return fail(
           'internet',
-          `${p.dst} is a private (RFC 1918) address. It isn’t routable on the internet, and the app server has no public IP — so nothing on the internet can reach it directly.`,
+          `${p.dst} is a private (RFC 1918) address. It isn’t routable on the internet, and the app server has no public IP, so nothing on the internet can reach it directly.`,
         );
       if (p.dst === NAT_PUBLIC) {
         step('internet gateway', `Passes ${show(p)} to the NAT gateway that owns ${NAT_PUBLIC}.`);

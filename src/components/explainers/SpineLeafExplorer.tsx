@@ -116,19 +116,19 @@ export function SpineLeafExplorer() {
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat
           label="Oversubscription"
-          value={Number.isFinite(r.ratio) ? `${num(r.ratio)}:1` : '—'}
+          value={Number.isFinite(r.ratio) ? `${num(r.ratio)}:1` : 'n/a'}
           emphasis
         />
         <Stat label="Leaf-to-leaf paths" value={`${r.paths} (ECMP)`} />
-        <Stat label="Switches crossed" value={r.hops || '—'} />
+        <Stat label="Switches crossed" value={r.hops || 'none'} />
         <Stat label="Capacity left" value={`${Math.round(r.capacityLeft * 100)}%`} />
       </div>
       <p role="status" className="mt-3 text-sm text-muted">
         Each leaf: {r.downlinkGbps} Gb/s towards servers, {r.uplinkGbps} Gb/s up to the spines.{' '}
         {ratioVerdict(r.ratio)}{' '}
         {failed > 0 && r.paths > 0
-          ? `With ${failed} spine${failed > 1 ? 's' : ''} down, traffic simply uses the other ${r.paths} — the fabric loses ${Math.round((1 - r.capacityLeft) * 100)}% of its capacity, not its connectivity.`
-          : `Any two servers on different leaves are always exactly three switches apart, with ${r.paths} equal paths to share the load. The fabric needs ${r.fabricLinks} cables, and each spine needs ${r.spinePorts} ports — the spines’ port count caps how many leaves you can add.`}
+          ? `With ${failed} spine${failed > 1 ? 's' : ''} down, traffic simply uses the other ${r.paths}: the fabric loses ${Math.round((1 - r.capacityLeft) * 100)}% of its capacity, not its connectivity.`
+          : `Any two servers on different leaves are always exactly three switches apart, with ${r.paths} equal paths to share the load. The fabric needs ${r.fabricLinks} cables, and each spine needs ${r.spinePorts} ports: the spines’ port count caps how many leaves you can add.`}
       </p>
     </ExplainerFrame>
   );

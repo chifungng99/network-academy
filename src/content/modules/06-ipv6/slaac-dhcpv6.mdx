@@ -1,25 +1,25 @@
 ---
 title: SLAAC and DHCPv6
-summary: The three ways an IPv6 host gets its configuration — SLAAC, stateless DHCPv6 and stateful DHCPv6 — chosen by flags in the Router Advertisement. Watch a host configure itself.
+summary: The three ways an IPv6 host gets its configuration (SLAAC, stateless DHCPv6 and stateful DHCPv6) chosen by flags in the Router Advertisement. Watch a host configure itself.
 estMinutes: 35
 objectives: [ccna2:1.4, np009:3.4]
 simulations: [slaac-ndp]
 glossary: [slaac, dad, ndp, link-local, ipv6]
 sources:
-  - title: 'RFC 4862 — IPv6 Stateless Address Autoconfiguration'
+  - title: 'RFC 4862: IPv6 Stateless Address Autoconfiguration'
     url: 'https://www.rfc-editor.org/rfc/rfc4862'
-  - title: 'RFC 4861 — Neighbor Discovery for IP version 6 (§4.2 Router Advertisement)'
+  - title: 'RFC 4861: Neighbor Discovery for IP version 6 (§4.2 Router Advertisement)'
     url: 'https://www.rfc-editor.org/rfc/rfc4861'
-  - title: 'RFC 8415 — Dynamic Host Configuration Protocol for IPv6 (DHCPv6)'
+  - title: 'RFC 8415: Dynamic Host Configuration Protocol for IPv6 (DHCPv6)'
     url: 'https://www.rfc-editor.org/rfc/rfc8415'
-  - title: 'RFC 8106 — IPv6 Router Advertisement Options for DNS Configuration'
+  - title: 'RFC 8106: IPv6 Router Advertisement Options for DNS Configuration'
     url: 'https://www.rfc-editor.org/rfc/rfc8106'
 lastReviewed: '2026-11-26'
 ---
 
 # SLAAC and DHCPv6
 
-In IPv4 a host either has a manual address or asks a DHCP server. IPv6 adds a third option — the host configures **itself** — and the router tells hosts which method the network wants.
+In IPv4 a host either has a manual address or asks a DHCP server. IPv6 adds a third option (the host configures **itself**), and the router tells hosts which method the network wants.
 
 ## Watch a host configure itself
 
@@ -45,7 +45,7 @@ PC-A joins the network with nothing configured. Step through it in **Key moments
 
 <Callout type="key" title="The default gateway always comes from the RA">
   DHCPv6 has no "default gateway" option. Even with stateful DHCPv6, hosts learn their router from Router
-  Advertisements — so the router must send RAs (with A = 0 on the prefix if you don't want SLAAC addresses as
+  Advertisements, so the router must send RAs (with A = 0 on the prefix if you don't want SLAAC addresses as
   well).
 </Callout>
 

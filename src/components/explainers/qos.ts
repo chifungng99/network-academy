@@ -1,9 +1,9 @@
 /**
- * What a congested link does to each traffic class, under FIFO or LLQ — for the QoS lab.
+ * What a congested link does to each traffic class, under FIFO or LLQ: for the QoS lab.
  *
  * Simplified per-second fluid model (no packets, no buffers):
  *   - FIFO: one queue. If the offered load exceeds the link, every class loses the same share of its
- *     traffic, and everything — voice included — waits behind full buffers.
+ *     traffic, and everything, voice included, waits behind full buffers.
  *   - LLQ (low-latency queuing, as in IOS): voice goes in a strict-priority queue, policed to its
  *     configured maximum during congestion so it can't starve the rest (with spare capacity, the
  *     excess still goes through); the other classes get guaranteed minimum

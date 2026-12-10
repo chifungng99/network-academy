@@ -1,20 +1,20 @@
 ---
 number: 5
 title: VLANs and trunks across two switches; native VLAN mismatch
-summary: Build two VLANs that span two switches over an 802.1Q trunk, verify them with show commands, then break the trunk twice — a native VLAN mismatch and a VLAN missing from the allowed list.
+summary: 'Build two VLANs that span two switches over an 802.1Q trunk, verify them with show commands, then break the trunk twice: a native VLAN mismatch and a VLAN missing from the allowed list.'
 tools: [Cisco Packet Tracer]
 level: Intermediate
 estMinutes: 60
 topics: [07-switching/vlans, 07-switching/access-trunk, 07-switching/dot1q]
 objectives: [ccna2:2.1, ccna2:2.2, ccna2:2.3, ccna2:4.7, np009:2.2]
 sources:
-  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+  - title: 'Cisco Networking Academy: Cisco Packet Tracer'
     url: 'https://www.netacad.com/cisco-packet-tracer'
-  - title: 'IEEE 802.1 Working Group — 802.1Q Bridges and Bridged Networks'
+  - title: 'IEEE 802.1 Working Group: 802.1Q Bridges and Bridged Networks'
     url: 'https://www.ieee802.org/1/'
-  - title: 'IANA — IEEE 802 Numbers (EtherType 0x8100)'
+  - title: 'IANA: IEEE 802 Numbers (EtherType 0x8100)'
     url: 'https://www.iana.org/assignments/ieee-802-numbers/ieee-802-numbers.xhtml'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (2.1 VLANs and trunks)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (2.1 VLANs and trunks)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-12-02'
 ---
@@ -44,7 +44,7 @@ lastReviewed: '2026-12-02'
 
 No gateways yet. Routing between the VLANs is L06.
 
-## Part 1 — Build it
+## Part 1: Build it
 
 1. Place two **2960** switches and four PCs. Cable them as in the diagram (a cross-over cable between the switches).
 2. Address each PC from the table: `192.168.10.11/24` for PC-S1, and so on.
@@ -74,7 +74,7 @@ No gateways yet. Routing between the VLANs is L06.
 
    The 2960 only supports 802.1Q, so it doesn't need (or accept) `switchport trunk encapsulation dot1q`. Bigger switches that also support ISL do need it.
 
-## Part 2 — Verify it
+## Part 2: Verify it
 
 1. `show vlan brief` on each switch. Fa0/1 should be in VLAN 10 and Fa0/2 in VLAN 20. **Trunk ports don't appear here**: they belong to many VLANs.
 2. `show interfaces trunk`. Expect:
@@ -97,7 +97,7 @@ No gateways yet. Routing between the VLANs is L06.
 4. Ping PC-S1 → PC-G2. It fails, as it should: different VLANs, different subnets, and no router.
 5. In **Simulation** mode, ping PC-S1 → PC-S2 and click the frame **on the trunk link**. In the Outbound PDU details you'll see the 802.1Q tag with VLAN 10. Click it again on SW2's access port: the tag is gone.
 
-## Part 3 — Break it: the allowed list
+## Part 3. Break it: the allowed list
 
 On **SW2 only**:
 
@@ -110,7 +110,7 @@ interface GigabitEthernet0/1
 
 Test it, look at both switches' `show interfaces trunk`, then put VLAN 20 back (`switchport trunk allowed vlan add 20`).
 
-## Part 4 — Break it: native VLAN mismatch
+## Part 4. Break it: native VLAN mismatch
 
 1. On **SW2**, set the trunk's native VLAN back to the default:
 

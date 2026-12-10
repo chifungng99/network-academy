@@ -24,20 +24,20 @@ export const ipsecTunnel = defineScenario({
     'Both gateways: IKEv2 with AES-GCM-256, PRF SHA-384 and DH group 19, authenticated with a pre-shared key; ESP in tunnel mode protecting 10.2.0.0/24 ↔ 10.1.0.0/24. The key names are illustrative labels.',
     'IPsec is modelled structurally: the messages, states, SPIs and headers are real, but the “ciphertext” is stand-in bytes, not AES output.',
     'IKE_SA_INIT and IKE_AUTH are shown as single messages each way, with no fragmentation, cookies or retransmission. NAT traversal isn’t needed here: there is no NAT between the gateways.',
-    'The ISP stands in for the whole internet. It knows only the gateways’ public link addresses — never the private 10.x networks.',
+    'The ISP stands in for the whole internet. It knows only the gateways’ public link addresses: never the private 10.x networks.',
   ],
   narration: [
     {
       match: { kind: 'ipsec', device: 'R-BR', rule: 'ipsec-trigger', nth: 1 },
       exceptVariants: ['no-vpn'],
       title: 'Interesting traffic, no tunnel yet',
-      body: 'PC-BR’s ping is going from 10.2.0.0/24 to 10.1.0.0/24 — exactly the traffic R-BR’s IPsec policy protects (the “interesting traffic”). There is no tunnel yet, so R-BR **drops this packet** and starts IKE. That’s why the first ping over a new VPN usually times out.',
+      body: 'PC-BR’s ping is going from 10.2.0.0/24 to 10.1.0.0/24: exactly the traffic R-BR’s IPsec policy protects (the “interesting traffic”). There is no tunnel yet, so R-BR **drops this packet** and starts IKE. That’s why the first ping over a new VPN usually times out.',
     },
     {
       variants: ['default', 'wrong-key'],
       match: { kind: 'ipsec', device: 'R-HQ', rule: 'ike-init-response', nth: 1 },
       title: 'IKE_SA_INIT: agree, then share a secret',
-      body: 'The first exchange is in the clear on UDP 500: R-BR offered its proposal, a **Diffie-Hellman** public value and a nonce; R-HQ accepts the proposal and answers with its own. Each side combines its private value with the other’s public one and arrives at the **same shared secret** — which never crossed the network. Everything from here is encrypted with keys derived from it.',
+      body: 'The first exchange is in the clear on UDP 500: R-BR offered its proposal, a **Diffie-Hellman** public value and a nonce; R-HQ accepts the proposal and answers with its own. Each side combines its private value with the other’s public one and arrives at the **same shared secret**, which never crossed the network. Everything from here is encrypted with keys derived from it.',
     },
     {
       variants: ['default', 'wrong-key'],
@@ -55,7 +55,7 @@ export const ipsecTunnel = defineScenario({
       variants: ['default'],
       match: { kind: 'ipsec', device: 'R-BR', rule: 'esp-encrypt', nth: 1 },
       title: 'Inside ESP',
-      body: 'The second ping is protected traffic and the SA is up, so R-BR **encrypts the whole packet** and wraps it in ESP inside a new IP header, 198.51.100.2 → 203.0.113.2, protocol 50. Select it in the packet list on the ISP link: the private addresses, the ICMP — everything — is inside the encrypted payload.',
+      body: 'The second ping is protected traffic and the SA is up, so R-BR **encrypts the whole packet** and wraps it in ESP inside a new IP header, 198.51.100.2 → 203.0.113.2, protocol 50. Select it in the packet list on the ISP link: the private addresses, the ICMP, everything, is inside the encrypted payload.',
     },
     {
       variants: ['default'],
@@ -67,25 +67,25 @@ export const ipsecTunnel = defineScenario({
       variants: ['default'],
       match: { kind: 'complete', device: 'PC-BR', rule: 'http-received' },
       title: 'A private network across a public one',
-      body: 'The web page loads over the tunnel. PC-BR and the server never know: to them it is ordinary routing between 10.2.0.0/24 and 10.1.0.0/24. That’s a site-to-site VPN — the gateways do all the work.',
+      body: 'The web page loads over the tunnel. PC-BR and the server never know: to them it is ordinary routing between 10.2.0.0/24 and 10.1.0.0/24. That’s a site-to-site VPN: the gateways do all the work.',
     },
     {
       variants: ['proposal-mismatch'],
       match: { kind: 'ipsec', device: 'R-HQ', rule: 'ike-no-proposal', nth: 1 },
       title: 'Nothing in common',
-      body: 'R-BR offers only AES-CBC-128 with SHA-1 and DH group 14; R-HQ only accepts AES-GCM-256 with DH group 19. R-HQ answers **NO_PROPOSAL_CHOSEN** and the tunnel never starts. Every packet that needs it is dropped — and R-BR tries again, and fails again, each time.',
+      body: 'R-BR offers only AES-CBC-128 with SHA-1 and DH group 14; R-HQ only accepts AES-GCM-256 with DH group 19. R-HQ answers **NO_PROPOSAL_CHOSEN** and the tunnel never starts. Every packet that needs it is dropped, and R-BR tries again, and fails again, each time.',
     },
     {
       variants: ['wrong-key'],
       match: { kind: 'ipsec', device: 'R-HQ', rule: 'ike-auth-failed', nth: 1 },
       title: 'Same algorithms, different key',
-      body: 'IKE_SA_INIT worked — the proposals match. But R-HQ computes what R-BR’s AUTH value should be from its own pre-shared key and gets something different: **AUTHENTICATION_FAILED**. Which exchange fails tells you where to look: SA_INIT → proposals; AUTH → keys, certificates or identities.',
+      body: 'IKE_SA_INIT worked: the proposals match. But R-HQ computes what R-BR’s AUTH value should be from its own pre-shared key and gets something different: **AUTHENTICATION_FAILED**. Which exchange fails tells you where to look: SA_INIT → proposals; AUTH → keys, certificates or identities.',
     },
     {
       variants: ['no-vpn'],
       match: { kind: 'no-route', device: 'ISP', nth: 1 },
       title: 'The internet can’t carry it',
-      body: 'Without a VPN, R-BR sends the packet as it is — to 10.1.0.10 — and the ISP has **no route** to a private address. Nobody on the internet does. A VPN is what lets two private networks use the internet between them, and it encrypts the traffic on the way.',
+      body: 'Without a VPN, R-BR sends the packet as it is, to 10.1.0.10, and the ISP has **no route** to a private address. Nobody on the internet does. A VPN is what lets two private networks use the internet between them, and it encrypts the traffic on the way.',
     },
   ],
   checkpoints: [
@@ -126,7 +126,7 @@ export const ipsecTunnel = defineScenario({
       options: [
         { id: 'init', label: 'IKE_SA_INIT' },
         { id: 'auth', label: 'IKE_AUTH' },
-        { id: 'esp', label: 'None — ESP fails later' },
+        { id: 'esp', label: 'None: ESP fails later' },
       ],
       answer: () => 'auth',
       explanation:

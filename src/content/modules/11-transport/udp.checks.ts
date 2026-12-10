@@ -80,7 +80,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'One small request and one small reply — no handshake round trip needed',
+        label: 'One small request and one small reply: no handshake round trip needed',
       },
       {
         id: 'c',

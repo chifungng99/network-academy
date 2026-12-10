@@ -28,7 +28,7 @@ test('attack and detect: the IDS alerts reach the SIEM; without SPAN the scan is
   await page.goto('/simulations/attack-and-defend');
   const sim = page.getByTestId('simulation');
   await answerAll(sim, [
-    'closed — SRV1 answers RST',
+    'closed: SRV1 answers RST',
     'Many one-packet flows from one source to different ports',
   ]);
   await expect(sim.getByText('Simulation complete.')).toBeVisible();
@@ -38,8 +38,8 @@ test('attack and detect: the IDS alerts reach the SIEM; without SPAN the scan is
   await expect(sim.getByText(/TCP port scan: 192\.168\.10\.66/).first()).toBeVisible();
   await sim.getByLabel('What if…').selectOption('no-span');
   await answerAll(sim, [
-    'closed — SRV1 answers RST',
-    'No — they’re unicast to R1’s MAC, so SW1 sends them only to R1’s port',
+    'closed: SRV1 answers RST',
+    'No: they’re unicast to R1’s MAC, so SW1 sends them only to R1’s port',
   ]);
   await sim.getByRole('tab', { name: 'Device tables' }).click();
   await sim.getByRole('tab', { name: 'IDS1' }).click();

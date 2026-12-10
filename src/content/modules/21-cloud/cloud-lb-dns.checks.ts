@@ -184,7 +184,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Never — failover is instant',
+        label: 'Never: failover is instant',
       },
       {
         id: 'c',

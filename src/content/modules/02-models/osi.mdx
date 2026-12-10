@@ -6,18 +6,18 @@ objectives: [np009:1.1, np009:1.2]
 simulations: []
 glossary: [osi-model, mac-address, ip-address, port, switch, router, tls]
 sources:
-  - title: 'ITU-T X.200 — Open Systems Interconnection: Basic Reference Model'
+  - title: 'Open Systems Interconnection: Basic Reference Model (ITU-T X.200)'
     url: 'https://www.itu.int/rec/T-REC-X.200'
-  - title: 'ISO/IEC 7498-1 — OSI Basic Reference Model'
+  - title: 'ISO/IEC 7498-1: OSI Basic Reference Model'
     url: 'https://www.iso.org/standard/20269.html'
-  - title: 'RFC 1122 — Requirements for Internet Hosts'
+  - title: 'RFC 1122: Requirements for Internet Hosts'
     url: 'https://www.rfc-editor.org/rfc/rfc1122'
 lastReviewed: '2026-11-24'
 ---
 
 # The seven OSI layers
 
-The <Term id="osi-model">OSI model</Term> splits networking into seven layers, numbered from the bottom. You need to know them in order, what each one does, and where common protocols and devices fit — that is exactly what Network+ objective 1.1 asks.
+The <Term id="osi-model">OSI model</Term> splits networking into seven layers, numbered from the bottom. You need to know them in order, what each one does, and where common protocols and devices fit: that is exactly what Network+ objective 1.1 asks.
 
 A popular way to remember them, bottom to top: **P**lease **D**o **N**ot **T**hrow **S**ausage **P**izza **A**way.
 
@@ -33,7 +33,7 @@ A popular way to remember them, bottom to top: **P**lease **D**o **N**ot **T**hr
 | 6   | Presentation | Represent data: encoding, compression, encryption                                               | Data               | Character encodings, TLS\*\* (often placed here)    |
 | 7   | Application  | The protocols applications use to talk to the network                                           | Data               | HTTP, DNS, SMTP, SSH, DHCP                          |
 
-\* ARP sits between Layers 2 and 3 — it maps IP addresses to MAC addresses — and is usually filed under Layer 2.
+\* ARP sits between Layers 2 and 3 (it maps IP addresses to MAC addresses) and is usually filed under Layer 2.
 \*\* TLS doesn't fit neatly: it runs on top of TCP and encrypts application data. Courses place it at Layer 5, 6 or 7. What matters is what it does.
 
 <Callout type="key" title="Layer numbers as shorthand">
@@ -46,10 +46,10 @@ A popular way to remember them, bottom to top: **P**lease **D**o **N**ot **T**hr
 
 A device "works at" the highest layer it needs to read to do its job:
 
-- **Hub, repeater, media converter — Layer 1.** They regenerate bits without reading them. A hub repeats every bit out of every port.
-- **Switch, wireless access point — Layer 2.** They read the destination MAC address and forward frames on the same network.
-- **Router — Layer 3.** It reads the destination IP address and chooses the next hop, between networks.
-- **Firewalls and load balancers — Layer 3 to 7**, depending on the product: a basic packet filter uses IP and ports; a next-generation firewall inspects applications.
+- **Hub, repeater, media converter: Layer 1.** They regenerate bits without reading them. A hub repeats every bit out of every port.
+- **Switch, wireless access point: Layer 2.** They read the destination MAC address and forward frames on the same network.
+- **Router: Layer 3.** It reads the destination IP address and chooses the next hop, between networks.
+- **Firewalls and load balancers (Layer 3 to 7)**, depending on the product: a basic packet filter uses IP and ports; a next-generation firewall inspects applications.
 
 Every device also uses all the layers _below_ its highest one: a router still needs a physical port and Ethernet to receive the packet.
 
@@ -57,7 +57,7 @@ Every device also uses all the layers _below_ its highest one: a router still ne
 
 The upper three layers come from the OSI design, where session and presentation were separate protocols. On the internet, the application usually does all three jobs itself: HTTP handles its own sessions (cookies), its own encoding (headers like `Content-Type` and `Content-Encoding: gzip`), and TLS sits underneath. That is why the TCP/IP model merges them into one Application layer.
 
-You still need the names for exams and conversations, and their _functions_ (sessions, encoding, encryption) are real — they just aren't separate layers in most real stacks.
+You still need the names for exams and conversations, and their _functions_ (sessions, encoding, encryption) are real: they just aren't separate layers in most real stacks.
 
 <ProductionNote>
   The OSI protocols themselves (CLNP, TP4, X.400 mail, X.500 directories) mostly disappeared. A few survive:
@@ -67,7 +67,7 @@ You still need the names for exams and conversations, and their _functions_ (ses
 
 <ConsultantLens>
   When you write findings, name the layer: "ARP spoofing (Layer 2) allowed interception on the user VLAN" is
-  far clearer than "the network was insecure". It also points to the right fix — Dynamic ARP Inspection on the
+  far clearer than "the network was insecure". It also points to the right fix: Dynamic ARP Inspection on the
   switches, not a new firewall rule.
 </ConsultantLens>
 

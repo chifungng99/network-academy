@@ -6,9 +6,9 @@ objectives: [ccna2:3.3, np009:2.1]
 simulations: [ospf-spf]
 glossary: [designated-router, ospf, router-id, lsa]
 sources:
-  - title: 'RFC 2328 — OSPF Version 2 (§9.4 electing the DR)'
+  - title: 'RFC 2328: OSPF Version 2 (§9.4 electing the DR)'
     url: 'https://www.rfc-editor.org/rfc/rfc2328'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.3)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (3.3)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-26'
 ---
@@ -28,13 +28,13 @@ On an Ethernet segment with five OSPF routers, full adjacencies between all of t
 2. **Highest priority** wins; a tie goes to the **highest router ID**.
 3. The BDR is elected first, then the DR (the BDR is promoted if nobody claims to be DR).
 
-When an interface comes up it waits for the **wait timer** (equal to the dead interval, 40 s) to learn of any existing DR before electing — which is why OSPF on Ethernet takes about 40 seconds to form adjacencies at start-up.
+When an interface comes up it waits for the **wait timer** (equal to the dead interval, 40 s) to learn of any existing DR before electing, which is why OSPF on Ethernet takes about 40 seconds to form adjacencies at start-up.
 
 <Simulation id="ospf-spf" topic="10-dynamic-routing/ospf-dr" />
 
 ## Not pre-emptive
 
-Once elected, the DR keeps the job until it fails — even if a router with a higher priority joins later. If the DR fails, the BDR takes over and a new BDR is elected. So the DR is often whichever router booted first. To make a specific router the DR: set its priority highest **and** reset OSPF on the segment (`clear ip ospf process`), or give the others priority 0.
+Once elected, the DR keeps the job until it fails, even if a router with a higher priority joins later. If the DR fails, the BDR takes over and a new BDR is elected. So the DR is often whichever router booted first. To make a specific router the DR: set its priority highest **and** reset OSPF on the segment (`clear ip ospf process`), or give the others priority 0.
 
 ## Network types
 
@@ -43,7 +43,7 @@ Once elected, the DR keeps the job until it fails — even if a router with a hi
 | **Broadcast**      | Ethernet           | Yes     | 10 / 40 s  |
 | **Point-to-point** | Serial (HDLC, PPP) | No      | 10 / 40 s  |
 
-A link between exactly two routers gains nothing from a DR, so it is common to configure Ethernet router-to-router links as point-to-point: `ip ospf network point-to-point`. No wait timer, no election, faster adjacencies — as on R2–R4 and R3–R4 in the simulation.
+A link between exactly two routers gains nothing from a DR, so it is common to configure Ethernet router-to-router links as point-to-point: `ip ospf network point-to-point`. No wait timer, no election, faster adjacencies: as on R2–R4 and R3–R4 in the simulation.
 
 ```
 R3# show ip ospf interface brief

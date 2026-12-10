@@ -98,8 +98,8 @@ function KnowledgeCheckBody({ topic, questions }: { topic: string; questions: Qu
           role="status"
         >
           <p className="text-lg font-semibold">
-            {Math.round(submitted.score * 100)}% — {Object.values(submitted.correct).filter(Boolean).length}{' '}
-            of {questions.length} correct
+            {Math.round(submitted.score * 100)}% ({Object.values(submitted.correct).filter(Boolean).length} of{' '}
+            {questions.length} correct)
           </p>
           <p className="mt-1 text-sm text-muted">
             {submitted.score >= PASS_MARK

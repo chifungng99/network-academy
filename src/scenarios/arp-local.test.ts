@@ -5,7 +5,7 @@ import { arpLocal } from './arp-local';
 const sig = (run: ReturnType<typeof runScenario>) => run.trace.steps.map((s) => `${s.device}:${s.kind}`);
 const finalState = (run: ReturnType<typeof runScenario>) => run.trace.steps.at(-1)!.state;
 
-describe('ARP on a local network — cold caches', () => {
+describe('ARP on a local network: cold caches', () => {
   const run = runScenario(arpLocal);
 
   it('produces the textbook sequence of events', () => {
@@ -78,7 +78,7 @@ describe('ARP on a local network — cold caches', () => {
   });
 });
 
-describe('ARP on a local network — what-if variants', () => {
+describe('ARP on a local network: what-if variants', () => {
   it('ARP cached: no ARP at all, but the switch still floods the unknown unicast', () => {
     const run = runScenario(arpLocal, 'arp-cached');
     expect(run.trace.steps.some((s) => s.kind === 'arp-request-sent' && s.device === 'PC-A')).toBe(false);

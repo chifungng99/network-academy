@@ -1,6 +1,6 @@
 /**
  * Small, pure calculations behind the Module 01 explainers. They are deliberately simple models
- * (stated in each explainer) — good for intuition, not for capacity planning.
+ * (stated in each explainer): good for intuition, not for capacity planning.
  */
 
 export interface CircuitResult {
@@ -69,7 +69,7 @@ export interface PageLoad {
 /**
  * Time to fetch one object over a fresh TCP connection: one RTT for the handshake, one for the
  * request to reach the server and the first data to come back, then the transfer at whichever is
- * lower — the link's usable bandwidth or what the receive window allows per round trip.
+ * lower: the link's usable bandwidth or what the receive window allows per round trip.
  */
 export function pageLoad(o: {
   sizeBytes: number;
@@ -123,7 +123,7 @@ export function arrivals(o: {
   });
 }
 
-/** Mean absolute difference between consecutive inter-arrival gaps and the send interval — a simple jitter measure. */
+/** Mean absolute difference between consecutive inter-arrival gaps and the send interval: a simple jitter measure. */
 export function measuredJitter(arr: number[], intervalMs: number): number {
   if (arr.length < 2) return 0;
   let total = 0;

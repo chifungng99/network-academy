@@ -14,7 +14,7 @@ export const questions: QuestionInput[] = [
       {
         id: 'b',
         label:
-          'No implicit trust from network location — verify every request on identity, device and context',
+          'No implicit trust from network location: verify every request on identity, device and context',
       },
       {
         id: 'c',
@@ -212,7 +212,7 @@ export const questions: QuestionInput[] = [
       {
         id: 'b',
         label:
-          'The old path still provides implicit, network-level trust — Zero Trust isn’t achieved while it remains',
+          'The old path still provides implicit, network-level trust: Zero Trust isn’t achieved while it remains',
       },
       {
         id: 'c',

@@ -13,7 +13,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'No — security groups are stateful',
+        label: 'No: security groups are stateful',
       },
       {
         id: 'c',
@@ -208,15 +208,15 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'Allowed — priority 100 is evaluated first',
+        label: 'Allowed: priority 100 is evaluated first',
       },
       {
         id: 'b',
-        label: 'Denied — deny always wins',
+        label: 'Denied: deny always wins',
       },
       {
         id: 'c',
-        label: 'Denied — 200 is higher',
+        label: 'Denied: 200 is higher',
       },
       {
         id: 'd',

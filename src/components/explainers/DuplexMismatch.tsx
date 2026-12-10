@@ -95,7 +95,7 @@ export function DuplexMismatch() {
         <p className="font-medium text-text">
           {!link.up
             ? 'Link down'
-            : `Switch: ${link.a!.speed} Mb/s ${link.a!.duplex} · Server: ${link.b!.speed} Mb/s ${link.b!.duplex}${link.mismatch ? ' — DUPLEX MISMATCH' : ''}`}
+            : `Switch: ${link.a!.speed} Mb/s ${link.a!.duplex} · Server: ${link.b!.speed} Mb/s ${link.b!.duplex}${link.mismatch ? ', DUPLEX MISMATCH' : ''}`}
         </p>
         <p className="mt-1 text-muted">{link.explanation}</p>
         {link.up && link.a!.how !== 'forced' && (
@@ -128,7 +128,7 @@ export function DuplexMismatch() {
         The signature of a duplex mismatch:{' '}
         <strong className="text-text">late collisions on the half-duplex side</strong>,{' '}
         <strong className="text-text">CRC errors and runts on the full-duplex side</strong>, and terrible
-        throughput that gets worse as traffic grows — while the link light stays happily green.
+        throughput that gets worse as traffic grows, while the link light stays happily green.
       </p>
       <p className="mt-1 text-2xs text-faint">
         Simplified model: frames are sent in fixed time slots; collisions only happen when both ends send in

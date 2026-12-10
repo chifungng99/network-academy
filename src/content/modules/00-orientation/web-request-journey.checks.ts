@@ -27,10 +27,10 @@ export const questions: QuestionInput[] = [
     prompt:
       'A laptop at 10.0.5.20/24 (gateway 10.0.5.1) connects to a web server at 192.0.2.44. Whose MAC address does it ARP for?',
     options: [
-      { id: 'a', label: '192.0.2.44 — the web server' },
-      { id: 'b', label: '10.0.5.1 — the default gateway' },
+      { id: 'a', label: '192.0.2.44: the web server' },
+      { id: 'b', label: '10.0.5.1: the default gateway' },
       { id: 'c', label: 'Its DNS server' },
-      { id: 'd', label: 'Nobody — ARP is only for local servers, and this one is remote' },
+      { id: 'd', label: 'Nobody: ARP is only for local servers, and this one is remote' },
     ],
     answer: 'b',
     explanation:
@@ -64,7 +64,7 @@ export const questions: QuestionInput[] = [
       'Four devices in a home behind one NAT router browse the same website. What source addresses does the web server see?',
     options: [
       { id: 'a', label: 'Four different private addresses' },
-      { id: 'b', label: 'One public address — the home router’s — with different source ports' },
+      { id: 'b', label: 'One public address, the home router’s, with different source ports' },
       { id: 'c', label: 'The ISP router’s address' },
     ],
     answer: 'b',
@@ -83,7 +83,7 @@ export const questions: QuestionInput[] = [
       {
         id: 'b',
         label:
-          'Follows referrals itself — root, then the TLD, then the domain’s authoritative server — and returns the final answer',
+          'Follows referrals itself (root, then the TLD, then the domain’s authoritative server) and returns the final answer',
       },
       { id: 'c', label: 'Asks the web server for its own address' },
       { id: 'd', label: 'Broadcasts the question on the local network' },
@@ -127,7 +127,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: 'b',
     explanation:
-      'The ClientHello (with SNI) is sent before keys exist. Everything after the handshake — including the URL path, headers and cookies — is encrypted. The DNS lookup may also reveal the name unless it is encrypted.',
+      'The ClientHello (with SNI) is sent before keys exist. Everything after the handshake (including the URL path, headers and cookies) is encrypted. The DNS lookup may also reveal the name unless it is encrypted.',
     tags: ['journey', 'tls', 'security'],
     objectives: ['np009:1.4'],
     difficulty: 'core',
@@ -174,7 +174,7 @@ export const questions: QuestionInput[] = [
       { id: 'a', label: 'A DNS query to the resolver' },
       { id: 'b', label: 'The resolver querying the root servers' },
       { id: 'c', label: 'A new TCP handshake and TLS handshake' },
-      { id: 'd', label: 'Nothing — the page loads from the DNS cache' },
+      { id: 'd', label: 'Nothing: the page loads from the DNS cache' },
     ],
     answer: 'c',
     explanation:

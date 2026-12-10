@@ -129,7 +129,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Nothing — VPCs are isolated from each other',
+        label: 'Nothing: VPCs are isolated from each other',
       },
       {
         id: 'c',

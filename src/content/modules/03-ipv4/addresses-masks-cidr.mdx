@@ -6,13 +6,13 @@ objectives: [ccna2:1.3, np009:1.7]
 simulations: []
 glossary: [ip-address, subnet-mask, cidr, network-address, broadcast-address, wildcard-mask]
 sources:
-  - title: 'RFC 791 — Internet Protocol'
+  - title: 'RFC 791: Internet Protocol'
     url: 'https://www.rfc-editor.org/rfc/rfc791'
-  - title: 'RFC 4632 — Classless Inter-domain Routing (CIDR)'
+  - title: 'RFC 4632: Classless Inter-domain Routing (CIDR)'
     url: 'https://www.rfc-editor.org/rfc/rfc4632'
-  - title: 'RFC 3021 — Using 31-Bit Prefixes on IPv4 Point-to-Point Links'
+  - title: 'RFC 3021: Using 31-Bit Prefixes on IPv4 Point-to-Point Links'
     url: 'https://www.rfc-editor.org/rfc/rfc3021'
-  - title: 'RFC 2644 — Changing the Default for Directed Broadcasts in Routers'
+  - title: 'RFC 2644: Changing the Default for Directed Broadcasts in Routers'
     url: 'https://www.rfc-editor.org/rfc/rfc2644'
 lastReviewed: '2026-11-24'
 ---
@@ -87,13 +87,13 @@ Change the prefix and watch the boundary move, or click individual bits of the a
 
 Before 1993, the size of a network was fixed by its first octet ("classful" addressing):
 
-| Class | First octet | Default mask  | Hosts per network |
-| ----- | ----------- | ------------- | ----------------- |
-| A     | 1–126       | /8            | 16.7 million      |
-| B     | 128–191     | /16           | 65,534            |
-| C     | 192–223     | /24           | 254               |
-| D     | 224–239     | — (multicast) | —                 |
-| E     | 240–255     | — (reserved)  | —                 |
+| Class | First octet | Default mask    | Hosts per network |
+| ----- | ----------- | --------------- | ----------------- |
+| A     | 1–126       | /8              | 16.7 million      |
+| B     | 128–191     | /16             | 65,534            |
+| C     | 192–223     | /24             | 254               |
+| D     | 224–239     | n/a (multicast) | n/a               |
+| E     | 240–255     | n/a (reserved)  | n/a               |
 
 An organisation needing 300 addresses was too big for a Class C, so it got a Class B and wasted about 65,000 addresses. CIDR (RFC 1518/1519 in 1993, now RFC 4632) removed the classes. Any prefix length can be allocated and routed, which slowed address exhaustion and shrank internet routing tables.
 

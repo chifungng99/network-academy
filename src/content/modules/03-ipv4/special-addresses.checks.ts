@@ -15,7 +15,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: ['a', 'c', 'e'],
     explanation:
-      '10.0.0.0/8, 172.16.0.0/12 (172.16–172.31) and 192.168.0.0/16. 172.32.0.10 is just outside the /12, and 192.169.1.1 is not in 192.168.0.0/16 — both are public.',
+      '10.0.0.0/8, 172.16.0.0/12 (172.16–172.31) and 192.168.0.0/16. 172.32.0.10 is just outside the /12, and 192.169.1.1 is not in 192.168.0.0/16: both are public.',
     tags: ['special-addresses'],
     objectives: ['np009:1.7', 'ccna2:1.3'],
     difficulty: 'core',
@@ -47,7 +47,7 @@ export const questions: QuestionInput[] = [
     type: 'single',
     prompt: '`ping 127.0.0.1` succeeds on a PC that cannot reach anything else. What does that prove?',
     options: [
-      { id: 'a', label: 'The PC’s own TCP/IP stack is working — nothing about the NIC, cable or network' },
+      { id: 'a', label: 'The PC’s own TCP/IP stack is working: nothing about the NIC, cable or network' },
       { id: 'b', label: 'The default gateway is reachable' },
       { id: 'c', label: 'DNS is working' },
       { id: 'd', label: 'The network cable is connected' },
@@ -116,15 +116,15 @@ export const questions: QuestionInput[] = [
       {
         id: 'a',
         label:
-          'It is from a documentation range (RFC 5737) — likely copied from an example and possibly a mistake',
+          'It is from a documentation range (RFC 5737): likely copied from an example and possibly a mistake',
       },
       { id: 'b', label: 'It is a private address' },
       { id: 'c', label: 'It is a multicast address' },
-      { id: 'd', label: 'Nothing — it is an ordinary public address' },
+      { id: 'd', label: 'Nothing: it is an ordinary public address' },
     ],
     answer: 'a',
     explanation:
-      '192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24 are reserved for documentation. Seeing one in production configuration suggests a copied example or a placeholder that was never updated — worth querying.',
+      '192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24 are reserved for documentation. Seeing one in production configuration suggests a copied example or a placeholder that was never updated: worth querying.',
     tags: ['special-addresses', 'configuration-review'],
     difficulty: 'stretch',
   },
@@ -161,7 +161,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: 'a',
     explanation:
-      'IPv4 address exhaustion is the reason. Private addressing is not a security control in itself — NAT and firewalls do the work (Modules 14–15).',
+      'IPv4 address exhaustion is the reason. Private addressing is not a security control in itself: NAT and firewalls do the work (Modules 14–15).',
     tags: ['special-addresses', 'nat'],
     difficulty: 'foundation',
   },

@@ -208,7 +208,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'A missing ACL breaks the policy without breaking connectivity — nobody would report it',
+        label: 'A missing ACL breaks the policy without breaking connectivity: nobody would report it',
       },
       {
         id: 'b',

@@ -36,7 +36,7 @@ function print(ctx: SimContext, device: DeviceSpec, line: string) {
   setNodeState(ctx, device, { console: [...nodeState(ctx, device).console, line] });
 }
 
-/** Action: the interface comes up — form a link-local address and check it with DAD. */
+/** Action: the interface comes up, form a link-local address and check it with DAD. */
 export function ipv6Up(ctx: SimContext, device: DeviceSpec) {
   for (const ifc of v6Ifaces(device)) {
     if (v6(ctx, device).addresses.some((a) => a.iface === ifc.id)) continue; // already up
@@ -108,11 +108,11 @@ export function sendRouterAdvertisement(
       device: device.id,
       kind: 'app',
       layer: 3,
-      summary: `${device.label} sends a Router Advertisement — but it isn't a router`,
+      summary: `${device.label} sends a Router Advertisement, but it isn't a router`,
       decision: {
         rule: 'rogue-ra',
         detail:
-          'Nothing in Neighbor Discovery proves who is allowed to be a router. Any device on the link can send an RA offering itself as the default gateway and handing out a prefix. This is how “rogue RA” man-in-the-middle and denial-of-service attacks work — and why switches offer RA Guard.',
+          'Nothing in Neighbor Discovery proves who is allowed to be a router. Any device on the link can send an RA offering itself as the default gateway and handing out a prefix. This is how “rogue RA” man-in-the-middle and denial-of-service attacks work, and why switches offer RA Guard.',
       },
     });
   sendMulticast(ctx, device, ifc, buildIpv6(ctx, device, src, dst, ra, 255));
@@ -168,13 +168,13 @@ function handleRouterAdvertisement(
     decision: {
       rule: 'ra-received',
       detail: [
-        `Hop limit 255 proves the RA came from this link. ${device.label} adds ${ip.src} — a link-local address — as a default router (lifetime ${m.routerLifetime} s): IPv6 default gateways are normally link-local addresses.`,
+        `Hop limit 255 proves the RA came from this link. ${device.label} adds ${ip.src}, a link-local address, as a default router (lifetime ${m.routerLifetime} s): IPv6 default gateways are normally link-local addresses.`,
         routers.length > 1 ? `It now knows ${routers.length} default routers.` : '',
         slaacPrefixes.length && ifc.ipv6?.slaac
           ? `The prefix has the A flag, so ${device.label} will build its own address in it (SLAAC).`
           : '',
         m.managed
-          ? 'M = 1: the network wants hosts to get addresses from a DHCPv6 server (stateful DHCPv6 — not modelled here).'
+          ? 'M = 1: the network wants hosts to get addresses from a DHCPv6 server (stateful DHCPv6, not modelled here).'
           : m.other
             ? 'O = 1: get other settings such as DNS servers from DHCPv6 (stateless DHCPv6).'
             : 'M = 0 and O = 0: SLAAC only. (DNS servers can come in an RDNSS option.)',

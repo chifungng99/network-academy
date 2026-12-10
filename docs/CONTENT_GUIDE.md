@@ -11,6 +11,7 @@ How to write lessons, questions, glossary entries and simulation scenarios.
 5. **Predict before you see.** Add checkpoints at the moments where beginners usually guess wrong.
 6. **Write original questions.** Never use or paraphrase real exam questions.
 7. **Use documentation addresses.** For public IPs use 192.0.2.0/24, 198.51.100.0/24 or 203.0.113.0/24 (RFC 5737), 2001:db8::/32 (RFC 3849), and AS numbers 64496–64511 (RFC 5398). Use RFC 1918 ranges for private networks, and fictional MAC addresses.
+8. **No em dashes.** Use a colon, a comma, parentheses or a full stop instead. En dashes are fine in number ranges (0–8, 224–239). A unit test fails if an em dash appears anywhere in `src/`.
 
 ## Lesson anatomy
 
@@ -87,6 +88,7 @@ Each lesson needs at least 8 questions; aim for 10–12. Mix recall, application
 
 - [ ] Sources cited; `lastReviewed` updated.
 - [ ] Every acronym expanded on first use; terms linked.
+- [ ] No em dashes (colons, commas, parentheses or full stops instead).
 - [ ] Simulation assumptions listed; simplifications in `ACCURACY.md`.
 - [ ] Narration and checkpoint integrity tests pass.
 - [ ] At least 8 original questions with explanations.

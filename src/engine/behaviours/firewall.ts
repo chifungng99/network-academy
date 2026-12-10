@@ -1,8 +1,8 @@
 /**
  * A stateful zone-based firewall, modelled on the Cisco IOS zone-based policy firewall:
  *   - Interfaces belong to security zones. Traffic between interfaces in the same zone flows freely;
- *     traffic between zones needs a zone-pair policy. With no policy — or when no rule of the
- *     policy matches — it is dropped (the "class-default" drop). Drops are silent.
+ *     traffic between zones needs a zone-pair policy. With no policy, or when no rule of the
+ *     policy matches: it is dropped (the "class-default" drop). Drops are silent.
  *   - `inspect` lets matching traffic through AND records a session, so the replies are let back
  *     in automatically, whatever the reverse zone-pair says. `pass` lets traffic through in that
  *     direction only, with no session (stateless).
@@ -138,7 +138,7 @@ export function firewallPermits(
         summary: `${device.label} lets ${describe(p)} back in: it belongs to a session opened from ${sess.zones.split(' → ')[0]}`,
         decision: {
           rule: 'fw-session-return',
-          detail: `No policy allows ${zones} traffic, but this packet matches an entry in the session table: ${sess.initiator} ↔ ${sess.responder} (${sess.proto}), opened when the conversation was inspected on its way out. The firewall knows a reply when it sees one — addresses and ports reversed — and lets only that back in. A stateless ACL can't do this.`,
+          detail: `No policy allows ${zones} traffic, but this packet matches an entry in the session table: ${sess.initiator} ↔ ${sess.responder} (${sess.proto}), opened when the conversation was inspected on its way out. The firewall knows a reply when it sees one, addresses and ports reversed, and lets only that back in. A stateless ACL can't do this.`,
           data: { session: `${sess.initiator} ↔ ${sess.responder}` },
         },
       });
@@ -157,7 +157,7 @@ export function firewallPermits(
           ? `The ${zones} policy says drop for this traffic (${ruleText(rule)}).`
           : anyPolicy
             ? `The ${zones} policy has rules, but none matches ${describe(p)}, so it falls to the class-default action: drop.`
-            : `Traffic from ${from} to ${to} is only allowed if a zone-pair policy says so, and there is none. Default deny between zones — the firewall equivalent of the implicit deny.`,
+            : `Traffic from ${from} to ${to} is only allowed if a zone-pair policy says so, and there is none. Default deny between zones: the firewall equivalent of the implicit deny.`,
         data: { zones },
       },
     });
@@ -190,7 +190,7 @@ export function firewallPermits(
     summary: `${device.label} inspects ${describe(p)} (${zones}) and records a session`,
     decision: {
       rule: 'fw-inspect-new',
-      detail: `The ${zones} policy says inspect (${ruleText(rule)}). The packet is allowed, and the firewall adds ${src} ↔ ${dst} (${f.proto}) to its session table. From now on, replies to this conversation are let back in automatically — and nothing else from ${to} is.`,
+      detail: `The ${zones} policy says inspect (${ruleText(rule)}). The packet is allowed, and the firewall adds ${src} ↔ ${dst} (${f.proto}) to its session table. From now on, replies to this conversation are let back in automatically, and nothing else from ${to} is.`,
       data: { session: `${src} ↔ ${dst}` },
     },
     changes: [{ device: device.id, table: 'session', op: 'add', key: `${src} ↔ ${dst}`, after: sess }],

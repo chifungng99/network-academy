@@ -97,7 +97,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'By one segment per ACK — doubling every round trip',
+        label: 'By one segment per ACK: doubling every round trip',
       },
       {
         id: 'c',

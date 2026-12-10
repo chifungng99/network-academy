@@ -2,7 +2,7 @@ import type { Topology } from '@/engine';
 
 /**
  * An edge router with three zones: the inside LAN (private, PAT to the outside address), a DMZ
- * with a public web server, and the outside — a stand-in "internet" segment with a public web
+ * with a public web server, and the outside: a stand-in "internet" segment with a public web
  * server and an outside user. Documentation and private addresses only (RFC 5737, RFC 1918);
  * MAC addresses are fictional.
  */

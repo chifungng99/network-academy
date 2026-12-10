@@ -47,7 +47,7 @@ const FAULTS: Record<string, (t: Topology) => Topology> = {
 };
 const TICKETS = Object.keys(FAULTS);
 
-/** The cause, read from the trace itself — never from the ticket id. */
+/** The cause, read from the trace itself: never from the ticket id. */
 export function diagnose(trace: Trace): string {
   const rule = (r: string) => trace.steps.some((s) => s.decision?.rule === r);
   if (trace.steps.some((s) => s.kind === 'link-loss')) return 'duplex';
@@ -63,7 +63,7 @@ export function diagnose(trace: Trace): string {
 
 const DIAGNOSIS = {
   prompt:
-    'Diagnosis time. From the evidence so far — the trace, the packet list and the device tables (try the Terminal view) — what is the cause?',
+    'Diagnosis time. From the evidence so far (the trace, the packet list and the device tables, including the Terminal view), what is the cause?',
   options: [
     { id: 'vlan', label: 'Native VLAN mismatch on the trunk between SW1 and SW2' },
     { id: 'relay', label: 'R1 isn’t relaying DHCP (no ip helper-address)' },
@@ -72,7 +72,7 @@ const DIAGNOSIS = {
     { id: 'return', label: 'R2 at HQ has no route back to the branch' },
     { id: 'duplex', label: 'Duplex mismatch between PC-A and its switch port' },
     { id: 'cable', label: 'A damaged cable between PC-A and SW1' },
-    { id: 'none', label: 'Nothing — it works' },
+    { id: 'none', label: 'Nothing: it works' },
   ],
   explanation:
     'APIPA means DHCP failed, not why: follow the Discover. If it never reaches R1, look at Layer 2 (here, the trunk’s native VLAN). If R1 receives it and drops it as a broadcast, the relay is missing. If the server’s answer is lost on the way back, it’s routing. A “network unreachable” from R1 itself is a routing-table gap on R1. Segments lost on one link, with late collisions counted at one end and CRC errors at the other, is a duplex mismatch; a damaged cable shows CRC errors at both ends and no late collisions.',
@@ -84,12 +84,12 @@ const diagnosisAt = (
   match: Parameters<typeof defineScenario>[0]['checkpoints'][number]['match'],
 ) => ({ id: `diagnose-${id}`, variants: [id], match, ...DIAGNOSIS });
 
-/** Module 22 flagship, part 2: four more tickets — a trunk, DHCP relay, a static route and duplex. */
+/** Module 22 flagship, part 2: four more tickets, a trunk, DHCP relay, a static route and duplex. */
 export const troubleshootingTickets2 = defineScenario({
   id: 'troubleshooting-tickets-2',
   title: 'More help-desk tickets: VLANs, DHCP, routing and duplex',
   summary:
-    'A branch office that depends on head office. PC-A boots and gets its address by DHCP from HQ, through an 802.1Q trunk and a relay on the branch router; then it opens the expenses app over the WAN. Watch the healthy baseline, then work tickets 7–10. Each injects one fault, and the evidence is in the trace, the packet list and the device tables — including their Terminal view.',
+    'A branch office that depends on head office. PC-A boots and gets its address by DHCP from HQ, through an 802.1Q trunk and a relay on the branch router; then it opens the expenses app over the WAN. Watch the healthy baseline, then work tickets 7–10. Each injects one fault, and the evidence is in the trace, the packet list and the device tables, including their Terminal view.',
   defaultLabel: 'Baseline: everything working',
   topology: branchHq,
   actions: ACTIONS,
@@ -108,7 +108,7 @@ export const troubleshootingTickets2 = defineScenario({
       variants: ['default', 'baseline-upload'],
       match: { kind: 'dhcp', device: 'PC-A', rule: 'dhcp-discover' },
       title: 'The baseline: learn what normal looks like',
-      body: 'PC-A boots with no address. To work, four things must happen in order: **DHCP** gets it an address from DC1 at head office; **DNS** finds expenses.corp.example; **TCP** connects to APP1 across the WAN; **HTTP** fetches the page.\n\nThe Discover is a broadcast. Follow it: SW1, up the trunk to SW2, to R1, and — because R1 is a relay — on to HQ.',
+      body: 'PC-A boots with no address. To work, four things must happen in order: **DHCP** gets it an address from DC1 at head office; **DNS** finds expenses.corp.example; **TCP** connects to APP1 across the WAN; **HTTP** fetches the page.\n\nThe Discover is a broadcast. Follow it: SW1, up the trunk to SW2, to R1 and, because R1 is a relay, on to HQ.',
     },
     {
       variants: ['default', 'baseline-upload'],
@@ -171,7 +171,7 @@ export const troubleshootingTickets2 = defineScenario({
       variants: ['ticket-8'],
       match: { kind: 'dhcp', device: 'PC-A', rule: 'dhcp-apipa' },
       title: 'Cause: R1 isn’t relaying DHCP',
-      body: '**Evidence.** Each Discover reached R1 on Gi0/0 and stopped there: **broadcast not forwarded**. No unicast to 10.0.50.10, so DC1 never heard a thing. After three attempts PC-A took an APIPA address.\n\n**Why only some users.** Laptops that already had a lease keep working until it expires, so the fault surfaces gradually — first for whoever restarts. That pattern points at DHCP, not at a link.\n\n**Confirm.** `show running-config interface Gi0/0` (or `show ip interface Gi0/0`, “Helper address is not set”); on DC1, no Discover arrives from 192.168.10.1.\n\n**Fix.** `ip helper-address 10.0.50.10` on Gi0/0. Add it to the router’s configuration standard, so the next replacement gets it.',
+      body: '**Evidence.** Each Discover reached R1 on Gi0/0 and stopped there: **broadcast not forwarded**. No unicast to 10.0.50.10, so DC1 never heard a thing. After three attempts PC-A took an APIPA address.\n\n**Why only some users.** Laptops that already had a lease keep working until it expires, so the fault surfaces gradually: first for whoever restarts. That pattern points at DHCP, not at a link.\n\n**Confirm.** `show running-config interface Gi0/0` (or `show ip interface Gi0/0`, “Helper address is not set”); on DC1, no Discover arrives from 192.168.10.1.\n\n**Fix.** `ip helper-address 10.0.50.10` on Gi0/0. Add it to the router’s configuration standard, so the next replacement gets it.',
     },
     // ── Ticket 9: missing static route ──
     {
@@ -184,7 +184,7 @@ export const troubleshootingTickets2 = defineScenario({
       variants: ['ticket-9'],
       match: { kind: 'complete', device: 'PC-A', nth: 1 },
       title: 'Cause: R1 has no route to 10.0.60.0/24',
-      body: '**Evidence.** PC-A’s SYN reached its gateway, R1. R1 has a route to 10.0.50.0/24 but **none to 10.0.60.0/24** and no default route, so it dropped the packet and sent PC-A an ICMP **Destination net unreachable** — from 192.168.10.1, the router. PC-A gave up straight away.\n\n**Why only the app.** Everything else the branch uses lives in 10.0.50.0/24. Only destinations in the missing prefix fail.\n\n**Confirm.** `show ip route 10.0.60.80` → “% Network not in table”; `tracert 10.0.60.80` from PC-A stops at 192.168.10.1 with “Destination net unreachable”.\n\n**Fix.** `ip route 10.0.60.0 255.255.255.0 10.0.0.2` — and find out why the restored configuration was out of date (config backups need to be current, Module 20).',
+      body: '**Evidence.** PC-A’s SYN reached its gateway, R1. R1 has a route to 10.0.50.0/24 but **none to 10.0.60.0/24** and no default route, so it dropped the packet and sent PC-A an ICMP **Destination net unreachable**: from 192.168.10.1, the router. PC-A gave up straight away.\n\n**Why only the app.** Everything else the branch uses lives in 10.0.50.0/24. Only destinations in the missing prefix fail.\n\n**Confirm.** `show ip route 10.0.60.80` → “% Network not in table”; `tracert 10.0.60.80` from PC-A stops at 192.168.10.1 with “Destination net unreachable”.\n\n**Fix.** `ip route 10.0.60.0 255.255.255.0 10.0.0.2`, and find out why the restored configuration was out of date (config backups need to be current, Module 20).',
     },
     // ── Ticket 10: duplex mismatch ──
     {
@@ -214,7 +214,7 @@ export const troubleshootingTickets2 = defineScenario({
       ],
       answer: (step) => (step.decision?.rule === 'dhcp-relay' ? 'relay' : 'drop'),
       explanation:
-        'A router never forwards a broadcast — unless the interface is configured as a DHCP relay agent (ip helper-address). Then it re-sends the DHCP message as a unicast to the server, with giaddr set to the receiving interface’s address so the server can pick the right scope.',
+        'A router never forwards a broadcast, unless the interface is configured as a DHCP relay agent (ip helper-address). Then it re-sends the DHCP message as a unicast to the server, with giaddr set to the receiving interface’s address so the server can pick the right scope.',
     },
     diagnosisAt('ticket-7', { kind: 'dhcp', device: 'PC-A', rule: 'dhcp-apipa' }),
     diagnosisAt('ticket-8', { kind: 'dhcp', device: 'PC-A', rule: 'dhcp-apipa' }),

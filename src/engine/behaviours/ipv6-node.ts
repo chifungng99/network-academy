@@ -218,7 +218,7 @@ export function sendV6Unicast(
       rule: 'nd-miss',
       detail: already
         ? `Resolution of ${nextHop} is already in progress; the packet waits in the queue.`
-        : `IPv6 has no ARP. ${device.label} queues the packet and sends a Neighbor Solicitation — an ICMPv6 message — to ${nextHop}'s solicited-node multicast group.`,
+        : `IPv6 has no ARP. ${device.label} queues the packet and sends a Neighbor Solicitation, an ICMPv6 message, to ${nextHop}'s solicited-node multicast group.`,
     },
   });
   if (!already) solicit(ctx, device, ifc, nextHop, 1);
@@ -324,7 +324,7 @@ export function handleNeighborDiscovery(
         summary: `${device.label} defends ${m.target}: another device wants to use it (Duplicate Address Detection)`,
         decision: {
           rule: 'dad-defend',
-          detail: `The solicitation comes from :: — the sender has no address yet and is checking whether ${m.target} is free. It is ${device.label}’s, so ${device.label} answers to all-nodes (the prober has no address to reply to).`,
+          detail: `The solicitation comes from ::: the sender has no address yet and is checking whether ${m.target} is free. It is ${device.label}’s, so ${device.label} answers to all-nodes (the prober has no address to reply to).`,
         },
       });
       const na: Icmpv6Message = {
@@ -449,7 +449,7 @@ function markDuplicate(
     summary: `${device.label} detects a duplicate address: ${a.address} is already in use, so it won't use it`,
     decision: {
       rule: 'dad-duplicate',
-      detail: `${why} Duplicate Address Detection failed, so the address stays unusable (state: duplicate). ${a.origin === 'link-local' ? 'Without a link-local address the interface can’t do IPv6 at all — an administrator must step in.' : 'Other addresses on the interface keep working.'}`,
+      detail: `${why} Duplicate Address Detection failed, so the address stays unusable (state: duplicate). ${a.origin === 'link-local' ? 'Without a link-local address the interface can’t do IPv6 at all, an administrator must step in.' : 'Other addresses on the interface keep working.'}`,
     },
     changes: [
       {
@@ -473,7 +473,7 @@ export function startDad(ctx: SimContext, device: DeviceSpec, ifc: InterfaceSpec
     device: device.id,
     kind: 'ndp',
     layer: 3,
-    summary: `${device.label} forms ${a.origin === 'link-local' ? 'its link-local address' : 'a global address'} ${a.address} — tentative until Duplicate Address Detection passes`,
+    summary: `${device.label} forms ${a.origin === 'link-local' ? 'its link-local address' : 'a global address'} ${a.address}: tentative until Duplicate Address Detection passes`,
     decision: {
       rule: a.origin === 'link-local' ? 'v6-link-local' : 'slaac-address',
       detail:

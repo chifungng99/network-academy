@@ -9,7 +9,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'Nothing — hosts only accept RAs from configured routers',
+        label: 'Nothing: hosts only accept RAs from configured routers',
       },
       {
         id: 'b',
@@ -184,7 +184,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'A /64 has 2⁶⁴ addresses — far too many to probe one by one',
+        label: 'A /64 has 2⁶⁴ addresses: far too many to probe one by one',
       },
       {
         id: 'c',

@@ -125,7 +125,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Compromising it may expose domain credentials and trust — a path into the internal network',
+        label: 'Compromising it may expose domain credentials and trust: a path into the internal network',
       },
       {
         id: 'c',

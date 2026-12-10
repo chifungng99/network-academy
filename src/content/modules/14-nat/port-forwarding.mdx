@@ -1,23 +1,23 @@
 ---
 title: Destination NAT and port forwarding
-summary: Publishing one inside service on a shared public address with static PAT, how it differs from static NAT, and the traps — hairpinning, UPnP and forgotten forwards.
+summary: 'Publishing one inside service on a shared public address with static PAT, how it differs from static NAT, and the traps: hairpinning, UPnP and forgotten forwards.'
 estMinutes: 20
 objectives: [ccna2:4.3, np009:2.1, np009:4.3]
 simulations: [nat-pat]
 glossary: [port-forwarding, pat]
 sources:
-  - title: 'Cisco — Configuring NAT for IP Address Conservation (Cisco IOS XE 17)'
+  - title: 'Cisco: Configuring NAT for IP Address Conservation (Cisco IOS XE 17)'
     url: 'https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-addressing/b-ip-addressing/m_iadnat-addr-consv-xe.html'
-  - title: 'RFC 4787 — NAT Behavioral Requirements for Unicast UDP'
+  - title: 'RFC 4787: NAT Behavioral Requirements for Unicast UDP'
     url: 'https://www.rfc-editor.org/rfc/rfc4787'
-  - title: 'RFC 6886 — NAT Port Mapping Protocol (NAT-PMP)'
+  - title: 'RFC 6886: NAT Port Mapping Protocol (NAT-PMP)'
     url: 'https://www.rfc-editor.org/rfc/rfc6886'
 lastReviewed: '2026-11-28'
 ---
 
 # Destination NAT and port forwarding
 
-PAT lets inside hosts start conversations out. Nothing on the outside can start one in, because until an inside host sends something there is no translation to match. To publish a service — a web server, a camera, Remote Desktop — the router needs a **static** entry that rewrites the **destination** of incoming traffic.
+PAT lets inside hosts start conversations out. Nothing on the outside can start one in, because until an inside host sends something there is no translation to match. To publish a service (a web server, a camera, Remote Desktop), the router needs a **static** entry that rewrites the **destination** of incoming traffic.
 
 | Option                        | What it maps                                               | Public addresses needed            |
 | ----------------------------- | ---------------------------------------------------------- | ---------------------------------- |
@@ -30,7 +30,7 @@ PAT lets inside hosts start conversations out. Nothing on the outside can start 
 R1(config)# ip nat inside source static tcp 192.168.10.20 3389 interface GigabitEthernet0/1 3389
 ```
 
-Connections to the router's outside address on TCP 3389 go to 192.168.10.20:3389; everything else still uses PAT as before. You can also change the port — `… 192.168.10.20 3389 interface Gi0/1 53389` publishes it on 53389 — which hides it from the laziest scans and from nothing else.
+Connections to the router's outside address on TCP 3389 go to 192.168.10.20:3389; everything else still uses PAT as before. You can also change the port: `… 192.168.10.20 3389 interface Gi0/1 53389` publishes it on 53389, which hides it from the laziest scans and from nothing else.
 
 In the simulation, someone on the internet tries to connect in. Try it first without, then _with a port forward to PC-B's Remote Desktop_:
 
@@ -45,7 +45,7 @@ In the simulation, someone on the internet tries to connect in. Try it first wit
 <ConsultantLens>
   On an external assessment, every open port on a client's public address is either a port forward or a
   service on the edge device itself. Ask for the NAT configuration and match each forward to an owner and a
-  business reason. RDP (3389) and SMB (445) forwarded to the internet are critical findings — they are among
+  business reason. RDP (3389) and SMB (445) forwarded to the internet are critical findings: they are among
   the most common ransomware entry points.
 </ConsultantLens>
 

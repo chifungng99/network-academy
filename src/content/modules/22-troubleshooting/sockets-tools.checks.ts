@@ -93,7 +93,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'Its SYNs get no answer — a path, firewall or return-route problem',
+        label: 'Its SYNs get no answer: a path, firewall or return-route problem',
       },
       {
         id: 'b',

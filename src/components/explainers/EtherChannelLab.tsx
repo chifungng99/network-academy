@@ -139,8 +139,8 @@ export function EtherChannelLab() {
       </div>
       <p className="mt-2 text-xs text-muted">
         Illustrative hash: the low 3 bits of the chosen fields (XORed for src-dst) pick one of 8 buckets,
-        dealt out to the links in turn — so 3 links split 3:3:2. Real switches hash more fields, but the
-        lesson holds: one flow always uses one link, so a single big transfer never gets more than 1 Gb/s.
+        dealt out to the links in turn, so 3 links split 3:3:2. Real switches hash more fields, but the lesson
+        holds: one flow always uses one link, so a single big transfer never gets more than 1 Gb/s.
       </p>
     </ExplainerFrame>
   );

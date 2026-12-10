@@ -69,7 +69,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'To disconnect them — a denial of service, or to force a reconnect and capture the handshake',
+        label: 'To disconnect them: a denial of service, or to force a reconnect and capture the handshake',
       },
       {
         id: 'c',
@@ -209,7 +209,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'No — clients reveal it in probe requests, and it can hinder roaming',
+        label: 'No: clients reveal it in probe requests, and it can hinder roaming',
       },
       {
         id: 'c',

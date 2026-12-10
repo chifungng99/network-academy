@@ -166,7 +166,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation: 'Path MTU discovery depends on it — a PMTUD black hole.',
+    explanation: 'Path MTU discovery depends on it: a PMTUD black hole.',
     tags: ['icmp', 'troubleshooting'],
     objectives: ['np009:5.4'],
     difficulty: 'core',

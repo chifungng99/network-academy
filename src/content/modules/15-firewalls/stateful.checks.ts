@@ -71,7 +71,7 @@ export const questions: QuestionInput[] = [
       {
         id: 'b',
         label:
-          'It lets in any TCP segment with ACK or RST set, from anyone — and does nothing for UDP or ICMP',
+          'It lets in any TCP segment with ACK or RST set, from anyone, and does nothing for UDP or ICMP',
       },
       {
         id: 'c',
@@ -127,7 +127,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'None — traffic within a zone flows freely',
+        label: 'None: traffic within a zone flows freely',
       },
       {
         id: 'c',
@@ -214,7 +214,7 @@ export const questions: QuestionInput[] = [
       {
         id: 'b',
         label:
-          'Coarse, high-speed filtering in hardware — anti-spoofing at the edge, management-plane protection, inter-VLAN filtering on switches',
+          'Coarse, high-speed filtering in hardware: anti-spoofing at the edge, management-plane protection, inter-VLAN filtering on switches',
       },
       {
         id: 'c',

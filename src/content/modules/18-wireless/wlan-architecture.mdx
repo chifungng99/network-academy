@@ -1,21 +1,21 @@
 ---
 title: Autonomous, controller-based and cloud APs
-summary: Three ways to run a wireless network — standalone APs, lightweight APs managed by a WLC over CAPWAP, and cloud-managed APs — how SSIDs map to VLANs, and where client traffic actually goes.
+summary: Three ways to run a wireless network (standalone APs, lightweight APs managed by a WLC over CAPWAP, and cloud-managed APs), how SSIDs map to VLANs, and where client traffic actually goes.
 estMinutes: 25
 objectives: [ccna2:1.5, np009:2.3]
 simulations: []
 glossary: [wlc, capwap, ssid]
 sources:
-  - title: 'RFC 5415 — Control And Provisioning of Wireless Access Points (CAPWAP) Protocol Specification'
+  - title: 'RFC 5415: Control And Provisioning of Wireless Access Points (CAPWAP) Protocol Specification'
     url: 'https://www.rfc-editor.org/rfc/rfc5415'
-  - title: 'RFC 5416 — CAPWAP Protocol Binding for IEEE 802.11'
+  - title: 'RFC 5416: CAPWAP Protocol Binding for IEEE 802.11'
     url: 'https://www.rfc-editor.org/rfc/rfc5416'
 lastReviewed: '2026-11-29'
 ---
 
 # Autonomous, controller-based and cloud APs
 
-An access point bridges between the wireless side (802.11) and the wired side (Ethernet). How it's managed — and where its client traffic goes — depends on the architecture.
+An access point bridges between the wireless side (802.11) and the wired side (Ethernet). How it's managed, and where its client traffic goes, depends on the architecture.
 
 ## Autonomous APs
 
@@ -34,7 +34,7 @@ The WLC itself connects to the network with trunks carrying the client VLANs, an
 
 ## Cloud-managed
 
-APs connect out to the vendor's cloud dashboard for configuration and monitoring; client traffic is switched locally. Very easy to run at many sites — at the cost of depending on the vendor's cloud for management (not usually for forwarding).
+APs connect out to the vendor's cloud dashboard for configuration and monitoring; client traffic is switched locally. Very easy to run at many sites: at the cost of depending on the vendor's cloud for management (not usually for forwarding).
 
 ## Comparing them
 

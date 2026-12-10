@@ -85,7 +85,7 @@ export const portSecurity = defineScenario({
   id: 'port-security',
   title: 'Port security',
   summary:
-    'SW1 Gi1/0/1 allows one MAC address. Someone plugs a desk switch into it and connects a second laptop. Watch what port security does — and what happens to the PC that was there first.',
+    'SW1 Gi1/0/1 allows one MAC address. Someone plugs a desk switch into it and connects a second laptop. Watch what port security does, and what happens to the PC that was there first.',
   defaultLabel: 'Default: violation mode shutdown',
   topology: office,
   actions: [
@@ -102,7 +102,7 @@ export const portSecurity = defineScenario({
     {
       match: { kind: 'mac-learn', device: 'SW1', rule: 'port-security-learn' },
       title: 'The first MAC becomes the secure one',
-      body: 'Port security on Gi1/0/1 allows **one** MAC address. PC-A’s is the first to arrive, so it becomes the secure address — **sticky**, so `show running-config` now contains `switchport port-security mac-address sticky 001a.a010.000a`.',
+      body: 'Port security on Gi1/0/1 allows **one** MAC address. PC-A’s is the first to arrive, so it becomes the secure address: **sticky**, so `show running-config` now contains `switchport port-security mac-address sticky 001a.a010.000a`.',
     },
     {
       match: { kind: 'complete', device: 'PC-A', nth: 1 },
@@ -122,13 +122,13 @@ export const portSecurity = defineScenario({
     {
       match: { kind: 'ping-timeout', device: 'PC-A' },
       title: 'Collateral damage',
-      body: 'PC-A did nothing wrong, but its port is down too — every device behind the desk switch is cut off. That’s the point of shutdown mode (a loud, unmissable reaction), and also its cost: someone has to investigate and run `shutdown` / `no shutdown` on the port. Try the restrict and protect what-ifs.',
+      body: 'PC-A did nothing wrong, but its port is down too: every device behind the desk switch is cut off. That’s the point of shutdown mode (a loud, unmissable reaction), and also its cost: someone has to investigate and run `shutdown` / `no shutdown` on the port. Try the restrict and protect what-ifs.',
     },
     {
       variants: ['restrict', 'protect'],
       match: { kind: 'complete', device: 'PC-A', nth: 2 },
       title: 'The secure device keeps working',
-      body: 'In restrict and protect modes only frames from the unknown MAC are dropped; the port stays up and PC-A carries on. **Restrict** also logs the violation and counts it; **protect** drops silently — easy to miss, so it’s rarely the right choice.',
+      body: 'In restrict and protect modes only frames from the unknown MAC are dropped; the port stays up and PC-A carries on. **Restrict** also logs the violation and counts it; **protect** drops silently: easy to miss, so it’s rarely the right choice.',
     },
   ],
   checkpoints: [
@@ -141,12 +141,12 @@ export const portSecurity = defineScenario({
         { id: 'shutdown', label: 'Puts the whole port into err-disabled state' },
         { id: 'drop', label: 'Drops ROGUE’s frames but keeps the port up' },
         { id: 'replace', label: 'Replaces PC-A’s MAC with ROGUE’s' },
-        { id: 'allow', label: 'Allows it — the desk switch hides the second MAC' },
+        { id: 'allow', label: 'Allows it: the desk switch hides the second MAC' },
       ],
       exceptVariants: ['restrict', 'protect'],
       answer: (step) => (step.decision?.rule === 'port-security-shutdown' ? 'shutdown' : 'drop'),
       explanation:
-        'Shutdown is the default violation mode: the port goes err-disabled and stays down until re-enabled. An unmanaged switch doesn’t hide MAC addresses — it just forwards frames, sources and all.',
+        'Shutdown is the default violation mode: the port goes err-disabled and stays down until re-enabled. An unmanaged switch doesn’t hide MAC addresses: it just forwards frames, sources and all.',
     },
   ],
   variants: [

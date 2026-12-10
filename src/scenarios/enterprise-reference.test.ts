@@ -34,7 +34,7 @@ describe('enterprise reference', () => {
     expect(r.checkpoints.map((c) => c.correct)).toEqual(['sub30', 'deny', 'public']);
   });
 
-  it('without the ACL the guest reaches the server — a policy failure, not a connectivity one', () => {
+  it('without the ACL the guest reaches the server: a policy failure, not a connectivity one', () => {
     const r = run('no-acl');
     expect(consoleOf(r, 'PC-G')).toMatch(/Reply from 192\.168\.30\.80/);
   });

@@ -15,17 +15,17 @@ topics:
   ]
 objectives: [ccna2:1.7, ccna2:4.4, np009:3.4, np009:1.4]
 sources:
-  - title: 'RFC 1034 — Domain Names: Concepts and Facilities'
+  - title: 'Domain Names: Concepts and Facilities (RFC 1034)'
     url: 'https://www.rfc-editor.org/rfc/rfc1034'
-  - title: 'RFC 2131 — Dynamic Host Configuration Protocol (§3.1 DORA, §4.3.2 renewing)'
+  - title: 'RFC 2131: Dynamic Host Configuration Protocol (§3.1 DORA, §4.3.2 renewing)'
     url: 'https://www.rfc-editor.org/rfc/rfc2131'
-  - title: 'RFC 7505 — A "Null MX" No Service Resource Record'
+  - title: 'RFC 7505: A "Null MX" No Service Resource Record'
     url: 'https://www.rfc-editor.org/rfc/rfc7505'
-  - title: 'RFC 2606 — Reserved Top Level DNS Names (example.com)'
+  - title: 'RFC 2606: Reserved Top Level DNS Names (example.com)'
     url: 'https://www.rfc-editor.org/rfc/rfc2606'
-  - title: 'Wireshark — Display filter reference: DHCP'
+  - title: 'Display filter reference: DHCP (Wireshark)'
     url: 'https://www.wireshark.org/docs/dfref/d/dhcp.html'
-  - title: 'Wireshark — Display filter reference: DNS'
+  - title: 'Display filter reference: DNS (Wireshark)'
     url: 'https://www.wireshark.org/docs/dfref/d/dns.html'
 lastReviewed: '2026-12-02'
 ---
@@ -48,7 +48,7 @@ The Terminal and Wireshark (from L00). `dig` comes with macOS. The name used is 
   names, TTLs and timings will differ; the shape won't.
 </Callout>
 
-## Part 1 — An ordinary lookup
+## Part 1: An ordinary lookup
 
 ```
 dig example.com
@@ -63,7 +63,7 @@ Find the four parts of the output:
 
 Run the same command again straight away. **Predict first:** what will happen to the TTL, and to the `Query time`?
 
-## Part 2 — From the root down
+## Part 2: From the root down
 
 `dig +trace` does the resolver's job itself: it starts at the root, follows every referral, and shows each step.
 
@@ -86,7 +86,7 @@ You'll see three or four blocks, each ending in a line like `;; Received 1097 by
 
 For each block, write down: who answered, and what kind of answer it was (a referral or the final answer).
 
-## Part 3 — Records and caching
+## Part 3: Records and caching
 
 1. Ask an authoritative server directly. Take one of the NS names from the last referral in Part 2 and run:
 
@@ -115,7 +115,7 @@ For each block, write down: who answered, and what kind of answer it was (a refe
 
    The TTL your resolver reports falls each time, until it expires and the resolver fetches a fresh copy.
 
-## Part 4 — DHCP on the wire
+## Part 4: DHCP on the wire
 
 1. In Wireshark, choose your Wi-Fi interface and set the **capture filter** to `port 67 or port 68`. Start capturing.
 2. Renew your lease: **System Settings → Wi-Fi → Details… (next to your network) → TCP/IP → Renew DHCP Lease**. Your connection drops for a moment; don't do this during a video call.

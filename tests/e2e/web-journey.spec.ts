@@ -7,7 +7,7 @@ const ANSWERS = [
   'The home router’s (192.168.1.1)',
   'A .com TLD server',
   'A root server',
-  '203.0.113.2 — the home router’s public address',
+  '203.0.113.2: the home router’s public address',
   'The site name (SNI), but not the page or the request',
   'UDP, port 443',
 ];
@@ -75,7 +75,7 @@ test('HTTPS journey: completes, and the TLS records are inspectable', async ({ p
   await expect(sim.getByText('Encrypted payload').first()).toBeVisible();
   await sim.getByRole('tab', { name: 'Device tables' }).click();
   await sim.getByRole('tab', { name: 'Laptop' }).click();
-  await expect(sim.getByText(/HTTP\/2 200 OK — 119 bytes/)).toBeVisible();
+  await expect(sim.getByText(/HTTP\/2 200 OK: 119 bytes/)).toBeVisible();
 });
 
 test('HTTP/3 what-if runs over QUIC', async ({ page }) => {
@@ -88,7 +88,7 @@ test('HTTP/3 what-if runs over QUIC', async ({ page }) => {
   await expect(sim.getByRole('row', { name: /TLSv1\.3/ })).toHaveCount(0);
   await sim.getByRole('tab', { name: 'Device tables' }).click();
   await sim.getByRole('tab', { name: 'Laptop' }).click();
-  await expect(sim.getByText(/HTTP\/3 200 — 119 bytes/)).toBeVisible();
+  await expect(sim.getByText(/HTTP\/3 200: 119 bytes/)).toBeVisible();
 });
 
 test('the how-to-use lesson renders with its simulation and check', async ({ page }) => {

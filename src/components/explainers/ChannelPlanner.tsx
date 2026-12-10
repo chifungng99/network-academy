@@ -115,9 +115,9 @@ export function ChannelPlanner() {
       </div>
       <p role="status" className="mt-3 text-sm text-muted">
         {result.adjacent > 0
-          ? 'Overlapping channels are the worst case: each AP’s signal is noise to its neighbour, so frames are corrupted rather than politely queued. In 2.4 GHz, stick to channels that are 5 apart — 1, 6 and 11.'
+          ? 'Overlapping channels are the worst case: each AP’s signal is noise to its neighbour, so frames are corrupted rather than politely queued. In 2.4 GHz, stick to channels that are 5 apart: 1, 6 and 11.'
           : result.coChannel > 0
-            ? `Neighbours on the same channel must take turns (co-channel contention): each gets roughly half the airtime.${band === '5' && width > 20 ? ' Wider channels use up the band faster — at 80 MHz there are only two blocks here.' : ''}`
+            ? `Neighbours on the same channel must take turns (co-channel contention): each gets roughly half the airtime.${band === '5' && width > 20 ? ' Wider channels use up the band faster: at 80 MHz there are only two blocks here.' : ''}`
             : 'No neighbour shares or overlaps a channel: every AP has its airtime to itself.'}
       </p>
     </ExplainerFrame>

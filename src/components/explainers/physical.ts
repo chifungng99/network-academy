@@ -59,8 +59,8 @@ export function negotiate(a: PortSetting, b: PortSetting): LinkResult {
       b: { speed: b.speed, duplex: b.duplex, how: 'forced' },
       mismatch,
       explanation: mismatch
-        ? 'Both sides are forced, to different duplex settings — a duplex mismatch. The link is up, but traffic suffers.'
-        : 'Both sides are forced to the same speed and duplex. It works — as long as nobody changes one end.',
+        ? 'Both sides are forced, to different duplex settings: a duplex mismatch. The link is up, but traffic suffers.'
+        : 'Both sides are forced to the same speed and duplex. It works: as long as nobody changes one end.',
     };
   }
   // One side forced, the other auto: the auto side can't negotiate, so it uses parallel detection.
@@ -71,7 +71,7 @@ export function negotiate(a: PortSetting, b: PortSetting): LinkResult {
       up: false,
       mismatch: false,
       explanation:
-        '1000BASE-T requires auto-negotiation (it is how the two ends agree which one provides the clock), so a port forced to 1000 Mb/s with negotiation disabled usually won’t link with an auto-negotiating partner. Many devices quietly keep negotiation on when you set 1000 — behaviour varies by vendor.',
+        '1000BASE-T requires auto-negotiation (it is how the two ends agree which one provides the clock), so a port forced to 1000 Mb/s with negotiation disabled usually won’t link with an auto-negotiating partner. Many devices quietly keep negotiation on when you set 1000: behaviour varies by vendor.',
     };
   }
   const forcedSide: LinkSide = { speed: forced.speed, duplex: forced.duplex, how: 'forced' };
@@ -116,7 +116,7 @@ const emptyCounters = (): Counters => ({ framesSent: 0, collisions: 0, lateColli
  * - full ↔ full: no interaction;
  * - half ↔ half: both detect a (normal) collision and retry later;
  * - half ↔ full (mismatch): the half side senses the incoming frame part-way through its own, so it
- *   records a collision — usually a *late* collision, past the first 64 bytes — and aborts its frame
+ *   records a collision (usually a *late* collision, past the first 64 bytes) and aborts its frame
  *   with a jam signal. The full side receives that cut-off frame as a runt with a bad CRC. The full
  *   side's own frame uses the other wire pair, so it arrives intact.
  */
@@ -317,7 +317,7 @@ export const MEDIA: MediaOption[] = [
 export interface MediaRequest {
   metres: number;
   speedGbps: number;
-  /** Near heavy machinery, lifts, fluorescent ballasts — or between buildings. */
+  /** Near heavy machinery, lifts, fluorescent ballasts, or between buildings. */
   harshEnvironment: boolean;
 }
 

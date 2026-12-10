@@ -27,7 +27,7 @@ test('ARP spoofing poisons the victim; DAI stops it', async ({ page }) => {
   const sim = page.getByTestId('simulation');
   await answerAll(sim, [
     'Overwrites its entry with MALLORY’s MAC',
-    'MALLORY’s — that’s what its ARP cache says the gateway is',
+    'MALLORY’s: that’s what its ARP cache says the gateway is',
   ]);
   await expect(sim.getByText('Simulation complete.')).toBeVisible();
   await sim.getByRole('tab', { name: 'Device tables' }).click();

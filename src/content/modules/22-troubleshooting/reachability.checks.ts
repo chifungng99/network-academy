@@ -122,7 +122,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'Router 3 doesn’t send Time Exceeded (or rate-limits it) — not a fault',
+        label: 'Router 3 doesn’t send Time Exceeded (or rate-limits it), not a fault',
       },
       {
         id: 'b',

@@ -12,12 +12,12 @@ export const dnsResolution = defineScenario({
   id: 'dns-resolution',
   title: 'DNS resolution, from the root down',
   summary:
-    'PC-A asks the office resolver for www.example.com. The resolver has nothing cached, so it walks the DNS tree — root, .com, example.com — then answers PC-A and remembers everything it learned.',
+    'PC-A asks the office resolver for www.example.com. The resolver has nothing cached, so it walks the DNS tree (root, .com, example.com), then answers PC-A and remembers everything it learned.',
   topology: officeDns,
   actions: [{ at: 0, device: 'PC-A', action: { type: 'dns-lookup', name: 'www.example.com' } }],
   assumptions: [
     'PC-A runs `nslookup www.example.com`; its DNS server is the office resolver RES1 (192.168.10.53). Browsers and operating systems use the same stub-resolver process.',
-    'RES1’s cache is empty and it starts from its root hints. Real resolvers almost always have the root and .com servers cached already — try the what-ifs.',
+    'RES1’s cache is empty and it starts from its root hints. Real resolvers almost always have the root and .com servers cached already: try the what-ifs.',
     'All internet servers sit on one documentation subnet (198.51.100.0/24) behind one ISP router. Real root, TLD and authoritative servers are spread worldwide, reached through many routers, and mostly use anycast addresses. a.root-servers.net is really 198.41.0.4.',
     'The office router R1 performs NAT/PAT for the resolver’s queries (see the NAT simulation for detail).',
     'DNS uses UDP port 53 throughout. No DNSSEC, no EDNS, no name compression, no IPv6 (AAAA) query.',
@@ -31,7 +31,7 @@ export const dnsResolution = defineScenario({
     {
       match: { kind: 'transmit', device: 'PC-A', pdu: 'dns-query' },
       title: 'One question to the office resolver',
-      body: 'A DNS query is a single small **UDP** datagram to port 53 — no handshake. Open it: the **RD** (“recursion desired”) flag asks RES1 to do the whole lookup and return just the answer.',
+      body: 'A DNS query is a single small **UDP** datagram to port 53: no handshake. Open it: the **RD** (“recursion desired”) flag asks RES1 to do the whole lookup and return just the answer.',
     },
     {
       match: { kind: 'dns-cache', device: 'RES1', rule: 'resolver-cache-miss' },
@@ -41,7 +41,7 @@ export const dnsResolution = defineScenario({
     {
       match: { kind: 'transmit', device: 'RES1', pdu: 'dns-query', nth: 1 },
       title: 'Iterative queries: “who knows about this?”',
-      body: 'RES1 sends the same question to a root server — but with **RD cleared**. It is not asking the root to do the work; it will follow the referrals itself. That is the difference between the *recursive* query PC-A made and the *iterative* queries RES1 makes.',
+      body: 'RES1 sends the same question to a root server, but with **RD cleared**. It is not asking the root to do the work; it will follow the referrals itself. That is the difference between the *recursive* query PC-A made and the *iterative* queries RES1 makes.',
     },
     {
       match: { kind: 'nat-translate', device: 'R1', nth: 1 },
@@ -50,13 +50,13 @@ export const dnsResolution = defineScenario({
     },
     {
       match: { kind: 'app-data', device: 'ROOT' },
-      title: 'The root doesn’t know — but knows who does',
+      title: 'The root doesn’t know, but knows who does',
       body: 'Root servers hold only the top of the tree. For www.example.com the root answers with a **referral**: the NS records for “com” (in the Authority section) plus their IP addresses (“glue”, in the Additional section). Open the response in the inspector.',
     },
     {
       match: { kind: 'app-data', device: 'RES1', rule: 'resolver-referral', nth: 1 },
       title: 'Follow the referral',
-      body: 'RES1 caches the .com name servers — for two days (TTL 172800 s) — and asks one of them the same question.',
+      body: 'RES1 caches the .com name servers, for two days (TTL 172800 s), and asks one of them the same question.',
     },
     {
       match: { kind: 'app-data', device: 'TLD' },
@@ -76,13 +76,13 @@ export const dnsResolution = defineScenario({
     {
       match: { kind: 'complete', device: 'PC-A' },
       title: '“Non-authoritative answer”',
-      body: 'PC-A gets its address — after three round trips across the internet that PC-A never saw. nslookup labels it **non-authoritative** because it came from RES1, not from example.com’s own server.\n\nTry `ipconfig /displaydns` (Windows) to see your own DNS cache, and `nslookup` or `dig +trace` to watch this walk yourself.',
+      body: 'PC-A gets its address: after three round trips across the internet that PC-A never saw. nslookup labels it **non-authoritative** because it came from RES1, not from example.com’s own server.\n\nTry `ipconfig /displaydns` (Windows) to see your own DNS cache, and `nslookup` or `dig +trace` to watch this walk yourself.',
     },
     {
       variants: ['resolver-cached'],
       match: { kind: 'dns-cache', device: 'RES1', rule: 'resolver-cache-hit' },
       title: 'Answered from cache',
-      body: 'Someone else in the office looked this name up within the last hour, so RES1 answers immediately. No traffic leaves the office at all. This is what almost every DNS lookup looks like in practice — and why poisoning a resolver’s cache would affect everyone who uses it.',
+      body: 'Someone else in the office looked this name up within the last hour, so RES1 answers immediately. No traffic leaves the office at all. This is what almost every DNS lookup looks like in practice, and why poisoning a resolver’s cache would affect everyone who uses it.',
     },
     {
       variants: ['com-cached'],
@@ -100,7 +100,7 @@ export const dnsResolution = defineScenario({
       variants: ['nxdomain'],
       match: { kind: 'complete', device: 'PC-A' },
       title: 'Can’t find it',
-      body: 'nslookup reports a non-existent domain, and a browser would show “server not found”. Large numbers of NXDOMAIN answers from one machine are a classic sign of malware generating random domain names (DGAs) to find its control servers — a good detection for DNS logging.',
+      body: 'nslookup reports a non-existent domain, and a browser would show “server not found”. Large numbers of NXDOMAIN answers from one machine are a classic sign of malware generating random domain names (DGAs) to find its control servers: a good detection for DNS logging.',
     },
   ],
   checkpoints: [
@@ -111,8 +111,8 @@ export const dnsResolution = defineScenario({
       options: [
         { id: 'answer', label: 'The IP address of www.example.com' },
         { id: 'referral', label: 'A referral to the .com name servers' },
-        { id: 'nxdomain', label: 'NXDOMAIN — it has no such record' },
-        { id: 'forward', label: 'Nothing yet — it forwards the query to .com for you' },
+        { id: 'nxdomain', label: 'NXDOMAIN: it has no such record' },
+        { id: 'forward', label: 'Nothing yet: it forwards the query to .com for you' },
       ],
       answer: (step) =>
         step.decision?.rule === 'dns-auth-referral'
@@ -129,8 +129,8 @@ export const dnsResolution = defineScenario({
       prompt:
         'PC-A’s query to RES1 had “recursion desired” set. Does RES1 set it when querying the root server?',
       options: [
-        { id: 'yes', label: 'Yes — it passes the request on unchanged' },
-        { id: 'no', label: 'No — RES1 queries iteratively and follows referrals itself' },
+        { id: 'yes', label: 'Yes: it passes the request on unchanged' },
+        { id: 'no', label: 'No: RES1 queries iteratively and follows referrals itself' },
       ],
       answer: (step) => (appOf(step)?.rd ? 'yes' : 'no'),
       explanation:
@@ -141,12 +141,12 @@ export const dnsResolution = defineScenario({
       match: { kind: 'complete', device: 'PC-A' },
       prompt: 'Will the answer PC-A receives from RES1 be marked authoritative (AA flag)?',
       options: [
-        { id: 'yes', label: 'Yes — it came originally from the authoritative server' },
-        { id: 'no', label: 'No — RES1 is not authoritative for example.com' },
+        { id: 'yes', label: 'Yes: it came originally from the authoritative server' },
+        { id: 'no', label: 'No: RES1 is not authoritative for example.com' },
       ],
       answer: (step) => (appOf(step)?.aa ? 'yes' : 'no'),
       explanation:
-        'Only the zone’s own servers give authoritative answers. A resolver relays (and caches) them, so its responses are non-authoritative — which is what nslookup prints.',
+        'Only the zone’s own servers give authoritative answers. A resolver relays (and caches) them, so its responses are non-authoritative, which is what nslookup prints.',
     },
   ],
   variants: [

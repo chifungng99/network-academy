@@ -29,12 +29,12 @@ export const traceroute = defineScenario({
     {
       match: { kind: 'app', device: 'PC-A', rule: 'trace-probe', nth: 1 },
       title: 'A packet designed to fail',
-      body: 'tracert sends an ordinary ICMP Echo Request — but with the **TTL set to 1**. It will never reach the server: the first router must decrement the TTL to 0, discard the packet and send back ICMP **Time Exceeded**. That error is what tracert is after.',
+      body: 'tracert sends an ordinary ICMP Echo Request, but with the **TTL set to 1**. It will never reach the server: the first router must decrement the TTL to 0, discard the packet and send back ICMP **Time Exceeded**. That error is what tracert is after.',
     },
     {
       match: { kind: 'ttl-expired', device: 'R1' },
       title: 'R1 gives itself away',
-      body: 'R1 drops the probe and replies with Time Exceeded (type 11), sourced from its own address. The error carries the start of the original packet — its IP header and the first 8 bytes of ICMP, including the Echo identifier and sequence number — so tracert can tell which probe it belongs to.',
+      body: 'R1 drops the probe and replies with Time Exceeded (type 11), sourced from its own address. The error carries the start of the original packet (its IP header and the first 8 bytes of ICMP, including the Echo identifier and sequence number), so tracert can tell which probe it belongs to.',
     },
     {
       match: { kind: 'complete', device: 'PC-A', rule: 'trace-hop', nth: 1 },
@@ -45,7 +45,7 @@ export const traceroute = defineScenario({
       match: { kind: 'complete', device: 'PC-A', rule: 'trace-complete' },
       exceptVariants: ['no-icmp', 'missing-route', 'loop'],
       title: 'An Echo Reply ends it',
-      body: 'Probe 4 has enough TTL to reach SRV1, which answers it like any ping. Four lines: three routers and the destination. Note that each line is the address the router **sent the error from** — on a router, that is one of several interfaces, so a trace tells you the path in terms of interface addresses, not device names.',
+      body: 'Probe 4 has enough TTL to reach SRV1, which answers it like any ping. Four lines: three routers and the destination. Note that each line is the address the router **sent the error from**: on a router, that is one of several interfaces, so a trace tells you the path in terms of interface addresses, not device names.',
     },
     {
       variants: ['no-icmp'],
@@ -57,13 +57,13 @@ export const traceroute = defineScenario({
       variants: ['no-icmp'],
       match: { kind: 'complete', device: 'PC-A', rule: 'trace-complete' },
       title: 'Reached anyway',
-      body: 'The destination answers, so the path works end to end. Firewalls and providers commonly filter or rate-limit ICMP from their routers — a line of stars is normal. Stars that continue **all the way to the maximum hop count** are what point to a real break (or a destination that blocks ping).',
+      body: 'The destination answers, so the path works end to end. Firewalls and providers commonly filter or rate-limit ICMP from their routers: a line of stars is normal. Stars that continue **all the way to the maximum hop count** are what point to a real break (or a destination that blocks ping).',
     },
     {
       variants: ['missing-route'],
       match: { kind: 'no-route', device: 'R2' },
       title: 'R2 has no route',
-      body: 'Probe 3 reaches R2 with TTL 2 — enough to forward — but R2 has no route to 192.168.30.0/24 and no default. It drops the probe and sends ICMP **Destination Unreachable, code 0 (net unreachable)** instead.',
+      body: 'Probe 3 reaches R2 with TTL 2, enough to forward, but R2 has no route to 192.168.30.0/24 and no default. It drops the probe and sends ICMP **Destination Unreachable, code 0 (net unreachable)** instead.',
     },
     {
       variants: ['missing-route'],
@@ -75,7 +75,7 @@ export const traceroute = defineScenario({
       variants: ['loop'],
       match: { kind: 'complete', device: 'PC-A', rule: 'trace-hop', nth: 4 },
       title: 'The same router twice',
-      body: 'Hop 4 is 10.0.12.2 — R2 again. R2 sent the probe to R3 by its default route, and R3 sent it straight back by its own. The probe bounces between them until its TTL runs out.',
+      body: 'Hop 4 is 10.0.12.2: R2 again. R2 sent the probe to R3 by its default route, and R3 sent it straight back by its own. The probe bounces between them until its TTL runs out.',
     },
     {
       variants: ['loop'],

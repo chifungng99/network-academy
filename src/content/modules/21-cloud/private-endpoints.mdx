@@ -1,21 +1,21 @@
 ---
 title: Private endpoints
-summary: Reaching cloud services such as storage and databases without crossing the internet — gateway endpoints, interface endpoints (PrivateLink) and Azure private endpoints, and the DNS that makes them work.
+summary: 'Reaching cloud services such as storage and databases without crossing the internet: gateway endpoints, interface endpoints (PrivateLink) and Azure private endpoints, and the DNS that makes them work.'
 estMinutes: 20
 objectives: [np009:1.3]
 simulations: []
 glossary: [private-endpoint, dns, nat-gateway]
 sources:
-  - title: 'AWS — What is AWS PrivateLink?'
+  - title: 'AWS: What is AWS PrivateLink?'
     url: 'https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html'
-  - title: 'Microsoft — What is Azure Private Link?'
+  - title: 'Microsoft: What is Azure Private Link?'
     url: 'https://learn.microsoft.com/en-us/azure/private-link/private-link-overview'
 lastReviewed: '2026-11-29'
 ---
 
 # Private endpoints
 
-Managed services — object storage, databases, queues, secrets managers — have **public endpoints**: names like `storage.example-cloud.net` that resolve to public addresses. An app server in a private subnet reaching one goes out through the NAT gateway and the internet gateway, onto the provider's public front door. That works, but:
+Managed services (object storage, databases, queues, secrets managers) have **public endpoints**: names like `storage.example-cloud.net` that resolve to public addresses. An app server in a private subnet reaching one goes out through the NAT gateway and the internet gateway, onto the provider's public front door. That works, but:
 
 - the traffic leaves your private network, and the service must accept connections from the internet;
 - the NAT gateway charges for every gigabyte;
@@ -26,16 +26,16 @@ Managed services — object storage, databases, queues, secrets managers — hav
 A **private endpoint** puts the service _inside_ your network:
 
 - **Interface endpoints** (AWS PrivateLink) and **private endpoints** (Azure Private Link) create a network interface **with a private IP in your subnet**, say 10.0.2.50, that leads to the service. Security groups or NSGs filter it like any other interface, and on-premises networks connected by VPN or Direct Connect/ExpressRoute can reach it too.
-- **Gateway endpoints** (AWS, for S3 and DynamoDB only) add a route to your route table for the service's address ranges instead — no interface, no hourly charge.
+- **Gateway endpoints** (AWS, for S3 and DynamoDB only) add a route to your route table for the service's address ranges instead: no interface, no hourly charge.
 - **Service endpoints** (Azure) are an older approach: traffic stays on the backbone but the service keeps its public IP. Microsoft now recommends Private Link.
 
-The service can then be locked down to accept connections **only through your endpoints** — removing its exposure to the internet altogether.
+The service can then be locked down to accept connections **only through your endpoints**: removing its exposure to the internet altogether.
 
 ## DNS is the hard part
 
-Applications use the service's normal name. For them to reach the endpoint, that name must resolve to **10.0.2.50** inside your network — while still resolving to the public address for everyone else (**split-horizon DNS**, Module 12). The providers do this with **private DNS zones** attached to your VPC or VNet. On-premises clients need their DNS servers to forward those zones to the cloud's resolver (Route 53 Resolver endpoints, Azure DNS Private Resolver).
+Applications use the service's normal name. For them to reach the endpoint, that name must resolve to **10.0.2.50** inside your network, while still resolving to the public address for everyone else (**split-horizon DNS**, Module 12). The providers do this with **private DNS zones** attached to your VPC or VNet. On-premises clients need their DNS servers to forward those zones to the cloud's resolver (Route 53 Resolver endpoints, Azure DNS Private Resolver).
 
-When a private endpoint "doesn't work", check DNS first: `nslookup` the service name from the client. A public address in the answer means traffic is still going the long way round — or being refused, if the service only accepts the private path.
+When a private endpoint "doesn't work", check DNS first: `nslookup` the service name from the client. A public address in the answer means traffic is still going the long way round, or being refused, if the service only accepts the private path.
 
 ## Check your understanding
 

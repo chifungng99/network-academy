@@ -205,7 +205,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'None — logs exist',
+        label: 'None: logs exist',
       },
       {
         id: 'b',

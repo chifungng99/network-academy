@@ -13,7 +13,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Routing between autonomous systems — the internet',
+        label: 'Routing between autonomous systems: the internet',
       },
       {
         id: 'c',

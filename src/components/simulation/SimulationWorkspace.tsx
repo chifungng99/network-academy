@@ -33,7 +33,7 @@ export type DiagramView = 'topology' | 'sequence' | 'layers';
 
 /**
  * The simulation centrepiece: topology/sequence views, step explanation with prediction
- * checkpoints, playback controls, packet list, packet inspector and device tables — all views of
+ * checkpoints, playback controls, packet list, packet inspector and device tables: all views of
  * one engine trace.
  */
 export function SimulationWorkspace({
@@ -245,7 +245,7 @@ export function SimulationWorkspace({
                 controller.play();
               }
             }}
-            title="Plays the key moments and pauses on each one long enough to read it — or reads it aloud, if Read aloud is on."
+            title="Plays the key moments and pauses on each one long enough to read it, or reads it aloud, if Read aloud is on."
             className={cn(
               'inline-flex min-h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors',
               guided
@@ -382,7 +382,7 @@ export function SimulationWorkspace({
       {/* Packet list + inspectors */}
       <div className="grid gap-2 @[48rem]:grid-cols-2">
         <Panel
-          title="Packet list — every frame on every link"
+          title="Packet list: every frame on every link"
           className="h-72 @[48rem]:h-[26rem]"
           actions={
             <button

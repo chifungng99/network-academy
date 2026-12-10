@@ -11,7 +11,7 @@ export const broadcastStorm = defineScenario({
   id: 'broadcast-storm',
   title: 'Broadcast storm: a loop without spanning tree',
   summary:
-    'Three switches cabled in a triangle for redundancy — with spanning tree turned off. PC-A sends one ARP broadcast. Watch what the switches do with it.',
+    'Three switches cabled in a triangle for redundancy: with spanning tree turned off. PC-A sends one ARP broadcast. Watch what the switches do with it.',
   defaultLabel: 'Default: spanning tree disabled',
   topology: stpTriangle(false),
   actions: [{ at: 0, ...PING }],
@@ -38,25 +38,25 @@ export const broadcastStorm = defineScenario({
       exceptVariants: ['stp'],
       match: { kind: 'mac-learn', device: 'SW3', rule: 'learn-move', nth: 1 },
       title: 'MAC address flapping',
-      body: 'The copy that went the long way round now reaches SW3 from SW2’s side, still with PC-A’s source MAC. SW3 concludes PC-A has **moved** and updates its table — then moves it back when the next copy arrives. Real switches log this: `%SW_MATM-4-MACFLAP_NOTIF: Host 001a.a010.000a in vlan 1 is flapping between port Gi0/1 and port Gi0/2`. It is one of the clearest signs of a loop.',
+      body: 'The copy that went the long way round now reaches SW3 from SW2’s side, still with PC-A’s source MAC. SW3 concludes PC-A has **moved** and updates its table, then moves it back when the next copy arrives. Real switches log this: `%SW_MATM-4-MACFLAP_NOTIF: Host 001a.a010.000a in vlan 1 is flapping between port Gi0/1 and port Gi0/2`. It is one of the clearest signs of a loop.',
     },
     {
       exceptVariants: ['stp'],
       match: { kind: 'arp-learn', device: 'PC-B', nth: 2 },
       title: 'PC-B hears the same question again',
-      body: 'A second copy of the same ARP request reaches PC-B, and it answers again. Every host in the VLAN receives every copy of every looping broadcast, and must process each one — CPU load climbs on PCs, printers and phones.',
+      body: 'A second copy of the same ARP request reaches PC-B, and it answers again. Every host in the VLAN receives every copy of every looping broadcast, and must process each one: CPU load climbs on PCs, printers and phones.',
     },
     {
       match: { kind: 'flood', device: 'SW1', nth: 2 },
       title: 'Back where it started',
       exceptVariants: ['stp'],
-      body: 'SW1 receives its own broadcast back and floods it again — including to PC-A, which sent it. Ethernet frames have **no TTL** (IP packets do), so nothing ever removes them.',
+      body: 'SW1 receives its own broadcast back and floods it again, including to PC-A, which sent it. Ethernet frames have **no TTL** (IP packets do), so nothing ever removes them.',
     },
     {
       exceptVariants: ['stp'],
       match: { kind: 'sim-limit' },
       title: 'It never ends',
-      body: 'Frames are still circulating when the simulation stops. In a real network the loop forwards copies at full line rate, and with more than one loop the copies multiply — each switch with three looped ports doubles every broadcast. Links fill up, switch CPUs spike, MAC tables churn and the network becomes unusable within seconds. The fix: pull a cable, or (better) never let it happen — spanning tree. Try the _spanning tree on_ what-if.',
+      body: 'Frames are still circulating when the simulation stops. In a real network the loop forwards copies at full line rate, and with more than one loop the copies multiply: each switch with three looped ports doubles every broadcast. Links fill up, switch CPUs spike, MAC tables churn and the network becomes unusable within seconds. The fix: pull a cable, or (better) never let it happen, with spanning tree. Try the _spanning tree on_ what-if.',
     },
     {
       variants: ['stp'],
@@ -74,7 +74,7 @@ export const broadcastStorm = defineScenario({
       variants: ['stp'],
       match: { kind: 'complete', device: 'PC-A' },
       title: 'Redundancy without the loop',
-      body: 'The ping works. If a forwarding link fails, spanning tree unblocks the alternate port — so the extra cable is still useful, just held in reserve.',
+      body: 'The ping works. If a forwarding link fails, spanning tree unblocks the alternate port, so the extra cable is still useful, just held in reserve.',
     },
   ],
   checkpoints: [
@@ -84,7 +84,7 @@ export const broadcastStorm = defineScenario({
       exceptVariants: ['stp'],
       prompt: 'PC-A’s own broadcast has come back to SW1 through the loop. What does SW1 do with it?',
       options: [
-        { id: 'flood', label: 'Floods it again — there is nothing to tell it the frame is old' },
+        { id: 'flood', label: 'Floods it again: there is nothing to tell it the frame is old' },
         { id: 'drop-ttl', label: 'Drops it, because its TTL has run out' },
         { id: 'drop-own', label: 'Drops it, because it recognises a frame it already sent' },
         { id: 'return', label: 'Sends it back to PC-A only' },
@@ -101,13 +101,13 @@ export const broadcastStorm = defineScenario({
         'SW3 has PC-A’s MAC on Gi0/1. Now a frame from PC-A’s MAC arrives on Gi0/2 (it went round the loop). What happens to SW3’s MAC table?',
       options: [
         { id: 'move', label: 'The entry moves to Gi0/2' },
-        { id: 'ignore', label: 'Nothing — the first entry is kept' },
+        { id: 'ignore', label: 'Nothing: the first entry is kept' },
         { id: 'both', label: 'A second entry is added, so PC-A is on both ports' },
         { id: 'errdisable', label: 'Gi0/2 is err-disabled' },
       ],
       answer: (s: TraceStep) => (s.decision?.rule === 'learn-move' ? 'move' : 'ignore'),
       explanation:
-        'A MAC address can only be on one port per VLAN, and the newest frame wins. In a loop the entry keeps jumping between ports — MAC flapping — and unicast frames for PC-A get sent the wrong way.',
+        'A MAC address can only be on one port per VLAN, and the newest frame wins. In a loop the entry keeps jumping between ports, MAC flapping, and unicast frames for PC-A get sent the wrong way.',
     },
   ],
   variants: [

@@ -1,25 +1,25 @@
 ---
 title: Broadcast and collision domains
-summary: Which devices can collide, which devices hear a broadcast — and how hubs, switches, routers and VLANs change both.
+summary: Which devices can collide, which devices hear a broadcast, and how hubs, switches, routers and VLANs change both.
 estMinutes: 20
 objectives: [np009:1.6, ccna2:2.1]
 simulations: [arp-local]
 glossary: [broadcast-domain, broadcast, switch, router, vlan, duplex]
 sources:
-  - title: 'IEEE 802.3 — Ethernet working group (CSMA/CD and full duplex)'
+  - title: 'IEEE 802.3: Ethernet working group (CSMA/CD and full duplex)'
     url: 'https://www.ieee802.org/3/'
-  - title: 'IEEE 802.1Q — Bridges and Bridged Networks'
+  - title: 'IEEE 802.1Q: Bridges and Bridged Networks'
     url: 'https://www.ieee802.org/1/'
 lastReviewed: '2026-11-24'
 ---
 
 # Broadcast and collision domains
 
-Two "domains" describe how far traffic reaches on a LAN. They are classic exam material — and they explain why networks are built from switches and routers rather than one big shared cable.
+Two "domains" describe how far traffic reaches on a LAN. They are classic exam material, and they explain why networks are built from switches and routers rather than one big shared cable.
 
 ## Collision domain
 
-A **collision domain** is a set of devices whose transmissions can collide — because they share one half-duplex medium.
+A **collision domain** is a set of devices whose transmissions can collide, because they share one half-duplex medium.
 
 - A **hub** repeats every bit to every port, so **everything connected to a hub is one collision domain**.
 - Each **switch port** is its own collision domain. With full duplex (almost every switch port today), collisions can't happen at all.
@@ -27,30 +27,30 @@ A **collision domain** is a set of devices whose transmissions can collide — b
 
 ## Broadcast domain
 
-A <Term id="broadcast-domain">broadcast domain</Term> is the set of devices that receive a broadcast frame (`ff:ff:ff:ff:ff:ff`) — like an ARP request or a DHCP Discover.
+A <Term id="broadcast-domain">broadcast domain</Term> is the set of devices that receive a broadcast frame (`ff:ff:ff:ff:ff:ff`): like an ARP request or a DHCP Discover.
 
 - **Hubs and switches forward broadcasts** out of every port (in the VLAN), so a switched LAN is one broadcast domain.
 - **Routers do not forward broadcasts.** Each router interface is the edge of a broadcast domain.
 - **VLANs** split one switch into several broadcast domains (Module 07): a broadcast in VLAN 10 never reaches VLAN 20.
 
-Watch it: PC-A's ARP request is flooded to every device on the switch — the whole broadcast domain.
+Watch it: PC-A's ARP request is flooded to every device on the switch, the whole broadcast domain.
 
 <Simulation id="arp-local" topic="05-ethernet-arp/domains" />
 
 ## Counting domains
 
-| Device            | Collision domains it creates   | Broadcast domains it creates |
-| ----------------- | ------------------------------ | ---------------------------- |
-| Hub               | None — all its ports share one | None                         |
-| Switch (no VLANs) | One per port                   | None — all ports share one   |
-| Switch with VLANs | One per port                   | One per VLAN                 |
-| Router            | One per interface              | One per interface            |
+| Device            | Collision domains it creates  | Broadcast domains it creates |
+| ----------------- | ----------------------------- | ---------------------------- |
+| Hub               | None: all its ports share one | None                         |
+| Switch (no VLANs) | One per port                  | None: all ports share one    |
+| Switch with VLANs | One per port                  | One per VLAN                 |
+| Router            | One per interface             | One per interface            |
 
 **Example.** A router has two interfaces. On the first is a 24-port switch with 10 PCs; on the second a hub with 4 PCs.
 
 <Deeper title="How many collision and broadcast domains? (answer)">
 
-- **Broadcast domains: 2** — one per router interface.
+- **Broadcast domains: 2**, one per router interface.
 - **Collision domains:** the switch side has one per used switch port (10 PCs + the router link = **11**); the hub side, with the router link, is **1**. Total **12**.
 
 </Deeper>
@@ -61,7 +61,7 @@ Every broadcast interrupts every device in the domain. With a few hundred hosts 
 
 <ConsultantLens>
   A broadcast domain is also a trust boundary in practice: everything in it can ARP-spoof, sniff broadcast and
-  multicast traffic, and reach every neighbour directly. A "flat network" — thousands of devices in one VLAN —
+  multicast traffic, and reach every neighbour directly. A "flat network" (thousands of devices in one VLAN)
   is one of the most common high-risk findings in internal assessments, because one compromised laptop can
   reach everything.
 </ConsultantLens>

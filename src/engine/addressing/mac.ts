@@ -1,5 +1,5 @@
 /**
- * MAC (Media Access Control) addresses — 48-bit Layer 2 identifiers (IEEE 802).
+ * MAC (Media Access Control) addresses: 48-bit Layer 2 identifiers (IEEE 802).
  * Canonical form used throughout the engine: lowercase, colon-separated ("00:1a:2b:3c:4d:5e").
  */
 

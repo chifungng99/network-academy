@@ -127,7 +127,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Any inside device — including malware — can open port forwards without authentication',
+        label: 'Any inside device, including malware, can open port forwards without authentication',
       },
       {
         id: 'c',
@@ -156,7 +156,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'A port forward to Remote Desktop — a common ransomware entry point',
+        label: 'A port forward to Remote Desktop: a common ransomware entry point',
       },
       {
         id: 'c',

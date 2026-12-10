@@ -1,28 +1,28 @@
 ---
 title: Why dynamic routing
-summary: What routing protocols add over static routes, the families — distance vector, link state, path vector — interior vs exterior, and how to choose.
+summary: What routing protocols add over static routes, the families (distance vector, link state, path vector), interior vs exterior, and how to choose.
 estMinutes: 20
 objectives: [ccna2:3.3, np009:2.1]
 simulations: [ospf-spf]
 glossary: [ospf, convergence, administrative-distance, metric, static-route]
 sources:
-  - title: 'RFC 2328 — OSPF Version 2'
+  - title: 'RFC 2328: OSPF Version 2'
     url: 'https://www.rfc-editor.org/rfc/rfc2328'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.3 OSPF)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (3.3 OSPF)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-26'
 ---
 
 # Why dynamic routing
 
-Static routes are simple and predictable — and they don't scale or adapt. With 20 routers, every new network means touching every router; when a link fails, a static route keeps sending traffic into it. **Routing protocols** let routers tell each other which networks they can reach, and recompute paths when something changes.
+Static routes are simple and predictable, and they don't scale or adapt. With 20 routers, every new network means touching every router; when a link fails, a static route keeps sending traffic into it. **Routing protocols** let routers tell each other which networks they can reach, and recompute paths when something changes.
 
 ## What a routing protocol does
 
-1. **Discovers neighbours** — other routers on its links running the same protocol.
-2. **Exchanges reachability information** — networks and how good each path is.
+1. **Discovers neighbours**: other routers on its links running the same protocol.
+2. **Exchanges reachability information**: networks and how good each path is.
 3. **Chooses the best path** to each network (lowest metric) and offers it to the routing table.
-4. **Reacts to change** — a new network, a failed link — and **converges** on a new set of best paths.
+4. **Reacts to change** (a new network, a failed link) and **converges** on a new set of best paths.
 
 Watch four routers do all of this from nothing, then a link fails at 50 s:
 
@@ -37,14 +37,14 @@ Watch four routers do all of this from nothing, then a link fails at 50 s:
 | **Path vector**     | Advertises the whole path (list of autonomous systems) to each network                                  | BGP                                                  |
 
 - **Interior gateway protocols (IGPs)** route inside one organisation: OSPF, EIGRP, IS-IS, RIP.
-- **Exterior gateway protocols** route between organisations (autonomous systems): BGP — the protocol of the internet.
+- **Exterior gateway protocols** route between organisations (autonomous systems): BGP, the protocol of the internet.
 
 ## Static vs dynamic
 
 |                    | Static                              | Dynamic                                   |
 | ------------------ | ----------------------------------- | ----------------------------------------- |
 | Configuration      | Every route, on every router        | Enable the protocol on interfaces         |
-| Adapts to failures | No (unless its interface goes down) | Yes — reconverges automatically           |
+| Adapts to failures | No (unless its interface goes down) | Yes: reconverges automatically            |
 | Overhead           | None                                | Hellos, updates, CPU for path calculation |
 | Predictability     | Total                               | Depends on metrics and design             |
 | Typical use        | Stub sites, default routes, backups | Anything with more than one path          |

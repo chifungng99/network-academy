@@ -1,6 +1,6 @@
 /**
  * Configuration management, as an Ansible-style control node does it:
- *   - A router's running configuration is summarised as a few "facts" — the settings a
+ *   - A router's running configuration is summarised as a few "facts": the settings a
  *     configuration standard cares about (logging host and level, NTP server, VTY transport).
  *     The logging settings are the real ones the syslog engine uses, so drift has consequences.
  *   - A playbook run compares each target's facts with the desired state and reports per device:
@@ -99,8 +99,8 @@ export function ansibleRun(
       kind: 'automation',
       layer: 7,
       summary: diff.length
-        ? `${ctrl.label}: ${d.label} ${check ? 'would change' : 'changed'} — ${diff.map(([k]) => k).join(', ')}`
-        : `${ctrl.label}: ${d.label} is ok — already matches the standard`,
+        ? `${ctrl.label}: ${d.label} ${check ? 'would change' : 'changed'}: ${diff.map(([k]) => k).join(', ')}`
+        : `${ctrl.label}: ${d.label} is ok, already matches the standard`,
       decision: {
         rule: diff.length ? (check ? 'ansible-would-change' : 'ansible-changed') : 'ansible-ok',
         detail: diff.length
@@ -111,7 +111,7 @@ export function ansibleRun(
               )
               .join(
                 '; ',
-              )}. ${check ? 'This is a check run (--check): nothing is changed, only reported — a safe way to measure drift.' : `It pushes just those ${diff.length === 1 ? 'line' : 'lines'} — nothing else on the device is touched.`}`
+              )}. ${check ? 'This is a check run (--check): nothing is changed, only reported, a safe way to measure drift.' : `It pushes just those ${diff.length === 1 ? 'line' : 'lines'}. Nothing else on the device is touched.`}`
           : `${d.label}’s running configuration already matches every setting in the playbook, so nothing is sent. That is idempotence: running the same playbook again is safe, and only makes changes where the device has drifted.`,
         data: { changed: diff.length },
       },
@@ -125,10 +125,10 @@ export function ansibleRun(
     device: ctrl.id,
     kind: 'automation',
     layer: 7,
-    summary: `${ctrl.label}: play recap — ${changed} of ${targets.length} device${targets.length === 1 ? '' : 's'} ${check ? 'would change' : 'changed'}`,
+    summary: `${ctrl.label}: play recap, ${changed} of ${targets.length} device${targets.length === 1 ? '' : 's'} ${check ? 'would change' : 'changed'}`,
     decision: {
       rule: 'ansible-recap',
-      detail: `The recap is the run's report: per device, the tasks that were ok and those that ${check ? 'would have' : ''} changed something. Kept from scheduled runs, it is a record of drift over time — which devices keep changing, and when.`,
+      detail: `The recap is the run's report: per device, the tasks that were ok and those that ${check ? 'would have' : ''} changed something. Kept from scheduled runs, it is a record of drift over time, which devices keep changing, and when.`,
     },
   });
 }
@@ -152,7 +152,7 @@ export function manualChange(
     summary: `${who ?? 'An engineer'} changes ${d.label} by hand: ${diff.map((k) => FACT_LINE[k]!(facts[k]!)).join('; ')}`,
     decision: {
       rule: 'manual-change',
-      detail: `${why ? `${why} ` : ''}A change typed straight into the CLI, outside the change process and the automation. The device now differs from the standard — this is how configuration drift begins: a quick fix, never reverted, invisible until someone compares.`,
+      detail: `${why ? `${why} ` : ''}A change typed straight into the CLI, outside the change process and the automation. The device now differs from the standard. This is how configuration drift begins: a quick fix, never reverted, invisible until someone compares.`,
     },
     changes: diff.map((k) => ({
       device: d.id,

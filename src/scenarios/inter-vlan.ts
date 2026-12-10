@@ -28,19 +28,19 @@ export const interVlan = defineScenario({
     {
       match: { kind: 'arp-request-sent', device: 'PC-A' },
       title: 'Different subnet: ARP for the gateway',
-      body: 'PC-A has no idea VLANs exist. It sees that 192.168.20.12 is on another subnet and ARPs for its default gateway, 192.168.10.1 — R1’s Gi0/0.10 subinterface.',
+      body: 'PC-A has no idea VLANs exist. It sees that 192.168.20.12 is on another subnet and ARPs for its default gateway, 192.168.10.1: R1’s Gi0/0.10 subinterface.',
     },
     {
       match: { kind: 'route-lookup', device: 'R1', pdu: 'icmp-echo-request' },
       exceptVariants: ['wrong-gateway'],
       title: 'Routed between subinterfaces',
-      body: 'The frame arrived on Gi0/0 tagged VLAN 10, so it was handed to Gi0/0.10. R1 routes it like any other packet: 192.168.20.0/24 is directly connected on Gi0/0.20. Out it goes — on the **same physical port**, now tagged VLAN 20. TTL 128 → 127.',
+      body: 'The frame arrived on Gi0/0 tagged VLAN 10, so it was handed to Gi0/0.10. R1 routes it like any other packet: 192.168.20.0/24 is directly connected on Gi0/0.20. Out it goes: on the **same physical port**, now tagged VLAN 20. TTL 128 → 127.',
     },
     {
       match: { kind: 'complete', device: 'PC-A' },
       variants: ['default'],
       title: 'Up and back down the same cable',
-      body: 'Every packet between the VLANs crosses the SW1–R1 trunk twice — up tagged 10, down tagged 20 (and the reply the other way). That single link is the bottleneck of router-on-a-stick. A Layer 3 switch does the same job internally with an **SVI** per VLAN (`interface vlan 10`, `ip routing`), at full switching speed.',
+      body: 'Every packet between the VLANs crosses the SW1–R1 trunk twice: up tagged 10, down tagged 20 (and the reply the other way). That single link is the bottleneck of router-on-a-stick. A Layer 3 switch does the same job internally with an **SVI** per VLAN (`interface vlan 10`, `ip routing`), at full switching speed.',
     },
     {
       variants: ['wrong-gateway'],
@@ -52,7 +52,7 @@ export const interVlan = defineScenario({
       variants: ['wrong-encap'],
       match: { kind: 'filter', device: 'SW1', rule: 'vlan-not-allowed' },
       title: 'Tagged for the wrong VLAN',
-      body: 'Gi0/0.20 has `encapsulation dot1q 21` — a typo. R1 tags its frames for VLAN 21, and SW1’s trunk doesn’t carry VLAN 21, so they are dropped. Even if it did, nothing in VLAN 21 is PC-D. Check `show running-config interface Gi0/0.20` against `show vlan brief`.',
+      body: 'Gi0/0.20 has `encapsulation dot1q 21`: a typo. R1 tags its frames for VLAN 21, and SW1’s trunk doesn’t carry VLAN 21, so they are dropped. Even if it did, nothing in VLAN 21 is PC-D. Check `show running-config interface Gi0/0.20` against `show vlan brief`.',
     },
     {
       variants: ['trunk-pruned'],
@@ -86,8 +86,8 @@ export const interVlan = defineScenario({
       exceptVariants: ['wrong-gateway'],
       prompt: 'R1 has routed the echo request. Which interface does it send it out of?',
       options: [
-        { id: 'Gi0/0.20', label: 'Gi0/0.20 — tagged VLAN 20, on the same physical port it arrived on' },
-        { id: 'Gi0/0.10', label: 'Gi0/0.10 — back the way it came' },
+        { id: 'Gi0/0.20', label: 'Gi0/0.20: tagged VLAN 20, on the same physical port it arrived on' },
+        { id: 'Gi0/0.10', label: 'Gi0/0.10: back the way it came' },
         { id: 'other', label: 'A second physical port, towards SW2' },
       ],
       answer: (s) => String(s.decision?.data?.exit ?? ''),
@@ -99,13 +99,13 @@ export const interVlan = defineScenario({
       match: { kind: 'icmp-reply', device: 'PC-D' },
       prompt: 'PC-A sent the ping with TTL 128. What TTL does it have at PC-D?',
       options: [
-        { id: '128', label: '128 — it never left the building' },
-        { id: '127', label: '127 — one router' },
-        { id: '126', label: '126 — two switches and a router' },
+        { id: '128', label: '128: it never left the building' },
+        { id: '127', label: '127: one router' },
+        { id: '126', label: '126: two switches and a router' },
       ],
       answer: (s) => String((s.frame?.payload as Ipv4Packet | undefined)?.ttl ?? ''),
       explanation:
-        'One routed hop (R1), so 127. Switches — and trunks — never change the TTL; inter-VLAN traffic is routed, however short the cable.',
+        'One routed hop (R1), so 127. Switches, and trunks, never change the TTL; inter-VLAN traffic is routed, however short the cable.',
     },
   ],
   variants: [

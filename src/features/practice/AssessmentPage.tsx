@@ -96,7 +96,7 @@ function Assessment({ moduleId, banks }: { moduleId: string; banks: Record<strin
       showToast({
         tone: 'success',
         title: 'Module assessment passed',
-        body: `${Math.round(graded.score * 100)}% — well done. Practise every lesson to complete the module.`,
+        body: `${Math.round(graded.score * 100)}%: well done. Practise every lesson to complete the module.`,
       });
     } else playCue('wrong');
   };
@@ -209,7 +209,7 @@ function Assessment({ moduleId, banks }: { moduleId: string; banks: Record<strin
               aria-label="Assessment result"
             >
               <p className="text-lg font-semibold">
-                {pct(result.score)} — {result.passed ? 'passed' : 'not passed yet'}
+                {pct(result.score)}: {result.passed ? 'passed' : 'not passed yet'}
               </p>
               <p className="mt-1 text-sm text-muted">
                 {result.passed
@@ -219,7 +219,7 @@ function Assessment({ moduleId, banks }: { moduleId: string; banks: Record<strin
                       ? 'Passed. The module will be complete when its remaining lessons are published and practised.'
                       : 'Passed. Practise every lesson (simulation and knowledge check) to complete the module.'
                   : result.score < ASSESSMENT_PASS
-                    ? `You need ${pct(ASSESSMENT_PASS)} overall. Review the topics below, then try again — you’ll get different questions.`
+                    ? `You need ${pct(ASSESSMENT_PASS)} overall. Review the topics below, then try again: you’ll get different questions.`
                     : `Your overall score is enough, but at least one topic is below ${pct(TOPIC_FLOOR)}. Review it, then try again.`}
               </p>
               <h2 className="mt-4 mb-2 text-2xs font-semibold tracking-[0.1em] text-muted uppercase">

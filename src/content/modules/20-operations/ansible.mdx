@@ -1,18 +1,18 @@
 ---
 title: APIs, JSON and Ansible
-summary: REST APIs and their verbs and status codes, reading JSON and YAML, and how Ansible's inventory, playbooks and modules configure network devices — agentless, over SSH, idempotently.
+summary: "REST APIs and their verbs and status codes, reading JSON and YAML, and how Ansible's inventory, playbooks and modules configure network devices: agentless, over SSH, idempotently."
 estMinutes: 30
 objectives: [ccna2:5.5, ccna2:5.3]
 simulations: [config-drift]
 glossary: [rest-api, json, idempotence]
 sources:
-  - title: 'RFC 8259 — The JavaScript Object Notation (JSON) Data Interchange Format'
+  - title: 'RFC 8259: The JavaScript Object Notation (JSON) Data Interchange Format'
     url: 'https://www.rfc-editor.org/rfc/rfc8259'
-  - title: 'RFC 8040 — RESTCONF Protocol'
+  - title: 'RFC 8040: RESTCONF Protocol'
     url: 'https://www.rfc-editor.org/rfc/rfc8040'
-  - title: 'Ansible documentation — cisco.ios.ios_config module'
+  - title: 'Ansible documentation: cisco.ios.ios_config module'
     url: 'https://docs.ansible.com/ansible/latest/collections/cisco/ios/ios_config_module.html'
-  - title: 'Ansible documentation — Validating tasks: check mode and diff mode'
+  - title: 'Validating tasks: check mode and diff mode (Ansible documentation)'
     url: 'https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html'
 lastReviewed: '2026-11-28'
 ---
@@ -31,7 +31,7 @@ A <Term id="rest-api">REST API</Term> exposes resources (an interface, a VLAN, a
 | `PATCH`  | Change part of one | Update |
 | `DELETE` | Remove it          | Delete |
 
-Responses carry HTTP status codes — `200 OK`, `201 Created`, `204 No Content`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found` — and usually a JSON body. Authentication is typically a token sent in a header, over HTTPS.
+Responses carry HTTP status codes (`200 OK`, `201 Created`, `204 No Content`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`) and usually a JSON body. Authentication is typically a token sent in a header, over HTTPS.
 
 ## JSON
 
@@ -60,7 +60,7 @@ Ansible is **agentless**: the control node connects to network devices over SSH 
 
 - **Inventory:** the devices, in groups (`[branch_routers]`), with variables such as the platform.
 - **Playbook:** YAML describing which hosts to target and the **tasks** to run, in order.
-- **Modules:** the units of work — `cisco.ios.ios_config` pushes configuration lines, `ios_command` runs show commands, `ios_facts` gathers facts.
+- **Modules:** the units of work: `cisco.ios.ios_config` pushes configuration lines, `ios_command` runs show commands, `ios_facts` gathers facts.
 
 ```yaml
 - name: Enforce the management standard
@@ -79,7 +79,7 @@ Ansible is **agentless**: the control node connects to network devices over SSH 
           - transport input ssh
 ```
 
-`ios_config` compares the lines with the running configuration and sends only those that are missing — so the playbook is **idempotent**: on a compliant device it reports `ok`, on a drifted one `changed`. Run it with `--check --diff` first to see what it would do.
+`ios_config` compares the lines with the running configuration and sends only those that are missing, so the playbook is **idempotent**: on a compliant device it reports `ok`, on a drifted one `changed`. Run it with `--check --diff` first to see what it would do.
 
 <Simulation id="config-drift" topic="20-operations/ansible" />
 

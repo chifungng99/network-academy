@@ -1,6 +1,6 @@
 /**
  * Derived views of a trace: Wireshark-style packet rows, protocol labels, info strings.
- * Pure functions — the UI renders these.
+ * Pure functions: the UI renders these.
  */
 import type { Trace, TraceStep, Transmission } from './core/types';
 import { dissectFrame, tcpFlagString } from './pdu/dissect';
@@ -228,7 +228,7 @@ export function packetRows(trace: Trace): PacketRow[] {
   return rows;
 }
 
-/** Steps up to and including `index` — what has "happened so far". */
+/** Steps up to and including `index`: what has "happened so far". */
 export function stepsUpTo(trace: Trace, index: number): TraceStep[] {
   return trace.steps.slice(0, index + 1);
 }

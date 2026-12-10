@@ -1,12 +1,12 @@
 ---
 title: Core, distribution and access
-summary: The hierarchical campus design — what the access, distribution and core layers each do, when a collapsed core is enough, and where the Layer 2/Layer 3 boundary goes.
+summary: 'The hierarchical campus design: what the access, distribution and core layers each do, when a collapsed core is enough, and where the Layer 2/Layer 3 boundary goes.'
 estMinutes: 20
 objectives: [np009:1.6]
 simulations: []
 glossary: [three-tier, collapsed-core, fhrp, vlan]
 sources:
-  - title: 'Cisco — Campus LAN and Wireless LAN Solution Design Guide'
+  - title: 'Cisco: Campus LAN and Wireless LAN Solution Design Guide'
     url: 'https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-campus-lan-wlan-design-guide.html'
 lastReviewed: '2026-11-29'
 ---
@@ -17,21 +17,21 @@ A campus network with a few hundred users can't be one big flat switch. The clas
 
 ## The three layers
 
-| Layer            | Job                                                                                    | Typical features                                                                                                          |
-| ---------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Access**       | Where users, phones, printers and access points plug in                                | Many ports, PoE, access VLANs and voice VLANs, port security, 802.1X, DHCP snooping, PortFast and BPDU guard              |
-| **Distribution** | Aggregates the access switches of a building or floor                                  | The **Layer 3 boundary** (SVIs, inter-VLAN routing), FHRP gateways, ACLs and policy, route summarisation towards the core |
-| **Core**         | Joins the distribution blocks together — and to the data centre, WAN and internet edge | Few ports, very fast, very reliable. **No policy, no filtering**: its only job is to move packets quickly                 |
+| Layer            | Job                                                                                   | Typical features                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Access**       | Where users, phones, printers and access points plug in                               | Many ports, PoE, access VLANs and voice VLANs, port security, 802.1X, DHCP snooping, PortFast and BPDU guard              |
+| **Distribution** | Aggregates the access switches of a building or floor                                 | The **Layer 3 boundary** (SVIs, inter-VLAN routing), FHRP gateways, ACLs and policy, route summarisation towards the core |
+| **Core**         | Joins the distribution blocks together, and to the data centre, WAN and internet edge | Few ports, very fast, very reliable. **No policy, no filtering**: its only job is to move packets quickly                 |
 
 Every access switch has **two uplinks**, one to each of a pair of distribution switches. Each distribution switch has links to both core switches. Lose any single switch or link and there's still a path.
 
 ## Two tiers: the collapsed core
 
-A single building rarely needs a separate core. In a **two-tier** or **collapsed-core** design, one pair of switches does both distribution and core jobs. Add a dedicated core when there are enough distribution blocks that connecting every pair directly becomes a mesh of cables — with four buildings, a full mesh of distribution pairs needs far more links than four pairs each connected to a core.
+A single building rarely needs a separate core. In a **two-tier** or **collapsed-core** design, one pair of switches does both distribution and core jobs. Add a dedicated core when there are enough distribution blocks that connecting every pair directly becomes a mesh of cables: with four buildings, a full mesh of distribution pairs needs far more links than four pairs each connected to a core.
 
 ## Where Layer 2 stops
 
-- **Layer 2 access** (the traditional design): VLANs run from the access switch up to the distribution pair, which holds the default gateways (with HSRP or VRRP, Module 10). STP blocks one of each access switch's two uplinks — half the uplink bandwidth sits idle until something fails.
+- **Layer 2 access** (the traditional design): VLANs run from the access switch up to the distribution pair, which holds the default gateways (with HSRP or VRRP, Module 10). STP blocks one of each access switch's two uplinks: half the uplink bandwidth sits idle until something fails.
 - **Routed access**: the access switches route, and the access-to-distribution links are Layer 3 links running OSPF. Both uplinks forward (equal-cost paths), STP has nothing to block, and failover is as fast as the routing protocol. The cost: a VLAN can't stretch beyond one access switch.
 
 ## Not just campuses

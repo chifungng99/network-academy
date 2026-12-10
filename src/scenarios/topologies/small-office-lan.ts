@@ -2,7 +2,7 @@ import type { Topology } from '@/engine';
 
 /**
  * Three PCs on one access switch, all in subnet 192.168.10.0/24 (switch ports in the
- * default VLAN 1 — the VLAN number is not important until Module 07).
+ * default VLAN 1: the VLAN number is not important until Module 07).
  *
  * Teaching aid: each PC's MAC address ends in the hex form of its IP's last octet
  * (.10 → 0a, .20 → 14, .30 → 1e). MAC addresses are fictional.

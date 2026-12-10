@@ -24,8 +24,8 @@ export function QosLab() {
             onChange={(e) => setScheduler(e.target.value as Scheduler)}
             className={selectClass}
           >
-            <option value="fifo">FIFO — no QoS</option>
-            <option value="llq">LLQ — priority queue + guarantees</option>
+            <option value="fifo">FIFO: no QoS</option>
+            <option value="llq">LLQ: priority queue + guarantees</option>
           </select>
         </Field>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Presets">
@@ -75,7 +75,7 @@ export function QosLab() {
                   </td>
                   <td className="py-1.5 pr-2 font-mono">{r.delivered.toFixed(1)}</td>
                   <td className={cn('py-1.5 pr-2 font-mono', r.dropped > 0.05 && 'text-bad')}>
-                    {r.offered ? `${Math.round((r.dropped / r.offered) * 100)}%` : '—'}
+                    {r.offered ? `${Math.round((r.dropped / r.offered) * 100)}%` : 'n/a'}
                   </td>
                   <td className={cn('py-1.5', r.delay === 'high' && 'text-bad')}>{DELAY[r.delay]}</td>
                 </tr>
@@ -89,10 +89,10 @@ export function QosLab() {
         {total <= capacity
           ? 'No congestion: every class gets through, with or without QoS. QoS only matters when the link is full.'
           : scheduler === 'fifo'
-            ? `Congested, and FIFO treats every packet alike: voice loses ${Math.round((voice.dropped / voice.offered) * 100)}% and waits behind full buffers — calls break up, even though voice is a small share of the traffic.`
+            ? `Congested, and FIFO treats every packet alike: voice loses ${Math.round((voice.dropped / voice.offered) * 100)}% and waits behind full buffers, so calls break up, even though voice is a small share of the traffic.`
             : voice.dropped > 0.05
-              ? 'Voice exceeds its priority-queue limit, so the policer drops the excess — and the loss is spread across every call. The fix is call admission control: refuse new calls rather than degrade them all.'
-              : 'Voice goes first, with low delay and no loss. The business classes get their guaranteed shares, and whatever is left over goes to the classes that still want more — the backups take the hit.'}
+              ? 'Voice exceeds its priority-queue limit, so the policer drops the excess, and the loss is spread across every call. The fix is call admission control: refuse new calls rather than degrade them all.'
+              : 'Voice goes first, with low delay and no loss. The business classes get their guaranteed shares, and whatever is left over goes to the classes that still want more: the backups take the hit.'}
       </p>
     </ExplainerFrame>
   );

@@ -15,7 +15,7 @@ export const tcpWeb = defineScenario({
   actions: [{ at: 0, device: 'PC-A', action: { type: 'http-get', url: 'http://192.168.10.80/' } }],
   assumptions: [
     'PC-A and WEB1 are on the same subnet (no router), and every cache starts empty, so ARP happens first.',
-    'The browser uses plain HTTP/1.1 on port 80 with “Connection: close”. Real sites use HTTPS (TLS on port 443) and keep connections open for reuse — covered in the web request journey.',
+    'The browser uses plain HTTP/1.1 on port 80 with “Connection: close”. Real sites use HTTPS (TLS on port 443) and keep connections open for reuse: covered in the web request journey.',
     'No packet loss, so no retransmissions. The server acknowledges the request together with its response (a “delayed ACK”) rather than in a separate segment.',
     'Sequence numbers start at random values; the packet list shows them relative to the first SYN, as Wireshark does. The packet inspector shows the real 32-bit values.',
     'After the first packet in each direction, a device’s routine route/ARP-cache lookups are folded into its transmit step to keep the trace readable.',
@@ -29,7 +29,7 @@ export const tcpWeb = defineScenario({
     {
       match: { kind: 'tcp', device: 'PC-A', rule: 'tcp-active-open' },
       title: 'Step 1: SYN',
-      body: 'PC-A picks an **ephemeral source port** and a random **initial sequence number (ISN)**, and sends a segment with the **SYN** flag: “I want to talk; my numbering starts here.”\n\nThe connection is identified by four values — source IP, source port, destination IP, destination port. That 4-tuple is what firewalls and NAT devices track.',
+      body: 'PC-A picks an **ephemeral source port** and a random **initial sequence number (ISN)**, and sends a segment with the **SYN** flag: “I want to talk; my numbering starts here.”\n\nThe connection is identified by four values: source IP, source port, destination IP, destination port. That 4-tuple is what firewalls and NAT devices track.',
     },
     {
       match: { kind: 'tcp', device: 'WEB1', rule: 'tcp-passive-open' },
@@ -38,7 +38,7 @@ export const tcpWeb = defineScenario({
     },
     {
       match: { kind: 'tcp', device: 'PC-A', rule: 'tcp-established-client' },
-      title: 'Step 3: ACK — connection established',
+      title: 'Step 3: ACK: connection established',
       body: 'PC-A acknowledges WEB1’s SYN. Three segments, one round trip and a half, and both sides know each other’s numbering. Look at the packet list: Seq=0, then Seq=0/Ack=1, then Seq=1/Ack=1.',
     },
     {
@@ -48,8 +48,8 @@ export const tcpWeb = defineScenario({
     },
     {
       match: { kind: 'app-data', device: 'WEB1', rule: 'http-response' },
-      title: 'Response — and an acknowledgement',
-      body: 'WEB1 replies “200 OK” with the page. Look at its **Ack** number in the packet list: 1 + the length of the request. TCP acknowledges *bytes*, not packets — “I have everything up to here; send byte N next.”',
+      title: 'Response, and an acknowledgement',
+      body: 'WEB1 replies “200 OK” with the page. Look at its **Ack** number in the packet list: 1 + the length of the request. TCP acknowledges *bytes*, not packets: “I have everything up to here; send byte N next.”',
     },
     {
       match: { kind: 'complete', device: 'PC-A', rule: 'http-received' },
@@ -64,7 +64,7 @@ export const tcpWeb = defineScenario({
     {
       match: { kind: 'tcp', device: 'WEB1', rule: 'tcp-passive-close' },
       title: 'The server closes too',
-      body: 'WEB1 acknowledges PC-A’s FIN and sends its own FIN in the same segment. Many captures show this as two separate segments (ACK, then FIN) — both are normal.',
+      body: 'WEB1 acknowledges PC-A’s FIN and sends its own FIN in the same segment. Many captures show this as two separate segments (ACK, then FIN): both are normal.',
     },
     {
       match: { kind: 'tcp', device: 'PC-A', rule: 'tcp-time-wait' },
@@ -74,13 +74,13 @@ export const tcpWeb = defineScenario({
     {
       match: { kind: 'tcp', device: 'WEB1', rule: 'tcp-closed' },
       title: 'Closed',
-      body: 'WEB1 receives the last ACK and forgets the connection. In total: 3 segments to open, 2 to exchange data (plus ACKs), and 3 to close — overhead that HTTP keep-alive, HTTP/2 multiplexing and QUIC all try to avoid.',
+      body: 'WEB1 receives the last ACK and forgets the connection. In total: 3 segments to open, 2 to exchange data (plus ACKs), and 3 to close, overhead that HTTP keep-alive, HTTP/2 multiplexing and QUIC all try to avoid.',
     },
     {
       variants: ['port-closed'],
       match: { kind: 'tcp', device: 'WEB1', rule: 'tcp-refused' },
       title: 'Nothing listening: RST',
-      body: 'The web service is stopped, so nothing owns port 80. WEB1’s operating system answers the SYN at once with **RST** — “connection refused”.\n\nCompare a firewall that silently **drops** the SYN: the client hears nothing and keeps retrying until it times out. *Refused* (fast) versus *timed out* (slow) is one of the most useful clues when troubleshooting — and the same difference is how port scanners classify ports as **closed** or **filtered**.',
+      body: 'The web service is stopped, so nothing owns port 80. WEB1’s operating system answers the SYN at once with **RST**: “connection refused”.\n\nCompare a firewall that silently **drops** the SYN: the client hears nothing and keeps retrying until it times out. *Refused* (fast) versus *timed out* (slow) is one of the most useful clues when troubleshooting, and the same difference is how port scanners classify ports as **closed** or **filtered**.',
     },
   ],
   checkpoints: [
@@ -92,11 +92,11 @@ export const tcpWeb = defineScenario({
         { id: '0', label: 'Ack=0' },
         { id: '1', label: 'Ack=1' },
         { id: '1460', label: 'Ack=1460 (the MSS)' },
-        { id: 'none', label: 'No acknowledgement — the ACK flag is only set after the handshake' },
+        { id: 'none', label: 'No acknowledgement: the ACK flag is only set after the handshake' },
       ],
       answer: (step) => (step.decision?.rule === 'tcp-passive-open' ? '1' : 'none'),
       explanation:
-        'The SYN occupies one sequence number, so the next byte WEB1 expects from PC-A is ISN + 1 — relative 1. The SYN-ACK has the ACK flag set.',
+        'The SYN occupies one sequence number, so the next byte WEB1 expects from PC-A is ISN + 1: relative 1. The SYN-ACK has the ACK flag set.',
     },
     {
       id: 'response-ack',
@@ -104,9 +104,9 @@ export const tcpWeb = defineScenario({
       prompt:
         'PC-A’s HTTP request started at relative Seq=1. What acknowledgement number will WEB1’s response carry?',
       options: [
-        { id: 'same', label: 'Ack=1 — nothing new has arrived since the handshake' },
+        { id: 'same', label: 'Ack=1: nothing new has arrived since the handshake' },
         { id: 'next', label: 'Ack = 1 + the request’s length in bytes' },
-        { id: 'one-more', label: 'Ack=2 — one more segment received' },
+        { id: 'one-more', label: 'Ack=2: one more segment received' },
       ],
       answer: (step) =>
         step.frame &&
@@ -123,10 +123,10 @@ export const tcpWeb = defineScenario({
       match: { kind: 'tcp', rule: 'tcp-time-wait' },
       prompt: 'Which side of the connection ends up in TIME-WAIT?',
       options: [
-        { id: 'client', label: 'PC-A — the side that closed first' },
-        { id: 'server', label: 'WEB1 — the server always waits' },
+        { id: 'client', label: 'PC-A: the side that closed first' },
+        { id: 'server', label: 'WEB1: the server always waits' },
         { id: 'both', label: 'Both' },
-        { id: 'neither', label: 'Neither — FIN closes the connection immediately' },
+        { id: 'neither', label: 'Neither: FIN closes the connection immediately' },
       ],
       answer: (step) => (step.device === 'PC-A' ? 'client' : 'server'),
       explanation:
@@ -138,9 +138,9 @@ export const tcpWeb = defineScenario({
       prompt:
         'The web service on WEB1 is stopped: nothing listens on port 80. What does WEB1 send back to PC-A’s SYN?',
       options: [
-        { id: 'syn-ack', label: 'SYN-ACK — the OS completes the handshake anyway' },
-        { id: 'rst', label: 'RST — connection refused' },
-        { id: 'nothing', label: 'Nothing — PC-A times out' },
+        { id: 'syn-ack', label: 'SYN-ACK: the OS completes the handshake anyway' },
+        { id: 'rst', label: 'RST: connection refused' },
+        { id: 'nothing', label: 'Nothing: PC-A times out' },
         { id: 'icmp', label: 'ICMP Port Unreachable' },
       ],
       answer: (step) => (step.decision?.rule === 'tcp-refused' ? 'rst' : 'syn-ack'),

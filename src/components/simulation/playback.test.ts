@@ -6,7 +6,7 @@ const steps = Array.from({ length: 10 }, (_, index) => ({ index }) as unknown as
 const cp = (stepIndex: number, id = `cp${stepIndex}`) =>
   ({ checkpoint: { id }, stepIndex, correct: 'a' }) as unknown as ResolvedCheckpoint;
 
-describe('PlaybackController — key moments', () => {
+describe('PlaybackController: key moments', () => {
   it('stops only at narrated steps, checkpoints and the last step', () => {
     const c = new PlaybackController({
       steps,

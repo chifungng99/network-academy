@@ -69,7 +69,7 @@ export function routerIpv6Input(
       decision: {
         rule: 'ra-heard-by-router',
         detail:
-          'Routers don’t take default gateways from RAs, so it is ignored here — but hosts on this link will believe it.',
+          'Routers don’t take default gateways from RAs, so it is ignored here, but hosts on this link will believe it.',
       },
     });
     return;
@@ -162,7 +162,7 @@ export function routerIpv6Input(
               .map((c) => `${c.network}/${c.prefix}`)
               .join(', ')}`
           : ''
-      }.${route.nextHop?.startsWith('fe80') ? ' The next hop is the neighbouring router’s link-local address — the usual choice in IPv6, since every router interface has one and it never changes when global prefixes are renumbered.' : ''} The hop limit drops from ${ip.hopLimit} to ${ip.hopLimit - 1}. There is no header checksum to recompute — IPv6 dropped it.`,
+      }.${route.nextHop?.startsWith('fe80') ? ' The next hop is the neighbouring router’s link-local address, the usual choice in IPv6, since every router interface has one and it never changes when global prefixes are renumbered.' : ''} The hop limit drops from ${ip.hopLimit} to ${ip.hopLimit - 1}. There is no header checksum to recompute: IPv6 dropped it.`,
       data: { chosen: describeRoute6(route), nextHop: hop, exit: egress.id },
     },
   });

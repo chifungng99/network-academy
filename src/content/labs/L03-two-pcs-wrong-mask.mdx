@@ -1,18 +1,18 @@
 ---
 number: 3
 title: Two PCs on one subnet; break it with a wrong mask
-summary: Build a two-PC network in Packet Tracer, prove it works, then give one PC the wrong subnet mask and work out — with simulation mode — exactly why the ping fails.
+summary: Build a two-PC network in Packet Tracer, prove it works, then give one PC the wrong subnet mask and work out, with simulation mode, exactly why the ping fails.
 tools: [Cisco Packet Tracer]
 level: Beginner
 estMinutes: 40
 topics: [05-ethernet-arp/local-vs-remote, 03-ipv4/addresses-masks-cidr, 02-models/layered-troubleshooting]
 objectives: [ccna2:1.3, np009:1.7, np009:5.1]
 sources:
-  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+  - title: 'Cisco Networking Academy: Cisco Packet Tracer'
     url: 'https://www.netacad.com/cisco-packet-tracer'
-  - title: 'RFC 1122 — Requirements for Internet Hosts (§3.3.1 Routing Outbound Datagrams)'
+  - title: 'RFC 1122: Requirements for Internet Hosts (§3.3.1 Routing Outbound Datagrams)'
     url: 'https://www.rfc-editor.org/rfc/rfc1122'
-  - title: 'RFC 950 — Internet Standard Subnetting Procedure'
+  - title: 'RFC 950: Internet Standard Subnetting Procedure'
     url: 'https://www.rfc-editor.org/rfc/rfc950'
 lastReviewed: '2026-11-24'
 ---
@@ -37,20 +37,20 @@ lastReviewed: '2026-11-24'
 | PC-A   | FastEthernet0 | 192.168.10.10 | 255.255.255.0 | (none)  |
 | PC-B   | FastEthernet0 | 192.168.10.20 | 255.255.255.0 | (none)  |
 
-## Part 1 — Build it
+## Part 1: Build it
 
 1. Place a **2960** switch and two **PCs**. Name them PC-A and PC-B (click the device → **Config** tab → Display Name).
 2. Connect each PC to the switch with a **copper straight-through** cable (the lightning-bolt "automatic" connection also works).
 3. Wait for the link lights to turn green. Without PortFast, a switch port spends up to 30 seconds in the spanning-tree listening and learning states before it forwards (Module 08); Packet Tracer's **Fast Forward Time** button skips the wait.
 4. On each PC: **Desktop → IP Configuration → Static**, and enter the addresses from the table.
 
-## Part 2 — Verify it
+## Part 2: Verify it
 
 1. On PC-A: **Desktop → Command Prompt**, then `ping 192.168.10.20`. Expect four replies (the first may time out while ARP resolves).
 2. Switch to **Simulation** mode (bottom right). In **Edit Filters**, show only **ARP** and **ICMP**.
-3. Run the ping again and press **Capture/Forward** step by step. Watch the ARP request flood out of the switch and the reply come back — the same sequence as the Module 05 simulation. Click any envelope to see its layers.
+3. Run the ping again and press **Capture/Forward** step by step. Watch the ARP request flood out of the switch and the reply come back: the same sequence as the Module 05 simulation. Click any envelope to see its layers.
 
-## Part 3 — Break it
+## Part 3: Break it
 
 Change **PC-B's mask** to **255.255.255.240** (/28). Leave PC-A at /24.
 
@@ -74,11 +74,11 @@ Now test both directions, and use simulation mode to follow the packets.
 <Deeper title="Solutions and explanation">
 
 1. 192.168.10.20 AND 255.255.255.240 = **192.168.10.16/28**: hosts .17 to .30, broadcast .31. PC-B thinks only .17–.30 are local.
-2. PC-A (/24) sees .20 as **local**, ARPs for it and sends the echo request directly. PC-B receives it. To reply, PC-B checks whether .10 is local under **its** /28 mask — it isn't (.10 is outside .16–.31). So PC-B would send the reply to its default gateway… and it has none. The reply is never sent.
+2. PC-A (/24) sees .20 as **local**, ARPs for it and sends the echo request directly. PC-B receives it. To reply, PC-B checks whether .10 is local under **its** /28 mask: it isn't (.10 is outside .16–.31). So PC-B would send the reply to its default gateway… and it has none. The reply is never sent.
 3. Same reason: PC-B treats .10 as remote and has no gateway to send it to.
-4. If the mask is wrong, some addresses the PC should reach directly are treated as remote (or vice versa). Destinations that happen to fall inside the PC's mistaken range work; others go to the gateway or fail. A mask that's too **large** can make remote servers look local — the PC ARPs for them and gets no answer — while a mask that's too **small** sends local traffic to the gateway.
+4. If the mask is wrong, some addresses the PC should reach directly are treated as remote (or vice versa). Destinations that happen to fall inside the PC's mistaken range work; others go to the gateway or fail. A mask that's too **large** can make remote servers look local, the PC ARPs for them and gets no answer, while a mask that's too **small** sends local traffic to the gateway.
 
-The lesson: **both** ends do their own local-vs-remote decision with their own mask. A mismatch often breaks traffic in one direction only — which is why you test both ways.
+The lesson: **both** ends do their own local-vs-remote decision with their own mask. A mismatch often breaks traffic in one direction only, which is why you test both ways.
 
 </Deeper>
 

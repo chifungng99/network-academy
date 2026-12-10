@@ -24,8 +24,8 @@ async function answerAll(sim: Locator, answers: string[], max = 6) {
 
 const ANSWERS = [
   'R3 (router ID 10.255.0.3)',
-  'Two — via R2 and via R3, equal cost',
-  'Milliseconds — the link-down is seen at once and flooded',
+  'Two: via R2 and via R3, equal cost',
+  'Milliseconds: the link-down is seen at once and flooded',
 ];
 
 test('OSPF: DR election, equal-cost paths and the OSPF tables', async ({ page }) => {

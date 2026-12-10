@@ -97,7 +97,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Nothing needs installing on managed devices — it connects over SSH or their APIs',
+        label: 'Nothing needs installing on managed devices: it connects over SSH or their APIs',
       },
       {
         id: 'c',

@@ -70,8 +70,8 @@ const INFO: Record<
     ],
     title: 'Broadcast: one to all (on this network)',
     addr: 'Destination MAC ff:ff:ff:ff:ff:ff · IP 255.255.255.255 or the subnet broadcast 192.168.1.255',
-    body: 'The switch floods it out of every port, so every device on the local network receives and processes it — including the router’s interface. But the router does **not** forward it: routers are the edge of the broadcast domain, so D and E never see it.',
-    examples: 'ARP requests, DHCP Discover. IPv6 has no broadcast at all — it uses multicast instead.',
+    body: 'The switch floods it out of every port, so every device on the local network receives and processes it, including the router’s interface. But the router does **not** forward it: routers are the edge of the broadcast domain, so D and E never see it.',
+    examples: 'ARP requests, DHCP Discover. IPv6 has no broadcast at all: it uses multicast instead.',
   },
   multicast: {
     receivers: ['B', 'C', 'D'],
@@ -84,7 +84,7 @@ const INFO: Record<
     ],
     title: 'Multicast: one to a group',
     addr: 'Destination IP 239.1.1.1 (from 224.0.0.0/4) · MAC 01:00:5e:01:01:01',
-    body: 'Only hosts that joined the group (B, C and D) take the traffic. A switch with IGMP snooping sends it only to ports with members (and the router), and the router forwards it to other networks only if multicast routing is configured — as here, to reach D.',
+    body: 'Only hosts that joined the group (B, C and D) take the traffic. A switch with IGMP snooping sends it only to ports with members (and the router), and the router forwards it to other networks only if multicast routing is configured, as here, to reach D.',
     examples:
       'Routing protocols (OSPF uses 224.0.0.5), IPTV and video distribution, market-data feeds, IPv6 neighbour discovery.',
   },
@@ -96,7 +96,7 @@ const INFO: Record<
       ['R', 'X1'],
     ],
     title: 'Anycast: one to the nearest of many',
-    addr: 'Destination IP 192.0.2.53 — the same address on three servers',
+    addr: 'Destination IP 192.0.2.53: the same address on three servers',
     body: 'Several servers in different places share one address. Routing delivers each packet to the **nearest** one (by routing metrics). If that server fails, routing simply finds the next nearest.',
     examples: 'Public DNS resolvers, DNS root servers, content delivery networks (CDNs).',
   },
@@ -158,7 +158,7 @@ export function CastTypeExplorer() {
           strokeDasharray="5 5"
         />
         <text x="40" y="18" fontSize="11" fill="var(--text-faint)">
-          LAN 192.168.1.0/24 — one broadcast domain
+          LAN 192.168.1.0/24: one broadcast domain
         </text>
         {LINKS.map(([a, b]) => {
           const p = byId.get(a)!;

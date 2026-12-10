@@ -1,21 +1,21 @@
 ---
 title: WAN and SD-WAN
-summary: How sites are joined — leased lines, MPLS VPNs, broadband and 5G internet with VPNs — and how SD-WAN steers each application over whichever link suits it best.
+summary: How sites are joined (leased lines, MPLS VPNs, broadband and 5G internet with VPNs) and how SD-WAN steers each application over whichever link suits it best.
 estMinutes: 25
 objectives: [np009:1.3, np009:1.6]
 simulations: []
 glossary: [wan, mpls, sd-wan, vpn]
 sources:
-  - title: 'RFC 3031 — Multiprotocol Label Switching Architecture'
+  - title: 'RFC 3031: Multiprotocol Label Switching Architecture'
     url: 'https://www.rfc-editor.org/info/rfc3031/'
-  - title: 'MEF 70 — SD-WAN Service Attributes and Services'
+  - title: 'MEF 70: SD-WAN Service Attributes and Services'
     url: 'https://www.mplify.net/resources/mef-70-sd-wan-service-attributes-and-services/'
 lastReviewed: '2026-11-29'
 ---
 
 # WAN and SD-WAN
 
-A **WAN** joins an organisation's sites — head office, branches, data centres, cloud — over distances too long for its own cables. The links are rented from service providers, and the choice is a trade between cost, performance guarantees and flexibility.
+A **WAN** joins an organisation's sites (head office, branches, data centres, cloud) over distances too long for its own cables. The links are rented from service providers, and the choice is a trade between cost, performance guarantees and flexibility.
 
 ## The options
 
@@ -31,16 +31,16 @@ A **WAN** joins an organisation's sites — head office, branches, data centres,
 ## Topologies
 
 - **Hub-and-spoke**: every branch connects to the head office or data centre. Simple, but branch-to-branch traffic goes through the hub.
-- **Full mesh**: every site connects to every other — n(n−1)/2 links for n sites. Best paths, most links.
+- **Full mesh**: every site connects to every other, n(n−1)/2 links for n sites. Best paths, most links.
 - **Partial mesh**: the important sites meshed, the rest hub-and-spoke.
 
 ## SD-WAN
 
 A branch might have an MPLS link _and_ a broadband link _and_ a 5G backup. Classic routing would use one and keep the others idle. **SD-WAN** (software-defined WAN) treats them as a pool:
 
-- **Central controller and orchestrator**: policies are written once and pushed to every branch's SD-WAN edge, which can be deployed **zero-touch** — plugged in at the branch, it calls home for its configuration.
+- **Central controller and orchestrator**: policies are written once and pushed to every branch's SD-WAN edge, which can be deployed **zero-touch**: plugged in at the branch, it calls home for its configuration.
 - **Tunnels over every link**: encrypted tunnels between sites over each transport, so cheap internet links are safe to use.
-- **Application-aware path selection**: the edge measures loss, latency and jitter on each path continuously and sends each application where it fits — voice on the cleanest path, backups on the cheapest — moving it if a path degrades.
+- **Application-aware path selection**: the edge measures loss, latency and jitter on each path continuously and sends each application where it fits (voice on the cleanest path, backups on the cheapest) moving it if a path degrades.
 - **Local internet breakout**: traffic for cloud services goes straight to the internet from the branch instead of being hauled to head office first. That's where SD-WAN meets **SASE** (Module 16): the security checks move into the cloud too.
 
 ## Check your understanding

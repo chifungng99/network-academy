@@ -42,7 +42,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'A Layer 3 device — router, L3 switch or firewall',
+        label: 'A Layer 3 device: router, L3 switch or firewall',
       },
       {
         id: 'c',
@@ -177,7 +177,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Effectively flat — any VLAN can reach any other',
+        label: 'Effectively flat: any VLAN can reach any other',
       },
       {
         id: 'c',

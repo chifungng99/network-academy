@@ -41,7 +41,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Does not forward it — the router is the edge of the broadcast domain',
+        label: 'Does not forward it: the router is the edge of the broadcast domain',
       },
       {
         id: 'c',

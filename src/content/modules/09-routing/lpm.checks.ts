@@ -10,11 +10,11 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'The static /16 — lower AD',
+        label: 'The static /16: lower AD',
       },
       {
         id: 'b',
-        label: 'The OSPF /24 — longest prefix match',
+        label: 'The OSPF /24: longest prefix match',
       },
       {
         id: 'c',
@@ -223,7 +223,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation: 'A /25 always wins over a /24 — hence route filtering and routing-protocol authentication.',
+    explanation: 'A /25 always wins over a /24: hence route filtering and routing-protocol authentication.',
     tags: ['lpm', 'security'],
     objectives: ['np009:4.2'],
     difficulty: 'stretch',

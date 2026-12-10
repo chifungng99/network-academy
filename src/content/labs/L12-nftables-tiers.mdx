@@ -1,7 +1,7 @@
 ---
 number: 12
 title: 'Linux firewall segmentation: web, app and db tiers with nftables'
-summary: Build a three-tier application network in Docker with a Linux firewall in the middle, prove it starts flat, then write an nftables policy that allows only web → app → db — and test drop versus reject, statefulness, and egress filtering.
+summary: Build a three-tier application network in Docker with a Linux firewall in the middle, prove it starts flat, then write an nftables policy that allows only web → app → db, and test drop versus reject, statefulness, and egress filtering.
 tools: [Docker (OrbStack), nftables]
 level: Advanced
 estMinutes: 75
@@ -9,15 +9,15 @@ topics:
   [15-firewalls/segmentation, 15-firewalls/stateful, 15-firewalls/allow-deny-drop, 15-firewalls/rule-design]
 objectives: [np009:4.3, np009:4.1, np009:1.8, ccna2:4.6]
 sources:
-  - title: 'nftables wiki — Quick reference: nftables in 10 minutes'
+  - title: 'Quick reference: nftables in 10 minutes (nftables wiki)'
     url: 'https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes'
-  - title: 'nftables wiki — Matching connection tracking stateful metainformation'
+  - title: 'nftables wiki: Matching connection tracking stateful metainformation'
     url: 'https://wiki.nftables.org/wiki-nftables/index.php/Matching_connection_tracking_stateful_metainformation'
-  - title: 'nftables wiki — Rejecting traffic'
+  - title: 'nftables wiki: Rejecting traffic'
     url: 'https://wiki.nftables.org/wiki-nftables/index.php/Rejecting_traffic'
-  - title: 'Docker — docker network create'
+  - title: 'Docker: docker network create'
     url: 'https://docs.docker.com/reference/cli/docker/network/create/'
-  - title: 'Docker — Networking overview'
+  - title: 'Docker: Networking overview'
     url: 'https://docs.docker.com/engine/network/'
 lastReviewed: '2026-12-02'
 ---
@@ -51,7 +51,7 @@ OrbStack (from L00), which provides the `docker` command. Everything runs in sma
 
 The application's real flows: **anyone** uses the website; **web** calls **app** on 8080; **app** queries **db** on 5432. Nothing else is needed. Each "server" is a tiny web server that says which tier it is, so `wget` can test any port.
 
-## Part 1 — Build the network
+## Part 1: Build the network
 
 Run these in Terminal, one block at a time.
 
@@ -93,7 +93,7 @@ Run these in Terminal, one block at a time.
 
 4. Wait ten seconds, then check: `docker ps` lists five running containers, and `docker exec web ip route` shows `default via 172.30.1.254`.
 
-## Part 2 — It starts flat
+## Part 2: It starts flat
 
 With no firewall rules, fw forwards everything. From the outside client, try the database directly:
 
@@ -103,7 +103,7 @@ docker exec client wget -qO- -T 3 http://172.30.3.10:5432/
 
 It answers `db tier`. Anyone who reaches the network can reach the database: a **flat network**.
 
-## Part 3 — The policy
+## Part 3: The policy
 
 1. Save this as `tiers.nft` in your lab folder:
 
@@ -150,7 +150,7 @@ It answers `db tier`. Anyone who reaches the network can reach the database: a *
 
 4. Look at the counter on the last rule: `docker exec fw nft list chain inet tiers forward`.
 
-## Part 4 — Three experiments
+## Part 4: Three experiments
 
 For each: edit `tiers.nft`, copy it in and load it again (step 2), test, then put the original back.
 
@@ -164,7 +164,7 @@ For each: edit `tiers.nft`, copy it in and load it again (step 2), test, then pu
 
    Test `client → web` and `db → web` again.
 
-## Part 5 — Tidy up
+## Part 5: Tidy up
 
 ```
 docker rm -f client web app db fw

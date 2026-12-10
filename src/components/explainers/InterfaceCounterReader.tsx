@@ -7,10 +7,10 @@ import { ExplainerFrame } from './ExplainerFrame';
 type Cause = 'healthy' | 'cable' | 'duplex-half' | 'duplex-full' | 'congestion' | 'mtu';
 
 const CAUSES: { id: Cause; label: string }[] = [
-  { id: 'healthy', label: 'Nothing wrong — a healthy interface' },
+  { id: 'healthy', label: 'Nothing wrong: a healthy interface' },
   { id: 'cable', label: 'Physical damage or interference (bad cable, connector, SFP)' },
-  { id: 'duplex-half', label: 'Duplex mismatch — this is the half-duplex side' },
-  { id: 'duplex-full', label: 'Duplex mismatch — this is the full-duplex side' },
+  { id: 'duplex-half', label: 'Duplex mismatch: this is the half-duplex side' },
+  { id: 'duplex-full', label: 'Duplex mismatch: this is the full-duplex side' },
   { id: 'congestion', label: 'Congestion: more traffic than the link can send' },
   { id: 'mtu', label: 'MTU mismatch: the neighbour sends jumbo frames' },
 ];
@@ -43,7 +43,7 @@ const CASES: Case[] = [
      9310228 packets output, 2730118842 bytes, 0 underruns
      0 output errors, 48211 collisions, 2 interface resets
      0 babbles, 3920 late collision, 0 deferred`,
-    why: 'Half duplex at 100 Mb/s on a modern link is already suspicious. Thousands of collisions — and especially late collisions — mean the other end is transmitting while this side is: it is running full duplex. This is the half-duplex side of a mismatch. Fix: set both ends to auto (or both to the same forced values).',
+    why: 'Half duplex at 100 Mb/s on a modern link is already suspicious. Thousands of collisions, and especially late collisions, mean the other end is transmitting while this side is: it is running full duplex. This is the half-duplex side of a mismatch. Fix: set both ends to auto (or both to the same forced values).',
   },
   {
     id: 'b',
@@ -59,7 +59,7 @@ const CASES: Case[] = [
      6403312 packets output, 1720094321 bytes, 0 underruns
      0 output errors, 0 collisions, 1 interface resets
      0 babbles, 0 late collision, 0 deferred`,
-    why: 'Full duplex, forced to 100 Mb/s, with many runts and CRC errors but no collisions: the neighbour keeps aborting frames part-way through. That is what a half-duplex neighbour does when it thinks it has collided — this is the full-duplex side of a mismatch.',
+    why: 'Full duplex, forced to 100 Mb/s, with many runts and CRC errors but no collisions: the neighbour keeps aborting frames part-way through. That is what a half-duplex neighbour does when it thinks it has collided: this is the full-duplex side of a mismatch.',
   },
   {
     id: 'c',
@@ -74,7 +74,7 @@ const CASES: Case[] = [
      887102233 packets output, 760220019441 bytes, 0 underruns
      0 output errors, 0 collisions, 0 interface resets
      0 babbles, 0 late collision, 0 deferred`,
-    why: 'Full duplex at 10 Gb/s, no collisions, no runts — just steadily climbing CRC errors. The frames are being damaged in transit: a bent or dirty fibre, a damaged patch lead, or a failing transceiver. Check the optical levels with show interfaces transceiver, clean the connectors, swap the patch lead.',
+    why: 'Full duplex at 10 Gb/s, no collisions, no runts: just steadily climbing CRC errors. The frames are being damaged in transit: a bent or dirty fibre, a damaged patch lead, or a failing transceiver. Check the optical levels with show interfaces transceiver, clean the connectors, swap the patch lead.',
   },
   {
     id: 'd',
@@ -88,7 +88,7 @@ const CASES: Case[] = [
      0 runts, 0 giants, 0 throttles
      0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
      0 output errors, 0 collisions, 0 interface resets`,
-    why: 'No errors at all, but output drops climbing and the output rate pinned near 1 Gb/s: more traffic wants to leave this port than it can send, so the queue overflows. Not a fault — a capacity problem. Options: a faster link, an EtherChannel, QoS, or spreading the backup out.',
+    why: 'No errors at all, but output drops climbing and the output rate pinned near 1 Gb/s: more traffic wants to leave this port than it can send, so the queue overflows. Not a fault: a capacity problem. Options: a faster link, an EtherChannel, QoS, or spreading the backup out.',
   },
   {
     id: 'e',
@@ -116,7 +116,7 @@ const CASES: Case[] = [
      4100345 packets output, 3988201144 bytes, 0 underruns
      0 output errors, 0 collisions, 1 interface resets
      0 babbles, 0 late collision, 0 deferred`,
-    why: 'Full duplex at 1 Gb/s with all error counters at zero. One interface reset is normal (the cable was unplugged once, or the PC rebooted). Remember counters accumulate since the last clear — compare two readings a few minutes apart before deciding anything is growing.',
+    why: 'Full duplex at 1 Gb/s with all error counters at zero. One interface reset is normal (the cable was unplugged once, or the PC rebooted). Remember counters accumulate since the last clear: compare two readings a few minutes apart before deciding anything is growing.',
   },
 ];
 

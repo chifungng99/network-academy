@@ -95,7 +95,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: 'b',
     explanation:
-      'Spokes connect only to the hub, so branch-to-branch traffic goes via the hub — simple, but not the shortest path.',
+      'Spokes connect only to the hub, so branch-to-branch traffic goes via the hub: simple, but not the shortest path.',
     tags: ['enterprise', 'wan', 'topology'],
     objectives: ['np009:1.6'],
     difficulty: 'core',

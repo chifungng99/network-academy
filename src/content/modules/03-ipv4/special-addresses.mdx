@@ -1,22 +1,22 @@
 ---
 title: Private, public and special addresses
-summary: Which IPv4 ranges are private, which are reserved for special jobs, how addresses are allocated — and what an unexpected address tells you during troubleshooting or an assessment.
+summary: Which IPv4 ranges are private, which are reserved for special jobs, how addresses are allocated, and what an unexpected address tells you during troubleshooting or an assessment.
 estMinutes: 30
 objectives: [ccna2:1.3, ccna2:1.6, np009:1.7]
 simulations: []
 glossary: [private-address, nat, apipa, cgnat, loopback]
 sources:
-  - title: 'RFC 1918 — Address Allocation for Private Internets'
+  - title: 'RFC 1918: Address Allocation for Private Internets'
     url: 'https://www.rfc-editor.org/rfc/rfc1918'
   - title: 'IANA IPv4 Special-Purpose Address Registry (RFC 6890)'
     url: 'https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml'
-  - title: 'RFC 3927 — Dynamic Configuration of IPv4 Link-Local Addresses'
+  - title: 'RFC 3927: Dynamic Configuration of IPv4 Link-Local Addresses'
     url: 'https://www.rfc-editor.org/rfc/rfc3927'
-  - title: 'RFC 6598 — IANA-Reserved IPv4 Prefix for Shared Address Space'
+  - title: 'RFC 6598: IANA-Reserved IPv4 Prefix for Shared Address Space'
     url: 'https://www.rfc-editor.org/rfc/rfc6598'
-  - title: 'RFC 5737 — IPv4 Address Blocks Reserved for Documentation'
+  - title: 'RFC 5737: IPv4 Address Blocks Reserved for Documentation'
     url: 'https://www.rfc-editor.org/rfc/rfc5737'
-  - title: 'RFC 2827 (BCP 38) — Network Ingress Filtering'
+  - title: 'RFC 2827 (BCP 38): Network Ingress Filtering'
     url: 'https://www.rfc-editor.org/rfc/rfc2827'
 lastReviewed: '2026-11-24'
 ---
@@ -93,7 +93,7 @@ Address types tell you where a system sits and how exposed it is. A **public** a
 
 ### Questions to ask
 
-- "How do you know every public IP you own — including cloud and SaaS-hosted ones — and what is exposed on each?"
+- "How do you know every public IP you own, including cloud and SaaS-hosted ones, and what is exposed on each?"
 - "Do you drop inbound traffic from the internet whose _source_ is a private, loopback or your own internal range?"
 - "Do any of your private ranges overlap with partners', VPN users' home networks, or cloud VPCs you connect to?"
 - "How are static addresses and DHCP pools kept from overlapping?"
@@ -138,5 +138,5 @@ Address types tell you where a system sits and how exposed it is. A **public** a
 
 - **Private (RFC 1918):** 10.0.0.0/8, 172.16.0.0/12 (up to 172.31.255.255), 192.168.0.0/16. Not routed on the internet; NAT is needed to reach it.
 - **169.254.x.x** means DHCP failed. **127.x** is the host itself. **100.64.0.0/10** is ISP CGNAT. The documentation ranges are for examples only.
-- Public addresses flow from IANA to the RIRs to ISPs, and IPv4 has run out — hence NAT and IPv6.
+- Public addresses flow from IANA to the RIRs to ISPs, and IPv4 has run out: hence NAT and IPv6.
 - Use DHCP for endpoints, static addresses for infrastructure, and reservations for devices that need a fixed address while staying managed centrally.
