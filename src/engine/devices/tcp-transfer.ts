@@ -2,13 +2,13 @@
  * Bulk TCP transfers (a file upload to a `tcp-sink` service) with the mechanisms the simple
  * request/response connections in host-apps.ts leave out:
  *
- *   FLOW CONTROL       — the receiver advertises its free buffer space (the window); the sender never
+ *   FLOW CONTROL      : the receiver advertises its free buffer space (the window); the sender never
  *                        has more unacknowledged data in flight than that. A slow application fills
  *                        the buffer, the window falls to zero and the sender waits for a window update.
- *   CONGESTION CONTROL — the sender's own limit, the congestion window (cwnd): slow start (+1 MSS per
+ *   CONGESTION CONTROL: the sender's own limit, the congestion window (cwnd): slow start (+1 MSS per
  *                        ACK, so it doubles every round trip) up to ssthresh, then congestion
  *                        avoidance (about +1 MSS per round trip). In flight ≤ min(cwnd, rwnd).
- *   RETRANSMISSION     — three duplicate ACKs trigger a fast retransmit (ssthresh = cwnd = flight/2,
+ *   RETRANSMISSION    : three duplicate ACKs trigger a fast retransmit (ssthresh = cwnd = flight/2,
  *                        Reno-style); otherwise the retransmission timeout (RTO, 1 s initially, doubling)
  *                        fires and cwnd falls back to 1 MSS.
  *
@@ -142,7 +142,7 @@ export function startTransfer(
     summary: `${d.label} starts sending a ${a.bytes.toLocaleString('en-GB')}-byte file to ${a.to}:${a.port}`,
     decision: {
       rule: 'tcp-transfer-start',
-      detail: `${Math.ceil(a.bytes / MSS)} segments of up to ${MSS} bytes (the MSS) once the connection is open. The congestion window starts at ${a.initialCwndSegments ?? 1} segment${(a.initialCwndSegments ?? 1) > 1 ? 's' : ''}${(a.initialCwndSegments ?? 1) === 10 ? ' — the modern default (RFC 6928)' : ' — classic slow start, which makes the doubling easy to see (modern stacks start at 10)'}.`,
+      detail: `${Math.ceil(a.bytes / MSS)} segments of up to ${MSS} bytes (the MSS) once the connection is open. The congestion window starts at ${a.initialCwndSegments ?? 1} segment${(a.initialCwndSegments ?? 1) > 1 ? 's' : ''}${(a.initialCwndSegments ?? 1) === 10 ? ', the modern default (RFC 6928)' : ', classic slow start, which makes the doubling easy to see (modern stacks start at 10)'}.`,
     },
   });
   emit(ctx, d, f, segment(f, { syn: true }, -1));
@@ -172,12 +172,12 @@ function trySend(ctx: SimContext, d: DeviceSpec, f0: TcpFlow, reason: string): T
       layer: 4,
       summary: zero
         ? `${d.label} must stop: the receiver's window is 0`
-        : `${d.label} sends ${queue.length} segment${queue.length > 1 ? 's' : ''} (bytes ${sent[0]!.split('–')[0]}–${sent.at(-1)!.split('–')[1]}) — cwnd ${fmtSegs(f.cwnd)}, window ${f.rwnd.toLocaleString('en-GB')} bytes`,
+        : `${d.label} sends ${queue.length} segment${queue.length > 1 ? 's' : ''} (bytes ${sent[0]!.split('–')[0]}–${sent.at(-1)!.split('–')[1]}): cwnd ${fmtSegs(f.cwnd)}, window ${f.rwnd.toLocaleString('en-GB')} bytes`,
       decision: {
         rule: zero ? 'tcp-zero-window' : 'tcp-send',
         detail: zero
-          ? `The receiver has advertised a window of 0: its buffer is full because its application hasn't read the data yet. Flow control says the sender may not send anything until the receiver announces free space (a window update). Nothing is lost — the connection just pauses.`
-          : `${reason} TCP may have at most min(cwnd, rwnd) = min(${f.cwnd.toLocaleString('en-GB')}, ${f.rwnd.toLocaleString('en-GB')}) = ${limit.toLocaleString('en-GB')} bytes unacknowledged. Now ${flight.toLocaleString('en-GB')} bytes are in flight. ${f.cwnd < f.ssthresh ? 'In slow start, every ACK adds one MSS to cwnd — so it doubles every round trip.' : 'Above ssthresh, in congestion avoidance, cwnd grows by about one MSS per round trip.'}`,
+          ? `The receiver has advertised a window of 0: its buffer is full because its application hasn't read the data yet. Flow control says the sender may not send anything until the receiver announces free space (a window update). Nothing is lost: the connection just pauses.`
+          : `${reason} TCP may have at most min(cwnd, rwnd) = min(${f.cwnd.toLocaleString('en-GB')}, ${f.rwnd.toLocaleString('en-GB')}) = ${limit.toLocaleString('en-GB')} bytes unacknowledged. Now ${flight.toLocaleString('en-GB')} bytes are in flight. ${f.cwnd < f.ssthresh ? 'In slow start, every ACK adds one MSS to cwnd, so it doubles every round trip.' : 'Above ssthresh, in congestion avoidance, cwnd grows by about one MSS per round trip.'}`,
         data: {
           segments: queue.length,
           cwnd: f.cwnd,
@@ -222,13 +222,13 @@ export function rtoExpired(ctx: SimContext, d: DeviceSpec, localPort: number, si
     device: d.id,
     kind: 'tcp',
     layer: 4,
-    summary: `Retransmission timeout: no ACK for byte ${f.sndUna + 1} after ${f0.rto / 1000} s — ${d.label} resends it and drops cwnd to 1 MSS`,
+    summary: `Retransmission timeout: no ACK for byte ${f.sndUna + 1} after ${f0.rto / 1000} s, ${d.label} resends it and drops cwnd to 1 MSS`,
     decision: {
       rule: 'tcp-rto',
-      detail: `The retransmission timer (RTO, ${f0.rto / 1000} s) expired with data still unacknowledged, and no duplicate ACKs came to warn earlier — typical when the last segments of a transfer are lost, because no later segments arrive to trigger them. TCP assumes serious congestion: ssthresh = half the data in flight (${f.ssthresh.toLocaleString('en-GB')} bytes), cwnd = 1 MSS (back to slow start), and the RTO doubles to ${f.rto / 1000} s in case the network is badly overloaded.`,
+      detail: `The retransmission timer (RTO, ${f0.rto / 1000} s) expired with data still unacknowledged, and no duplicate ACKs came to warn earlier: typical when the last segments of a transfer are lost, because no later segments arrive to trigger them. TCP assumes serious congestion: ssthresh = half the data in flight (${f.ssthresh.toLocaleString('en-GB')} bytes), cwnd = 1 MSS (back to slow start), and the RTO doubles to ${f.rto / 1000} s in case the network is badly overloaded.`,
       data: { cwnd: f.cwnd, ssthresh: f.ssthresh },
     },
-    changes: [change(d, f, `RTO — cwnd 1 MSS, ssthresh ${f.ssthresh}`)],
+    changes: [change(d, f, `RTO: cwnd 1 MSS, ssthresh ${f.ssthresh}`)],
   });
   emit(ctx, d, f, seg);
 }
@@ -248,10 +248,10 @@ function senderInput(ctx: SimContext, d: DeviceSpec, f0: TcpFlow, seg: TcpSegmen
       ...base,
       kind: 'tcp',
       layer: 4,
-      summary: `${d.label}: SYN-ACK received — connection open; the receiver's window is ${seg.window.toLocaleString('en-GB')} bytes`,
+      summary: `${d.label}: SYN-ACK received, connection open; the receiver's window is ${seg.window.toLocaleString('en-GB')} bytes`,
       decision: {
         rule: 'tcp-established',
-        detail: `The receiver announced its window (free buffer space): ${seg.window.toLocaleString('en-GB')} bytes. That is the flow-control limit. The sender also keeps its own, private limit — the congestion window — which starts small because it knows nothing about the network yet.`,
+        detail: `The receiver announced its window (free buffer space): ${seg.window.toLocaleString('en-GB')} bytes. That is the flow-control limit. The sender also keeps its own, private limit, the congestion window, which starts small because it knows nothing about the network yet.`,
       },
     });
     emit(ctx, d, f, segment(f, { ack: true }, 0));
@@ -271,7 +271,7 @@ function senderInput(ctx: SimContext, d: DeviceSpec, f0: TcpFlow, seg: TcpSegmen
       ...base,
       kind: 'tcp',
       layer: 4,
-      summary: `${d.label} acknowledges the receiver's FIN — TIME-WAIT; the transfer is complete`,
+      summary: `${d.label} acknowledges the receiver's FIN: TIME-WAIT; the transfer is complete`,
       decision: {
         rule: 'tcp-closed',
         detail: `All ${f.total.toLocaleString('en-GB')} bytes were acknowledged${f.retransmissions ? ` (${f.retransmissions} retransmission${f.retransmissions > 1 ? 's' : ''} along the way)` : ''}. Both sides have sent FIN, so the connection is closed; ${d.label} waits in TIME-WAIT in case its last ACK is lost.`,
@@ -303,14 +303,14 @@ function senderInput(ctx: SimContext, d: DeviceSpec, f0: TcpFlow, seg: TcpSegmen
     if (f0.recover !== undefined) {
       if (ackRel >= f0.recover) {
         f = { ...f, cwnd: f.ssthresh, recover: undefined };
-        how = `The retransmission filled the gap: this ACK covers everything sent before the loss. Fast recovery ends with cwnd = ssthresh = ${fmtSegs(f.cwnd)} — half what it was, not back to 1 MSS.`;
+        how = `The retransmission filled the gap: this ACK covers everything sent before the loss. Fast recovery ends with cwnd = ssthresh = ${fmtSegs(f.cwnd)}: half what it was, not back to 1 MSS.`;
       } else how = 'A partial ACK: more of the data sent before the loss is still missing.';
     } else if (f.cwnd < f.ssthresh) {
       f = { ...f, cwnd: f.cwnd + f.mss };
       how = `Slow start: cwnd grows by one MSS for this ACK, to ${fmtSegs(f.cwnd)}.`;
     } else {
       f = { ...f, cwnd: f.cwnd + Math.max(1, Math.floor((f.mss * f.mss) / f.cwnd)) };
-      how = `Congestion avoidance: cwnd grows by MSS²/cwnd, about one MSS per round trip — now ${fmtSegs(f.cwnd)}.`;
+      how = `Congestion avoidance: cwnd grows by MSS²/cwnd, about one MSS per round trip, now ${fmtSegs(f.cwnd)}.`;
     }
     f = { ...f, rtoSince: -1, rto: RTO_INITIAL };
     if (f.sndUna < f.sndNxt) f = armRto(ctx, d, f);
@@ -319,7 +319,7 @@ function senderInput(ctx: SimContext, d: DeviceSpec, f0: TcpFlow, seg: TcpSegmen
       ...base,
       kind: 'tcp',
       layer: 4,
-      summary: `${d.label} receives ACK ${ackRel + 1}: ${acked.toLocaleString('en-GB')} more bytes acknowledged — cwnd ${fmtSegs(f.cwnd)}`,
+      summary: `${d.label} receives ACK ${ackRel + 1}: ${acked.toLocaleString('en-GB')} more bytes acknowledged, cwnd ${fmtSegs(f.cwnd)}`,
       decision: {
         rule: 'tcp-ack',
         detail: `The ACK number means "I have everything before byte ${ackRel + 1}". ${how} The receiver's window is now ${seg.window.toLocaleString('en-GB')} bytes.`,
@@ -372,13 +372,13 @@ function senderInput(ctx: SimContext, d: DeviceSpec, f0: TcpFlow, seg: TcpSegmen
         ...base,
         kind: 'tcp',
         layer: 4,
-        summary: `Third duplicate ACK for byte ${ackRel + 1} — fast retransmit: ${d.label} resends it at once and halves cwnd to ${fmtSegs(ssthresh)}`,
+        summary: `Third duplicate ACK for byte ${ackRel + 1}, fast retransmit: ${d.label} resends it at once and halves cwnd to ${fmtSegs(ssthresh)}`,
         decision: {
           rule: 'tcp-fast-retransmit',
           detail: `Three ACKs in a row asking for the same byte mean later segments are arriving but one in the middle is missing. Rather than wait for the ${f0.rto / 1000}-second timer, TCP resends the missing segment now (fast retransmit, RFC 5681) and treats the loss as a sign of mild congestion: ssthresh and cwnd become half the data in flight (${ssthresh.toLocaleString('en-GB')} bytes).`,
           data: { cwnd: f.cwnd, ssthresh },
         },
-        changes: [change(d, f, `fast retransmit — cwnd ${fmtSegs(ssthresh)}`)],
+        changes: [change(d, f, `fast retransmit: cwnd ${fmtSegs(ssthresh)}`)],
       });
       emit(ctx, d, f, rs);
       return;
@@ -388,7 +388,7 @@ function senderInput(ctx: SimContext, d: DeviceSpec, f0: TcpFlow, seg: TcpSegmen
       ...base,
       kind: 'tcp',
       layer: 4,
-      summary: `${d.label} receives duplicate ACK #${dup} — still asking for byte ${ackRel + 1}`,
+      summary: `${d.label} receives duplicate ACK #${dup}: still asking for byte ${ackRel + 1}`,
       decision: {
         rule: 'tcp-dup-ack',
         detail: `The receiver is getting segments, but not the one starting at byte ${ackRel + 1}, so it repeats its last ACK. ${dup < 3 ? `TCP waits for three duplicates before acting, since segments can also just arrive out of order.` : ''}`,
@@ -405,7 +405,7 @@ function finish(ctx: SimContext, d: DeviceSpec, f0: TcpFlow) {
     device: d.id,
     kind: 'tcp',
     layer: 4,
-    summary: `${d.label}: all ${f.total.toLocaleString('en-GB')} bytes acknowledged — it closes its side with FIN`,
+    summary: `${d.label}: all ${f.total.toLocaleString('en-GB')} bytes acknowledged. It closes its side with FIN`,
     decision: {
       rule: 'tcp-fin',
       detail:
@@ -446,7 +446,7 @@ function receiverInput(ctx: SimContext, d: DeviceSpec, f0: TcpFlow, seg: TcpSegm
         ...base,
         kind: 'tcp',
         layer: 4,
-        summary: `${d.label} receives the last ACK — connection closed`,
+        summary: `${d.label} receives the last ACK: connection closed`,
         decision: {
           rule: 'tcp-receiver-closed',
           detail:
@@ -486,7 +486,7 @@ function receiverInput(ctx: SimContext, d: DeviceSpec, f0: TcpFlow, seg: TcpSegm
   } else if (start > f.rcvNxt) {
     f = { ...f, ooo: [...f.ooo, [start, start + len]] };
     rule = 'tcp-out-of-order';
-    what = `Bytes ${start + 1}–${start + len} arrived, but byte ${f.rcvNxt + 1} hasn't: there is a gap. ${d.label} keeps this segment and repeats its last ACK (${f.rcvNxt + 1}) — a duplicate ACK.`;
+    what = `Bytes ${start + 1}–${start + len} arrived, but byte ${f.rcvNxt + 1} hasn't: there is a gap. ${d.label} keeps this segment and repeats its last ACK (${f.rcvNxt + 1}), a duplicate ACK.`;
   } else {
     rule = 'tcp-duplicate-data';
     what = `Bytes ${start + 1}–${start + len} were already received; ${d.label} just acknowledges again.`;
@@ -499,8 +499,8 @@ function receiverInput(ctx: SimContext, d: DeviceSpec, f0: TcpFlow, seg: TcpSegm
     layer: 4,
     summary:
       rule === 'tcp-out-of-order'
-        ? `${d.label} receives bytes ${start + 1}–${start + len} out of order — duplicate ACK ${f.rcvNxt + 1}`
-        : `${d.label} receives bytes ${start + 1}–${start + len} — ACK ${f.rcvNxt + 1}, window ${window.toLocaleString('en-GB')}`,
+        ? `${d.label} receives bytes ${start + 1}–${start + len} out of order: duplicate ACK ${f.rcvNxt + 1}`
+        : `${d.label} receives bytes ${start + 1}–${start + len}, ACK ${f.rcvNxt + 1}, window ${window.toLocaleString('en-GB')}`,
     decision: {
       rule,
       detail: `${what} ${readsAll ? 'The application reads the data at once, so the buffer stays empty and the window stays fully open.' : `The application hasn't read it yet: ${f.buffered.toLocaleString('en-GB')} of ${f.bufferSize.toLocaleString('en-GB')} buffer bytes are in use, so the advertised window shrinks to ${window.toLocaleString('en-GB')}.`}`,
@@ -533,7 +533,7 @@ export function appRead(
       device: d.id,
       kind: 'tcp',
       layer: 4,
-      summary: `${d.label}'s application reads ${sink.readBytes.toLocaleString('en-GB')} bytes — it sends a window update (window ${after.toLocaleString('en-GB')})`,
+      summary: `${d.label}'s application reads ${sink.readBytes.toLocaleString('en-GB')} bytes: it sends a window update (window ${after.toLocaleString('en-GB')})`,
       decision: {
         rule: 'tcp-send-window-update',
         detail: `The application reads ${sink.readBytes.toLocaleString('en-GB')} bytes every ${(sink.readEveryMs ?? 100) / 1000} s. Reading frees buffer space; now that at least one full segment fits, ${d.label} tells the sender with an ACK carrying the new window.`,

@@ -1,7 +1,7 @@
 /**
  * Seeded pseudo-random number generator (mulberry32). Values that are random in real life
  * (ICMP identifiers, IP IDs, ephemeral ports, TCP initial sequence numbers) come from here, so a
- * scenario always produces exactly the same trace — which keeps tests and screenshots stable.
+ * scenario always produces exactly the same trace, which keeps tests and screenshots stable.
  */
 export interface Rng {
   next(): number;

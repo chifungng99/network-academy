@@ -72,7 +72,7 @@ describe('web request journey: HTTPS over TCP (default)', () => {
 
   it('the browser renders the page and the resolver caches the answer', () => {
     expect(host(r, 'LAPTOP').console).toEqual([
-      'HTTP/2 200 OK — 119 bytes of text/html from https://www.example.com (TLS 1.3, HTTP/2)',
+      'HTTP/2 200 OK: 119 bytes of text/html from https://www.example.com (TLS 1.3, HTTP/2)',
     ]);
     expect(host(r, 'RES').dnsCache.map((e) => `${e.name} ${e.data}`)).toContain('www.example.com 192.0.2.80');
     expect(host(r, 'LAPTOP').tcp.map((c) => c.state)).toEqual(['TIME-WAIT']);
@@ -150,7 +150,7 @@ describe('web request journey: HTTP/3 over QUIC', () => {
 
   it('renders the page', () => {
     expect(host(r, 'LAPTOP').console).toEqual([
-      'HTTP/3 200 — 119 bytes of text/html from https://www.example.com (QUIC, TLS 1.3)',
+      'HTTP/3 200: 119 bytes of text/html from https://www.example.com (QUIC, TLS 1.3)',
     ]);
     expect(host(r, 'LAPTOP').tcp).toEqual([]);
   });

@@ -1,21 +1,21 @@
 ---
 title: Ports and sockets
-summary: How the transport layer delivers data to the right application — port numbers, the three port ranges, sockets and the 5-tuple, the ports worth knowing by heart, and reading netstat.
+summary: 'How the transport layer delivers data to the right application: port numbers, the three port ranges, sockets and the 5-tuple, the ports worth knowing by heart, and reading netstat.'
 estMinutes: 25
 objectives: [np009:1.4, np009:1.1, np009:5.5]
 simulations: [tcp-handshake]
 glossary: [port, tcp, udp]
 sources:
-  - title: 'IANA — Service Name and Transport Protocol Port Number Registry'
+  - title: 'IANA: Service Name and Transport Protocol Port Number Registry'
     url: 'https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml'
-  - title: 'RFC 6335 — IANA Procedures for the Management of the Transport Protocol Port Number Registry'
+  - title: 'RFC 6335: IANA Procedures for the Management of the Transport Protocol Port Number Registry'
     url: 'https://www.rfc-editor.org/rfc/rfc6335'
 lastReviewed: '2026-11-26'
 ---
 
 # Ports and sockets
 
-IP gets a packet to the right **host**. The transport layer gets the data to the right **application** on that host. A server may run a web server, an SSH daemon and a DNS resolver at once; a laptop may have twenty browser tabs open. <Term id="port">Port numbers</Term> — 16 bits, 0 to 65,535 — tell them apart.
+IP gets a packet to the right **host**. The transport layer gets the data to the right **application** on that host. A server may run a web server, an SSH daemon and a DNS resolver at once; a laptop may have twenty browser tabs open. <Term id="port">Port numbers</Term> (16 bits, 0 to 65,535) tell them apart.
 
 ## Three ranges (IANA, RFC 6335)
 
@@ -29,7 +29,7 @@ IP gets a packet to the right **host**. The transport layer gets the data to the
 
 ## Sockets and the 5-tuple
 
-A **socket** is an IP address plus a port, for one protocol: 192.168.10.10:51320/TCP. A **connection** is identified by five values — protocol, source IP, source port, destination IP, destination port. That's how a web server tells a thousand clients apart even though they all connect to port 443: every connection has a different combination.
+A **socket** is an IP address plus a port, for one protocol: 192.168.10.10:51320/TCP. A **connection** is identified by five values: protocol, source IP, source port, destination IP, destination port. That's how a web server tells a thousand clients apart even though they all connect to port 443: every connection has a different combination.
 
 Watch PC-A open a connection from an ephemeral port to WEB1's port 80, and what happens when nothing listens on the port:
 
@@ -64,7 +64,7 @@ C:\> netstat -an
 
 <ConsultantLens>
   A port scan (`nmap`) is a list of listening sockets seen from the network. Comparing it with what each
-  server is supposed to offer is one of the quickest ways to find forgotten services — an SMB share on a web
+  server is supposed to offer is one of the quickest ways to find forgotten services: an SMB share on a web
   server, Telnet on a switch, a database listening on every interface instead of localhost.
 </ConsultantLens>
 

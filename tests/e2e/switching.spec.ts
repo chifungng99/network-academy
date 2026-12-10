@@ -28,7 +28,7 @@ test('trunk tagging: predictions, completion, and trunk tables', async ({ page }
   await answerAll(sim, [
     'Only ports that carry VLAN 10: the two trunks',
     'An 802.1Q tag with VLAN ID 10',
-    'No — different VLANs are different subnets, so it must be routed',
+    'No: different VLANs are different subnets, so it must be routed',
   ]);
   await expect(sim.getByText('Simulation complete.')).toBeVisible();
   await sim.getByRole('tab', { name: 'Device tables' }).click();

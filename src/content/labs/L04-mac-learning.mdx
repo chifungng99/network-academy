@@ -8,11 +8,11 @@ estMinutes: 40
 topics: [07-switching/switch-logic, 07-switching/mac-table]
 objectives: [ccna2:2.4, np009:2.2]
 sources:
-  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+  - title: 'Cisco Networking Academy: Cisco Packet Tracer'
     url: 'https://www.netacad.com/cisco-packet-tracer'
-  - title: 'IEEE 802.1 Working Group — 802.1Q Bridges and Bridged Networks (forwarding process, filtering database)'
+  - title: 'IEEE 802.1 Working Group: 802.1Q Bridges and Bridged Networks (forwarding process, filtering database)'
     url: 'https://www.ieee802.org/1/'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (2.4 interpret the MAC address table)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (2.4 interpret the MAC address table)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-12-02'
 ---
@@ -49,7 +49,7 @@ Everything is in one subnet and the default VLAN 1, so no router is needed.
   the PC in the workspace).
 </Callout>
 
-## Part 1 — Build it
+## Part 1: Build it
 
 1. Place two **2960** switches and four **PCs**, and cable them as in the diagram. Use a **copper straight-through** cable from the PCs, and a **copper cross-over** cable between the switches. Modern switches fix the wrong cable type with Auto-MDIX, and Packet Tracer is forgiving, but using the right cable is a good habit.
 2. Address the PCs as in the table (**Desktop → IP Configuration → Static**). No gateway is needed.
@@ -63,7 +63,7 @@ Everything is in one subnet and the default VLAN 1, so no router is needed.
 | PC-3 |                     |
 | PC-4 |                     |
 
-## Part 2 — Watch the table fill
+## Part 2: Watch the table fill
 
 1. On SW1 (**CLI** tab, press Enter, then `enable`), run:
 
@@ -91,7 +91,7 @@ Everything is in one subnet and the default VLAN 1, so no router is needed.
 
 **Before you look, predict:** which port will SW1 list for PC-3's MAC address? And which port will SW2 list for PC-1's?
 
-## Part 3 — Catch a flood
+## Part 3: Catch a flood
 
 This is the interesting one. You want a **unicast** frame that the switch has no entry for, so the switch must **flood** it.
 
@@ -102,7 +102,7 @@ This is the interesting one. You want a **unicast** frame that the switch has no
 
 **Before you step, predict:** which devices will receive PC-1's echo request? No ARP will happen this time. Why not?
 
-## Part 4 — Move a host
+## Part 4: Move a host
 
 1. Back in **Realtime** mode, delete PC-2's cable and reconnect PC-2 to **SW2 Fa0/3**.
 2. Ping from PC-2 to PC-1, then run `show mac address-table` on SW1.

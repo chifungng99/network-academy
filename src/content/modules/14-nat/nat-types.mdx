@@ -1,16 +1,16 @@
 ---
 title: Static, dynamic and PAT
-summary: The three kinds of NAT on an IOS router — what each is for, how to configure it, and what happens when a dynamic pool runs out.
+summary: 'The three kinds of NAT on an IOS router: what each is for, how to configure it, and what happens when a dynamic pool runs out.'
 estMinutes: 25
 objectives: [ccna2:4.3, np009:2.1]
 simulations: [nat-types]
 glossary: [nat, pat]
 sources:
-  - title: 'RFC 3022 — Traditional IP Network Address Translator (Traditional NAT)'
+  - title: 'RFC 3022: Traditional IP Network Address Translator (Traditional NAT)'
     url: 'https://www.rfc-editor.org/rfc/rfc3022'
-  - title: 'Cisco — Configuring NAT for IP Address Conservation (Cisco IOS XE 17)'
+  - title: 'Cisco: Configuring NAT for IP Address Conservation (Cisco IOS XE 17)'
     url: 'https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-addressing/b-ip-addressing/m_iadnat-addr-consv-xe.html'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (4.3 NAT/PAT)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (4.3 NAT/PAT)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-28'
 ---
@@ -48,7 +48,7 @@ R1(config)# ip nat pool OFFICE 203.0.113.17 203.0.113.18 prefix-length 28
 R1(config)# ip nat inside source list 1 pool OFFICE
 ```
 
-**PAT** is the same with `overload` — on a pool, or (most commonly) on the outside interface:
+**PAT** is the same with `overload`, on a pool, or (most commonly) on the outside interface:
 
 ```
 R1(config)# ip nat inside source list 1 pool OFFICE overload
@@ -63,11 +63,11 @@ Three PCs browse out through a pool of **two** addresses, and a customer on the 
 
 <Simulation id="nat-types" topic="14-nat/nat-types" />
 
-The pool runs out after two hosts, and the third is dropped **silently** — its browser simply waits. That's the signature of an exhausted dynamic pool: some users work, others don't, and nobody gets an error. Dynamic entries last 24 hours by default, so the pool doesn't refill when users stop browsing.
+The pool runs out after two hosts, and the third is dropped **silently**: its browser simply waits. That's the signature of an exhausted dynamic pool: some users work, others don't, and nobody gets an error. Dynamic entries last 24 hours by default, so the pool doesn't refill when users stop browsing.
 
 <ConsultantLens>
   Static NAT maps every port. A server published with `ip nat inside source static` but no ACL or firewall in
-  front exposes everything listening on it — RDP, SMB, management interfaces. When reviewing an edge router,
+  front exposes everything listening on it: RDP, SMB, management interfaces. When reviewing an edge router,
   list every static entry and ask what filters it.
 </ConsultantLens>
 

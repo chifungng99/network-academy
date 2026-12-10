@@ -126,7 +126,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'Its clock is wrong — NTP isn’t working',
+        label: 'Its clock is wrong: NTP isn’t working',
       },
       {
         id: 'b',

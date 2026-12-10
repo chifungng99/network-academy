@@ -7,7 +7,7 @@
  * Design tokens. Semantic colours live in CSS variables so the theme can switch at runtime
  * (data-theme on <html>); Tailwind utilities reference them through @theme inline.
  * The network "visual grammar" (layer colours, outcome colours) is defined once here and used
- * by every diagram — see docs/DESIGN_SYSTEM.md.
+ * by every diagram: see docs/DESIGN_SYSTEM.md.
  */
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

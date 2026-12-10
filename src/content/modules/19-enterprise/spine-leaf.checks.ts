@@ -37,7 +37,7 @@ export const questions: QuestionInput[] = [
       'How many switches does traffic cross between two servers on different leaves of a spine-leaf fabric?',
     accept: ['3', 'three'],
     format: 'text',
-    explanation: 'Leaf, spine, leaf — always, wherever the servers sit.',
+    explanation: 'Leaf, spine, leaf: always, wherever the servers sit.',
     tags: ['enterprise', 'spine-leaf'],
     placeholder: 'a number',
     objectives: ['np009:1.6'],
@@ -103,7 +103,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'd',
-        label: 'Nothing — capacity is unchanged',
+        label: 'Nothing: capacity is unchanged',
       },
     ],
     answer: 'b',

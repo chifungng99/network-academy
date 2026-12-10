@@ -165,7 +165,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation: 'A strong, cheap control — if clients can’t bypass it.',
+    explanation: 'A strong, cheap control: if clients can’t bypass it.',
     tags: ['dns', 'security'],
     objectives: ['np009:4.3'],
     difficulty: 'core',

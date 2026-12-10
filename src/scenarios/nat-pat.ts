@@ -24,7 +24,7 @@ export const natPat = defineScenario({
   id: 'nat-pat',
   title: 'NAT and PAT: many private hosts, one public address',
   summary:
-    'PC-A and PC-B both browse to a public web server through R1, which translates their private addresses to the office’s single public address. Both happen to use source port 50000 — watch how R1 keeps them apart.',
+    'PC-A and PC-B both browse to a public web server through R1, which translates their private addresses to the office’s single public address. Both happen to use source port 50000: watch how R1 keeps them apart.',
   topology: officeNat,
   actions: [
     { at: 0, device: 'PC-A', action: { type: 'http-get', url: 'http://198.51.100.80/', srcPort: 50000 } },
@@ -32,7 +32,7 @@ export const natPat = defineScenario({
   ],
   assumptions: [
     'R1 does PAT (“NAT overload”): inside interface Gi0/0 (192.168.10.0/24), outside interface Gi0/1 (203.0.113.2, the office’s one public address).',
-    'Both PCs use source port 50000 — chosen deliberately to show what PAT does with a clash. Normally each OS picks its own random ephemeral port and clashes are rare (but happen constantly on busy networks).',
+    'Both PCs use source port 50000: chosen deliberately to show what PAT does with a clash. Normally each OS picks its own random ephemeral port and clashes are rare (but happen constantly on busy networks).',
     'R1 follows IOS behaviour: it keeps the original port when free, otherwise allocates another (here from 1024 upwards). Translations do not time out during the scenario.',
     'Public addresses are from documentation ranges (RFC 5737). The “internet” is simplified to one ISP router and one segment.',
     'PC-B starts its download after PC-A has finished, so the two conversations are easy to follow.',
@@ -41,12 +41,12 @@ export const natPat = defineScenario({
     {
       match: { kind: 'app', device: 'PC-A' },
       title: 'A private host wants a public server',
-      body: 'PC-A is 192.168.10.10 — an RFC 1918 address the internet will not route. For its request to get a reply, something must give it a public address on the way out.',
+      body: 'PC-A is 192.168.10.10: an RFC 1918 address the internet will not route. For its request to get a reply, something must give it a public address on the way out.',
     },
     {
       match: { kind: 'route-lookup', device: 'R1', nth: 1 },
       title: 'R1 routes first…',
-      body: '198.51.100.80 matches only the default route, out of Gi0/1 — R1’s **outside** interface. Because the packet came in on an **inside** interface and is leaving on the outside one, NAT applies.',
+      body: '198.51.100.80 matches only the default route, out of Gi0/1: R1’s **outside** interface. Because the packet came in on an **inside** interface and is leaving on the outside one, NAT applies.',
     },
     {
       match: { kind: 'nat-translate', device: 'R1', nth: 1 },
@@ -56,7 +56,7 @@ export const natPat = defineScenario({
     {
       match: { kind: 'tcp', device: 'WEB1', rule: 'tcp-passive-open', nth: 1 },
       title: 'The server only sees the public address',
-      body: 'WEB1’s connection is from **203.0.113.2:50000**. It has no idea PC-A or 192.168.10.10 exist — every office user looks like the same address to the outside world. (That is why websites see one IP for a whole company, and why IP-based blocking can affect everyone behind a NAT.)',
+      body: 'WEB1’s connection is from **203.0.113.2:50000**. It has no idea PC-A or 192.168.10.10 exist: every office user looks like the same address to the outside world. (That is why websites see one IP for a whole company, and why IP-based blocking can affect everyone behind a NAT.)',
     },
     {
       match: { kind: 'nat-translate', device: 'R1', rule: 'nat-return', nth: 1 },
@@ -90,19 +90,19 @@ export const natPat = defineScenario({
       variants: ['inbound'],
       match: { kind: 'tcp', device: 'R1', rule: 'router-tcp-refused' },
       title: 'Unsolicited inbound: nowhere to go',
-      body: 'EXT1 tries to connect to the office’s public address on port 3389 (Remote Desktop). No inside host started this conversation, so there is **no translation** to send it through — the packet is just for R1 itself, which has no such service and answers RST.\n\nThis is why “NAT protects you” is often said — but it is a side effect, not a security control. IPv6 has no NAT, and one port-forward (next what-if) changes everything. Firewall policy, not NAT, should decide what is reachable.',
+      body: 'EXT1 tries to connect to the office’s public address on port 3389 (Remote Desktop). No inside host started this conversation, so there is **no translation** to send it through: the packet is just for R1 itself, which has no such service and answers RST.\n\nThis is why “NAT protects you” is often said, but it is a side effect, not a security control. IPv6 has no NAT, and one port-forward (next what-if) changes everything. Firewall policy, not NAT, should decide what is reachable.',
     },
     {
       variants: ['port-forward'],
       match: { kind: 'nat-translate', device: 'R1', rule: 'nat-static-inbound' },
       title: 'A port forward lets the internet in',
-      body: 'A **static translation** maps 203.0.113.2:3389 to PC-B:3389 permanently. Now *anyone* on the internet can reach PC-B’s Remote Desktop — the exact exposure ransomware groups scan for.',
+      body: 'A **static translation** maps 203.0.113.2:3389 to PC-B:3389 permanently. Now *anyone* on the internet can reach PC-B’s Remote Desktop: the exact exposure ransomware groups scan for.',
     },
     {
       variants: ['port-forward'],
       match: { kind: 'tcp', device: 'PC-B', rule: 'tcp-passive-open' },
       title: 'PC-B answers the internet',
-      body: 'The handshake completes: the port is open to the world. In an assessment, external scans would list this as an exposed RDP service — usually a high-severity finding, and a direct Essential Eight concern (remote access should be via a gateway with MFA, not an exposed RDP port).',
+      body: 'The handshake completes: the port is open to the world. In an assessment, external scans would list this as an exposed RDP service, usually a high-severity finding, and a direct Essential Eight concern (remote access should be via a gateway with MFA, not an exposed RDP port).',
     },
   ],
   checkpoints: [
@@ -111,10 +111,10 @@ export const natPat = defineScenario({
       match: { kind: 'tcp', device: 'WEB1', rule: 'tcp-passive-open', nth: 1 },
       prompt: 'WEB1 receives PC-A’s SYN. What source IP address does it see?',
       options: [
-        { id: 'private', label: '192.168.10.10 — PC-A’s own address' },
-        { id: 'public', label: '203.0.113.2 — R1’s outside (public) address' },
-        { id: 'isp', label: '203.0.113.1 — the ISP router' },
-        { id: 'gw', label: '198.51.100.1 — WEB1’s own default gateway' },
+        { id: 'private', label: '192.168.10.10: PC-A’s own address' },
+        { id: 'public', label: '203.0.113.2: R1’s outside (public) address' },
+        { id: 'isp', label: '203.0.113.1: the ISP router' },
+        { id: 'gw', label: '198.51.100.1: WEB1’s own default gateway' },
       ],
       answer: (step) =>
         ipSrcOf(step) === '192.168.10.10'
@@ -135,7 +135,7 @@ export const natPat = defineScenario({
         'PC-B’s connection also comes from source port 50000, which R1 has already mapped to 203.0.113.2:50000 for PC-A. What does R1 do?',
       options: [
         { id: 'drop', label: 'Drops PC-B’s connection until PC-A’s is finished' },
-        { id: 'same', label: 'Uses 203.0.113.2:50000 again — replies go to both PCs' },
+        { id: 'same', label: 'Uses 203.0.113.2:50000 again: replies go to both PCs' },
         { id: 'new-port', label: 'Translates PC-B to a different public port' },
         { id: 'new-ip', label: 'Gives PC-B a different public IP address' },
       ],
@@ -155,8 +155,8 @@ export const natPat = defineScenario({
       options: [
         { id: 'pc-a', label: 'PC-A (192.168.10.10:50000)' },
         { id: 'pc-b', label: 'PC-B (192.168.10.20:50000)' },
-        { id: 'both', label: 'Both — the port is ambiguous' },
-        { id: 'none', label: 'Neither — R1 drops it' },
+        { id: 'both', label: 'Both: the port is ambiguous' },
+        { id: 'none', label: 'Neither: R1 drops it' },
       ],
       answer: (step) =>
         step.summary.includes('192.168.10.20')

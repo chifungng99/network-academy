@@ -118,7 +118,7 @@ export function SubnetExplorer({ initial = '192.168.10.77/26' }: { initial?: str
       </div>
       {!ipValid && (
         <p className="mt-2 text-xs text-bad">
-          “{ipText}” is not a valid IPv4 address — showing {lastValidIp}.
+          “{ipText}” is not a valid IPv4 address: showing {lastValidIp}.
         </p>
       )}
       {!isValidMask(maskText) && (
@@ -146,7 +146,7 @@ export function SubnetExplorer({ initial = '192.168.10.77/26' }: { initial?: str
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         <Stat label="Network address" value={`${info.network}/${prefix}`} emphasis />
-        <Stat label="Broadcast address" value={info.broadcast ?? '— (none)'} />
+        <Stat label="Broadcast address" value={info.broadcast ?? 'none'} />
         <Stat label="First usable host" value={info.firstHost} />
         <Stat label="Last usable host" value={info.lastHost} />
         <Stat label="Usable hosts" value={info.usableHosts.toLocaleString()} />

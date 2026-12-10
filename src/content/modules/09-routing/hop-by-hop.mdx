@@ -1,14 +1,14 @@
 ---
 title: 'Hop by hop: MAC rewrite and TTL'
-summary: What happens to the addresses, the TTL and the checksum at every router — and how traceroute uses the TTL to map the path.
+summary: What happens to the addresses, the TTL and the checksum at every router, and how traceroute uses the TTL to map the path.
 estMinutes: 20
 objectives: [ccna2:3.1, ccna2:2.4, np009:5.5]
 simulations: [multi-subnet-journey]
 glossary: [ttl, mac-address, next-hop, icmp, routing-loop]
 sources:
-  - title: 'RFC 791 — Internet Protocol (TTL, header checksum)'
+  - title: 'RFC 791: Internet Protocol (TTL, header checksum)'
     url: 'https://www.rfc-editor.org/rfc/rfc791'
-  - title: 'RFC 1812 — Requirements for IP Version 4 Routers'
+  - title: 'RFC 1812: Requirements for IP Version 4 Routers'
     url: 'https://www.rfc-editor.org/rfc/rfc1812'
 lastReviewed: '2026-11-26'
 ---
@@ -34,11 +34,11 @@ Every row has new MAC addresses; the IP addresses never change; the TTL falls by
 
 ## Why the TTL exists
 
-If routes ever form a loop, packets would circle for ever. The <Term id="ttl">TTL</Term> guarantees they don't: at 0 the packet is discarded and the router sends **ICMP Time Exceeded** to the source. Typical starting values: 128 (Windows), 64 (Linux, macOS, iOS, Android), 255 (Cisco routers' own packets) — so the TTL of a reply is a hint about the sender's operating system and distance.
+If routes ever form a loop, packets would circle for ever. The <Term id="ttl">TTL</Term> guarantees they don't: at 0 the packet is discarded and the router sends **ICMP Time Exceeded** to the source. Typical starting values: 128 (Windows), 64 (Linux, macOS, iOS, Android), 255 (Cisco routers' own packets), so the TTL of a reply is a hint about the sender's operating system and distance.
 
 ## Traceroute
 
-`traceroute` (`tracert` on Windows) deliberately sends packets with TTL 1, 2, 3… The first router drops the TTL-1 packet and replies with Time Exceeded — revealing itself; the second router answers the TTL-2 packet, and so on until the destination replies.
+`traceroute` (`tracert` on Windows) deliberately sends packets with TTL 1, 2, 3… The first router drops the TTL-1 packet and replies with Time Exceeded, revealing itself; the second router answers the TTL-2 packet, and so on until the destination replies.
 
 ```
 C:\> tracert 192.168.30.10
@@ -48,10 +48,10 @@ C:\> tracert 192.168.30.10
   4     1 ms     1 ms     1 ms  192.168.30.10
 ```
 
-Each line is the address of the interface the Time Exceeded came **from** — the router's interface facing you. `* * *` means a hop didn't answer (often a firewall dropping ICMP), not necessarily a broken path. Windows `tracert` uses ICMP echo; Linux and macOS `traceroute` use UDP by default.
+Each line is the address of the interface the Time Exceeded came **from**: the router's interface facing you. `* * *` means a hop didn't answer (often a firewall dropping ICMP), not necessarily a broken path. Windows `tracert` uses ICMP echo; Linux and macOS `traceroute` use UDP by default.
 
 <ConsultantLens>
-  Traceroute output from inside a client network maps its routed hops in seconds — useful to you, and to an
+  Traceroute output from inside a client network maps its routed hops in seconds: useful to you, and to an
   attacker who has a foothold. Whether internal routers answer, and whether firewalls let Time Exceeded out to
   the internet, are hardening choices worth checking.
 </ConsultantLens>

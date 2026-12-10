@@ -47,7 +47,7 @@ export const modules: ModuleDef[] = [
     number: 0,
     part: 'foundations',
     title: 'Orientation: the journey of a web request',
-    summary: 'What happens when you visit a website — a first look at everything the course will zoom into.',
+    summary: 'What happens when you visit a website: a first look at everything the course will zoom into.',
     topics: [
       t('how-to-use', 'How to use Network Academy'),
       t('web-request-journey', 'The journey of a web request'),
@@ -80,7 +80,7 @@ export const modules: ModuleDef[] = [
     number: 2,
     part: 'foundations',
     title: 'OSI & TCP/IP models',
-    summary: 'Layers, PDUs, encapsulation — and how to use the models to troubleshoot.',
+    summary: 'Layers, PDUs, encapsulation, and how to use the models to troubleshoot.',
     topics: [
       t('why-layers', 'Why networks are built in layers'),
       t('osi', 'The seven OSI layers'),
@@ -97,7 +97,7 @@ export const modules: ModuleDef[] = [
     number: 3,
     part: 'foundations',
     title: 'IPv4 addressing & subnetting',
-    summary: 'Binary, masks, CIDR, subnetting and VLSM — until you can do it in your head.',
+    summary: 'Binary, masks, CIDR, subnetting and VLSM, until you can do it in your head.',
     topics: [
       t('binary', 'Binary for networking'),
       t('addresses-masks-cidr', 'IPv4 addresses, subnet masks and CIDR'),
@@ -115,7 +115,7 @@ export const modules: ModuleDef[] = [
     number: 4,
     part: 'local',
     title: 'Physical layer, media & interfaces',
-    summary: 'Copper, fibre, transceivers, PoE, speed and duplex — and reading interface errors.',
+    summary: 'Copper, fibre, transceivers, PoE, speed and duplex, and reading interface errors.',
     topics: [
       t('copper', 'Copper cabling'),
       t('fibre', 'Fibre optics'),
@@ -149,7 +149,7 @@ export const modules: ModuleDef[] = [
     number: 6,
     part: 'local',
     title: 'IPv6',
-    summary: 'Addressing, SLAAC and Neighbor Discovery — and what replaces ARP.',
+    summary: 'Addressing, SLAAC and Neighbor Discovery, and what replaces ARP.',
     topics: [
       t('why-ipv6', 'Why IPv6'),
       t('notation', 'Notation and compression'),
@@ -255,7 +255,7 @@ export const modules: ModuleDef[] = [
     number: 12,
     part: 'services',
     title: 'DNS, DHCP & NTP',
-    summary: 'Name resolution, automatic addressing and time — the services everything depends on.',
+    summary: 'Name resolution, automatic addressing and time: the services everything depends on.',
     topics: [
       t('dns-hierarchy', 'The DNS hierarchy'),
       t('dns-resolution', 'Recursive and iterative resolution'),
@@ -275,7 +275,7 @@ export const modules: ModuleDef[] = [
     number: 13,
     part: 'services',
     title: 'Application & management protocols',
-    summary: 'HTTP, TLS, SSH, file transfer, email, SNMP, syslog and ICMP — purpose, ports, security.',
+    summary: 'HTTP, TLS, SSH, file transfer, email, SNMP, syslog and ICMP: purpose, ports, security.',
     topics: [
       t('http', 'HTTP/1.1, HTTP/2 and HTTP/3'),
       t('tls', 'TLS 1.3'),
@@ -457,7 +457,7 @@ export const modules: ModuleDef[] = [
     title: 'Capstone',
     summary: 'The full web request journey, an enterprise build, and a consulting case study.',
     topics: [
-      t('journey-full', 'The journey of a web request — full depth'),
+      t('journey-full', 'The journey of a web request: full depth'),
       t('enterprise-build', 'Build a segmented enterprise network'),
       t('consulting-case', 'Consulting case study'),
     ],

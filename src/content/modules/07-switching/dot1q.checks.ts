@@ -98,7 +98,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'Nothing — native VLANs are local',
+        label: 'Nothing: native VLANs are local',
       },
       {
         id: 'b',

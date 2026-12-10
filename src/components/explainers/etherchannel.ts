@@ -7,8 +7,8 @@
  *
  * The load-balancing hash is illustrative: like Catalyst switches, it XORs the low-order 3 bits of
  * the chosen fields into one of 8 buckets and spreads the buckets over the member links. Real
- * platforms use different (and often more fields in their) hashes; the behaviour that matters —
- * one flow always uses one link, and the field choice decides how evenly flows spread — holds.
+ * platforms use different (and often more fields in their) hashes; the behaviour that matters
+ * (one flow always uses one link, and the field choice decides how evenly flows spread) holds.
  */
 
 export type ChannelMode = 'on' | 'active' | 'passive' | 'desirable' | 'auto';
@@ -38,7 +38,7 @@ export function negotiate(a: ChannelMode, b: ChannelMode): Negotiation {
         forms: true,
         protocol: 'static',
         reason:
-          'Both ends are forced on: the bundle forms without any negotiation. It works, but nothing checks that the far end really is bundled — a cabling or configuration mistake can create a loop or black-hole traffic.',
+          'Both ends are forced on: the bundle forms without any negotiation. It works, but nothing checks that the far end really is bundled: a cabling or configuration mistake can create a loop or black-hole traffic.',
       };
     return {
       forms: false,
@@ -64,7 +64,7 @@ export function negotiate(a: ChannelMode, b: ChannelMode): Negotiation {
     protocol: pa,
     reason:
       pa === 'LACP'
-        ? `LACP (IEEE 802.3ad, now 802.1AX) negotiates the bundle: the ${a === b ? 'two active ends' : 'active end'} send LACPDUs, both sides check speed, duplex and settings match, and only compatible links join. This is the open standard — use it between different vendors.`
+        ? `LACP (IEEE 802.3ad, now 802.1AX) negotiates the bundle: the ${a === b ? 'two active ends' : 'active end'} send LACPDUs, both sides check speed, duplex and settings match, and only compatible links join. This is the open standard: use it between different vendors.`
         : `PAgP, Cisco’s own protocol, negotiates the bundle. It only works between Cisco devices; LACP is the usual choice today.`,
   };
 }

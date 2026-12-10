@@ -3,7 +3,7 @@
  *   - A TCP SYN ("half-open") port scan: one SYN per port; SYN-ACK means open, RST closed, silence
  *     filtered. The scanner prints an nmap-style report.
  *   - A network IDS sensor (a host with the `ids` service, usually on a SPAN destination port): it
- *     sees every mirrored frame, keeps per-source SYN counts and an ARP baseline, and alerts — on its
+ *     sees every mirrored frame, keeps per-source SYN counts and an ARP baseline, and alerts: on its
  *     console and, if configured, to a SIEM as syslog.
  *   - NetFlow v9 on routers: every routed packet updates a flow record (5-tuple + ingress); the cache
  *     is exported to a collector over UDP 2055 on a timer.
@@ -112,7 +112,7 @@ export function scanReport(ctx: SimContext, d: DeviceSpec) {
     summary: `${d.label}’s scan finds ${open.length} open port${open.length === 1 ? '' : 's'} on ${scan.to}: ${open.map((r) => `${r.p}/${SERVICE[r.p] ?? 'tcp'}`).join(', ') || 'none'}`,
     decision: {
       rule: 'scan-report',
-      detail: `${rows.filter((r) => r.state === 'closed').length} ports answered RST (closed): the host is there but nothing listens. ${rows.filter((r) => r.state === 'filtered').length ? `${rows.filter((r) => r.state === 'filtered').length} never answered (filtered). ` : ''}The open ports are the attack surface — the services the attacker will now try to identify and exploit.`,
+      detail: `${rows.filter((r) => r.state === 'closed').length} ports answered RST (closed): the host is there but nothing listens. ${rows.filter((r) => r.state === 'filtered').length ? `${rows.filter((r) => r.state === 'filtered').length} never answered (filtered). ` : ''}The open ports are the attack surface, the services the attacker will now try to identify and exploit.`,
     },
   });
 }
@@ -180,7 +180,7 @@ export function idsSee(ctx: SimContext, d: DeviceSpec, ifc: InterfaceSpec, frame
         2,
         `[**] [1:1000002:1] ARP spoofing: ${p.senderIp} claimed by ${p.senderMac} (baseline ${known}) [**]`,
         'ids-alert-arp',
-        `${d.label} keeps a baseline of which MAC each important IP belongs to (here the gateway ${p.senderIp} → ${known}). An ARP reply claiming ${p.senderIp} is at ${p.senderMac} contradicts it — the signature of ARP poisoning. Detection, not prevention: the forged reply still reached the hosts.`,
+        `${d.label} keeps a baseline of which MAC each important IP belongs to (here the gateway ${p.senderIp} → ${known}). An ARP reply claiming ${p.senderIp} is at ${p.senderMac} contradicts it: the signature of ARP poisoning. Detection, not prevention: the forged reply still reached the hosts.`,
       );
   } else if (p.kind === 'ipv4' && p.payload.kind === 'tcp' && p.payload.flags.syn && !p.payload.flags.ack) {
     const key = `${p.src}>${p.dst}`;
@@ -197,7 +197,7 @@ export function idsSee(ctx: SimContext, d: DeviceSpec, ifc: InterfaceSpec, frame
         4,
         `[**] [1:1000001:1] TCP port scan: ${p.src} → ${p.dst}, ${ports.length} ports in ${Math.round(now - (fresh ? now : prev!.first))} ms [**]`,
         'ids-alert-scan',
-        `Normal clients open connections to one or two ports on a server. ${p.src} has sent SYNs to ${ports.length} different ports on ${p.dst} within seconds (${ports.join(', ')}) — a port scan. ${d.label} matches on behaviour (a threshold rule), not on any single packet: each SYN on its own is perfectly normal.`,
+        `Normal clients open connections to one or two ports on a server. ${p.src} has sent SYNs to ${ports.length} different ports on ${p.dst} within seconds (${ports.join(', ')}), a port scan. ${d.label} matches on behaviour (a threshold rule), not on any single packet: each SYN on its own is perfectly normal.`,
       );
   }
 
@@ -289,7 +289,7 @@ export function netflowExport(ctx: SimContext, d: DeviceSpec, send: (p: Ipv4Pack
     summary: `${d.label} exports ${flows.length} flow record${flows.length === 1 ? '' : 's'} to the NetFlow collector ${cfg.collector}`,
     decision: {
       rule: 'netflow-export',
-      detail: `Every packet ${d.label} routed updated a flow record (source, destination, protocol, ports, ingress interface — packet and byte counts, first and last seen). Now the cache goes to the collector over UDP ${NETFLOW_PORT}. ${synOnly.length >= 3 ? `${synOnly.length} of the flows are a single SYN from the same source to different ports — the classic shape of a port scan, visible without any packet capture.` : 'No contents are exported — just who talked to whom, how much and when.'}`,
+      detail: `Every packet ${d.label} routed updated a flow record (source, destination, protocol, ports, ingress interface; packet and byte counts, first and last seen). Now the cache goes to the collector over UDP ${NETFLOW_PORT}. ${synOnly.length >= 3 ? `${synOnly.length} of the flows are a single SYN from the same source to different ports (the classic shape of a port scan), visible without any packet capture.` : 'No contents are exported: just who talked to whom, how much and when.'}`,
       data: { flows: flows.length },
     },
   });

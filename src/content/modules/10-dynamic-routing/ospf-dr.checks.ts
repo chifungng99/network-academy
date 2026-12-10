@@ -98,7 +98,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Nothing until the current DR fails — the election is not pre-emptive',
+        label: 'Nothing until the current DR fails: the election is not pre-emptive',
       },
       {
         id: 'c',

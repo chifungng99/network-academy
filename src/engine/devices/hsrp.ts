@@ -2,11 +2,11 @@
  * HSRP version 1 (RFC 2281) on router LAN interfaces: two or more routers share a virtual IP and a
  * virtual MAC (0000.0c07.acXX). One is Active and answers for both; one is Standby.
  *
- *   START    — Speak: send Hellos (every 3 s, to 224.0.0.2, UDP 1985) and listen for one hold time.
- *   ELECTION — at the end of Speak: highest priority, then highest interface IP, becomes Active;
+ *   START   : Speak: send Hellos (every 3 s, to 224.0.0.2, UDP 1985) and listen for one hold time.
+ *   ELECTION: at the end of Speak: highest priority, then highest interface IP, becomes Active;
  *              the next becomes Standby. A router that hears an Active stays Standby unless it
  *              has a higher priority AND preempt is configured (it sends a Coup).
- *   FAILOVER — the Standby re-arms a hold timer (10 s) on every Hello from the Active. If it expires,
+ *   FAILOVER: the Standby re-arms a hold timer (10 s) on every Hello from the Active. If it expires,
  *              the Standby becomes Active and sends a gratuitous ARP so switches learn the virtual
  *              MAC on its port. Hosts notice nothing: same gateway IP, same gateway MAC.
  *
@@ -154,7 +154,7 @@ export function hsrpStart(ctx: SimContext, d: DeviceSpec, iface: InterfaceId) {
     kind: 'fhrp',
     layer: 7,
     transmissions: t ? [t] : [],
-    summary: `${d.label} starts HSRP group ${ifc.hsrp!.group} on ${iface} (virtual IP ${ifc.hsrp!.vip}, priority ${prio(ifc)}) — Speak`,
+    summary: `${d.label} starts HSRP group ${ifc.hsrp!.group} on ${iface} (virtual IP ${ifc.hsrp!.vip}, priority ${prio(ifc)}): Speak`,
     decision: {
       rule: 'hsrp-start',
       detail: `standby ${ifc.hsrp!.group} ip ${ifc.hsrp!.vip}${prio(ifc) !== 100 ? `, standby ${ifc.hsrp!.group} priority ${prio(ifc)}` : ''}${ifc.hsrp!.preempt ? `, standby ${ifc.hsrp!.group} preempt` : ''}. ${d.label} announces itself with Hellos to 224.0.0.2 (UDP 1985) every ${HELLO_MS / 1000} s and listens for ${HOLD_MS / 1000} s (the hold time) before the election. Its real address on the LAN is ${ipOf(ifc)}; the hosts never use it.`,
@@ -216,7 +216,7 @@ export function hsrpSpeakEnd(ctx: SimContext, d: DeviceSpec, iface: InterfaceId)
       detail: iWin
         ? `The hold time is over and no Active router was heard. ${d.label} has the highest priority (${prio(ifc)})${s.peers.some((p) => p.priority === prio(ifc)) ? ', and on a tie the highest IP address' : ''}, so it takes the Active role: it now answers ARP for ${ifc.hsrp!.vip} with the virtual MAC ${virtualMac(ifc.hsrp!.group)} and forwards everything sent to that MAC. It announces itself with a gratuitous ARP.`
         : active
-          ? `An Active router (${active.ip}) already exists. HSRP is not pre-emptive by default, so ${d.label} becomes Standby even if its priority is higher — it will take over only if the Active goes silent for the hold time.`
+          ? `An Active router (${active.ip}) already exists. HSRP is not pre-emptive by default, so ${d.label} becomes Standby even if its priority is higher: it will take over only if the Active goes silent for the hold time.`
           : `${winner.ip} has the higher priority (${winner.priority} vs ${prio(ifc)}), so it becomes Active; ${d.label} becomes Standby and watches the Active's Hellos.`,
     },
     changes: [
@@ -248,7 +248,7 @@ export function hsrpHoldExpired(ctx: SimContext, d: DeviceSpec, iface: Interface
     kind: 'fhrp',
     layer: 7,
     transmissions: out,
-    summary: `${d.label} has heard nothing from the Active router for ${HOLD_MS / 1000} s — it takes over as HSRP Active`,
+    summary: `${d.label} has heard nothing from the Active router for ${HOLD_MS / 1000} s: it takes over as HSRP Active`,
     decision: {
       rule: 'hsrp-failover',
       detail: `The last Hello from ${old?.ip ?? 'the Active router'} was ${HOLD_MS / 1000} s ago (the hold time). ${d.label} becomes Active for ${ifc.hsrp!.vip} and sends a gratuitous ARP from the virtual MAC ${virtualMac(ifc.hsrp!.group)}: switches move that MAC to ${d.label}'s port. The hosts keep the same gateway IP and the same gateway MAC in their ARP caches, so they carry on without noticing. Faster failover needs shorter timers (standby 1 timers msec 200 msec 750) or BFD.`,
@@ -411,7 +411,7 @@ export function hsrpArpReply(ctx: SimContext, d: DeviceSpec, ifc: InterfaceSpec,
     summary: `${d.label} (HSRP Active) answers the ARP for ${p.targetIp} with the virtual MAC ${vmac}`,
     decision: {
       rule: 'hsrp-arp',
-      detail: `${p.targetIp} is the HSRP virtual IP, and ${d.label} is Active, so it replies — with the virtual MAC ${vmac} (0000.0c07.ac + group number), not its own. The host caches that MAC for its gateway; whichever router is Active later will accept frames sent to it.`,
+      detail: `${p.targetIp} is the HSRP virtual IP, and ${d.label} is Active, so it replies: with the virtual MAC ${vmac} (0000.0c07.ac + group number), not its own. The host caches that MAC for its gateway; whichever router is Active later will accept frames sent to it.`,
     },
   });
 }

@@ -1,5 +1,5 @@
 /**
- * End host (PC, laptop, server) with a single NIC — modelled on Windows 11 defaults:
+ * End host (PC, laptop, server) with a single NIC, modelled on Windows 11 defaults:
  *   - IPv4 TTL 128; ping sends 32 bytes of data, identifier 1, sequence numbers from 1, and waits
  *     4 seconds for each reply before printing "Request timed out."
  *   - ARP: 1 s per attempt, 3 attempts, then "Destination host unreachable" (from the host itself).
@@ -119,7 +119,7 @@ export const hostBehaviour: DeviceBehaviour = {
         decision: {
           rule: 'ping-timeout',
           detail:
-            'Nothing came back — no reply and no ICMP error. Something on the path silently discarded the request or the reply: a missing route on the way back, a firewall, or a host that could not answer. Ping alone cannot tell you which direction failed.',
+            'Nothing came back: no reply and no ICMP error. Something on the path silently discarded the request or the reply: a missing route on the way back, a firewall, or a host that could not answer. Ping alone cannot tell you which direction failed.',
         },
       });
       return;
@@ -130,7 +130,7 @@ export const hostBehaviour: DeviceBehaviour = {
       const seqs = dropped.map(echoSeq).filter((x): x is number => x !== null);
       const s = hostState(ctx, device);
       return {
-        detail: `Nothing answered for ${timer.target}. The queued packet(s) are discarded and ping reports "Destination host unreachable" — generated locally by ${device.label}, not by a router.`,
+        detail: `Nothing answered for ${timer.target}. The queued packet(s) are discarded and ping reports "Destination host unreachable": generated locally by ${device.label}, not by a router.`,
         patch: {
           console: [...s.console, ...seqs.map(() => `Reply from ${me}: Destination host unreachable.`)],
           awaiting: s.awaiting.filter((a) => !seqs.includes(a.seq)),
@@ -186,7 +186,7 @@ function sendDoubleTagged(
     summary: `${device.label} crafts a double-tagged frame: outer tag VLAN ${outerVlan}, inner tag VLAN ${innerVlan}`,
     decision: {
       rule: 'double-tag',
-      detail: `A hand-made frame (attack tools build these easily). The outer tag matches ${device.label}'s own access VLAN ${outerVlan} — which is also the trunk's native VLAN — and hides a second tag for VLAN ${innerVlan}, a VLAN ${device.label} is not allowed into. It is addressed to the broadcast MAC and carries an ICMP Echo Request for ${to}.`,
+      detail: `A hand-made frame (attack tools build these easily). The outer tag matches ${device.label}'s own access VLAN ${outerVlan}, which is also the trunk's native VLAN, and hides a second tag for VLAN ${innerVlan}, a VLAN ${device.label} is not allowed into. It is addressed to the broadcast MAC and carries an ICMP Echo Request for ${to}.`,
     },
   });
   transmit(ctx, device, ifc, frame);
@@ -218,7 +218,7 @@ function startPing(ctx: SimContext, device: DeviceSpec, to: Ipv4, seq: number, c
     summary: `${device.label} runs "ping ${to}" (echo ${seq} of ${count})`,
     decision: {
       rule: 'ping',
-      detail: `The ping utility asks the operating system to send an ICMP Echo Request from ${me} to ${to}. ICMP travels directly inside IP — there is no TCP or UDP, so no ports.`,
+      detail: `The ping utility asks the operating system to send an ICMP Echo Request from ${me} to ${to}. ICMP travels directly inside IP: there is no TCP or UDP, so no ports.`,
     },
   });
   const s = hostState(ctx, device);
@@ -347,7 +347,7 @@ function handleIpv4(
       summary: `${device.label} receives an ICMP error from ${ip.src}: ${text}`,
       decision: {
         rule: 'icmp-error-received',
-        detail: `The message embeds the start of ${device.label}'s original Echo Request (sequence ${seq}), so ping can match it and print the error instead of waiting for a timeout. Note who sent it: ${ip.src} — the router that gave up, not the destination.`,
+        detail: `The message embeds the start of ${device.label}'s original Echo Request (sequence ${seq}), so ping can match it and print the error instead of waiting for a timeout. Note who sent it: ${ip.src}, the router that gave up, not the destination.`,
       },
     });
   }

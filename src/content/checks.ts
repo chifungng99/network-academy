@@ -1,7 +1,7 @@
 /**
  * Question bank loader: every modules/<module>/<topic>.checks.ts exports `questions`.
- * Banks are code-split — each loads on demand, the first time a knowledge check, assessment or
- * the Practice page needs it — and is validated (with defaults applied) by the Zod schema then.
+ * Banks are code-split: each loads on demand, the first time a knowledge check, assessment or
+ * the Practice page needs it, and is validated (with defaults applied) by the Zod schema then.
  * Which topics *have* a bank is known up front, without loading any questions.
  */
 import { useEffect, useState } from 'react';

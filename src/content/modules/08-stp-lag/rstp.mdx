@@ -1,14 +1,14 @@
 ---
 title: RSTP and Rapid PVST+
-summary: How Rapid Spanning Tree converges in about a second — new port roles and states, the proposal/agreement handshake, edge ports — and the Cisco variants PVST+, Rapid PVST+ and MST.
+summary: How Rapid Spanning Tree converges in about a second (new port roles and states, the proposal/agreement handshake, edge ports) and the Cisco variants PVST+, Rapid PVST+ and MST.
 estMinutes: 25
 objectives: [ccna2:2.5, np009:2.2]
 simulations: [root-election]
 glossary: [rstp, stp, portfast]
 sources:
-  - title: 'IEEE 802.1w / 802.1D-2004 — Rapid Spanning Tree'
+  - title: 'IEEE 802.1w / 802.1D-2004: Rapid Spanning Tree'
     url: 'https://www.ieee802.org/1/'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (2.5 Rapid PVST+)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (2.5 Rapid PVST+)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-26'
 ---
@@ -24,25 +24,25 @@ Classic spanning tree waits: 30 seconds when a port comes up, up to 50 seconds a
 | Port states          | Blocking, listening, learning, forwarding | **Discarding**, learning, forwarding                     |
 | Port roles           | Root, designated, (blocked)               | Root, designated, **alternate**, **backup**              |
 | BPDUs                | Root originates, others relay             | **Every switch** sends its own every 2 s                 |
-| Failure detection    | Max age, 20 s                             | 3 missed hellos, **6 s** — or immediately on link down   |
+| Failure detection    | Max age, 20 s                             | 3 missed hellos, **6 s**, or immediately on link down    |
 | Moving to forwarding | Timers (2 × 15 s)                         | **Proposal/agreement** handshake on point-to-point links |
 
 - An **alternate** port is a ready-made backup root port: if the root port fails, the alternate takes over immediately.
-- A **backup** port is a second port on the same shared segment (rare today — it needs a hub).
+- A **backup** port is a second port on the same shared segment (rare today, as it needs a hub).
 
 ## The handshake
 
-When a designated port comes up on a point-to-point (full-duplex) link, it sends a BPDU with the **proposal** flag. The neighbour briefly blocks its own non-edge ports (the **sync** — so no loop can form further out), replies with an **agreement**, and both ends forward. The handshake then ripples outward, link by link, in milliseconds.
+When a designated port comes up on a point-to-point (full-duplex) link, it sends a BPDU with the **proposal** flag. The neighbour briefly blocks its own non-edge ports (the **sync**, so no loop can form further out), replies with an **agreement**, and both ends forward. The handshake then ripples outward, link by link, in milliseconds.
 
-It needs an RSTP switch on the other end. Towards a PC, nothing answers — so a port to an end device **without PortFast** still falls back to the timers. Try the _Rapid PVST+, no PortFast_ and _with PortFast_ what-ifs:
+It needs an RSTP switch on the other end. Towards a PC, nothing answers, so a port to an end device **without PortFast** still falls back to the timers. Try the _Rapid PVST+, no PortFast_ and _with PortFast_ what-ifs:
 
 <Simulation id="root-election" topic="08-stp-lag/rstp" />
 
 ## Link types
 
-- **Edge** — to an end device; configured with `spanning-tree portfast`. Forwards immediately.
-- **Point-to-point** — full duplex to another switch. Uses the handshake.
-- **Shared** — half duplex (a hub). Falls back to 802.1D timers.
+- **Edge**: to an end device; configured with `spanning-tree portfast`. Forwards immediately.
+- **Point-to-point**: full duplex to another switch. Uses the handshake.
+- **Shared**: half duplex (a hub). Falls back to 802.1D timers.
 
 ## The Cisco family
 

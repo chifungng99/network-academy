@@ -26,9 +26,9 @@ test('config drift: check, apply, and an idempotent re-run that reverts a hand e
   await page.goto('/simulations/config-drift');
   const sim = page.getByTestId('simulation');
   await answerAll(sim, [
-    'Nothing — the differences are only reported',
+    'Nothing: the differences are only reported',
     'R1 has no logging host configured',
-    'Nothing — R1 already matches, so it reports ok',
+    'Nothing: R1 already matches, so it reports ok',
   ]);
   await expect(sim.getByText('Simulation complete.')).toBeVisible();
   await sim.getByRole('tab', { name: 'Device tables' }).click();

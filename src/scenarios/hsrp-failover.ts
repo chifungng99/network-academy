@@ -39,7 +39,7 @@ export const hsrpFailover = defineScenario({
   id: 'hsrp-failover',
   title: 'HSRP: a default gateway that survives a failure',
   summary:
-    'PC-A’s default gateway is 192.168.10.1 — an address shared by R1 and R2 with HSRP. R1 is Active. At 15 s its LAN link fails: watch R2 notice and take over, without PC-A changing anything.',
+    'PC-A’s default gateway is 192.168.10.1: an address shared by R1 and R2 with HSRP. R1 is Active. At 15 s its LAN link fails: watch R2 notice and take over, without PC-A changing anything.',
   defaultLabel: 'Default: R1 Active, its LAN link fails at 15 s',
   topology: hsrpLan,
   actions: [ping(12_000), FAIL, ping(17_000), ping(25_000)],
@@ -67,7 +67,7 @@ export const hsrpFailover = defineScenario({
       match: { kind: 'fhrp', rule: 'hsrp-arp' },
       exceptVariants: ['no-fhrp'],
       title: 'The virtual MAC',
-      body: 'PC-A ARPs for its gateway, 192.168.10.1. R1 answers — not with its own MAC, but with the virtual MAC **0000.0c07.ac01** (0000.0c07.ac + the group number in hex). PC-A caches that. Whichever router is Active accepts frames sent to it.',
+      body: 'PC-A ARPs for its gateway, 192.168.10.1. R1 answers, not with its own MAC, but with the virtual MAC **0000.0c07.ac01** (0000.0c07.ac + the group number in hex). PC-A caches that. Whichever router is Active accepts frames sent to it.',
     },
     {
       match: { kind: 'complete', device: 'PC-A', nth: 1 },
@@ -79,7 +79,7 @@ export const hsrpFailover = defineScenario({
       match: { kind: 'link-down', device: 'R1', rule: 'link-down' },
       exceptVariants: ['late-no-preempt', 'late-preempt'],
       title: 'R1’s LAN link fails',
-      body: 'R1 loses its connection to the LAN. R2 is on the same LAN through a different cable, so it can’t see the failure directly — it only notices that R1’s Hellos have stopped.',
+      body: 'R1 loses its connection to the LAN. R2 is on the same LAN through a different cable, so it can’t see the failure directly: it only notices that R1’s Hellos have stopped.',
     },
     {
       match: { kind: 'ping-timeout', device: 'PC-A' },
@@ -91,7 +91,7 @@ export const hsrpFailover = defineScenario({
       match: { kind: 'fhrp', rule: 'hsrp-failover' },
       variants: ['default'],
       title: 'R2 takes over',
-      body: 'Ten seconds (the hold time) after R1’s last Hello, R2 becomes Active. It sends a **gratuitous ARP** from the virtual MAC, so SW1 moves that MAC to R2’s port. PC-A’s ARP cache still says 192.168.10.1 = 0000.0c07.ac01 — still correct.',
+      body: 'Ten seconds (the hold time) after R1’s last Hello, R2 becomes Active. It sends a **gratuitous ARP** from the virtual MAC, so SW1 moves that MAC to R2’s port. PC-A’s ARP cache still says 192.168.10.1 = 0000.0c07.ac01: still correct.',
     },
     {
       match: { kind: 'complete', device: 'PC-A', nth: 2 },
@@ -115,7 +115,7 @@ export const hsrpFailover = defineScenario({
       variants: ['late-no-preempt'],
       match: { kind: 'fhrp', rule: 'hsrp-standby', device: 'R1' },
       title: 'No preemption',
-      body: 'R1 has the higher priority, but `preempt` isn’t configured, so it becomes Standby. HSRP doesn’t disturb a working Active router by default — the ping at 27 s still goes through R2.',
+      body: 'R1 has the higher priority, but `preempt` isn’t configured, so it becomes Standby. HSRP doesn’t disturb a working Active router by default: the ping at 27 s still goes through R2.',
     },
     {
       variants: ['late-preempt'],
@@ -161,9 +161,9 @@ export const hsrpFailover = defineScenario({
       prompt: 'R1’s LAN link failed at 15 s. When does R2 take over?',
       options: [
         { id: 'now', label: 'Immediately' },
-        { id: 'hold', label: 'When its hold timer expires — 10 s after R1’s last Hello' },
+        { id: 'hold', label: 'When its hold timer expires: 10 s after R1’s last Hello' },
         { id: 'ospf', label: 'When OSPF reconverges' },
-        { id: 'never', label: 'Never — R1 has the higher priority' },
+        { id: 'never', label: 'Never: R1 has the higher priority' },
       ],
       answer: (s) => (s.time - 15_000 >= 1000 ? 'hold' : 'now'),
       explanation:

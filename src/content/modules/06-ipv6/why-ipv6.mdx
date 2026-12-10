@@ -6,23 +6,23 @@ objectives: [np009:1.8, ccna2:1.4]
 simulations: []
 glossary: [ipv6, nat, private-address, ndp]
 sources:
-  - title: 'RFC 8200 — Internet Protocol, Version 6 (IPv6) Specification'
+  - title: 'RFC 8200: Internet Protocol, Version 6 (IPv6) Specification'
     url: 'https://www.rfc-editor.org/rfc/rfc8200'
-  - title: 'IANA — IPv4 Address Space Registry'
+  - title: 'IANA: IPv4 Address Space Registry'
     url: 'https://www.iana.org/assignments/ipv4-address-space/ipv4-address-space.xhtml'
-  - title: 'RFC 6146 — Stateful NAT64'
+  - title: 'RFC 6146: Stateful NAT64'
     url: 'https://www.rfc-editor.org/rfc/rfc6146'
-  - title: 'Google — IPv6 adoption statistics'
+  - title: 'Google: IPv6 adoption statistics'
     url: 'https://www.google.com/intl/en/ipv6/statistics.html'
 lastReviewed: '2026-11-26'
 ---
 
 # Why IPv6
 
-IPv4 has 2³² addresses — about 4.3 billion — and a fair share of those are reserved. The world has far more devices than that. IANA handed out its last free IPv4 blocks to the regional registries in **2011**, and most regions ran out in the years that followed. Since then IPv4 has been kept going by <Term id="nat">NAT</Term> (often in layers: carrier-grade NAT at the ISP, then NAT at home), by buying addresses second-hand, and by careful rationing.
+IPv4 has 2³² addresses, about 4.3 billion, and a fair share of those are reserved. The world has far more devices than that. IANA handed out its last free IPv4 blocks to the regional registries in **2011**, and most regions ran out in the years that followed. Since then IPv4 has been kept going by <Term id="nat">NAT</Term> (often in layers: carrier-grade NAT at the ISP, then NAT at home), by buying addresses second-hand, and by careful rationing.
 
-<Term id="ipv6">IPv6</Term> is the real fix. It isn't new — the first specification is from 1995, and the
-current one, RFC 8200, from 2017 — but deployment has climbed steadily: around half of the users reaching
+<Term id="ipv6">IPv6</Term> is the real fix. It isn't new: the first specification is from 1995, and the
+current one, RFC 8200, from 2017, but deployment has climbed steadily: around half of the users reaching
 Google do so over IPv6, according to its public statistics, with large differences between countries and
 networks.
 
@@ -30,35 +30,35 @@ networks.
 
 | IPv4                                          | IPv6                                                                          |
 | --------------------------------------------- | ----------------------------------------------------------------------------- |
-| 32-bit addresses, dotted decimal (192.0.2.10) | **128-bit** addresses, hexadecimal (2001:db8::10) — 3.4 × 10³⁸ of them        |
+| 32-bit addresses, dotted decimal (192.0.2.10) | **128-bit** addresses, hexadecimal (2001:db8::10): 3.4 × 10³⁸ of them         |
 | Subnets of any size                           | Subnets are almost always **/64**                                             |
 | Header 20–60 bytes, with a checksum           | **Fixed 40-byte header**, **no checksum**; options moved to extension headers |
 | Routers fragment packets                      | **Only the sender fragments**; routers send ICMPv6 Packet Too Big             |
 | ARP (broadcast)                               | **Neighbor Discovery** (ICMPv6, multicast)                                    |
-| Broadcast                                     | **No broadcast** — multicast instead                                          |
+| Broadcast                                     | **No broadcast**: multicast instead                                           |
 | DHCP or manual configuration                  | **SLAAC** (hosts configure themselves), DHCPv6, or manual                     |
-| NAT everywhere                                | Every device can have a globally routable address — NAT isn't needed          |
+| NAT everywhere                                | Every device can have a globally routable address: NAT isn't needed           |
 
 ## What doesn't change
 
-Almost everything above Layer 3. TCP, UDP, DNS (with **AAAA** records instead of A records), HTTP, TLS — they all work the same over IPv6. Routing still uses longest-prefix match. Switches don't care: they forward Ethernet frames either way (EtherType 0x86DD instead of 0x0800).
+Almost everything above Layer 3. TCP, UDP, DNS (with **AAAA** records instead of A records), HTTP, TLS: they all work the same over IPv6. Routing still uses longest-prefix match. Switches don't care: they forward Ethernet frames either way (EtherType 0x86DD instead of 0x0800).
 
 ## Living with both
 
 IPv4 and IPv6 are not compatible on the wire, so the transition uses three techniques:
 
-- **Dual stack** — the usual approach. Devices run IPv4 and IPv6 side by side and prefer IPv6 when both work ("Happy Eyeballs" races the two so users don't notice a broken path).
-- **Tunnelling** — carrying IPv6 inside IPv4 (or the reverse) across a network that only speaks one of them.
-- **Translation** — **NAT64** with **DNS64** lets IPv6-only devices reach IPv4-only servers; many mobile networks run IPv6-only this way.
+- **Dual stack**: the usual approach. Devices run IPv4 and IPv6 side by side and prefer IPv6 when both work ("Happy Eyeballs" races the two so users don't notice a broken path).
+- **Tunnelling**: carrying IPv6 inside IPv4 (or the reverse) across a network that only speaks one of them.
+- **Translation**: **NAT64** with **DNS64** lets IPv6-only devices reach IPv4-only servers; many mobile networks run IPv6-only this way.
 
-<Callout type="key" title="Not a different internet — a second one">
+<Callout type="key" title="Not a different internet: a second one">
   Dual-stack devices have two sets of addresses, two routing tables and two sets of firewall rules. That's the
   real cost of the transition, and the most common source of security gaps: the IPv6 half gets forgotten.
 </Callout>
 
 <ConsultantLens>
   Windows, macOS, Linux and phones all enable IPv6 by default and **prefer** it. A network that "doesn't use
-  IPv6" usually still has every host running it on the local link — talking link-local, listening to Router
+  IPv6" usually still has every host running it on the local link: talking link-local, listening to Router
   Advertisements, and exposed to IPv6 attacks the IPv4 controls never see. Always include IPv6 in scope: check
   firewall rules, monitoring and switch protections for both protocols.
 </ConsultantLens>

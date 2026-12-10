@@ -210,7 +210,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'With evidence, the attack it enables, and the fix — most dangerous first',
+        label: 'With evidence, the attack it enables, and the fix: most dangerous first',
       },
       {
         id: 'c',

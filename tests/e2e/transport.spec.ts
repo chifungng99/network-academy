@@ -25,7 +25,7 @@ async function answerAll(sim: Locator, answers: string[], max = 6) {
 test('TCP window: slow start and the TCP transfer table', async ({ page }) => {
   await page.goto('/simulations/tcp-window');
   const sim = page.getByTestId('simulation');
-  await answerAll(sim, ['2 segments — one more per ACK']);
+  await answerAll(sim, ['2 segments: one more per ACK']);
   await expect(sim.getByText('Simulation complete.')).toBeVisible();
   await expect(sim.getByRole('row', { name: /Len=1460/ }).first()).toBeVisible();
   await sim.getByRole('tab', { name: 'Device tables' }).click();
@@ -37,7 +37,7 @@ test('TCP window: fast retransmit after a lost segment', async ({ page }) => {
   await page.goto('/simulations/tcp-window');
   const sim = page.getByTestId('simulation');
   await sim.getByLabel('What if…').selectOption('loss-fast');
-  await answerAll(sim, ['2 segments — one more per ACK', 'Resends that segment immediately and halves cwnd']);
+  await answerAll(sim, ['2 segments: one more per ACK', 'Resends that segment immediately and halves cwnd']);
   await sim.getByRole('tab', { name: 'Device tables' }).click();
   await sim.getByRole('tab', { name: 'PC-A' }).click();
   await expect(sim.getByText('Retransmissions')).toBeVisible();

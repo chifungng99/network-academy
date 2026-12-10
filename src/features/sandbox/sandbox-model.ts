@@ -129,7 +129,7 @@ export function validate(m: SandboxModel): Problem[] {
       if (other)
         out.push({
           device: d.id,
-          message: `${d.label} and ${other} both use ${d.ip} — an IP address conflict.`,
+          message: `${d.label} and ${other} both use ${d.ip}: an IP address conflict.`,
         });
       else seen.set(d.ip, d.label);
     }
@@ -157,7 +157,7 @@ export function validate(m: SandboxModel): Problem[] {
     else if (pa.mode === 'access' && (pa.vlan ?? 1) !== (pb.vlan ?? 1))
       out.push({
         device: a.id,
-        message: `The ${a.label}–${b.label} link joins VLAN ${pa.vlan ?? 1} on one switch to VLAN ${pb.vlan ?? 1} on the other — the two VLANs merge into one.`,
+        message: `The ${a.label}–${b.label} link joins VLAN ${pa.vlan ?? 1} on one switch to VLAN ${pb.vlan ?? 1} on the other: the two VLANs merge into one.`,
       });
   }
   const labels = new Set<string>();
@@ -243,7 +243,7 @@ export function toTopology(m: SandboxModel): Topology {
   return { id: 'sandbox', name: 'Your sandbox network', devices, links };
 }
 
-/** A scenario that pings `to` from the host `fromId`, with no narration — the learner explores. */
+/** A scenario that pings `to` from the host `fromId`, with no narration: the learner explores. */
 export function pingScenario(m: SandboxModel, fromId: string, to: string, count: number): ScenarioDef {
   const from = m.devices.find((d) => d.id === fromId)!;
   return defineScenario({

@@ -1,14 +1,14 @@
 ---
 title: Power over Ethernet
-summary: How phones, access points and cameras get their power from the switch — the 802.3af, at and bt standards, power classes, and how to budget a switch's PoE.
+summary: "How phones, access points and cameras get their power from the switch: the 802.3af, at and bt standards, power classes, and how to budget a switch's PoE."
 estMinutes: 20
 objectives: [np009:2.4, np009:1.5]
 simulations: []
 glossary: [poe, twisted-pair, access-point]
 sources:
-  - title: 'IEEE P802.3bt — DTE Power via MDI over 4-Pair Task Force'
+  - title: 'IEEE P802.3bt: DTE Power via MDI over 4-Pair Task Force'
     url: 'https://www.ieee802.org/3/bt/'
-  - title: 'IEEE 802.3 — Ethernet working group'
+  - title: 'IEEE 802.3: Ethernet working group'
     url: 'https://www.ieee802.org/3/'
 lastReviewed: '2026-11-24'
 ---
@@ -30,11 +30,11 @@ The switch is the **PSE** (power sourcing equipment); the device is the **PD** (
 | 802.3bt (Type 3) | 4PPoE | 60 W                           | 51 W                          | 4          |
 | 802.3bt (Type 4) | 4PPoE | 90 W                           | 71.3 W                        | 4          |
 
-The difference between PSE and PD power is lost as heat in the cable — up to 100 m of thin copper.
+The difference between PSE and PD power is lost as heat in the cable: up to 100 m of thin copper.
 
 ## How a port decides to power something
 
-A PoE port never just puts voltage on the cable. First it **detects** a valid PD (a specific resistance signature), then **classifies** it — the PD signals a power class (0–8) — and only then applies power. A laptop or PC plugged into a PoE port gets data only. Devices can also negotiate their exact needs afterwards over **LLDP**.
+A PoE port never just puts voltage on the cable. First it **detects** a valid PD (a specific resistance signature), then **classifies** it (the PD signals a power class, 0–8), and only then applies power. A laptop or PC plugged into a PoE port gets data only. Devices can also negotiate their exact needs afterwards over **LLDP**.
 
 ## Budgeting a switch
 
@@ -57,7 +57,7 @@ A 370 W switch can't power all of that: some ports would be refused power. Using
 </Callout>
 
 <ConsultantLens>
-  PoE switches power cameras, door controllers and phones — physical-security devices. An attacker who can
+  PoE switches power cameras, door controllers and phones: physical-security devices. An attacker who can
   reach the switch management can turn off power to a port (and the camera on it). PoE switches belong on the
   same hardened management network, and on UPS, as anything else security-relevant.
 </ConsultantLens>

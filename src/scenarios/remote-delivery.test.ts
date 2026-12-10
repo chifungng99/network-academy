@@ -18,7 +18,7 @@ const run = (v?: string) => runScenario(remoteDelivery, v ?? null);
 const final = (r: ReturnType<typeof run>) => r.trace.steps.at(-1)!.state;
 const consoleOf = (r: ReturnType<typeof run>, id: string) => (final(r)[id] as HostState).console;
 
-describe('remote delivery — default run', () => {
+describe('remote delivery: default run', () => {
   const r = run();
 
   it('follows the textbook sequence across two links and a router', () => {
@@ -78,8 +78,8 @@ describe('remote delivery — default run', () => {
     expect([ipA.src, ipA.dst]).toEqual([ipB.src, ipB.dst]);
     expect([ipB.ttl, ipA.ttl]).toEqual([128, 127]);
     expect(ipA.identification).toBe(ipB.identification);
-    // Only the TTL byte (8) and the checksum change. Decrementing TTL — the high byte of its 16-bit
-    // word — adds 0x0100 to the checksum (RFC 1624), so here only the checksum's high byte (10) moves.
+    // Only the TTL byte (8) and the checksum change. Decrementing TTL: the high byte of its 16-bit
+    // word: adds 0x0100 to the checksum (RFC 1624), so here only the checksum's high byte (10) moves.
     const hb = dissectFrame(before).bytes.slice(14, 34);
     const ha = dissectFrame(after).bytes.slice(14, 34);
     const diff = hb.map((b, i) => (b !== ha[i] ? i : -1)).filter((i) => i >= 0);
@@ -116,7 +116,7 @@ describe('remote delivery — default run', () => {
   });
 });
 
-describe('remote delivery — what-ifs', () => {
+describe('remote delivery: what-ifs', () => {
   it('warm caches: eight transmissions, no ARP, no flooding', () => {
     const r = run('warm');
     expect(r.trace.steps.some((s) => s.kind === 'flood' || s.kind === 'arp-request-sent')).toBe(false);

@@ -1,22 +1,22 @@
 ---
 number: 13
 title: 'Layer 2 security: port security, DHCP snooping, DAI and BPDU guard'
-summary: Lock down an access switch against four everyday attacks — an unknown laptop, a rogue DHCP server, ARP spoofing and a rogue switch — and watch each control catch its attack in the logs and show commands.
+summary: Lock down an access switch against four everyday attacks (an unknown laptop, a rogue DHCP server, ARP spoofing and a rogue switch) and watch each control catch its attack in the logs and show commands.
 tools: [Cisco Packet Tracer]
 level: Advanced
 estMinutes: 90
 topics: [07-switching/port-security, 16-secure-access/l2-security, 08-stp-lag/stp-protection]
 objectives: [ccna2:4.7, ccna2:2.5, np009:4.2, np009:4.3]
 sources:
-  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+  - title: 'Cisco Networking Academy: Cisco Packet Tracer'
     url: 'https://www.netacad.com/cisco-packet-tracer'
-  - title: 'RFC 2131 — Dynamic Host Configuration Protocol'
+  - title: 'RFC 2131: Dynamic Host Configuration Protocol'
     url: 'https://www.rfc-editor.org/rfc/rfc2131'
-  - title: 'RFC 3046 — DHCP Relay Agent Information Option (option 82)'
+  - title: 'RFC 3046: DHCP Relay Agent Information Option (option 82)'
     url: 'https://www.rfc-editor.org/rfc/rfc3046'
-  - title: 'RFC 826 — An Ethernet Address Resolution Protocol'
+  - title: 'RFC 826: An Ethernet Address Resolution Protocol'
     url: 'https://www.rfc-editor.org/rfc/rfc826'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (4.7 Layer 2 security)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (4.7 Layer 2 security)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-12-02'
 ---
@@ -33,7 +33,7 @@ lastReviewed: '2026-12-02'
 ## Topology
 
 ```
-                   R1 (2911)  Gi0/0 192.168.30.1/24 — the real DHCP server
+                   R1 (2911)  Gi0/0 192.168.30.1/24: the real DHCP server
                      │
                    Gi0/1 (uplink, trusted)
  PC-1 ── Fa0/1 ┐
@@ -49,7 +49,7 @@ lastReviewed: '2026-12-02'
 | PC-2   | SW1 Fa0/2    | DHCP                                                                |
 | ROGUE  | SW1 Fa0/3    | A **Server** with static 192.168.30.66/24, DHCP service on (Part 2) |
 
-## Part 1 — Build it, then port security
+## Part 1: Build it, then port security
 
 1. Build the topology. On R1:
 
@@ -84,7 +84,7 @@ lastReviewed: '2026-12-02'
 
 5. Run `show interfaces status` and `show port-security interface FastEthernet0/1`. Then recover: reconnect PC-1, and on Fa0/1 enter `shutdown`, then `no shutdown`.
 
-## Part 2 — DHCP snooping: a rogue DHCP server
+## Part 2. DHCP snooping: a rogue DHCP server
 
 1. Connect **ROGUE** to Fa0/3. Give it 192.168.30.66/24, and in **Services → DHCP** turn the service on with a pool that hands out 192.168.30.200 upwards, **default gateway 192.168.30.66**.
 2. On PC-2, `ipconfig /release` then `ipconfig /renew`, a few times. Check the gateway each time.
@@ -110,7 +110,7 @@ lastReviewed: '2026-12-02'
   alternative is `ip dhcp relay information trust-all` on the server.
 </Callout>
 
-## Part 3 — Dynamic ARP inspection
+## Part 3: Dynamic ARP inspection
 
 Snooping's binding table now knows which MAC address got which IP address on which port. DAI uses it to check every ARP message.
 
@@ -137,7 +137,7 @@ Snooping's binding table now knows which MAC address got which IP address on whi
 
 Set PC-2 back to DHCP afterwards.
 
-## Part 4 — PortFast and BPDU guard: a rogue switch
+## Part 4. PortFast and BPDU guard: a rogue switch
 
 1. On SW1, make the user ports edge ports and guard them:
 

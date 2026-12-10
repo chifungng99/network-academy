@@ -69,7 +69,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'No — it is private but not encrypted; add IPsec or MACsec if needed',
+        label: 'No: it is private but not encrypted; add IPsec or MACsec if needed',
       },
       {
         id: 'c',

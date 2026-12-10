@@ -6,7 +6,7 @@ objectives: [np009:1.1, np009:5.5]
 simulations: [tcp-handshake]
 glossary: [tcp]
 sources:
-  - title: 'RFC 9293 — Transmission Control Protocol (§3.4 sequence numbers)'
+  - title: 'RFC 9293: Transmission Control Protocol (§3.4 sequence numbers)'
     url: 'https://www.rfc-editor.org/rfc/rfc9293'
 lastReviewed: '2026-11-26'
 ---
@@ -16,21 +16,21 @@ lastReviewed: '2026-11-26'
 TCP numbers **bytes**, not segments. That is what makes it reliable: the receiver can tell exactly which bytes it has, put them in order, and ask for whatever is missing.
 
 - The **sequence number** of a segment is the number of its **first data byte**.
-- The **acknowledgement number** is the number of the **next byte the receiver expects** — so it acknowledges everything before it. Acknowledgements are **cumulative**.
+- The **acknowledgement number** is the number of the **next byte the receiver expects**, so it acknowledges everything before it. Acknowledgements are **cumulative**.
 - SYN and FIN each consume one sequence number, although they carry no data.
 
 ## Following the numbers
 
 Wireshark shows numbers **relative** to each side's ISN, so both start at 0:
 
-| Segment              | Seq | Ack | Len | Meaning                                     |
-| -------------------- | --- | --- | --- | ------------------------------------------- |
-| Client → SYN         | 0   | —   | 0   | "My bytes start after 0"                    |
-| Server → SYN-ACK     | 0   | 1   | 0   | "I've got your SYN; send byte 1 next"       |
-| Client → ACK         | 1   | 1   | 0   |                                             |
-| Client → GET request | 1   | 1   | 120 | Bytes 1–120                                 |
-| Server → response    | 1   | 121 | 900 | "I have up to 120; here are my bytes 1–900" |
-| Client → ACK         | 121 | 901 | 0   |                                             |
+| Segment              | Seq | Ack  | Len | Meaning                                     |
+| -------------------- | --- | ---- | --- | ------------------------------------------- |
+| Client → SYN         | 0   | none | 0   | "My bytes start after 0"                    |
+| Server → SYN-ACK     | 0   | 1    | 0   | "I've got your SYN; send byte 1 next"       |
+| Client → ACK         | 1   | 1    | 0   |                                             |
+| Client → GET request | 1   | 1    | 120 | Bytes 1–120                                 |
+| Server → response    | 1   | 121  | 900 | "I have up to 120; here are my bytes 1–900" |
+| Client → ACK         | 121 | 901  | 0   |                                             |
 
 Rule of thumb: **next Seq = this Seq + Len**, and an **Ack** equals the other side's **Seq + Len** of what it acknowledges.
 
@@ -38,8 +38,8 @@ Rule of thumb: **next Seq = this Seq + Len**, and an **Ack** equals the other si
 
 ## Reading captures
 
-- `[TCP Previous segment not captured]` / `[TCP ACKed unseen segment]` — the capture point missed packets (or the capture started mid-flow).
-- `[TCP Retransmission]` / `[TCP Dup ACK]` — loss and recovery (next lesson).
+- `[TCP Previous segment not captured]` / `[TCP ACKed unseen segment]`: the capture point missed packets (or the capture started mid-flow).
+- `[TCP Retransmission]` / `[TCP Dup ACK]`: loss and recovery (next lesson).
 - Absolute vs relative: Wireshark's _Edit → Preferences → Protocols → TCP → Relative sequence numbers_. The raw 32-bit values on the wire are random.
 
 ## Check your understanding

@@ -53,7 +53,7 @@ test('subnetting drill gives a worked solution, and lesson links use the router'
   const d = page.getByTestId('subnet-drill');
   await d.getByLabel('Your answer').fill('not-an-answer');
   await d.getByRole('button', { name: 'Check' }).click();
-  await expect(d.getByText(/Not quite — the answer is/)).toBeVisible();
+  await expect(d.getByText(/Not quite: the answer is/)).toBeVisible();
   await expect(d.locator('ol li').first()).toBeVisible();
   await d.getByRole('button', { name: 'Next question' }).click();
   await expect(d.getByLabel('Your answer')).toHaveValue('');

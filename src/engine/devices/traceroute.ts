@@ -37,7 +37,7 @@ function probe(ctx: SimContext, d: DeviceSpec, to: Ipv4, hop: number) {
       rule: 'trace-probe',
       detail:
         hop === 1
-          ? `tracert sends its first probe with a TTL of 1: the first router will decrement it to 0, discard the packet and report back with ICMP Time Exceeded — revealing its address.`
+          ? `tracert sends its first probe with a TTL of 1: the first router will decrement it to 0, discard the packet and report back with ICMP Time Exceeded, revealing its address.`
           : `TTL ${hop}: this probe will get ${hop - 1} router${hop > 2 ? 's' : ''} further before the TTL runs out.`,
     },
   });
@@ -62,7 +62,7 @@ function next(ctx: SimContext, d: DeviceSpec) {
       summary: `${d.label} stops after ${t.maxHops} hops without reaching ${t.to}`,
       decision: {
         rule: 'trace-max-hops',
-        detail: `tracert gives up at its maximum hop count (${t.maxHops}; change it with -h). The destination never answered — the path ends somewhere in the hops above, or loops.`,
+        detail: `tracert gives up at its maximum hop count (${t.maxHops}; change it with -h). The destination never answered: the path ends somewhere in the hops above, or loops.`,
       },
     });
     return;
@@ -79,10 +79,10 @@ export function traceTimeout(ctx: SimContext, d: DeviceSpec, hop: number) {
     device: d.id,
     kind: 'ping-timeout',
     layer: 3,
-    summary: `${d.label}: no answer for hop ${hop} — tracert prints *`,
+    summary: `${d.label}: no answer for hop ${hop}, tracert prints *`,
     decision: {
       rule: 'trace-star',
-      detail: `Nothing came back within ${TIMEOUT_MS / 1000} s for the probe with TTL ${hop}. The router at that hop may not send Time Exceeded messages (a filter or policy), or they are dropped on the way back. A * doesn't mean the path is broken — if later hops answer, traffic is passing through it.`,
+      detail: `Nothing came back within ${TIMEOUT_MS / 1000} s for the probe with TTL ${hop}. The router at that hop may not send Time Exceeded messages (a filter or policy), or they are dropped on the way back. A * doesn't mean the path is broken: if later hops answer, traffic is passing through it.`,
     },
   });
   next(ctx, d);
@@ -110,7 +110,7 @@ export function traceInput(
     setHost(ctx, d, { trace: { ...t, done: true } });
     ctx.step({
       ...base,
-      summary: `Hop ${t.hop}: the destination ${ip.src} answers with an Echo Reply — trace complete`,
+      summary: `Hop ${t.hop}: the destination ${ip.src} answers with an Echo Reply, trace complete`,
       decision: {
         rule: 'trace-complete',
         detail: `The probe with TTL ${t.hop} reached ${ip.src} itself, which answered the Echo Request normally. The path is ${t.hop - 1} router${t.hop === 2 ? '' : 's'} long.`,
@@ -152,7 +152,7 @@ export function traceInput(
     summary: `Hop ${t.hop}: ${ip.src} reports: ${what}`,
     decision: {
       rule: 'trace-unreachable',
-      detail: `The router at ${ip.src} has no route to ${t.to}, so the trace ends there — exactly where to look: that router's routing table.`,
+      detail: `The router at ${ip.src} has no route to ${t.to}, so the trace ends there, exactly where to look: that router's routing table.`,
       data: { hop: t.hop, from: ip.src },
     },
   });

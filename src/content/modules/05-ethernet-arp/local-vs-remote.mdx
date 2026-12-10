@@ -1,20 +1,20 @@
 ---
 title: Local vs remote delivery
-summary: How a host decides between delivering a packet itself and handing it to a router — and what the router changes (and doesn’t) on the way through.
+summary: How a host decides between delivering a packet itself and handing it to a router, and what the router changes (and doesn’t) on the way through.
 estMinutes: 35
 objectives: [ccna2:1.3, ccna2:1.6, ccna2:3.1, np009:1.7, np009:2.1, np009:5.5]
 simulations: [remote-delivery]
 glossary: [default-gateway, router, routing-table, next-hop, longest-prefix-match, ttl, icmp]
 sources:
-  - title: 'RFC 1122 — Requirements for Internet Hosts (§3.3.1 Routing Outbound Datagrams)'
+  - title: 'RFC 1122: Requirements for Internet Hosts (§3.3.1 Routing Outbound Datagrams)'
     url: 'https://www.rfc-editor.org/rfc/rfc1122'
-  - title: 'RFC 1812 — Requirements for IP Version 4 Routers (§5.3.1 TTL, §4.3 ICMP)'
+  - title: 'RFC 1812: Requirements for IP Version 4 Routers (§5.3.1 TTL, §4.3 ICMP)'
     url: 'https://www.rfc-editor.org/rfc/rfc1812'
-  - title: 'RFC 792 — Internet Control Message Protocol'
+  - title: 'RFC 792: Internet Control Message Protocol'
     url: 'https://www.rfc-editor.org/rfc/rfc792'
-  - title: 'RFC 1624 — Computation of the Internet Checksum via Incremental Update'
+  - title: 'RFC 1624: Computation of the Internet Checksum via Incremental Update'
     url: 'https://www.rfc-editor.org/rfc/rfc1624'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-23'
 ---
@@ -56,7 +56,7 @@ When PC-A sends its ping to SRV1, the packet crosses two Ethernet links with R1 
 
 <Callout type="key" title="The rule to remember">
   **MAC addresses identify the next hop and are rewritten at every router. IP addresses identify the endpoints
-  and travel unchanged from end to end.** (Network Address Translation is the deliberate exception — Module
+  and travel unchanged from end to end.** (Network Address Translation is the deliberate exception: Module
   14.)
 </Callout>
 
@@ -92,7 +92,7 @@ Predict first, then run each one.
 
 1. **Everything already learned.** How many frames does one ping take now?
 2. **SRV1 has no default gateway.** Does the request reach SRV1? What does PC-A print, and after how long?
-3. **PC-A’s gateway is set to a wrong address.** What does PC-A print — and which device generates the message?
+3. **PC-A’s gateway is set to a wrong address.** What does PC-A print, and which device generates the message?
 4. **Ping a network R1 has no route to.** Who replies, and what does the reply tell you?
 
 <Deeper title="Answers (open after you’ve tried them)">
@@ -152,7 +152,7 @@ When traffic crosses from one subnet to another, it must pass through a routing 
 
 ### Questions to ask
 
-- “Which device routes between the user and server networks — and is any filtering applied there?”
+- “Which device routes between the user and server networks, and is any filtering applied there?”
 - “Are there servers or appliances with interfaces in more than one network (dual-homed)? How is forwarding between them prevented?”
 - “Do you have consistent return paths, or can traffic come back through a different device than it went out on?” (Asymmetric routing breaks stateful firewalls; see Module 15.)
 - “When an application team reports an outage, how do you tell whether it’s routing, filtering or the host?”
@@ -168,7 +168,7 @@ When traffic crosses from one subnet to another, it must pass through a routing 
 
 - **ISO/IEC 27001:2022** Annex A 8.22 _Segregation of networks_, 8.20 _Networks security_.
 - **NIST CSF 2.0** PR.IR-01 (networks protected from unauthorised logical access).
-- **CIS Controls v8.1** Control 12 (_Network Infrastructure Management_ — secure network architecture).
+- **CIS Controls v8.1** Control 12 (_Network Infrastructure Management_: secure network architecture).
 - **ACSC ISM** _Guidelines for Networking_ (network segmentation and segregation).
 
 ### What good looks like

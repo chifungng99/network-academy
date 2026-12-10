@@ -69,7 +69,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Blocks everything — unmatched traffic hits the implicit deny',
+        label: 'Blocks everything: unmatched traffic hits the implicit deny',
       },
       {
         id: 'c',
@@ -153,7 +153,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'TCP segments with ACK or RST set — replies to connections opened from the other side',
+        label: 'TCP segments with ACK or RST set: replies to connections opened from the other side',
       },
       {
         id: 'c',

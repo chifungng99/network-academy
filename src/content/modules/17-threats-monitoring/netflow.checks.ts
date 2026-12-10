@@ -13,7 +13,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Who talked to whom, protocol, ports, counts, times and TCP flags — no payload',
+        label: 'Who talked to whom, protocol, ports, counts, times and TCP flags: no payload',
       },
       {
         id: 'c',
@@ -181,7 +181,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'It never relied on payloads — addresses, ports, sizes and timing remain visible',
+        label: 'It never relied on payloads: addresses, ports, sizes and timing remain visible',
       },
       {
         id: 'c',

@@ -27,7 +27,7 @@ export const questions: QuestionInput[] = [
     options: [
       { id: 'a', label: '172.16.5.200' },
       { id: 'b', label: '172.16.5.1' },
-      { id: 'c', label: 'Nothing — local traffic does not need ARP' },
+      { id: 'c', label: 'Nothing: local traffic does not need ARP' },
     ],
     answer: 'a',
     explanation:
@@ -43,7 +43,7 @@ export const questions: QuestionInput[] = [
       {
         id: 'a',
         label: 'It must be an address in the host’s own subnet',
-        why: 'Correct — the host must reach it directly with a frame.',
+        why: 'Correct: the host must reach it directly with a frame.',
       },
       {
         id: 'b',
@@ -55,7 +55,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: 'a',
     explanation:
-      'The gateway is the router interface on the host’s own subnet. Any off-subnet destination — internal or internet — is sent to it.',
+      'The gateway is the router interface on the host’s own subnet. Any off-subnet destination, internal or internet, is sent to it.',
     tags: ['local-vs-remote'],
     objectives: ['ccna2:1.6'],
     difficulty: 'foundation',
@@ -172,9 +172,9 @@ export const questions: QuestionInput[] = [
     prompt:
       'A router’s table contains: C 10.1.1.0/24 (Gi0/0), S 10.1.0.0/16 via 10.2.2.2, S* 0.0.0.0/0 via 203.0.113.1. Which route does it use for a packet to 10.1.1.77?',
     options: [
-      { id: 'a', label: 'C 10.1.1.0/24 — the longest (most specific) match' },
-      { id: 'b', label: 'S 10.1.0.0/16 — static routes are preferred' },
-      { id: 'c', label: 'S* 0.0.0.0/0 — the default route' },
+      { id: 'a', label: 'C 10.1.1.0/24: the longest (most specific) match' },
+      { id: 'b', label: 'S 10.1.0.0/16: static routes are preferred' },
+      { id: 'c', label: 'S* 0.0.0.0/0: the default route' },
       { id: 'd', label: 'All three, load-balanced' },
     ],
     answer: 'a',
@@ -190,11 +190,11 @@ export const questions: QuestionInput[] = [
     prompt:
       'A client says its user network (10.10.0.0/16) and server network (10.20.0.0/16) are “segmented because they are different subnets”. The core switch routes between them with no ACLs. What is the most accurate assessment?',
     options: [
-      { id: 'a', label: 'Segmented — routers block traffic between subnets by default' },
+      { id: 'a', label: 'Segmented: routers block traffic between subnets by default' },
       {
         id: 'b',
         label:
-          'Not meaningfully segmented — the routing device forwards everything; segmentation needs filtering at that boundary',
+          'Not meaningfully segmented: the routing device forwards everything; segmentation needs filtering at that boundary',
       },
       { id: 'c', label: 'Segmented, because broadcast traffic cannot cross between them' },
       { id: 'd', label: 'Cannot be assessed without knowing the VLAN numbers' },

@@ -111,7 +111,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: 'b',
     explanation:
-      'A DAC has the transceiver shells fused to twinax cable — cheap and low-power for short runs.',
+      'A DAC has the transceiver shells fused to twinax cable: cheap and low-power for short runs.',
     tags: ['transceivers'],
     objectives: ['np009:1.5'],
     difficulty: 'core',

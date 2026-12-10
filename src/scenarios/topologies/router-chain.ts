@@ -1,7 +1,7 @@
 import type { Topology } from '@/engine';
 
 /**
- * PC-A — R1 — R2 — R3 — SRV1: three routed hops, dual-stack, with static routes in both
+ * PC-A, R1, R2, R3, SRV1 in a line: three routed hops, dual-stack, with static routes in both
  * directions. IPv6 static routes use the neighbouring router's link-local address as next hop.
  * Private and documentation addresses (RFC 1918, RFC 3849); MAC addresses are fictional.
  */

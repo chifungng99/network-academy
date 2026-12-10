@@ -4,7 +4,7 @@
  * checkpoints: moving forward into a checkpointed step pauses until the learner answers.
  *
  * "Key moments" mode walks only through the steps that have narration (plus checkpoints and the
- * last step); the steps in between still happen — the world state and packet list jump forward —
+ * last step); the steps in between still happen (the world state and packet list jump forward);
  * they just aren't animated one by one.
  *
  * Framework-agnostic (subscribe/getState), wrapped for React by usePlayback().

@@ -1,14 +1,14 @@
 ---
 title: Fault catalogue
-summary: The faults that cause most tickets, layer by layer — what each looks like, the evidence that proves it, and the fix — from bad cables and duplex mismatches to VLANs, addressing, routing, DNS, ACLs and services. Then back to the tickets.
+summary: The faults that cause most tickets, layer by layer (what each looks like, the evidence that proves it, and the fix) from bad cables and duplex mismatches to VLANs, addressing, routing, DNS, ACLs and services. Then back to the tickets.
 estMinutes: 35
 objectives: [ccna2:1.1, ccna2:2.4, np009:5.2, np009:5.3, np009:5.4]
 simulations: [troubleshooting-tickets, troubleshooting-tickets-2]
 glossary: [duplex, native-vlan, apipa, root-cause]
 sources:
-  - title: 'CompTIA — Network+ (N10-009) certification and exam objectives'
+  - title: 'CompTIA: Network+ (N10-009) certification and exam objectives'
     url: 'https://www.comptia.org/en-us/certifications/network/'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-12-02'
 ---
@@ -26,7 +26,7 @@ Most tickets come from a short list of causes. Knowing their fingerprints turns 
 | Wrong access VLAN (07)                                  | One port can't reach its subnet; gets an address from the wrong DHCP scope or APIPA | `show vlan brief`, `show interfaces switchport`                             | Correct the access VLAN                                       |
 | VLAN missing from a trunk, or native-VLAN mismatch (07) | Everything in one VLAN fails across a link                                          | `show interfaces trunk`, CDP native-VLAN-mismatch messages                  | Allow the VLAN; match native VLANs                            |
 | Port in err-disabled (07, 08)                           | Link down after a security violation or BPDU guard                                  | `show interfaces status err-disabled`, syslog                               | Remove the cause, then `shutdown` / `no shutdown`             |
-| STP blocking or a loop (08)                             | One path unused (normal) — or a broadcast storm (not)                               | `show spanning-tree`, CPU and broadcast counters                            | Find the loop; BPDU guard on edge ports                       |
+| STP blocking or a loop (08)                             | One path unused (normal), or a broadcast storm (not)                                | `show spanning-tree`, CPU and broadcast counters                            | Find the loop; BPDU guard on edge ports                       |
 | Wi-Fi interference or weak signal (18)                  | Slow and flaky on wireless only                                                     | Low RSSI/SNR, retries, co-channel APs                                       | Channel plan, power, AP placement                             |
 
 ## Network and transport
@@ -56,7 +56,7 @@ Most tickets come from a short list of causes. Knowing their fingerprints turns 
 
 ## Practise again
 
-Run the tickets again, this time trying to name the cause **before** you reach the diagnosis question — then explain which row of this catalogue each one is, and which command would have proved it in a real network.
+Run the tickets again, this time trying to name the cause **before** you reach the diagnosis question, then explain which row of this catalogue each one is, and which command would have proved it in a real network.
 
 <Simulation id="troubleshooting-tickets" topic="22-troubleshooting/fault-catalogue" />
 

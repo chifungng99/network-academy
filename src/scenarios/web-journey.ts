@@ -30,7 +30,7 @@ export const webRequestJourney = defineScenario({
   assumptions: [
     'The laptop has just joined the home network: its ARP and DNS caches are empty, and it already has an IP address, gateway and DNS server (from DHCP, which is not shown).',
     'The laptop uses the ISP’s DNS resolver (198.51.100.53). That resolver has the .com name servers cached, as busy resolvers almost always do. Try the what-ifs for cold and warm caches.',
-    'The internet is reduced to three routers — your ISP, one transit provider and the hosting provider — with static routes. The real internet uses BGP between thousands of networks, and a path usually crosses 10–20 routers.',
+    'The internet is reduced to three routers (your ISP, one transit provider and the hosting provider) with static routes. The real internet uses BGP between thousands of networks, and a path usually crosses 10–20 routers.',
     'All public addresses come from documentation ranges (RFC 5737). The DNS servers share one segment for clarity; real root and TLD servers are anycast and spread worldwide.',
     'TLS 1.3 and HTTP/2 are modelled structurally: the real message types, order and approximate sizes, but no real cryptography. Encrypted content is shown “decrypted” in the inspector for learning only.',
     'The browser closes the connection after one page so you can see TCP’s teardown. Real browsers fetch dozens of resources (images, scripts, styles) and keep connections open. No IPv6, no HTTP caching, no proxy.',
@@ -44,12 +44,12 @@ export const webRequestJourney = defineScenario({
     {
       match: { kind: 'dns-cache', device: 'LAPTOP' },
       title: '1. A name needs an address',
-      body: 'Packets are addressed with IP addresses, not names. The laptop has never looked up www.example.com, so its first job is a **DNS** query to its configured DNS server, 198.51.100.53 — before any connection to the website can start.',
+      body: 'Packets are addressed with IP addresses, not names. The laptop has never looked up www.example.com, so its first job is a **DNS** query to its configured DNS server, 198.51.100.53: before any connection to the website can start.',
     },
     {
       match: { kind: 'arp-request-sent', device: 'LAPTOP', nth: 1 },
       title: '2. Local delivery: ARP for the gateway',
-      body: 'The DNS server is not on the home subnet (192.168.1.0/24), so the packet goes to the **default gateway** — the home router. To put it in an Ethernet frame the laptop needs the router’s **MAC address**, so it broadcasts an **ARP** request for 192.168.1.1. (It never ARPs for anything beyond its own subnet.)',
+      body: 'The DNS server is not on the home subnet (192.168.1.0/24), so the packet goes to the **default gateway**: the home router. To put it in an Ethernet frame the laptop needs the router’s **MAC address**, so it broadcasts an **ARP** request for 192.168.1.1. (It never ARPs for anything beyond its own subnet.)',
     },
     {
       match: { kind: 'flood', device: 'HSW' },
@@ -59,7 +59,7 @@ export const webRequestJourney = defineScenario({
     {
       match: { kind: 'transmit', device: 'LAPTOP', pdu: 'dns-query' },
       title: '3. The DNS query leaves',
-      body: 'One small **UDP** datagram to port 53. Look at the layers in the inspector: the **IP** destination is the DNS server, but the **Ethernet** destination is the home router’s MAC. That split — IP for the end-to-end journey, MAC for the next hop — is what happens at every hop from here on.',
+      body: 'One small **UDP** datagram to port 53. Look at the layers in the inspector: the **IP** destination is the DNS server, but the **Ethernet** destination is the home router’s MAC. That split (IP for the end-to-end journey, MAC for the next hop) is what happens at every hop from here on.',
     },
     {
       match: { kind: 'nat-translate', device: 'HOME', nth: 1 },
@@ -69,7 +69,7 @@ export const webRequestJourney = defineScenario({
     {
       match: { kind: 'route-lookup', device: 'ISP', nth: 1 },
       title: 'The ISP routes it',
-      body: 'The ISP’s router looks up the destination in its **routing table** — longest prefix match — and finds the resolver directly connected. Each router makes its own independent decision; none of them sees the whole path.',
+      body: 'The ISP’s router looks up the destination in its **routing table**, longest prefix match, and finds the resolver directly connected. Each router makes its own independent decision; none of them sees the whole path.',
     },
     {
       match: { kind: 'dns-cache', device: 'RES', rule: 'resolver-cache-miss' },
@@ -105,7 +105,7 @@ export const webRequestJourney = defineScenario({
     {
       match: { kind: 'tcp', device: 'WEB', rule: 'tcp-passive-open' },
       title: 'The server answers SYN-ACK',
-      body: 'The web server is listening on 443. It replies **SYN-ACK** to **203.0.113.2** — the public address, because that is all it can see. The laptop completes the handshake with an **ACK**: one full round trip before any data can be sent.',
+      body: 'The web server is listening on 443. It replies **SYN-ACK** to **203.0.113.2**: the public address, because that is all it can see. The laptop completes the handshake with an **ACK**: one full round trip before any data can be sent.',
     },
     {
       match: { kind: 'app-data', device: 'LAPTOP', rule: 'tls-client-hello' },
@@ -115,17 +115,17 @@ export const webRequestJourney = defineScenario({
     {
       match: { kind: 'app-data', device: 'WEB', rule: 'tls-server-hello' },
       title: 'ServerHello and the certificate',
-      body: 'The server picks the cipher suite and sends its own key share. Both sides can now compute the same keys — the keys never cross the network. Everything after the ServerHello is **encrypted**, including the server’s **certificate**.',
+      body: 'The server picks the cipher suite and sends its own key share. Both sides can now compute the same keys: the keys never cross the network. Everything after the ServerHello is **encrypted**, including the server’s **certificate**.',
     },
     {
       match: { kind: 'app-data', device: 'LAPTOP', rule: 'tls-established-client' },
       title: '9. Check the certificate, then ask for the page',
-      body: 'The browser checks the certificate: is it for **www.example.com**, is it in date, and does it chain to a **root CA** the browser trusts? If any check failed you would see a full-page warning. All good, so it sends **Finished** and the **HTTP/2 GET** in the same flight — TLS 1.3 needs just one round trip.',
+      body: 'The browser checks the certificate: is it for **www.example.com**, is it in date, and does it chain to a **root CA** the browser trusts? If any check failed you would see a full-page warning. All good, so it sends **Finished** and the **HTTP/2 GET** in the same flight: TLS 1.3 needs just one round trip.',
     },
     {
       match: { kind: 'app-data', device: 'WEB', rule: 'http-response' },
       title: '10. The server sends the page',
-      body: 'The server decrypts the request, finds the page and sends **200 OK** — encrypted. On the wire it is just a TLS “Application Data” record. Click it in the packet list: the inspector shows the ciphertext, plus a decrypted view that only the endpoints could really see.',
+      body: 'The server decrypts the request, finds the page and sends **200 OK**: encrypted. On the wire it is just a TLS “Application Data” record. Click it in the packet list: the inspector shows the ciphertext, plus a decrypted view that only the endpoints could really see.',
     },
     {
       match: { kind: 'complete', device: 'LAPTOP' },
@@ -142,7 +142,7 @@ export const webRequestJourney = defineScenario({
       variants: ['cold-caches'],
       match: { kind: 'dns-cache', device: 'RES', rule: 'resolver-cache-miss' },
       title: '5. A cold resolver starts at the root',
-      body: 'This resolver has just restarted: its cache is empty, so it starts from its built-in **root hints** and walks the whole tree — root, then .com, then example.com. Three round trips across the internet before the laptop gets its answer.',
+      body: 'This resolver has just restarted: its cache is empty, so it starts from its built-in **root hints** and walks the whole tree: root, then .com, then example.com. Three round trips across the internet before the laptop gets its answer.',
     },
     {
       variants: ['cold-caches'],
@@ -159,8 +159,8 @@ export const webRequestJourney = defineScenario({
     {
       variants: ['warm-caches'],
       match: { kind: 'arp-request-sent', device: 'LAPTOP', nth: 1 },
-      title: '2. ARP for the gateway — for the TCP SYN',
-      body: 'The ARP cache is empty (entries expire after a few minutes), so the laptop still needs the router’s MAC address before the first packet — this time the TCP SYN — can leave.',
+      title: '2. ARP for the gateway: for the TCP SYN',
+      body: 'The ARP cache is empty (entries expire after a few minutes), so the laptop still needs the router’s MAC address before the first packet, this time the TCP SYN, can leave.',
     },
     {
       variants: ['http3'],
@@ -183,25 +183,25 @@ export const webRequestJourney = defineScenario({
     {
       variants: ['http3'],
       match: { kind: 'complete', device: 'LAPTOP' },
-      title: '11. The page renders — over UDP',
+      title: '11. The page renders: over UDP',
       body: 'The page arrived over QUIC. Compare the packet list with the default run: fewer packets, no SYN or FIN, and almost nothing readable in the clear except the Initial packets.\n\nSecurity teams take note: QUIC traffic is UDP 443, which some firewalls and inspection tools handle differently from TCP 443. Some organisations block it to force browsers back to TCP + TLS, where they can inspect it.',
     },
     {
       variants: ['http3'],
       match: { kind: 'app-data', device: 'WEB', rule: 'http-response' },
       title: '10. The server sends the page',
-      body: 'The response travels in a QUIC **STREAM** frame inside a 1-RTT packet. Each request gets its own stream, so a lost packet delays only that stream — over TCP, one loss holds up everything behind it (**head-of-line blocking**).',
+      body: 'The response travels in a QUIC **STREAM** frame inside a 1-RTT packet. Each request gets its own stream, so a lost packet delays only that stream: over TCP, one loss holds up everything behind it (**head-of-line blocking**).',
     },
     {
       variants: ['plain-http'],
       match: { kind: 'app', device: 'LAPTOP' },
-      title: 'You press Enter — on an http:// URL',
+      title: 'You press Enter: on an http:// URL',
       body: 'This time the URL starts with **http://**: plain HTTP on TCP port 80, with no encryption. Watch what that means for everything that follows.',
     },
     {
       variants: ['plain-http'],
       match: { kind: 'app-data', device: 'WEB', rule: 'http-response' },
-      title: '10. The server sends the page — in clear text',
+      title: '10. The server sends the page: in clear text',
       body: 'The request arrived as readable text, and **HTTP/1.1 200 OK** goes back the same way. Click it in the packet list: the whole page is visible in the hex dump.',
     },
     {
@@ -214,7 +214,7 @@ export const webRequestJourney = defineScenario({
       variants: ['plain-http'],
       match: { kind: 'complete', device: 'LAPTOP' },
       title: '11. Everything was readable',
-      body: 'The page arrived, but open any HTTP frame in the packet list: the path, headers, cookies and the page itself crossed four networks in plain text. Anyone on the path — the café Wi-Fi, an ISP, a compromised router — could read or **change** it. That is why browsers now mark HTTP sites “Not secure” and HSTS forces HTTPS.',
+      body: 'The page arrived, but open any HTTP frame in the packet list: the path, headers, cookies and the page itself crossed four networks in plain text. Anyone on the path (the café Wi-Fi, an ISP, a compromised router) could read or **change** it. That is why browsers now mark HTTP sites “Not secure” and HSTS forces HTTPS.',
     },
   ],
   checkpoints: [
@@ -230,7 +230,7 @@ export const webRequestJourney = defineScenario({
       ],
       answer: (step: TraceStep) => (step.decision?.rule === 'dns-cache-miss' ? 'dns' : 'tcp'),
       explanation:
-        'Every packet needs a destination IP address, and the browser only has a name. DNS comes first. ARP is used later, and only for the next hop on the local subnet — never for a server on the internet.',
+        'Every packet needs a destination IP address, and the browser only has a name. DNS comes first. ARP is used later, and only for the next hop on the local subnet: never for a server on the internet.',
     },
     {
       id: 'arp-target',
@@ -283,10 +283,10 @@ export const webRequestJourney = defineScenario({
       match: { kind: 'tcp', device: 'WEB', rule: 'tcp-passive-open' },
       prompt: 'The SYN arrives at the web server. Which source IP address does the server see?',
       options: [
-        { id: 'private', label: '192.168.1.10 — the laptop' },
-        { id: 'public', label: '203.0.113.2 — the home router’s public address' },
-        { id: 'isp', label: '203.0.113.1 — the ISP router' },
-        { id: 'hosting', label: '192.0.2.1 — its own gateway' },
+        { id: 'private', label: '192.168.1.10: the laptop' },
+        { id: 'public', label: '203.0.113.2: the home router’s public address' },
+        { id: 'isp', label: '203.0.113.1: the ISP router' },
+        { id: 'hosting', label: '192.0.2.1: its own gateway' },
       ],
       answer: (step) => {
         const s = ipOf(step)?.src;
@@ -299,7 +299,7 @@ export const webRequestJourney = defineScenario({
               : 'hosting';
       },
       explanation:
-        'NAT at the home router replaced the private source address. Routers along the way don’t change IP addresses, so the server sees the home’s public address — the same one for every device in the house.',
+        'NAT at the home router replaced the private source address. Routers along the way don’t change IP addresses, so the server sees the home’s public address: the same one for every device in the house.',
     },
     {
       id: 'sni-visible',
@@ -307,7 +307,7 @@ export const webRequestJourney = defineScenario({
       exceptVariants: ['http3'],
       prompt: 'Someone on the ISP’s network captures this ClientHello. What can they read?',
       options: [
-        { id: 'nothing', label: 'Nothing — TLS encrypts everything' },
+        { id: 'nothing', label: 'Nothing: TLS encrypts everything' },
         { id: 'sni', label: 'The site name (SNI), but not the page or the request' },
         { id: 'all', label: 'Everything, including the URL path and cookies' },
       ],
@@ -316,7 +316,7 @@ export const webRequestJourney = defineScenario({
         return !rec || rec.encrypted ? 'nothing' : rec.sni ? 'sni' : 'all';
       },
       explanation:
-        'The ClientHello is sent before any keys exist, so it is in clear text — including the SNI, www.example.com. The path, headers, cookies and content all travel later, encrypted. Encrypted Client Hello (ECH) hides the SNI too, but is not yet universal.',
+        'The ClientHello is sent before any keys exist, so it is in clear text, including the SNI, www.example.com. The path, headers, cookies and content all travel later, encrypted. Encrypted Client Hello (ECH) hides the SNI too, but is not yet universal.',
     },
     {
       id: 'quic-transport',
@@ -369,7 +369,7 @@ export const webRequestJourney = defineScenario({
     {
       id: 'plain-http',
       label: 'Plain HTTP (no TLS)',
-      description: 'The URL is http://www.example.com/ — no encryption.',
+      description: 'The URL is http://www.example.com/: no encryption.',
       actions: [{ at: 0, device: 'LAPTOP', action: { type: 'http-get', url: 'http://www.example.com/' } }],
     },
   ],

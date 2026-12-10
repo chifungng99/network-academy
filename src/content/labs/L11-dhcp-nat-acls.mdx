@@ -1,22 +1,22 @@
 ---
 number: 11
 title: 'DHCP server and relay, NAT/PAT, standard and extended ACLs'
-summary: Build a branch that gets its addresses from a DHCP server on another router, reaches the "internet" through PAT, and is filtered by a standard and an extended ACL — then break each one and predict what fails.
+summary: Build a branch that gets its addresses from a DHCP server on another router, reaches the "internet" through PAT, and is filtered by a standard and an extended ACL, then break each one and predict what fails.
 tools: [Cisco Packet Tracer]
 level: Intermediate
 estMinutes: 100
 topics: [12-dns-dhcp/dhcp-relay, 14-nat/nat-types, 15-firewalls/acl-config, 15-firewalls/rule-design]
 objectives: [ccna2:1.7, ccna2:4.3, ccna2:4.6, np009:3.4, np009:4.3]
 sources:
-  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+  - title: 'Cisco Networking Academy: Cisco Packet Tracer'
     url: 'https://www.netacad.com/cisco-packet-tracer'
-  - title: 'RFC 2131 — Dynamic Host Configuration Protocol (relay agents, giaddr)'
+  - title: 'RFC 2131: Dynamic Host Configuration Protocol (relay agents, giaddr)'
     url: 'https://www.rfc-editor.org/rfc/rfc2131'
-  - title: 'RFC 3022 — Traditional IP Network Address Translator (NAPT)'
+  - title: 'RFC 3022: Traditional IP Network Address Translator (NAPT)'
     url: 'https://www.rfc-editor.org/rfc/rfc3022'
-  - title: 'RFC 5737 — IPv4 Address Blocks Reserved for Documentation'
+  - title: 'RFC 5737: IPv4 Address Blocks Reserved for Documentation'
     url: 'https://www.rfc-editor.org/rfc/rfc5737'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (1.7, 4.3, 4.6)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (1.7, 4.3, 4.6)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-12-02'
 ---
@@ -58,7 +58,7 @@ lastReviewed: '2026-12-02'
 
 The public side uses documentation addresses (RFC 5737): no real addresses are involved.
 
-## Part 1 — Build and route
+## Part 1: Build and route
 
 1. Place three **2911** routers (R1, R2, ISP), three **2960** switches, two staff PCs, one guest PC and two **Servers**. Cable them as in the diagram.
 2. Address every router interface (`ip address …`, `no shutdown`), SRV1, WEB-EXT and PC-G1. Leave the staff PCs on **DHCP** (Desktop → IP Configuration → DHCP).
@@ -75,7 +75,7 @@ The public side uses documentation addresses (RFC 5737): no real addresses are i
 
 4. On SRV1: **Services → DNS**, add an A record `web.corp.example` → `172.16.50.10` and another `www.partner.example` → `198.51.100.10`. Make sure **HTTP** is on, on both servers.
 
-## Part 2 — DHCP: a server on R2, a relay on R1
+## Part 2. DHCP: a server on R2, a relay on R1
 
 ```
 R2(config)# ip dhcp excluded-address 192.168.10.1 192.168.10.9
@@ -96,7 +96,7 @@ R1(config-if)# ip helper-address 10.0.12.2
 
 Verify on R2 with `show ip dhcp binding`, and on a PC with `ipconfig /all`.
 
-## Part 3 — PAT to the "internet"
+## Part 3: PAT to the "internet"
 
 From PC-S1, open the **Web Browser** and go to `http://www.partner.example`. **Predict first:** will it load? Use simulation mode to find where the reply dies.
 
@@ -119,7 +119,7 @@ tcp  203.0.113.1:1025    192.168.10.10:1025    198.51.100.10:80     198.51.100.1
 tcp  203.0.113.1:1026    192.168.20.10:1025    198.51.100.10:80     198.51.100.10:80
 ```
 
-## Part 4 — A standard ACL: keep guests away from the servers
+## Part 4. A standard ACL: keep guests away from the servers
 
 The policy: guests may use the internet, but nothing on the server LAN. A standard ACL can only match the **source**, so it goes **close to the destination**:
 
@@ -132,7 +132,7 @@ R2(config-if)# ip access-group 10 out
 
 Test from PC-G1: `ping 172.16.50.10`, and browse to `http://www.partner.example`. **Predict first:** which one works? (Careful: what does the browser need from 172.16.50.10 before it can fetch the page?)
 
-## Part 5 — An extended ACL: staff may only use the web and DNS on SRV1
+## Part 5. An extended ACL: staff may only use the web and DNS on SRV1
 
 The policy: staff may reach SRV1 for **DNS** and **HTTP** only, and anything on the internet. An extended ACL can match source, destination, protocol and port, so it goes **close to the source**:
 
@@ -148,7 +148,7 @@ R1(config-if)# ip access-group STAFF-IN in
 
 From PC-S1: browse to `http://web.corp.example`, `ping 172.16.50.10`, and browse to `http://www.partner.example`. Then on R1: `show access-lists`, and read the match counters on each line.
 
-## Part 6 — Break it three ways
+## Part 6: Break it three ways
 
 Do each, predict, test, then undo it before the next.
 

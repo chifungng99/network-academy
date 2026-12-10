@@ -29,6 +29,6 @@ test('WPA handshake: WPA2 wrong passphrase fails at message 2; WPA3 stops the of
   await lab.getByLabel('Security').selectOption('wpa3');
   await lab.getByLabel('An attacker is listening nearby').check();
   await lab.getByRole('button', { name: 'Show all' }).click();
-  await expect(lab.getByText('Captured exchange — nothing to crack')).toBeVisible();
+  await expect(lab.getByText('Captured exchange: nothing to crack')).toBeVisible();
   await expect(lab.getByRole('status')).toContainText('fails at SAE Confirm');
 });

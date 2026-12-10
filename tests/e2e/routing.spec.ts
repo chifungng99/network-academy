@@ -39,7 +39,7 @@ test('router decision: longest prefix, AD and default; show ip route', async ({ 
   const sim = page.getByTestId('simulation');
   await answerInOrder(sim, [
     'O 172.16.1.128/25 via R2',
-    'S 172.16.1.0/24 via R3 — lower AD',
+    'S 172.16.1.0/24 via R3: lower AD',
     'S* 0.0.0.0/0 via R2 (default)',
   ]);
   await expect(sim.getByText('Simulation complete.')).toBeVisible();
@@ -66,14 +66,14 @@ test('inter-VLAN routing: predictions and a wrong-encapsulation fault', async ({
   const sim = page.getByTestId('simulation');
   await answerAll(sim, [
     'Its default gateway, 192.168.10.1',
-    'Gi0/0.20 — tagged VLAN 20, on the same physical port it arrived on',
-    '127 — one router',
+    'Gi0/0.20: tagged VLAN 20, on the same physical port it arrived on',
+    '127: one router',
   ]);
   await expect(sim.getByText('Simulation complete.')).toBeVisible();
   await sim.getByLabel('What if…').selectOption('wrong-encap');
   await answerAll(sim, [
     'Its default gateway, 192.168.10.1',
-    'Gi0/0.20 — tagged VLAN 20, on the same physical port it arrived on',
+    'Gi0/0.20: tagged VLAN 20, on the same physical port it arrived on',
   ]);
   await sim.getByRole('tab', { name: 'Device tables' }).click();
   await sim.getByRole('tab', { name: 'PC-A' }).click();

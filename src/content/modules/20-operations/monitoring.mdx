@@ -1,16 +1,16 @@
 ---
 title: 'Monitoring: SNMP, NetFlow, syslog'
-summary: Keeping a running network healthy — polling versus push, model-driven telemetry, what to measure, baselines and thresholds, and turning data into alerts someone acts on.
+summary: 'Keeping a running network healthy: polling versus push, model-driven telemetry, what to measure, baselines and thresholds, and turning data into alerts someone acts on.'
 estMinutes: 20
 objectives: [np009:3.2, ccna2:5.3, ccna2:5.4]
 simulations: [syslog-snmp]
 glossary: [snmp, syslog, netflow, baseline, telemetry]
 sources:
-  - title: 'RFC 3416 — Version 2 of the Protocol Operations for SNMP'
+  - title: 'RFC 3416: Version 2 of the Protocol Operations for SNMP'
     url: 'https://www.rfc-editor.org/rfc/rfc3416'
-  - title: 'RFC 6241 — Network Configuration Protocol (NETCONF)'
+  - title: 'RFC 6241: Network Configuration Protocol (NETCONF)'
     url: 'https://www.rfc-editor.org/rfc/rfc6241'
-  - title: 'NIST SP 800-92 — Guide to Computer Security Log Management'
+  - title: 'NIST SP 800-92: Guide to Computer Security Log Management'
     url: 'https://csrc.nist.gov/pubs/sp/800/92/final'
 lastReviewed: '2026-11-28'
 ---
@@ -31,15 +31,15 @@ Modules 13 and 17 showed the protocols; this lesson is about using them to run a
 
 - **SNMP polling:** the manager asks each device every few minutes (`GET` on counters such as `ifInOctets`). Simple and universal, but a five-minute poll can miss a 30-second spike, and polling thousands of devices is heavy.
 - **Push:** the device sends events (syslog, traps) the moment they happen.
-- **Model-driven streaming telemetry:** the device streams chosen data (defined by YANG models) every few seconds or on change, over gRPC/gNMI or NETCONF. Higher resolution and less load than polling — the modern direction for large networks.
+- **Model-driven streaming telemetry:** the device streams chosen data (defined by YANG models) every few seconds or on change, over gRPC/gNMI or NETCONF. Higher resolution and less load than polling: the modern direction for large networks.
 
 ## What to watch
 
-- Interface **up/down**, **utilisation** and **errors** (CRC, drops) — Module 04's physical-layer problems show up here first.
+- Interface **up/down**, **utilisation** and **errors** (CRC, drops): Module 04's physical-layer problems show up here first.
 - Device **CPU, memory, temperature, power supplies**.
 - **Routing adjacencies** (OSPF, BGP) and **HSRP** state changes.
 - **Latency, jitter and loss** to key sites (synthetic probes, e.g. IP SLA).
-- **Configuration changes** and **logins** — operations and security both need these.
+- **Configuration changes** and **logins**: operations and security both need these.
 
 ## Baselines and thresholds
 

@@ -160,7 +160,7 @@ function linkDown(ctx: SimContext, device: DeviceSpec, iface: string) {
       rule: 'interface-down',
       detail: `${iface} is down/down. Its connected and local routes leave the routing table${removed.length ? ` (${removed.join('; ')})` : ''}, along with any route through it.${
         lost.length
-          ? ` OSPF sees the interface go down and drops the neighbour at once — no need to wait for the ${40} s dead interval, which only matters when a neighbour falls silent while the link stays up. ${device.label} re-originates its Router-LSA without that link and floods it to its remaining neighbours.`
+          ? ` OSPF sees the interface go down and drops the neighbour at once: no need to wait for the ${40} s dead interval, which only matters when a neighbour falls silent while the link stays up. ${device.label} re-originates its Router-LSA without that link and floods it to its remaining neighbours.`
           : ''
       }`,
     },
@@ -226,7 +226,7 @@ function receiveForMe(
         rule: 'router-tcp-refused',
         detail:
           device.nat?.outside === ifc.id
-            ? `This connection attempt came from outside to ${ip.dst}:${icmp.dstPort}. No inside host started a conversation that would have created a translation, and there is no static port forward for this port, so NAT has nowhere to send it — the packet is the router’s own, and the router has no such service. Unsolicited inbound connections therefore fail. NAT hides inside hosts as a side effect; it is not a firewall policy.`
+            ? `This connection attempt came from outside to ${ip.dst}:${icmp.dstPort}. No inside host started a conversation that would have created a translation, and there is no static port forward for this port, so NAT has nowhere to send it: the packet is the router’s own, and the router has no such service. Unsolicited inbound connections therefore fail. NAT hides inside hosts as a side effect; it is not a firewall policy.`
             : `The router has no service on port ${icmp.dstPort}.`,
       },
     });
@@ -279,7 +279,7 @@ function forward(
         detail: `Every router decrements TTL by 1 and must not forward a packet whose TTL would reach 0. This stops packets circling forever in a routing loop. ${
           device.suppressTimeExceeded
             ? `Normally it would report this with ICMP Time Exceeded, but ${device.label} is set up not to: a security policy filters ICMP Time Exceeded at this hop, so the sender hears nothing.`
-            : `${device.label} reports it to the sender with ICMP Time Exceeded — the same message traceroute uses to discover each hop.`
+            : `${device.label} reports it to the sender with ICMP Time Exceeded, the same message traceroute uses to discover each hop.`
         }`,
       },
     });
@@ -320,7 +320,7 @@ function forward(
   const howReached = !viaNextHop
     ? `The destination's network is directly attached to ${exit.id}, so the next hop is the destination itself.`
     : !best.nextHop
-      ? `The route names only an exit interface (${exit.id}), so ${device.label} treats ${ip.dst} as if it were on that link and ARPs for it directly — which only works if something answers (proxy ARP). Prefer routes with a next-hop address on Ethernet.`
+      ? `The route names only an exit interface (${exit.id}), so ${device.label} treats ${ip.dst} as if it were on that link and ARPs for it directly, which only works if something answers (proxy ARP). Prefer routes with a next-hop address on Ethernet.`
       : best.gateway && best.gateway !== best.nextHop
         ? `It is ${sourceName[best.source]} via ${best.nextHop}, which is not on a connected subnet; ${device.label} looks up ${best.nextHop} in turn (a recursive lookup) and finds it reachable via ${best.gateway} out of ${exit.id}.`
         : `It is ${sourceName[best.source]}: "send it to ${best.nextHop}", which is reachable out of ${exit.id}.`;
@@ -442,7 +442,7 @@ function sendIcmpError(
     summary: `${device.label} sends ICMP ${type === 11 ? 'Time Exceeded' : 'Destination Unreachable'} back to ${original.src}`,
     decision: {
       rule: type === 11 ? 'icmp-time-exceeded' : 'icmp-unreachable',
-      detail: `The error is a brand-new packet from ${src} — the interface it leaves by, towards ${original.src}${exit && exit.id !== ingress.id ? ` (not ${ipOf(ingress)}, where the bad packet arrived)` : ', which here is also where the bad packet arrived'}. It carries the original IP header and first 8 bytes, so the sender can match it to the packet that failed.`,
+      detail: `The error is a brand-new packet from ${src}: the interface it leaves by, towards ${original.src}${exit && exit.id !== ingress.id ? ` (not ${ipOf(ingress)}, where the bad packet arrived)` : ', which here is also where the bad packet arrived'}. It carries the original IP header and first 8 bytes, so the sender can match it to the packet that failed.`,
     },
   });
   originate(ctx, device, src, original.src, { kind: 'icmp', type, code, identifier: 0, sequence: 0, data });

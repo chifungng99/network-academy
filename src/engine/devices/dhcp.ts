@@ -1,19 +1,19 @@
 /**
  * DHCP (RFC 2131/2132): clients, servers, relay agents (ip helper-address) and DHCP snooping.
  *
- *   CLIENT — DISCOVER (broadcast, from 0.0.0.0) → OFFER → REQUEST (broadcast, naming the chosen
+ *   CLIENT: DISCOVER (broadcast, from 0.0.0.0) → OFFER → REQUEST (broadcast, naming the chosen
  *            server) → ACK; then it configures address, mask, gateway and DNS. With no answer it
  *            retries, then falls back to a link-local 169.254.x.x address (APIPA, as Windows does).
- *   SERVER — picks the scope from the relay's giaddr (or its own subnet), honours reservations,
+ *   SERVER: picks the scope from the relay's giaddr (or its own subnet), honours reservations,
  *            remembers offers and leases; a REQUEST for another server withdraws its offer.
- *   RELAY  — a router interface with a helper address turns the client's broadcast into a unicast
+ *   RELAY : a router interface with a helper address turns the client's broadcast into a unicast
  *            to the server, filling in giaddr; the server's reply comes back to the router, which
  *            delivers it on the client's segment. Other broadcasts are never forwarded.
- *   SNOOPING — a switch drops DHCP server messages (OFFER/ACK/NAK) arriving on untrusted ports.
+ *   SNOOPING: a switch drops DHCP server messages (OFFER/ACK/NAK) arriving on untrusted ports.
  *
  * Simplifications (scenario assumptions and ACCURACY.md): no ARP probe before using the address,
  * no renewal (T1/T2) or release within a scenario, no option 82, one scope per subnet, replies
- * unicast to the client's MAC (broadcast flag off) — as most clients ask.
+ * unicast to the client's MAC (broadcast flag off): as most clients ask.
  */
 import {
   inSubnet,
@@ -156,7 +156,7 @@ export function dhcpRetry(ctx: SimContext, d: DeviceSpec, xid: number, attempt: 
       kind: 'dhcp',
       layer: 7,
       transmissions: t ? [t] : [],
-      summary: `No offer yet — ${d.label} broadcasts DHCP Discover again (attempt ${attempt + 1})`,
+      summary: `No offer yet: ${d.label} broadcasts DHCP Discover again (attempt ${attempt + 1})`,
       decision: {
         rule: 'dhcp-retry',
         detail:
@@ -181,7 +181,7 @@ export function dhcpRetry(ctx: SimContext, d: DeviceSpec, xid: number, attempt: 
     summary: `${d.label} gives up on DHCP and assigns itself ${ip}/16 (APIPA)`,
     decision: {
       rule: 'dhcp-apipa',
-      detail: `No DHCP server answered. Windows (and macOS) then pick a random link-local address in 169.254.0.0/16 (APIPA, RFC 3927) with no default gateway. It can talk to other APIPA hosts on the same link, and nothing else. On a help desk, a 169.254 address means "DHCP failed" — check the server, the relay (ip helper-address) and the VLAN.`,
+      detail: `No DHCP server answered. Windows (and macOS) then pick a random link-local address in 169.254.0.0/16 (APIPA, RFC 3927) with no default gateway. It can talk to other APIPA hosts on the same link, and nothing else. On a help desk, a 169.254 address means "DHCP failed": check the server, the relay (ip helper-address) and the VLAN.`,
     },
     changes: [{ device: d.id, table: 'dhcp', op: 'update', key: 'address', after: `${ip}/16 (APIPA)` }],
   });
@@ -205,7 +205,7 @@ function clientInput(
         summary: `${d.label} ignores a second DHCP Offer (${m.yiaddr} from ${server})`,
         decision: {
           rule: 'dhcp-offer-ignored',
-          detail: `${d.label} has already accepted an offer from ${s.offer?.server}. Clients normally take the first offer that arrives — which is why a rogue DHCP server on the same LAN, answering faster than the real one behind a router, usually wins.`,
+          detail: `${d.label} has already accepted an offer from ${s.offer?.server}. Clients normally take the first offer that arrives, which is why a rogue DHCP server on the same LAN, answering faster than the real one behind a router, usually wins.`,
         },
       });
       return;
@@ -235,7 +235,7 @@ function clientInput(
       decision: {
         rule: 'dhcp-request',
         data: { server, ip: m.yiaddr, gateway: m.options.router },
-        detail: `The Offer proposes ${m.yiaddr}, mask ${m.options.subnetMask}, gateway ${m.options.router}, DNS ${m.options.dns}, for ${m.options.leaseSeconds} s. ${d.label} still has no address, so its Request is broadcast too — and that tells every server which offer it chose (option 54, server identifier ${server}). Servers whose offers were not chosen take them back.`,
+        detail: `The Offer proposes ${m.yiaddr}, mask ${m.options.subnetMask}, gateway ${m.options.router}, DNS ${m.options.dns}, for ${m.options.leaseSeconds} s. ${d.label} still has no address, so its Request is broadcast too, and that tells every server which offer it chose (option 54, server identifier ${server}). Servers whose offers were not chosen take them back.`,
       },
     });
     return;
@@ -321,7 +321,7 @@ function serverInput(
   if (!scope) {
     ctx.step({
       ...base,
-      summary: `${d.label} has no DHCP scope for ${m.giaddr !== NONE ? m.giaddr : 'this subnet'} — no offer`,
+      summary: `${d.label} has no DHCP scope for ${m.giaddr !== NONE ? m.giaddr : 'this subnet'}: no offer`,
       decision: {
         rule: 'dhcp-no-scope',
         detail: 'The server picks the scope from the relay address (giaddr) or its own subnet; none matches.',
@@ -367,7 +367,7 @@ function serverInput(
     if (!got) {
       ctx.step({
         ...base,
-        summary: `${d.label}: scope ${scope.network} is exhausted — no offer`,
+        summary: `${d.label}: scope ${scope.network} is exhausted, no offer`,
         decision: { rule: 'dhcp-exhausted', detail: 'Every address in the pool is leased.' },
       });
       return;
@@ -474,7 +474,7 @@ export function dhcpRouterInput(
         summary: `${d.label} relays the DHCP ${typeName(m.type)} to ${ifc.helperAddress} (ip helper-address), with giaddr ${me}`,
         decision: {
           rule: 'dhcp-relay',
-          detail: `Routers never forward broadcasts — but ${ifc.id} has ip helper-address ${ifc.helperAddress}. So ${d.label} acts as a DHCP relay agent: it takes the broadcast, writes its own interface address into giaddr (${me}: "the client is on my ${parseCidr(ifc.ip!).address}/${parseCidr(ifc.ip!).prefix} segment"), adds one to hops, and sends it as an ordinary unicast to the server.`,
+          detail: `Routers never forward broadcasts, but ${ifc.id} has ip helper-address ${ifc.helperAddress}. So ${d.label} acts as a DHCP relay agent: it takes the broadcast, writes its own interface address into giaddr (${me}: "the client is on my ${parseCidr(ifc.ip!).address}/${parseCidr(ifc.ip!).prefix} segment"), adds one to hops, and sends it as an ordinary unicast to the server.`,
         },
       });
       send(packet(ctx, d, me, ifc.helperAddress, DHCP_SERVER_PORT, DHCP_SERVER_PORT, relayed));
@@ -487,7 +487,7 @@ export function dhcpRouterInput(
       summary: `${d.label} does not forward the broadcast${isDhcp ? ' (no ip helper-address on ' + ifc.id + ')' : ''}`,
       decision: {
         rule: 'broadcast-not-forwarded',
-        detail: `255.255.255.255 is a limited broadcast: it never leaves the local network. Routers are the edge of the broadcast domain.${isDhcp ? ` A DHCP server on another subnet will never hear this Discover — unless the router is configured as a DHCP relay (ip helper-address on ${ifc.id}).` : ''}`,
+        detail: `255.255.255.255 is a limited broadcast: it never leaves the local network. Routers are the edge of the broadcast domain.${isDhcp ? ` A DHCP server on another subnet will never hear this Discover, unless the router is configured as a DHCP relay (ip helper-address on ${ifc.id}).` : ''}`,
       },
     });
     return true;
@@ -541,7 +541,7 @@ export function dhcpSnoopingBlocks(
     summary: `DHCP snooping: ${d.label} drops a DHCP ${typeName(m.type)} from untrusted port ${ingress}`,
     decision: {
       rule: 'dhcp-snooping-drop',
-      detail: `ip dhcp snooping is on, and only ${d.dhcpSnooping.trusted.join(', ')} ${d.dhcpSnooping.trusted.length > 1 ? 'are' : 'is'} trusted (ip dhcp snooping trust) — the uplink towards the real DHCP server. Server messages (Offer, Ack, NAK) arriving on any other port must come from a rogue server, so they are dropped. Clients' Discovers and Requests are still allowed in on every port.`,
+      detail: `ip dhcp snooping is on, and only ${d.dhcpSnooping.trusted.join(', ')} ${d.dhcpSnooping.trusted.length > 1 ? 'are' : 'is'} trusted (ip dhcp snooping trust): the uplink towards the real DHCP server. Server messages (Offer, Ack, NAK) arriving on any other port must come from a rogue server, so they are dropped. Clients' Discovers and Requests are still allowed in on every port.`,
     },
   });
   return true;

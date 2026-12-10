@@ -1,35 +1,35 @@
 ---
 title: Encrypted DNS and DNS security
-summary: What can go wrong with DNS — eavesdropping, spoofing and cache poisoning, tunnelling — and the defences — DoT, DoH, DNSSEC and protective DNS.
+summary: 'What can go wrong with DNS (eavesdropping, spoofing and cache poisoning, tunnelling), and the defences: DoT, DoH, DNSSEC and protective DNS.'
 estMinutes: 20
 objectives: [np009:4.1, np009:4.2, np009:3.4]
 simulations: []
 glossary: [dns, dns-resolver]
 sources:
-  - title: 'RFC 7858 — DNS over TLS (DoT)'
+  - title: 'RFC 7858: DNS over TLS (DoT)'
     url: 'https://www.rfc-editor.org/rfc/rfc7858'
-  - title: 'RFC 8484 — DNS Queries over HTTPS (DoH)'
+  - title: 'RFC 8484: DNS Queries over HTTPS (DoH)'
     url: 'https://www.rfc-editor.org/rfc/rfc8484'
-  - title: 'RFC 9250 — DNS over Dedicated QUIC Connections (DoQ)'
+  - title: 'RFC 9250: DNS over Dedicated QUIC Connections (DoQ)'
     url: 'https://www.rfc-editor.org/rfc/rfc9250'
-  - title: 'RFC 4033 — DNS Security Introduction and Requirements (DNSSEC)'
+  - title: 'RFC 4033: DNS Security Introduction and Requirements (DNSSEC)'
     url: 'https://www.rfc-editor.org/rfc/rfc4033'
 lastReviewed: '2026-11-26'
 ---
 
 # Encrypted DNS and DNS security
 
-Classic DNS is unauthenticated plaintext over UDP. That creates two separate problems — **privacy** and **integrity** — with different solutions.
+Classic DNS is unauthenticated plaintext over UDP. That creates two separate problems, **privacy** and **integrity**, with different solutions.
 
 ## Privacy: encrypting the transport
 
 Anyone on the path can see every name you look up. Encrypted DNS hides queries between the client and its resolver:
 
-| Protocol           | Transport      | Port                                         |
-| ------------------ | -------------- | -------------------------------------------- |
-| **DoT** (RFC 7858) | DNS over TLS   | TCP 853                                      |
-| **DoH** (RFC 8484) | DNS over HTTPS | TCP 443 (or HTTP/3) — looks like web traffic |
-| **DoQ** (RFC 9250) | DNS over QUIC  | UDP 853                                      |
+| Protocol           | Transport      | Port                                        |
+| ------------------ | -------------- | ------------------------------------------- |
+| **DoT** (RFC 7858) | DNS over TLS   | TCP 853                                     |
+| **DoH** (RFC 8484) | DNS over HTTPS | TCP 443 (or HTTP/3): looks like web traffic |
+| **DoQ** (RFC 9250) | DNS over QUIC  | UDP 853                                     |
 
 The resolver still sees everything; encryption only protects the path to it.
 
@@ -48,7 +48,7 @@ DNSSEC proves an answer is authentic; it doesn't encrypt anything. Encrypted DNS
 
 ## Protective DNS
 
-Organisations send all DNS through resolvers that block known-malicious domains (protective DNS / DNS filtering) and log every query — one of the richest sources of security telemetry. Endpoints using **DoH directly to a public resolver** bypass this, so enterprises typically disable it in browsers by policy or allow only their own DoH resolver.
+Organisations send all DNS through resolvers that block known-malicious domains (protective DNS / DNS filtering) and log every query: one of the richest sources of security telemetry. Endpoints using **DoH directly to a public resolver** bypass this, so enterprises typically disable it in browsers by policy or allow only their own DoH resolver.
 
 <ConsultantLens>
   Two quick checks with big pay-offs: can a workstation reach any DNS server on the internet directly (UDP/TCP

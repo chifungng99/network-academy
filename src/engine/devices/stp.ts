@@ -1,18 +1,18 @@
 /**
  * Spanning tree for switches: IEEE 802.1D (Cisco PVST+) and, in a simplified form, 802.1w (Rapid PVST+).
  *
- *   ELECT  — every switch starts by claiming to be the root and sends BPDUs. A switch that hears of
+ *   ELECT : every switch starts by claiming to be the root and sends BPDUs. A switch that hears of
  *            a better (lower) root bridge ID adopts it and passes the news on.
- *   ROLES  — root port: the best path to the root (lowest cost, then sender bridge ID, then sender
+ *   ROLES: root port: the best path to the root (lowest cost, then sender bridge ID, then sender
  *            port ID). Designated port: the best port on each link towards the root. Every other
  *            port is an alternate (or backup) port and blocks.
- *   STATES — 802.1D: blocking → listening → learning → forwarding, one forward delay (15 s) each for
+ *   STATES: 802.1D: blocking → listening → learning → forwarding, one forward delay (15 s) each for
  *            listening and learning. Rapid: discarding → forwarding as soon as the link's
  *            proposal/agreement handshake completes. PortFast edge ports forward at once.
  *
  * Simplifications (stated in scenario assumptions and ACCURACY.md): one instance (shown as VLAN 1)
  * rather than one per VLAN; BPDUs are sent when a switch starts and whenever its information
- * changes — the 2-second hello and max-age expiry are not simulated; the RSTP proposal/agreement
+ * changes: the 2-second hello and max-age expiry are not simulated; the RSTP proposal/agreement
  * handshake is represented by a short delay, not by its own BPDUs; topology change notifications
  * and MAC-table flushing are not modelled.
  */
@@ -270,7 +270,7 @@ export function startStp(ctx: SimContext, device: DeviceSpec) {
     summary: `${device.label} starts spanning tree and claims to be the root (bridge ID ${formatBridgeId(bridgeId)})`,
     decision: {
       rule: 'stp-start',
-      detail: `${device.label} runs ${name}. Knowing nothing yet, it assumes it is the root bridge and sends a BPDU out of every connected port saying so: root ${formatBridgeId(bridgeId)} — priority ${cfg.priority ?? 32768} plus VLAN ${VLAN} (the extended system ID), then its MAC address. ${
+      detail: `${device.label} runs ${name}. Knowing nothing yet, it assumes it is the root bridge and sends a BPDU out of every connected port saying so: root ${formatBridgeId(bridgeId)}, priority ${cfg.priority ?? 32768} plus VLAN ${VLAN} (the extended system ID), then its MAC address. ${
         mode === 'rapid-pvst'
           ? 'Its ports stay discarding until their roles are agreed with the neighbour.'
           : `Its ports go to listening: for the next ${forwardDelay(device) / 1000} s they exchange BPDUs but drop all data.`
@@ -315,7 +315,7 @@ export function receiveBpdu(
     ctx.step({
       ...base,
       kind: 'stp',
-      summary: `BPDU guard: ${device.label} puts ${ingress} into err-disabled state — a switch was plugged into an edge port`,
+      summary: `BPDU guard: ${device.label} puts ${ingress} into err-disabled state: a switch was plugged into an edge port`,
       decision: {
         rule: 'bpdu-guard',
         detail: `${ingress} has spanning-tree bpduguard enabled, so it must never receive a BPDU. One just arrived (from bridge ${formatBridgeId(bpdu.bridgeId)}), so the switch shuts the port down: %SPANTREE-2-BLOCK_BPDUGUARD, then err-disabled. The rest of the network never hears the BPDU, and the tree is unchanged.`,
@@ -444,7 +444,7 @@ export function receiveBpdu(
       ? `${device.label} makes ${blocked
           .filter(([id]) => roleChanges.includes(id))
           .map(([id]) => id)
-          .join(', ')} an alternate port and blocks it — the loop is broken`
+          .join(', ')} an alternate port and blocks it: the loop is broken`
       : `${device.label} updates its port roles: ${rolesTable(next)}`;
   const why = rootChanged
     ? `The BPDU on ${ingress} says: ${claim}. That root has a lower bridge ID than ${formatBridgeId(before.rootId)}, so ${device.label} stops claiming to be root. Its root port is the port with the cheapest path to the root: ${rp} (sender's cost ${next.ports[rp!]!.received!.rootCost} + port cost ${next.ports[rp!]!.cost} = ${next.rootCost}).`
@@ -503,10 +503,10 @@ export function forwardDelayExpired(ctx: SimContext, device: DeviceSpec, port: I
     decision: {
       rule: `stp-${to}`,
       detail: fast
-        ? `${port} is a ${p.role} port. The RSTP proposal/agreement handshake with the neighbour has completed (in milliseconds — no timers), so the port goes straight to forwarding.`
+        ? `${port} is a ${p.role} port. The RSTP proposal/agreement handshake with the neighbour has completed (in milliseconds, with no timers), so the port goes straight to forwarding.`
         : to === 'learning'
           ? `${fd} s (the forward delay) in ${from} without hearing anything that changes ${port}'s role. Now it starts learning: it records source MAC addresses so it won't have to flood everything once it forwards, but still drops data frames.${fallback}`
-          : `Another ${fd} s in learning. ${port} now forwards data — ${2 * fd} s after it came up. This wait is why a PC on a port without PortFast can't get a DHCP address for the first half-minute.${fallback}`,
+          : `Another ${fd} s in learning. ${port} now forwards data, ${2 * fd} s after it came up. This wait is why a PC on a port without PortFast can't get a DHCP address for the first half-minute.${fallback}`,
       data: { port, state: to },
     },
     changes: [{ device: device.id, table: 'stp', op: 'update', key: port, before: from, after: to }],

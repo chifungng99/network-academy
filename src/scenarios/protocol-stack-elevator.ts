@@ -49,13 +49,13 @@ export const protocolStackElevator = defineScenario({
   id: 'protocol-stack-elevator',
   title: 'The protocol stack elevator',
   summary:
-    'PC-A asks SRV1 for a web page. Watch the request go down PC-A’s stack, across the wire as bits, up and down again inside each switch and the router, and up SRV1’s stack — one header at a time. Open the Layers view.',
+    'PC-A asks SRV1 for a web page. Watch the request go down PC-A’s stack, across the wire as bits, up and down again inside each switch and the router, and up SRV1’s stack: one header at a time. Open the Layers view.',
   defaultLabel: 'Default: a web request (caches warm)',
   topology: withWebServer(twoSubnetOffice),
   initial: WARM,
   actions: [{ at: 0, device: 'PC-A', action: { type: 'http-get', url: `http://${SRV}/` } }],
   assumptions: [
-    'PC-A fetches http://192.168.20.10/ — plain HTTP by IP address, so there is no DNS and no TLS to distract from the layers.',
+    'PC-A fetches http://192.168.20.10/: plain HTTP by IP address, so there is no DNS and no TLS to distract from the layers.',
     'Every ARP cache and MAC address table is already filled, so the only frames are the TCP connection and the HTTP request and response.',
     'Two subnets joined by R1; SW1 and SW2 are Layer 2 switches. Placing protocols in the OSI model is partly convention: the Layers view uses the usual teaching positions.',
     'The Layers view shows headers with their real sizes. Ethernet’s preamble and the inter-frame gap (which the physical layer adds) are not shown.',
@@ -64,12 +64,12 @@ export const protocolStackElevator = defineScenario({
     {
       match: { kind: 'app', device: 'PC-A' },
       title: 'It starts at the top: Layer 7',
-      body: 'The browser wants a page. That request is **application data** — Layer 7. It knows nothing about cables, MAC addresses or routers; it hands its request down to the layers below and lets them deliver it.\n\nSwitch to the **Layers** tab if it isn’t open, and keep it open as you step.',
+      body: 'The browser wants a page. That request is **application data**: Layer 7. It knows nothing about cables, MAC addresses or routers; it hands its request down to the layers below and lets them deliver it.\n\nSwitch to the **Layers** tab if it isn’t open, and keep it open as you step.',
     },
     {
       match: { kind: 'tcp', device: 'PC-A', rule: 'tcp-active-open' },
       title: 'Layer 4 sets up a conversation',
-      body: 'Before any data can go, TCP (Layer 4, Transport) opens a connection with a **SYN**. A segment with just a TCP header — no application data yet. TCP adds **ports**: 80 for the web server, a random one for the browser.',
+      body: 'Before any data can go, TCP (Layer 4, Transport) opens a connection with a **SYN**. A segment with just a TCP header: no application data yet. TCP adds **ports**: 80 for the web server, a random one for the browser.',
     },
     {
       match: { kind: 'transmit', device: 'PC-A', nth: 1 },
@@ -80,7 +80,7 @@ export const protocolStackElevator = defineScenario({
     {
       match: { kind: 'forward', device: 'SW1', nth: 1 },
       title: 'A switch only goes up to Layer 2',
-      body: 'SW1 reads the bits back into a frame, checks the **destination MAC** in the Ethernet header, finds it in its MAC table and forwards the frame out of one port. It never looks at the IP header or above — those are hatched in the Layers view: carried, not read.',
+      body: 'SW1 reads the bits back into a frame, checks the **destination MAC** in the Ethernet header, finds it in its MAC table and forwards the frame out of one port. It never looks at the IP header or above. Those are hatched in the Layers view: carried, not read.',
     },
     {
       match: { kind: 'route-lookup', device: 'R1', nth: 1 },
@@ -106,18 +106,18 @@ export const protocolStackElevator = defineScenario({
     {
       match: { kind: 'app-data', device: 'SRV1', rule: 'http-response' },
       title: 'All the way up to Layer 7',
-      body: 'Only SRV1 — the destination — unwraps every layer and reads the HTTP request. It builds the response at Layer 7 and the whole process runs in reverse.',
+      body: 'Only SRV1, the destination, unwraps every layer and reads the HTTP request. It builds the response at Layer 7 and the whole process runs in reverse.',
     },
     {
       match: { kind: 'complete', device: 'PC-A' },
       title: 'The elevator, end to end',
-      body: '**Hosts** use all the layers. **Routers** go up to Layer 3. **Switches** go up to Layer 2. Every device reads only the headers it needs, and each layer talks only to the same layer on the other side — TCP to TCP, IP to IP — using the layers below as its delivery service.\n\nTry the what-if: a ping only goes up to Layer 3 even at the hosts, because ICMP has no transport layer.',
+      body: '**Hosts** use all the layers. **Routers** go up to Layer 3. **Switches** go up to Layer 2. Every device reads only the headers it needs, and each layer talks only to the same layer on the other side (TCP to TCP, IP to IP), using the layers below as its delivery service.\n\nTry the what-if: a ping only goes up to Layer 3 even at the hosts, because ICMP has no transport layer.',
     },
     {
       variants: ['ping'],
       match: { kind: 'app', device: 'PC-A' },
       title: 'A ping starts at Layer 3',
-      body: 'Ping uses **ICMP**, which travels directly inside IP. There is no TCP or UDP header and no port — so this time the stack only has three layers of headers to add.',
+      body: 'Ping uses **ICMP**, which travels directly inside IP. There is no TCP or UDP header and no port, so this time the stack only has three layers of headers to add.',
     },
     {
       variants: ['ping'],
@@ -129,7 +129,7 @@ export const protocolStackElevator = defineScenario({
       variants: ['ping'],
       match: { kind: 'complete', device: 'PC-A' },
       title: 'Only three layers',
-      body: 'Every device stopped at Layer 3 or below. Because ICMP sits inside IP, firewalls often treat it separately from TCP and UDP — and why “ping works but the website doesn’t” points to a problem at Layer 4 or above.',
+      body: 'Every device stopped at Layer 3 or below. Because ICMP sits inside IP, firewalls often treat it separately from TCP and UDP, and why “ping works but the website doesn’t” points to a problem at Layer 4 or above.',
     },
   ],
   checkpoints: [
@@ -145,21 +145,21 @@ export const protocolStackElevator = defineScenario({
       ],
       answer: (step) => (step.frame ? 'eth' : 'tcp'),
       explanation:
-        'Encapsulation works from the top down, so the last header added — Ethernet, at Layer 2 — is on the outside. The receiver reads it first.',
+        'Encapsulation works from the top down, so the last header added (Ethernet, at Layer 2) is on the outside. The receiver reads it first.',
     },
     {
       id: 'switch-depth',
       match: { kind: 'forward', device: 'SW1', nth: 1 },
       prompt: 'How far up the stack does SW1 go to decide where to send the frame?',
       options: [
-        { id: 'l1', label: 'Layer 1 — it just repeats the bits' },
-        { id: 'l2', label: 'Layer 2 — it reads the destination MAC' },
-        { id: 'l3', label: 'Layer 3 — it reads the destination IP' },
-        { id: 'l4', label: 'Layer 4 — it reads the port number' },
+        { id: 'l1', label: 'Layer 1: it just repeats the bits' },
+        { id: 'l2', label: 'Layer 2: it reads the destination MAC' },
+        { id: 'l3', label: 'Layer 3: it reads the destination IP' },
+        { id: 'l4', label: 'Layer 4: it reads the port number' },
       ],
       answer: layerOption,
       explanation:
-        'A Layer 2 switch reads the Ethernet header — the destination MAC — and nothing above it. (Repeating bits without reading them is what a hub did.)',
+        'A Layer 2 switch reads the Ethernet header, the destination MAC, and nothing above it. (Repeating bits without reading them is what a hub did.)',
     },
     {
       id: 'router-depth',
@@ -173,7 +173,7 @@ export const protocolStackElevator = defineScenario({
       ],
       answer: layerOption,
       explanation:
-        'Routing decisions use the destination IP address in the Layer 3 header. Plain routers never need to read TCP or HTTP (firewalls and load balancers do — they go higher).',
+        'Routing decisions use the destination IP address in the Layer 3 header. Plain routers never need to read TCP or HTTP (firewalls and load balancers do: they go higher).',
     },
     {
       id: 'server-depth',
@@ -182,7 +182,7 @@ export const protocolStackElevator = defineScenario({
       options: [
         { id: 'l3', label: 'Layer 3' },
         { id: 'l4', label: 'Layer 4' },
-        { id: 'l7', label: 'Layer 7 — the web server reads the request' },
+        { id: 'l7', label: 'Layer 7: the web server reads the request' },
       ],
       answer: layerOption,
       explanation:

@@ -40,7 +40,7 @@ const withReservation = (t: Topology): Topology => ({
 /** Module 12 flagship: a PC with no address gets one from a server on another subnet. */
 export const dhcpDora = defineScenario({
   id: 'dhcp-dora',
-  title: 'DHCP: Discover, Offer, Request, Ack — through a relay',
+  title: 'DHCP: Discover, Offer, Request, Ack: through a relay',
   summary:
     'PC-A boots with no IP address. Its DHCP server is on another subnet, behind R1. Watch the four messages of DORA, and how R1’s ip helper-address carries them across a router that never forwards broadcasts.',
   defaultLabel: 'Default: R1 relays to DHCP1',
@@ -53,8 +53,8 @@ export const dhcpDora = defineScenario({
   narration: [
     {
       match: { kind: 'dhcp', rule: 'dhcp-discover' },
-      title: 'D — Discover',
-      body: 'PC-A knows nothing: no address, no subnet, no gateway, no server. So it broadcasts from **0.0.0.0** to **255.255.255.255** (UDP 68 → 67), carrying its MAC address. Every device on the LAN receives it — but no DHCP server is on this LAN.',
+      title: 'D: Discover',
+      body: 'PC-A knows nothing: no address, no subnet, no gateway, no server. So it broadcasts from **0.0.0.0** to **255.255.255.255** (UDP 68 → 67), carrying its MAC address. Every device on the LAN receives it, but no DHCP server is on this LAN.',
     },
     {
       exceptVariants: ['no-helper'],
@@ -65,20 +65,20 @@ export const dhcpDora = defineScenario({
     {
       match: { kind: 'dhcp', rule: 'dhcp-offer' },
       exceptVariants: ['no-helper', 'reservation'],
-      title: 'O — Offer',
-      body: 'DHCP1 uses giaddr to choose the right scope — 192.168.10.0/24 — and offers the first free address, with mask, gateway, DNS server and lease time. The Offer goes back to R1, which delivers it to PC-A’s MAC address.',
+      title: 'O: Offer',
+      body: 'DHCP1 uses giaddr to choose the right scope, 192.168.10.0/24, and offers the first free address, with mask, gateway, DNS server and lease time. The Offer goes back to R1, which delivers it to PC-A’s MAC address.',
     },
     {
       exceptVariants: ['no-helper'],
       match: { kind: 'dhcp', rule: 'dhcp-request' },
-      title: 'R — Request',
+      title: 'R: Request',
       body: 'PC-A accepts. It still has no address, so the **Request** is broadcast too: that way every server on the network learns which offer was chosen (option 54, server identifier).',
     },
     {
       exceptVariants: ['no-helper'],
       match: { kind: 'dhcp', rule: 'dhcp-bound' },
-      title: 'A — Ack',
-      body: 'DHCP1 commits the lease and confirms with an **Ack**. PC-A configures its address, mask, default gateway and DNS server — open its device tables. It will try to renew at half the lease time (T1).',
+      title: 'A: Ack',
+      body: 'DHCP1 commits the lease and confirms with an **Ack**. PC-A configures its address, mask, default gateway and DNS server: open its device tables. It will try to renew at half the lease time (T1).',
     },
     {
       exceptVariants: ['no-helper'],
@@ -111,10 +111,10 @@ export const dhcpDora = defineScenario({
       match: { kind: 'dhcp', rule: 'dhcp-discover' },
       prompt: 'PC-A has no IP address at all. Where does it send its DHCP Discover?',
       options: [
-        { id: 'broadcast', label: 'To 255.255.255.255, from 0.0.0.0 — a broadcast' },
+        { id: 'broadcast', label: 'To 255.255.255.255, from 0.0.0.0: a broadcast' },
         { id: 'gateway', label: 'To its default gateway' },
         { id: 'server', label: 'To the DHCP server’s address' },
-        { id: 'apipa', label: 'Nowhere — it uses 169.254.x.x first' },
+        { id: 'apipa', label: 'Nowhere: it uses 169.254.x.x first' },
       ],
       answer: (s: TraceStep) => {
         const p = s.transmissions?.[0]?.frame.payload;

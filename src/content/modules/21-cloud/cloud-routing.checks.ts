@@ -144,7 +144,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'c',
-        label: 'Nothing — private subnets have no routes at all',
+        label: 'Nothing: private subnets have no routes at all',
       },
       {
         id: 'd',

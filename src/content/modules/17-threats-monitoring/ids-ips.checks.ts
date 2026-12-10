@@ -153,7 +153,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'A false negative — an attack with no alert',
+        label: 'A false negative: an attack with no alert',
       },
       {
         id: 'c',

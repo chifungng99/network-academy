@@ -47,7 +47,7 @@ export interface InterfaceSpec {
   hsrp?: HsrpConfig;
   /** Hosts: get the address, gateway and DNS server from DHCP (leave `ip` unset). */
   dhcp?: boolean;
-  /** Router interfaces: DHCP relay (ip helper-address) — forward DHCP broadcasts to this server. */
+  /** Router interfaces: DHCP relay (ip helper-address), forward DHCP broadcasts to this server. */
   helperAddress?: Ipv4;
   /** Router interfaces: IPv4 access lists applied here (ip access-group <name> in|out). */
   accessGroup?: { in?: string; out?: string };
@@ -323,7 +323,7 @@ export interface IpsecConfig {
   remote: string;
   /** IKE/IPsec proposals this router offers or accepts, in order of preference. */
   proposals: IpsecProposal[];
-  /** Which pre-shared key this router has (an illustrative label — peers must have the same one). */
+  /** Which pre-shared key this router has (an illustrative label: peers must have the same one). */
   pskId: string;
 }
 

@@ -33,7 +33,7 @@ export const questions: QuestionInput[] = [
   {
     id: 'do-l3',
     type: 'single',
-    prompt: 'Which document shows subnets, VLANs and routing domains — how traffic flows?',
+    prompt: 'Which document shows subnets, VLANs and routing domains: how traffic flows?',
     options: [
       {
         id: 'a',
@@ -209,7 +209,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Undocumented devices are usually unmanaged — unpatched and unmonitored',
+        label: 'Undocumented devices are usually unmanaged: unpatched and unmonitored',
       },
       {
         id: 'c',

@@ -1,6 +1,6 @@
 /**
- * Content schemas. Lesson frontmatter and question banks are validated with Zod — at runtime in
- * development and in the content integrity tests — so a typo in an objective ID or simulation ID
+ * Content schemas. Lesson frontmatter and question banks are validated with Zod: at runtime in
+ * development and in the content integrity tests, so a typo in an objective ID or simulation ID
  * fails the build instead of silently breaking a lesson.
  */
 import { z } from 'zod';

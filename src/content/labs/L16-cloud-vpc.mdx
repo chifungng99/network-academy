@@ -1,7 +1,7 @@
 ---
 number: 16
 title: 'Hybrid cloud: a VPC with public and private subnets'
-summary: Design a cloud network on paper — subnets, route tables, gateways, security groups and network ACLs — then test every decision in the in-app VPC packet walk, break each piece in turn, plan the site-to-site VPN to the office, and map it all to Azure. No cloud account needed.
+summary: Design a cloud network on paper (subnets, route tables, gateways, security groups and network ACLs), then test every decision in the in-app VPC packet walk, break each piece in turn, plan the site-to-site VPN to the office, and map it all to Azure. No cloud account needed.
 tools: [In-app VPC packet walk, AWS (optional)]
 level: Advanced
 estMinutes: 75
@@ -9,23 +9,23 @@ topics:
   [21-cloud/vpc-vnet, 21-cloud/gateways, 21-cloud/cloud-routing, 21-cloud/cloud-filtering, 21-cloud/hybrid]
 objectives: [np009:1.3, np009:4.3, np009:1.8]
 sources:
-  - title: 'AWS — What is Amazon VPC?'
+  - title: 'AWS: What is Amazon VPC?'
     url: 'https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html'
-  - title: 'AWS — Route tables'
+  - title: 'AWS: Route tables'
     url: 'https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html'
-  - title: 'AWS — Security groups'
+  - title: 'AWS: Security groups'
     url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html'
-  - title: 'AWS — Network ACLs'
+  - title: 'AWS: Network ACLs'
     url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html'
-  - title: 'AWS — NAT gateways'
+  - title: 'AWS: NAT gateways'
     url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html'
-  - title: 'AWS — What is AWS Site-to-Site VPN?'
+  - title: 'AWS: What is AWS Site-to-Site VPN?'
     url: 'https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html'
-  - title: 'AWS — Amazon VPC pricing (for the optional appendix)'
+  - title: 'AWS: Amazon VPC pricing (for the optional appendix)'
     url: 'https://aws.amazon.com/vpc/pricing/'
-  - title: 'AWS — Free Tier (for the optional appendix)'
+  - title: 'AWS: Free Tier (for the optional appendix)'
     url: 'https://aws.amazon.com/free/'
-  - title: 'Microsoft Learn — What is Azure Virtual Network?'
+  - title: 'Microsoft Learn: What is Azure Virtual Network?'
     url: 'https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview'
 lastReviewed: '2026-12-02'
 ---
@@ -60,7 +60,7 @@ One VPC, **10.0.0.0/16**, in AWS terms:
 
 All public addresses are documentation addresses (RFC 5737).
 
-## Part 1 — Design on paper first
+## Part 1: Design on paper first
 
 Before opening the packet walk, write down:
 
@@ -78,13 +78,13 @@ Before opening the packet walk, write down:
 - Peered VPC's analytics server → app server (TCP 8080)
 - On-premises admin → web server (SSH)
 
-## Part 2 — Walk every connection
+## Part 2: Walk every connection
 
 Here's the network, with everything configured. Choose each connection in turn and read the walk: the request, then the reply, through every route table, gateway, ACL and security group. Compare each step with your paper design.
 
 <VpcPacketWalk />
 
-## Part 3 — Break it, one piece at a time
+## Part 3: Break it, one piece at a time
 
 For each setting below: **predict** which connections it will break, and where (on the request or on the reply), then switch it off, walk the connections, and switch it back on.
 
@@ -95,7 +95,7 @@ For each setting below: **predict** which connections it will break, and where (
 5. Private route table: 10.1.0.0/16 → peering connection
 6. Site-to-site VPN tunnel up
 
-## Part 4 — Plan the VPN and the peering
+## Part 4: Plan the VPN and the peering
 
 1. **VPN.** List the AWS parts: a **customer gateway** (the office router's public address), a **virtual private gateway** attached to the VPC (or a transit gateway), and a **Site-to-Site VPN connection** between them, with two IPsec tunnels for redundancy. Which route tables need 172.16.0.0/16, and pointing where? What does the office router need?
 2. **Peering.** The peered VPC's route table also needs a route. Which one? Why can't 10.1.0.0/16 overlap 10.0.0.0/16?

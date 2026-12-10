@@ -1,21 +1,21 @@
 ---
 title: NTP
-summary: Why every network device needs the right time, how NTP's strata and clients and servers work, configuring and verifying it on IOS — and securing it.
+summary: Why every network device needs the right time, how NTP's strata and clients and servers work, configuring and verifying it on IOS, and securing it.
 estMinutes: 15
 objectives: [np009:3.4, np009:1.4]
 simulations: []
 glossary: [udp]
 sources:
-  - title: 'RFC 5905 — Network Time Protocol Version 4'
+  - title: 'RFC 5905: Network Time Protocol Version 4'
     url: 'https://www.rfc-editor.org/rfc/rfc5905'
-  - title: 'RFC 8915 — Network Time Security for NTP (NTS)'
+  - title: 'RFC 8915: Network Time Security for NTP (NTS)'
     url: 'https://www.rfc-editor.org/rfc/rfc8915'
 lastReviewed: '2026-11-26'
 ---
 
 # NTP
 
-Clocks drift. Without synchronisation, devices disagree by seconds or minutes within weeks — and a surprising amount breaks:
+Clocks drift. Without synchronisation, devices disagree by seconds or minutes within weeks, and a surprising amount breaks:
 
 - **Logs** from different devices can't be correlated during an incident.
 - **Kerberos** (Active Directory sign-in) rejects tickets if clocks differ by more than 5 minutes.
@@ -50,10 +50,10 @@ R1# show ntp associations
 *~10.0.50.123     192.0.2.1        2     45     64   377  1.204  -0.315  0.871
 ```
 
-`*` marks the server currently synchronised with; `reach 377` (octal) means the last eight polls all succeeded. A router can also serve time to others (`ntp master` makes it an authoritative source — use only in labs or isolated networks).
+`*` marks the server currently synchronised with; `reach 377` (octal) means the last eight polls all succeeded. A router can also serve time to others (`ntp master` makes it an authoritative source: use only in labs or isolated networks).
 
 <ConsultantLens>
-  Check that every device logs in one time zone (UTC is easiest) with synchronised clocks — otherwise an
+  Check that every device logs in one time zone (UTC is easiest) with synchronised clocks: otherwise an
   incident timeline is guesswork. And restrict who may query or control NTP servers: open NTP servers with
   `monlist` enabled were abused for some of the largest amplification DDoS attacks. Authenticate time sources
   (NTP symmetric keys, or NTS, RFC 8915) where a forged time could matter.

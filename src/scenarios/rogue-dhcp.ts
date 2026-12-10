@@ -44,12 +44,12 @@ const withSnooping = (t: Topology): Topology => ({
   devices: t.devices.map((d) => (d.id === 'SW1' ? { ...d, dhcpSnooping: { trusted: ['Gi1/0/24'] } } : d)),
 });
 
-/** Module 12 flagship: a rogue DHCP server wins the race — and DHCP snooping stops it. */
+/** Module 12 flagship: a rogue DHCP server wins the race, and DHCP snooping stops it. */
 export const rogueDhcp = defineScenario({
   id: 'rogue-dhcp',
   title: 'Rogue DHCP and DHCP snooping',
   summary:
-    'Someone plugs a laptop running its own DHCP server into the office LAN. PC-A asks for an address. Who answers first — and what does that hand the attacker?',
+    'Someone plugs a laptop running its own DHCP server into the office LAN. PC-A asks for an address. Who answers first, and what does that hand the attacker?',
   defaultLabel: 'Default: no protection',
   topology: withRogue(dhcpCampus),
   actions: [
@@ -71,7 +71,7 @@ export const rogueDhcp = defineScenario({
       match: { kind: 'dhcp', rule: 'dhcp-request' },
       exceptVariants: ['snooping'],
       title: 'First offer wins',
-      body: 'Clients take the first acceptable offer. PC-A asks ROGUE for 192.168.10.200 — with **192.168.10.66 as its default gateway and DNS server**.',
+      body: 'Clients take the first acceptable offer. PC-A asks ROGUE for 192.168.10.200: with **192.168.10.66 as its default gateway and DNS server**.',
     },
     {
       match: { kind: 'dhcp', rule: 'dhcp-offer-ignored' },
@@ -83,13 +83,13 @@ export const rogueDhcp = defineScenario({
       match: { kind: 'ping-timeout', device: 'PC-A' },
       exceptVariants: ['snooping'],
       title: 'A man in the middle',
-      body: 'Every packet PC-A sends off its subnet now goes to ROGUE, and every name it looks up is answered by ROGUE. A real attacker forwards the traffic so nothing seems broken, and reads or alters it on the way — a classic man-in-the-middle. (Rogue DHCP servers are also created by accident: a home router plugged in back to front.)',
+      body: 'Every packet PC-A sends off its subnet now goes to ROGUE, and every name it looks up is answered by ROGUE. A real attacker forwards the traffic so nothing seems broken, and reads or alters it on the way: a classic man-in-the-middle. (Rogue DHCP servers are also created by accident: a home router plugged in back to front.)',
     },
     {
       variants: ['snooping'],
       match: { kind: 'dhcp', rule: 'dhcp-snooping-drop' },
       title: 'DHCP snooping',
-      body: 'SW1 runs `ip dhcp snooping`, with only its uplink Gi1/0/24 trusted. ROGUE’s Offer arrives on Gi1/0/2 — an untrusted access port — so SW1 drops it. Only the real server’s replies, arriving through the uplink, get through.',
+      body: 'SW1 runs `ip dhcp snooping`, with only its uplink Gi1/0/24 trusted. ROGUE’s Offer arrives on Gi1/0/2, an untrusted access port, so SW1 drops it. Only the real server’s replies, arriving through the uplink, get through.',
     },
     {
       variants: ['snooping'],
@@ -105,10 +105,10 @@ export const rogueDhcp = defineScenario({
       exceptVariants: ['snooping'],
       prompt: 'Two DHCP servers have heard PC-A’s Discover. Which offer will it accept?',
       options: [
-        { id: 'rogue', label: 'ROGUE’s — it arrived first' },
-        { id: 'legit', label: 'DHCP1’s — clients prefer the official server' },
+        { id: 'rogue', label: 'ROGUE’s: it arrived first' },
+        { id: 'legit', label: 'DHCP1’s: clients prefer the official server' },
         { id: 'lowest', label: 'The one with the lowest address' },
-        { id: 'both', label: 'Both — it uses two addresses' },
+        { id: 'both', label: 'Both: it uses two addresses' },
       ],
       answer: (s: TraceStep) => (s.decision?.data?.server === '192.168.10.66' ? 'rogue' : 'legit'),
       explanation:
@@ -122,7 +122,7 @@ export const rogueDhcp = defineScenario({
         'ROGUE’s Offer arrives at SW1 on access port Gi1/0/2. With DHCP snooping on and only the uplink trusted, what happens?',
       options: [
         { id: 'drop', label: 'SW1 drops it' },
-        { id: 'forward', label: 'SW1 forwards it — snooping only logs' },
+        { id: 'forward', label: 'SW1 forwards it: snooping only logs' },
         { id: 'errdisable', label: 'SW1 err-disables every port' },
         { id: 'convert', label: 'SW1 forwards it to the real server instead' },
       ],

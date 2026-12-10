@@ -1,29 +1,29 @@
 ---
 title: IPv6 security considerations
-summary: Rogue Router Advertisements, DHCPv6 spoofing, ND spoofing, ICMPv6 filtering, the end of "security by NAT" — and the switch and firewall controls that address them.
+summary: Rogue Router Advertisements, DHCPv6 spoofing, ND spoofing, ICMPv6 filtering, the end of "security by NAT", and the switch and firewall controls that address them.
 estMinutes: 30
 objectives: [ccna2:4.7, np009:4.2, np009:4.1]
 simulations: [slaac-ndp]
 glossary: [ra-guard, ndp, slaac, firewall]
 sources:
-  - title: 'RFC 6105 — IPv6 Router Advertisement Guard'
+  - title: 'RFC 6105: IPv6 Router Advertisement Guard'
     url: 'https://www.rfc-editor.org/rfc/rfc6105'
-  - title: 'RFC 4890 — Recommendations for Filtering ICMPv6 Messages in Firewalls'
+  - title: 'RFC 4890: Recommendations for Filtering ICMPv6 Messages in Firewalls'
     url: 'https://www.rfc-editor.org/rfc/rfc4890'
-  - title: 'RFC 7113 — Implementation Advice for IPv6 Router Advertisement Guard (RA-Guard)'
+  - title: 'RFC 7113: Implementation Advice for IPv6 Router Advertisement Guard (RA-Guard)'
     url: 'https://www.rfc-editor.org/rfc/rfc7113'
-  - title: 'RFC 9099 — Operational Security Considerations for IPv6 Networks'
+  - title: 'RFC 9099: Operational Security Considerations for IPv6 Networks'
     url: 'https://www.rfc-editor.org/rfc/rfc9099'
 lastReviewed: '2026-11-26'
 ---
 
 # IPv6 security considerations
 
-IPv6 is not less secure than IPv4 by design — but it changes enough that IPv4 habits leave gaps. Most real IPv6 problems come from three things: **trusting the local link**, **forgetting IPv6 exists**, and **filtering it like IPv4**.
+IPv6 is not less secure than IPv4 by design, but it changes enough that IPv4 habits leave gaps. Most real IPv6 problems come from three things: **trusting the local link**, **forgetting IPv6 exists**, and **filtering it like IPv4**.
 
 ## 1. Rogue Router Advertisements
 
-Any device on a link can send a Router Advertisement. Hosts believe it: they add the sender as a default router and form addresses in whatever prefix it advertises. That gives an attacker a **man-in-the-middle** position (traffic flows through them) or a **denial of service** (traffic flows nowhere). It also happens by accident — a consumer router plugged into the office network the wrong way round will happily advertise its own prefix.
+Any device on a link can send a Router Advertisement. Hosts believe it: they add the sender as a default router and form addresses in whatever prefix it advertises. That gives an attacker a **man-in-the-middle** position (traffic flows through them) or a **denial of service** (traffic flows nowhere). It also happens by accident: a consumer router plugged into the office network the wrong way round will happily advertise its own prefix.
 
 Run the **Rogue Router Advertisement** what-if: EVIL, an ordinary laptop, sends one RA and PC-A's traffic to the server goes to EVIL instead of R1.
 
@@ -31,11 +31,11 @@ Run the **Rogue Router Advertisement** what-if: EVIL, an ordinary laptop, sends 
 
 **Fix: RA Guard** (RFC 6105) on the access switches. Ports are classified as host-facing or router-facing, and RAs arriving on host ports are dropped. On Cisco IOS XE this is an **RA guard policy** attached to access ports (for example with `device-role host`).
 
-## 2. DHCPv6 spoofing — even on "IPv4-only" networks
+## 2. DHCPv6 spoofing, even on "IPv4-only" networks
 
-Windows asks for DHCPv6 even on networks that never deployed IPv6. An attacker answering those requests can hand out **themselves as the DNS server** for IPv6 — and because hosts prefer IPv6, name lookups go to the attacker. Tools that automate this are standard in penetration tests.
+Windows asks for DHCPv6 even on networks that never deployed IPv6. An attacker answering those requests can hand out **themselves as the DNS server** for IPv6, and because hosts prefer IPv6, name lookups go to the attacker. Tools that automate this are standard in penetration tests.
 
-**Fix: DHCPv6 Guard** (allow DHCPv6 replies only from trusted ports), or — if you genuinely don't use IPv6 — filter IPv6 on access ports, rather than hoping it's unused.
+**Fix: DHCPv6 Guard** (allow DHCPv6 replies only from trusted ports), or, if you genuinely don't use IPv6, filter IPv6 on access ports, rather than hoping it's unused.
 
 ## 3. Neighbor Discovery spoofing
 
@@ -46,19 +46,19 @@ Forged Neighbor Advertisements redirect traffic exactly like ARP spoofing. Switc
 Blocking all ICMP is a bad IPv4 habit; in IPv6 it **breaks the network**. NDP, Path MTU Discovery (Packet Too Big) and error reporting are all ICMPv6. RFC 4890 lists what to permit; at minimum:
 
 - Neighbor and Router Solicitation/Advertisement on the local link;
-- **Packet Too Big** (type 2) everywhere — IPv6 routers never fragment;
+- **Packet Too Big** (type 2) everywhere: IPv6 routers never fragment;
 - Destination Unreachable, Time Exceeded and Parameter Problem;
 - Echo request/reply as your policy allows.
 
 ## 5. No more "protected by NAT"
 
-With global addresses on every device, nothing stops an inbound connection except a **stateful firewall**. Home and enterprise firewalls normally block unsolicited inbound IPv6 by default — but check: rules written only for IPv4 leave the IPv6 side open, and some devices are dual-stack with a permissive IPv6 policy.
+With global addresses on every device, nothing stops an inbound connection except a **stateful firewall**. Home and enterprise firewalls normally block unsolicited inbound IPv6 by default, but check: rules written only for IPv4 leave the IPv6 side open, and some devices are dual-stack with a permissive IPv6 policy.
 
 ## 6. Visibility
 
 - Logging, SIEM rules, IDS signatures and allow-lists must handle IPv6 addresses.
 - Addresses change (privacy extensions), so keep neighbor-cache or switch logs to map addresses to devices.
-- Scanning a /64 by brute force is impractical (2⁶⁴ addresses), so attackers find hosts other ways — DNS records, logs, multicast (ping ff02::1 from inside the link), and predictable addresses like `::1` or EUI-64 IIDs.
+- Scanning a /64 by brute force is impractical (2⁶⁴ addresses), so attackers find hosts other ways: DNS records, logs, multicast (ping ff02::1 from inside the link), and predictable addresses like `::1` or EUI-64 IIDs.
 
 <ConsultantLens>
   A quick IPv6 check in an internal assessment: on a user VLAN, listen for RAs and DHCPv6 traffic; check

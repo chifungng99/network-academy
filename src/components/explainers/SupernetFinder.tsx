@@ -81,7 +81,7 @@ export function SupernetFinder({
                   );
                 })}
                 <p className="mt-1 font-sans text-xs text-muted">
-                  Highlighted: the {result.commonBits} leading bits every network shares — these become the
+                  Highlighted: the {result.commonBits} leading bits every network shares: these become the
                   summary’s prefix.
                 </p>
               </div>

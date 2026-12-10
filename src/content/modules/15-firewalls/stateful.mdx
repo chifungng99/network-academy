@@ -6,18 +6,18 @@ objectives: [np009:4.3, np009:1.2]
 simulations: [stateful-vs-stateless]
 glossary: [stateful-firewall, acl, firewall]
 sources:
-  - title: 'NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy'
+  - title: 'NIST SP 800-41 Rev. 1: Guidelines on Firewalls and Firewall Policy'
     url: 'https://csrc.nist.gov/pubs/sp/800/41/r1/final'
-  - title: 'Cisco — Security and VPN Configuration Guide, Cisco IOS XE 17.x: Zone-Based Policy Firewall'
+  - title: 'Security and VPN Configuration Guide, Cisco IOS XE 17.x: Zone-Based Policy Firewall (Cisco)'
     url: 'https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/sec-vpn/b-security-vpn/m_sec-zone-pol-fw-xe.html'
-  - title: 'Cisco — Understand the Zone-Based Policy Firewall Design'
+  - title: 'Cisco: Understand the Zone-Based Policy Firewall Design'
     url: 'https://www.cisco.com/c/en/us/support/docs/security/ios-firewall/98628-zone-design-guide.html'
 lastReviewed: '2026-11-28'
 ---
 
 # Stateful inspection
 
-An ACL judges each packet on its own. That creates an awkward problem at the edge: inside users start connections out, and the **replies** have to come back in — but you don't want to let in anything else. A stateless ACL can't tell a reply from an unsolicited packet, so you end up with rules like `permit tcp any any established`, which lets in any TCP segment with the ACK flag set, from anyone.
+An ACL judges each packet on its own. That creates an awkward problem at the edge: inside users start connections out, and the **replies** have to come back in, but you don't want to let in anything else. A stateless ACL can't tell a reply from an unsolicited packet, so you end up with rules like `permit tcp any any established`, which lets in any TCP segment with the ACK flag set, from anyone.
 
 A <Term id="stateful-firewall">stateful firewall</Term> solves it by remembering.
 
@@ -31,11 +31,11 @@ When a packet is allowed out and starts a new conversation, the firewall records
 | udp      | 192.168.10.10:53122 | 192.0.2.53:53    | open        |
 | icmp     | 192.168.10.10 id 1  | 198.51.100.80    | open        |
 
-A packet arriving from outside is let in **only if it matches a session** with the addresses and ports reversed. Everything else from outside is dropped — unless a rule specifically allows it in (a published server). Sessions time out when idle or close with TCP's FIN/RST; real firewalls also check that TCP sequence numbers and flags make sense, so a forged ACK doesn't fit.
+A packet arriving from outside is let in **only if it matches a session** with the addresses and ports reversed. Everything else from outside is dropped, unless a rule specifically allows it in (a published server). Sessions time out when idle or close with TCP's FIN/RST; real firewalls also check that TCP sequence numbers and flags make sense, so a forged ACK doesn't fit.
 
 ## Zones
 
-Modern firewalls — and the IOS **zone-based firewall** — put interfaces in **zones** (INSIDE, DMZ, OUTSIDE…) and write policy **between pairs of zones**:
+Modern firewalls, and the IOS **zone-based firewall**, put interfaces in **zones** (INSIDE, DMZ, OUTSIDE…) and write policy **between pairs of zones**:
 
 - Traffic within a zone flows freely.
 - Traffic between two zones needs a policy: **inspect** (allow and track), **pass** (allow one way, statelessly) or **drop**.
@@ -52,13 +52,13 @@ interface GigabitEthernet0/0
 
 ## Try it
 
-FW1 enforces the edge policy: inside users may go out, the internet may reach only the DMZ web server, and the DMZ may not reach inside. Watch the session table in FW1's device tables, then try the same policy with a stateless ACL — with and without `established`:
+FW1 enforces the edge policy: inside users may go out, the internet may reach only the DMZ web server, and the DMZ may not reach inside. Watch the session table in FW1's device tables, then try the same policy with a stateless ACL, with and without `established`:
 
 <Simulation id="stateful-vs-stateless" topic="15-firewalls/stateful" />
 
 ## Stateless still has its place
 
-ACLs are cheap and fast and run in hardware on switches and routers, where state tables would be costly. They're the right tool for coarse filtering — blocking spoofed private source addresses at the edge, protecting the management plane, filtering between VLANs on a core switch — with a stateful firewall where traffic crosses a trust boundary.
+ACLs are cheap and fast and run in hardware on switches and routers, where state tables would be costly. They're the right tool for coarse filtering (blocking spoofed private source addresses at the edge, protecting the management plane, filtering between VLANs on a core switch) with a stateful firewall where traffic crosses a trust boundary.
 
 ## Check your understanding
 

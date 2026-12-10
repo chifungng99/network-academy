@@ -6,9 +6,9 @@ objectives: [ccna2:1.1, ccna2:2.2, np009:5.2]
 simulations: []
 glossary: [auto-negotiation, duplex, crc]
 sources:
-  - title: 'IEEE 802.3 — Clause 28: Physical Layer link signaling for Auto-Negotiation on twisted pair'
+  - title: 'Clause 28: Physical Layer link signaling for Auto-Negotiation on twisted pair (IEEE 802.3)'
     url: 'https://www.ieee802.org/3/'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-24'
 ---
@@ -22,15 +22,15 @@ Every Ethernet link has a **speed** (10, 100, 1000 Mb/s, …) and a <Term id="du
 
 ## Auto-negotiation
 
-When a copper link comes up, both ports exchange a list of what they support — speeds and duplex modes — using <Term id="auto-negotiation">auto-negotiation</Term> (IEEE 802.3 clause 28), and both pick the **best common mode**. Two modern ports almost always end up at 1000 Mb/s full duplex. Gigabit and faster BASE-T **require** auto-negotiation: it is also how the two ends agree which one provides the clock.
+When a copper link comes up, both ports exchange a list of what they support, speeds and duplex modes, using <Term id="auto-negotiation">auto-negotiation</Term> (IEEE 802.3 clause 28), and both pick the **best common mode**. Two modern ports almost always end up at 1000 Mb/s full duplex. Gigabit and faster BASE-T **require** auto-negotiation: it is also how the two ends agree which one provides the clock.
 
 ## The classic mistake: forcing one end
 
-If one end is **forced** (e.g. `speed 100` and `duplex full`) it stops negotiating. The other end, still set to auto, hears no negotiation. It can still work out the **speed** from the signal (this is called **parallel detection**), but it cannot learn the **duplex** — so the standard says it must assume **half duplex**.
+If one end is **forced** (e.g. `speed 100` and `duplex full`) it stops negotiating. The other end, still set to auto, hears no negotiation. It can still work out the **speed** from the signal (this is called **parallel detection**), but it cannot learn the **duplex**, so the standard says it must assume **half duplex**.
 
-Result: one side full, the other side half — a **duplex mismatch**. The link light is green and small pings work, but:
+Result: one side full, the other side half: a **duplex mismatch**. The link light is green and small pings work, but:
 
-- the half-duplex side sees the other end sending while it sends, counts **collisions** — many of them **late collisions** — and aborts its frames;
+- the half-duplex side sees the other end sending while it sends, counts **collisions**, many of them **late collisions**, and aborts its frames;
 - the full-duplex side receives those cut-off frames as **runts** with **CRC errors**;
 - throughput collapses as traffic grows.
 
@@ -39,7 +39,7 @@ Try it: set the switch port to "Forced 100 / full" and leave the server on auto,
 <DuplexMismatch />
 
 <Callout type="key" title="The rule">
-  **Set both ends the same way** — and for almost every modern link, that means **both on auto**. If you must
+  **Set both ends the same way**, and for almost every modern link, that means **both on auto**. If you must
   force one end (some old devices need it), force the other end to exactly the same values.
 </Callout>
 
@@ -52,7 +52,7 @@ Gi1/0/1          connected    10    a-full  a-1000  10/100/1000BaseTX
 Gi1/0/5   SRV1   connected    20      half     100  10/100/1000BaseTX
 ```
 
-The **`a-`** prefix means "auto-negotiated". Gi1/0/5 shows `half` and `100` without the prefix — so it was configured that way, or it fell back after failing to negotiate. Either way, investigate.
+The **`a-`** prefix means "auto-negotiated". Gi1/0/5 shows `half` and `100` without the prefix, so it was configured that way, or it fell back after failing to negotiate. Either way, investigate.
 
 Configuration on IOS:
 
@@ -64,7 +64,7 @@ SW1(config-if)# duplex auto
 
 <ProductionNote>
   Duplex mismatches were very common in the 10/100 era, when "always hard-code servers" was popular advice.
-  With gigabit (which needs negotiation) they are much rarer — but still turn up on legacy kit,
+  With gigabit (which needs negotiation) they are much rarer, but still turn up on legacy kit,
   building-management systems and industrial devices, and on links someone "fixed" by forcing settings years
   ago.
 </ProductionNote>

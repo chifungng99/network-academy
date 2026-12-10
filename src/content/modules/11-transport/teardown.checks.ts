@@ -125,7 +125,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Yes — that is a half-close',
+        label: 'Yes: that is a half-close',
       },
       {
         id: 'c',

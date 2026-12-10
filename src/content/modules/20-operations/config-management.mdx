@@ -6,11 +6,11 @@ objectives: [ccna2:5.5, np009:3.1]
 simulations: [config-drift]
 glossary: [config-drift, idempotence, baseline]
 sources:
-  - title: 'NIST SP 800-128 — Guide for Security-Focused Configuration Management of Information Systems'
+  - title: 'NIST SP 800-128: Guide for Security-Focused Configuration Management of Information Systems'
     url: 'https://csrc.nist.gov/pubs/sp/800/128/upd1/final'
-  - title: 'Ansible documentation — Validating tasks: check mode and diff mode'
+  - title: 'Validating tasks: check mode and diff mode (Ansible documentation)'
     url: 'https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (5.5 configuration management)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (5.5 configuration management)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-28'
 ---
@@ -21,7 +21,7 @@ A network of five routers can be managed by memory. A network of five hundred ca
 
 ## The pieces
 
-- **Standards (golden configurations).** For each device role — access switch, branch router — the settings every device must have: logging and NTP servers, AAA, SSH only, SNMPv3, banners, disabled services.
+- **Standards (golden configurations).** For each device role (access switch, branch router), the settings every device must have: logging and NTP servers, AAA, SSH only, SNMPv3, banners, disabled services.
 - **Backups and version control.** Every configuration saved after every change, ideally into a version-control system (Git) so you can see exactly what changed, when, and roll back.
 - **Compliance checks.** Regularly compare each running configuration with its standard and report differences.
 - **Automated, repeatable changes.** Push changes from a template or playbook rather than typing them into each device.
@@ -30,13 +30,13 @@ A network of five routers can be managed by memory. A network of five hundred ca
 
 <Term id="config-drift">Drift</Term> is the slow divergence of devices from their standard: a quick fix during
 an outage, a test setting never removed, a device configured before the standard changed. Each one is small.
-Together they mean nobody knows what the network really does — and security settings quietly disappear.
+Together they mean nobody knows what the network really does, and security settings quietly disappear.
 
 ## Idempotence
 
 Automation tools such as Ansible describe the **desired state**, not a list of commands. A run compares the desired state with what's on the device and changes only what differs. Running it again changes nothing. This <Term id="idempotence">idempotence</Term> is what makes it safe to run automation on a schedule: compliant devices are left alone; drifted ones are put back.
 
-**Check mode** (`--check --diff`) does the comparison without changing anything — the safe way to measure drift.
+**Check mode** (`--check --diff`) does the comparison without changing anything: the safe way to measure drift.
 
 <Simulation id="config-drift" topic="20-operations/config-management" />
 
@@ -50,7 +50,7 @@ Automation tools such as Ansible describe the **desired state**, not a list of c
 <ConsultantLens>
   Ask how the client would know if someone enabled Telnet on a core switch last night. If the honest answer is
   "we wouldn't", configuration compliance is a finding. Look for configuration backups (and whether they're
-  protected — they contain credentials), a standard per device role, and evidence that drift is checked.
+  protected: they contain credentials), a standard per device role, and evidence that drift is checked.
 </ConsultantLens>
 
 ## Check your understanding

@@ -1,21 +1,21 @@
 ---
 title: High availability and failover
-summary: Removing single points of failure — redundant devices, links, power and sites; active-active versus active-passive; and how FHRPs, link aggregation and routing make failover automatic.
+summary: 'Removing single points of failure: redundant devices, links, power and sites; active-active versus active-passive; and how FHRPs, link aggregation and routing make failover automatic.'
 estMinutes: 25
 objectives: [ccna2:3.4, np009:3.3]
 simulations: [hsrp-failover]
 glossary: [high-availability, single-point-of-failure, hsrp, rpo-rto]
 sources:
-  - title: 'RFC 9568 — Virtual Router Redundancy Protocol (VRRP) Version 3 for IPv4 and IPv6'
+  - title: 'RFC 9568: Virtual Router Redundancy Protocol (VRRP) Version 3 for IPv4 and IPv6'
     url: 'https://www.rfc-editor.org/info/rfc9568/'
-  - title: 'Cisco — Campus LAN and Wireless LAN Solution Design Guide'
+  - title: 'Cisco: Campus LAN and Wireless LAN Solution Design Guide'
     url: 'https://www.cisco.com/c/en/us/td/docs/solutions/CVD/Campus/cisco-campus-lan-wlan-design-guide.html'
 lastReviewed: '2026-11-29'
 ---
 
 # High availability and failover
 
-**High availability (HA)** means the service keeps running when a part fails. The method is always the same: find every **single point of failure** — one thing whose failure stops the service — and give it a partner that takes over automatically.
+**High availability (HA)** means the service keeps running when a part fails. The method is always the same: find every **single point of failure**, one thing whose failure stops the service, and give it a partner that takes over automatically.
 
 ## Redundancy at every layer
 
@@ -23,7 +23,7 @@ lastReviewed: '2026-11-29'
 | --------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | A cable or port             | Two or more links between the same pair of switches      | **EtherChannel/LACP** (Module 8): traffic moves to the remaining links in under a second    |
 | A switch                    | Dual uplinks to two upstream switches                    | **RSTP** unblocks the backup path, or **routing** (OSPF) moves to the other equal-cost path |
-| The default gateway         | Two routers sharing a virtual IP and MAC                 | An **FHRP** — HSRP or VRRP (Module 10)                                                      |
+| The default gateway         | Two routers sharing a virtual IP and MAC                 | An **FHRP**: HSRP or VRRP (Module 10)                                                       |
 | A firewall or load balancer | An HA pair with state synchronisation                    | The pair's own protocol; with session sync, existing connections survive                    |
 | A power supply or feed      | Dual power supplies on separate circuits, UPS, generator | Hardware                                                                                    |
 | An ISP                      | Two providers, or two links                              | BGP, or SD-WAN path selection                                                               |
@@ -31,8 +31,8 @@ lastReviewed: '2026-11-29'
 
 ## Active-active or active-passive
 
-- **Active-passive**: one device does the work; its partner stands by. Simple, and failover is clean — but half the hardware sits idle. HSRP and VRRP work this way per group.
-- **Active-active**: both share the load. Better use of the hardware, but **each must be able to carry the whole load alone** — if two firewalls each run at 70%, the survivor of a failure is asked for 140%.
+- **Active-passive**: one device does the work; its partner stands by. Simple, and failover is clean, but half the hardware sits idle. HSRP and VRRP work this way per group.
+- **Active-active**: both share the load. Better use of the hardware, but **each must be able to carry the whole load alone**: if two firewalls each run at 70%, the survivor of a failure is asked for 140%.
 
 ## Watch a failover
 
@@ -42,17 +42,17 @@ The routers' active gateway fails; the standby notices its hellos have stopped a
 
 ## Reading FHRP status
 
-A router's HSRP status shows its **state** (Active, Standby, Listen), the **virtual IP**, its **priority**, whether **preemption** is on, and which router is active and which is standby. A common fault: both routers claim Active — they can't hear each other's hellos (a VLAN or ACL problem between them), so both answer for the virtual IP.
+A router's HSRP status shows its **state** (Active, Standby, Listen), the **virtual IP**, its **priority**, whether **preemption** is on, and which router is active and which is standby. A common fault: both routers claim Active. They can't hear each other's hellos (a VLAN or ACL problem between them), so both answer for the virtual IP.
 
 ## Disaster recovery
 
 HA handles a device failing; **disaster recovery** handles losing a site. The DR site's readiness trades cost against how quickly service returns:
 
 - **Hot site**: running and replicated, ready within minutes.
-- **Warm site**: hardware ready, data restored from recent backups — hours.
-- **Cold site**: space, power and connectivity, and not much else — days.
+- **Warm site**: hardware ready, data restored from recent backups (hours).
+- **Cold site**: space, power and connectivity, and not much else (days).
 
-Two numbers set the target: **RPO** (how much data you can afford to lose, measured in time) and **RTO** (how long the service can be down). Module 20 measures availability itself — MTBF, MTTR, and "nines".
+Two numbers set the target: **RPO** (how much data you can afford to lose, measured in time) and **RTO** (how long the service can be down). Module 20 measures availability itself: MTBF, MTTR, and "nines".
 
 ## Check your understanding
 

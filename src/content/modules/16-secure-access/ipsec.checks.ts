@@ -82,7 +82,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation: 'Nothing secret — Diffie-Hellman lets both sides compute the same key.',
+    explanation: 'Nothing secret: Diffie-Hellman lets both sides compute the same key.',
     tags: ['ipsec', 'ike'],
     objectives: ['ccna2:4.5'],
     difficulty: 'core',

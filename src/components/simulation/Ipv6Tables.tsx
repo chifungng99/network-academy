@@ -26,7 +26,7 @@ export function Ipv6Tables({
         hint={router ? `${device.label}# show ipv6 interface brief` : 'ipconfig /all'}
       >
         {v6.addresses.length === 0 ? (
-          <p className="text-faint">None yet — IPv6 hasn’t come up on this interface.</p>
+          <p className="text-faint">None yet: IPv6 hasn’t come up on this interface.</p>
         ) : (
           <table className="w-full font-mono">
             <thead className="text-left text-faint">
@@ -66,7 +66,7 @@ export function Ipv6Tables({
       {!router && (
         <Section title="IPv6 default routers" hint="netsh interface ipv6 show route">
           {v6.routers.length === 0 ? (
-            <p className="text-faint">None — no Router Advertisement received yet.</p>
+            <p className="text-faint">None: no Router Advertisement received yet.</p>
           ) : (
             <ul className="font-mono">
               {v6.routers.map((r) => (
@@ -117,7 +117,7 @@ export function Ipv6Tables({
               {v6.neighbors.map((n) => (
                 <tr key={`${n.iface}-${n.ip}`} className={cn(changed('ndp', n.ip) && 'bg-changed')}>
                   <td className="py-0.5 pr-3 break-all">{n.ip}</td>
-                  <td className="py-0.5 pr-3">{n.mac ?? '—'}</td>
+                  <td className="py-0.5 pr-3">{n.mac ?? 'unknown'}</td>
                   <td className="py-0.5">
                     {n.state}
                     {n.isRouter && ' (router)'}

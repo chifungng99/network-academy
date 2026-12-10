@@ -1,14 +1,14 @@
 ---
 title: Network documentation
-summary: The documents that let someone else run your network — diagrams at each layer, inventories and IP plans, baselines, procedures and change records — and how to keep them true.
+summary: The documents that let someone else run your network (diagrams at each layer, inventories and IP plans, baselines, procedures and change records) and how to keep them true.
 estMinutes: 20
 objectives: [np009:3.1]
 simulations: []
 glossary: [baseline]
 sources:
-  - title: 'NIST SP 800-128 — Guide for Security-Focused Configuration Management of Information Systems'
+  - title: 'NIST SP 800-128: Guide for Security-Focused Configuration Management of Information Systems'
     url: 'https://csrc.nist.gov/pubs/sp/800/128/upd1/final'
-  - title: 'NIST SP 800-34 Rev. 1 — Contingency Planning Guide for Federal Information Systems'
+  - title: 'NIST SP 800-34 Rev. 1: Contingency Planning Guide for Federal Information Systems'
     url: 'https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final'
 lastReviewed: '2026-11-28'
 ---
@@ -19,31 +19,31 @@ Documentation is how a network outlives the people who built it. At 3 a.m. durin
 
 ## What to keep
 
-| Document                        | Shows                                                                                          |
-| ------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **Physical (Layer 1) diagram**  | Devices, which port connects to which, cable types, rack and room locations                    |
-| **Logical (Layer 2/3) diagram** | VLANs, subnets, routing domains, trust zones — how traffic actually flows                      |
-| **Rack diagrams**               | What is in each rack unit, power feeds                                                         |
-| **Cable and port labels**       | Both ends of every cable, matching the records                                                 |
-| **Asset inventory**             | Every device: model, serial, software version, owner, support contract, end-of-life date       |
-| **IP address plan (IPAM)**      | Every subnet, its purpose and VLAN, reserved and assigned addresses                            |
-| **Baselines**                   | Normal CPU, link utilisation, error rates and traffic patterns — so "abnormal" means something |
-| **Standard configurations**     | The approved template for each device role (the "golden config")                               |
-| **Procedures (SOPs)**           | Step-by-step tasks: adding a VLAN, replacing a switch, restoring a backup                      |
-| **Change records**              | What changed, when, by whom, why, and how to roll it back                                      |
+| Document                        | Shows                                                                                         |
+| ------------------------------- | --------------------------------------------------------------------------------------------- |
+| **Physical (Layer 1) diagram**  | Devices, which port connects to which, cable types, rack and room locations                   |
+| **Logical (Layer 2/3) diagram** | VLANs, subnets, routing domains, trust zones: how traffic actually flows                      |
+| **Rack diagrams**               | What is in each rack unit, power feeds                                                        |
+| **Cable and port labels**       | Both ends of every cable, matching the records                                                |
+| **Asset inventory**             | Every device: model, serial, software version, owner, support contract, end-of-life date      |
+| **IP address plan (IPAM)**      | Every subnet, its purpose and VLAN, reserved and assigned addresses                           |
+| **Baselines**                   | Normal CPU, link utilisation, error rates and traffic patterns, so "abnormal" means something |
+| **Standard configurations**     | The approved template for each device role (the "golden config")                              |
+| **Procedures (SOPs)**           | Step-by-step tasks: adding a VLAN, replacing a switch, restoring a backup                     |
+| **Change records**              | What changed, when, by whom, why, and how to roll it back                                     |
 
 ## Processes that keep it true
 
 - **Change management.** Every change is requested, risk-assessed, approved, scheduled in a maintenance window, implemented with a rollback plan, and recorded. Standard, low-risk changes can be pre-approved; emergency changes are reviewed afterwards.
 - **Lifecycle management.** Track end-of-sale and end-of-support dates; unsupported devices stop getting security fixes.
-- **Regular reconciliation.** Compare the documentation with reality — discovery tools, CDP/LLDP neighbours, configuration backups — and fix whichever is wrong.
+- **Regular reconciliation.** Compare the documentation with reality (discovery tools, CDP/LLDP neighbours, configuration backups) and fix whichever is wrong.
 
-Documentation that's out of date is worse than none: people trust it. The most reliable documentation is **generated** from the network itself — inventories from discovery, diagrams from LLDP, configurations from backups — which is where the next lessons lead.
+Documentation that's out of date is worse than none: people trust it. The most reliable documentation is **generated** from the network itself (inventories from discovery, diagrams from LLDP, configurations from backups), which is where the next lessons lead.
 
 <ConsultantLens>
   Ask for the network diagram early in an engagement, then test it: do the subnets you find match the IP plan?
   Are there devices on the network that aren't in the inventory? Undocumented devices and connections are
-  usually unmanaged ones — and unmanaged means unpatched.
+  usually unmanaged ones, and unmanaged means unpatched.
 </ConsultantLens>
 
 ## Check your understanding

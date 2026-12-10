@@ -1,23 +1,23 @@
 ---
 title: DHCP relay
-summary: How DHCP crosses routers — ip helper-address, giaddr and scope selection — plus rogue DHCP servers and DHCP snooping.
+summary: How DHCP crosses routers (ip helper-address, giaddr and scope selection), plus rogue DHCP servers and DHCP snooping.
 estMinutes: 25
 objectives: [ccna2:1.7, ccna2:4.7, np009:3.4, np009:4.3]
 simulations: [dhcp-dora, rogue-dhcp]
 glossary: [dhcp, broadcast-domain, router]
 sources:
-  - title: 'RFC 2131 — Dynamic Host Configuration Protocol (§4.1 relay agents)'
+  - title: 'RFC 2131: Dynamic Host Configuration Protocol (§4.1 relay agents)'
     url: 'https://www.rfc-editor.org/rfc/rfc2131'
-  - title: 'RFC 1542 — Clarifications and Extensions for the Bootstrap Protocol (relay agents)'
+  - title: 'RFC 1542: Clarifications and Extensions for the Bootstrap Protocol (relay agents)'
     url: 'https://www.rfc-editor.org/rfc/rfc1542'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (1.7 DHCP client, server and relay)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (1.7 DHCP client, server and relay)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-26'
 ---
 
 # DHCP relay
 
-A client's Discover is a broadcast, and routers don't forward broadcasts. With one central DHCP server serving fifty subnets, something has to carry those broadcasts across: a **DHCP relay agent** — on Cisco routers and Layer 3 switches, `ip helper-address`.
+A client's Discover is a broadcast, and routers don't forward broadcasts. With one central DHCP server serving fifty subnets, something has to carry those broadcasts across: a **DHCP relay agent**, on Cisco routers and Layer 3 switches, `ip helper-address`.
 
 ```
 R1(config)# interface GigabitEthernet0/0          ! the clients' segment (or interface vlan 10 on an L3 switch)
@@ -29,18 +29,18 @@ R1(config-if)# ip helper-address 10.0.50.10
 1. Receives the client's broadcast on the interface with the helper address.
 2. Writes that interface's address into **giaddr** (if empty) and increments **hops**.
 3. Sends the message as a unicast to the server (UDP 67 → 67).
-4. The server picks the **scope that contains giaddr** — that's how one server knows which subnet each client is on — and replies to giaddr.
+4. The server picks the **scope that contains giaddr**. That's how one server knows which subnet each client is on, and replies to giaddr.
 5. The relay delivers the reply on the client's segment.
 
 The server needs a route back to giaddr's subnet. Try the _no ip helper-address_ what-if to see the client end up with APIPA:
 
 <Simulation id="dhcp-dora" topic="12-dns-dhcp/dhcp-relay" />
 
-`ip helper-address` also forwards a few other UDP broadcasts by default (TFTP, DNS, NetBIOS, TACACS, time) — trim them with `no ip forward-protocol udp <port>` if they aren't wanted.
+`ip helper-address` also forwards a few other UDP broadcasts by default (TFTP, DNS, NetBIOS, TACACS, time): trim them with `no ip forward-protocol udp <port>` if they aren't wanted.
 
 ## Rogue DHCP servers and DHCP snooping
 
-A client accepts the **first** offer. Any device on the LAN that answers — a misconfigured home router, or an attacker — can hand out itself as the default gateway and DNS server: a man-in-the-middle in one step.
+A client accepts the **first** offer. Any device on the LAN that answers (a misconfigured home router, or an attacker) can hand out itself as the default gateway and DNS server: a man-in-the-middle in one step.
 
 **DHCP snooping** on the access switch classifies ports as **trusted** (uplinks towards the real servers) or **untrusted** (everything else). Server messages arriving on untrusted ports are dropped.
 
@@ -53,7 +53,7 @@ SW1(config-if)# ip dhcp snooping trust
 
 <Simulation id="rogue-dhcp" topic="12-dns-dhcp/dhcp-relay" />
 
-Snooping also builds a **binding table** (MAC, IP, VLAN, port, lease) from the DHCP it sees. **Dynamic ARP Inspection** and **IP Source Guard** use it to stop ARP spoofing and address theft (Module 16). On Cisco switches, snooping also inserts **option 82** by default, which some servers reject unless configured to accept it (`no ip dhcp snooping information option` or trusting it on the server) — a classic "snooping broke DHCP" problem.
+Snooping also builds a **binding table** (MAC, IP, VLAN, port, lease) from the DHCP it sees. **Dynamic ARP Inspection** and **IP Source Guard** use it to stop ARP spoofing and address theft (Module 16). On Cisco switches, snooping also inserts **option 82** by default, which some servers reject unless configured to accept it (`no ip dhcp snooping information option` or trusting it on the server): a classic "snooping broke DHCP" problem.
 
 ## Check your understanding
 

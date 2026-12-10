@@ -125,7 +125,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'No trunk forms — both wait to be asked',
+        label: 'No trunk forms: both wait to be asked',
       },
       {
         id: 'c',
@@ -209,7 +209,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'A switched virtual interface — the routed gateway for VLAN 10',
+        label: 'A switched virtual interface: the routed gateway for VLAN 10',
       },
       {
         id: 'c',

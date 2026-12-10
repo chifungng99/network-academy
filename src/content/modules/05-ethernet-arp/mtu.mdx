@@ -1,25 +1,25 @@
 ---
 title: MTU and jumbo frames
-summary: The 1500-byte MTU, what happens to bigger packets (fragmentation and Path MTU Discovery), jumbo frames, tunnels — and the "small pages work, big ones hang" problem.
+summary: The 1500-byte MTU, what happens to bigger packets (fragmentation and Path MTU Discovery), jumbo frames, tunnels, and the "small pages work, big ones hang" problem.
 estMinutes: 25
 objectives: [np009:1.1, np009:5.3]
 simulations: []
 glossary: [mtu, icmp, tcp, fcs]
 sources:
-  - title: 'RFC 791 — Internet Protocol (fragmentation)'
+  - title: 'RFC 791: Internet Protocol (fragmentation)'
     url: 'https://www.rfc-editor.org/rfc/rfc791'
-  - title: 'RFC 1191 — Path MTU Discovery'
+  - title: 'RFC 1191: Path MTU Discovery'
     url: 'https://www.rfc-editor.org/rfc/rfc1191'
-  - title: 'RFC 8201 — Path MTU Discovery for IP version 6'
+  - title: 'RFC 8201: Path MTU Discovery for IP version 6'
     url: 'https://www.rfc-editor.org/rfc/rfc8201'
-  - title: 'RFC 4459 — MTU and Fragmentation Issues with In-the-Network Tunneling'
+  - title: 'RFC 4459: MTU and Fragmentation Issues with In-the-Network Tunneling'
     url: 'https://www.rfc-editor.org/rfc/rfc4459'
 lastReviewed: '2026-11-24'
 ---
 
 # MTU and jumbo frames
 
-The <Term id="mtu">MTU</Term> (maximum transmission unit) is the largest **packet** a link can carry in one frame. On standard Ethernet it is **1500 bytes** — the payload of a 1518-byte frame.
+The <Term id="mtu">MTU</Term> (maximum transmission unit) is the largest **packet** a link can carry in one frame. On standard Ethernet it is **1500 bytes**: the payload of a 1518-byte frame.
 
 ## What happens to a packet bigger than the MTU?
 
@@ -62,7 +62,7 @@ That's why VPNs commonly set the inner MTU to around 1400 and clamp the MSS.
 
 ## Jumbo frames
 
-Data centres and storage networks often raise the MTU to about **9000 bytes** (**jumbo frames**): fewer, larger frames mean less per-packet overhead for big transfers. The catch: **every device on the Layer 2 path** — NICs, switches, routers' interfaces — must agree. A server sending 9000-byte frames to a 1500-byte switch port produces **giants**: dropped frames, and the mysterious slowness you met in Module 04's counter reader.
+Data centres and storage networks often raise the MTU to about **9000 bytes** (**jumbo frames**): fewer, larger frames mean less per-packet overhead for big transfers. The catch: **every device on the Layer 2 path** (NICs, switches, routers' interfaces) must agree. A server sending 9000-byte frames to a 1500-byte switch port produces **giants**: dropped frames, and the mysterious slowness you met in Module 04's counter reader.
 
 <Callout type="info" title="802.1Q doesn't shrink the MTU">
   A VLAN tag adds 4 bytes to the **frame** (1522 bytes), not to the packet. Switches accept these "baby
@@ -71,8 +71,8 @@ Data centres and storage networks often raise the MTU to about **9000 bytes** (*
 
 <ConsultantLens>
   "Block all ICMP" is a common, well-meant firewall rule that breaks PMTUD. When you recommend tightening
-  ICMP, keep the error types that the network needs — destination unreachable (including fragmentation
-  needed), time exceeded, and ICMPv6 Packet Too Big — and restrict echo instead.
+  ICMP, keep the error types that the network needs: destination unreachable (including fragmentation needed),
+  time exceeded, and ICMPv6 Packet Too Big, and restrict echo instead.
 </ConsultantLens>
 
 ## Check your understanding

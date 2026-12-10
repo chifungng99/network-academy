@@ -1,14 +1,14 @@
 ---
 title: Connectors and transceivers
-summary: RJ45, LC, SC and MPO connectors; SFP, SFP+, SFP28 and QSFP modules; DAC and AOC cables — and how to read what a port and an optic can do.
+summary: RJ45, LC, SC and MPO connectors; SFP, SFP+, SFP28 and QSFP modules; DAC and AOC cables, and how to read what a port and an optic can do.
 estMinutes: 20
 objectives: [np009:1.5, ccna2:1.1]
 simulations: []
 glossary: [transceiver, fibre-optic, twisted-pair]
 sources:
-  - title: 'SNIA SFF Technology Affiliate — SFF specifications (SFP, QSFP)'
+  - title: 'SNIA SFF Technology Affiliate: SFF specifications (SFP, QSFP)'
     url: 'https://www.snia.org/technology-communities/sff/specifications'
-  - title: 'IEEE 802.3 — Ethernet working group'
+  - title: 'IEEE 802.3: Ethernet working group'
     url: 'https://www.ieee802.org/3/'
 lastReviewed: '2026-11-24'
 ---
@@ -39,7 +39,7 @@ Switches use **pluggable transceivers** so one port can serve copper, multimode 
 | QSFP28      | 100 Gb/s | Data-centre spine and core  |
 | QSFP-DD     | 400 Gb/s | Large data-centre fabrics   |
 
-Within a form factor, the optic type sets medium and reach: e.g. **SFP+ 10GBASE-SR** (multimode, ~300–400 m) or **SFP+ 10GBASE-LR** (single-mode, 10 km). **Both ends of a link must use matching optics** — SR to SR, LR to LR — on the right fibre.
+Within a form factor, the optic type sets medium and reach: e.g. **SFP+ 10GBASE-SR** (multimode, ~300–400 m) or **SFP+ 10GBASE-LR** (single-mode, 10 km). **Both ends of a link must use matching optics** (SR to SR, LR to LR) on the right fibre.
 
 Many SFP+ ports also accept 1 Gb/s SFPs, and many QSFP28 ports can be split into four 25 Gb/s links with a **breakout** cable.
 
@@ -57,7 +57,7 @@ Most switches can report a module's type and its **digital optical monitoring (D
 <ProductionNote>
   Vendors often only support their own (coded) optics and may warn about, or disable, third-party modules.
   Third-party optics coded for the platform are widely used to save money; know your support contract before
-  you buy. Keep a few spares of each type — a failed optic on a core uplink is a common Saturday-morning
+  you buy. Keep a few spares of each type: a failed optic on a core uplink is a common Saturday-morning
   outage.
 </ProductionNote>
 

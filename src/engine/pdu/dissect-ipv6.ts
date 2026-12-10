@@ -108,7 +108,7 @@ export function ipv6Bytes(ip: Ipv6Packet): number[] {
 }
 
 const KIND_TEXT: Record<string, string> = {
-  unspecified: 'the unspecified address — used before the sender has an address of its own',
+  unspecified: 'the unspecified address: used before the sender has an address of its own',
   'link-local': 'a link-local address: valid only on this link, never routed',
   multicast: 'a multicast group',
   documentation: 'a global unicast address from the documentation prefix 2001:db8::/32',
@@ -187,7 +187,7 @@ export function writeIpv6(w: FieldWriter, ip: Ipv6Packet) {
       name: 'Next header',
       value: `ICMPv6 (${ip.nextHeader})`,
       meaning:
-        'What follows the header — like IPv4’s Protocol field. It can also point to an extension header (fragment, routing…), which then has its own Next Header.',
+        'What follows the header: like IPv4’s Protocol field. It can also point to an extension header (fragment, routing…), which then has its own Next Header.',
     },
     [ip.nextHeader],
   );
@@ -198,7 +198,7 @@ export function writeIpv6(w: FieldWriter, ip: Ipv6Packet) {
       value: String(ip.hopLimit),
       meaning:
         ip.hopLimit === 255
-          ? 'IPv6’s TTL. Neighbor Discovery always uses 255, and receivers reject ND messages with any other value — proof the message was not forwarded from another link.'
+          ? 'IPv6’s TTL. Neighbor Discovery always uses 255, and receivers reject ND messages with any other value: proof the message was not forwarded from another link.'
           : 'IPv6’s TTL: every router decrements it, and the packet is discarded at 0.',
     },
     [ip.hopLimit],
@@ -233,7 +233,7 @@ function writeOptions(w: FieldWriter, o: NdOptions, prefix: string) {
         name: 'Option: Source link-layer address',
         value: o.sourceMac,
         meaning:
-          'The sender’s MAC, so the receiver can add it to its neighbor cache without asking — the IPv6 equivalent of the ARP sender fields.',
+          'The sender’s MAC, so the receiver can add it to its neighbor cache without asking: the IPv6 equivalent of the ARP sender fields.',
       },
       [1, 1, ...macToBytes(o.sourceMac)],
     );
@@ -281,7 +281,7 @@ function writeIcmpv6(w: FieldWriter, ip: Ipv6Packet, bytes: number[]) {
       meaning:
         m.type >= 133 && m.type <= 137
           ? 'Neighbor Discovery (RFC 4861): the ICMPv6 messages that replace ARP, router discovery and redirects.'
-          : 'ICMPv6 carries errors and diagnostics for IPv6, like ICMP for IPv4 — and much more.',
+          : 'ICMPv6 carries errors and diagnostics for IPv6, like ICMP for IPv4, and much more.',
     },
     [m.type],
   );
@@ -351,7 +351,7 @@ function writeIcmpv6(w: FieldWriter, ip: Ipv6Packet, bytes: number[]) {
           name: 'Flags',
           value: `M=${m.managed ? 1 : 0} O=${m.other ? 1 : 0}`,
           meaning:
-            'M (managed): get addresses from a DHCPv6 server (stateful). O (other): get other settings such as DNS servers from DHCPv6 (stateless DHCPv6). Both 0: SLAAC only — DNS can still come in an RDNSS option (RFC 8106).',
+            'M (managed): get addresses from a DHCPv6 server (stateful). O (other): get other settings such as DNS servers from DHCPv6 (stateless DHCPv6). Both 0: SLAAC only, DNS can still come in an RDNSS option (RFC 8106).',
         },
         [(m.managed ? 0x80 : 0) | (m.other ? 0x40 : 0)],
       );
@@ -392,7 +392,7 @@ function writeIcmpv6(w: FieldWriter, ip: Ipv6Packet, bytes: number[]) {
           id: 'icmpv6.ns.target',
           name: 'Target address',
           value: m.target,
-          meaning: `The address being asked about. The request goes to its solicited-node group, ${solicitedNode(m.target)}, so only the owner (and the rare device sharing the last 24 bits) has to process it — unlike an ARP broadcast.`,
+          meaning: `The address being asked about. The request goes to its solicited-node group, ${solicitedNode(m.target)}, so only the owner (and the rare device sharing the last 24 bits) has to process it: unlike an ARP broadcast.`,
         },
         parseIpv6(m.target),
       );

@@ -1,14 +1,14 @@
 ---
 title: Reading a routing table
-summary: Every part of `show ip route` and `show ipv6 route` — codes, prefixes, administrative distance and metric, next hop, exit interface, and the gateway of last resort.
+summary: 'Every part of `show ip route` and `show ipv6 route`: codes, prefixes, administrative distance and metric, next hop, exit interface, and the gateway of last resort.'
 estMinutes: 25
 objectives: [ccna2:3.1, np009:2.1]
 simulations: [router-decision]
 glossary: [routing-table, administrative-distance, metric, default-route, next-hop]
 sources:
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.1)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (3.1)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
-  - title: 'RFC 1812 — Requirements for IP Version 4 Routers (§5.2.4 route lookup)'
+  - title: 'RFC 1812: Requirements for IP Version 4 Routers (§5.2.4 route lookup)'
     url: 'https://www.rfc-editor.org/rfc/rfc1812'
 lastReviewed: '2026-11-26'
 ---
@@ -56,26 +56,26 @@ L        192.168.1.1/32 is directly connected, GigabitEthernet0/0
 
 Every interface with an IP address that is **up/up** adds two routes:
 
-- **C** — the subnet the interface is on;
-- **L** — a /32 for the interface's own address (so the router knows packets to it are for itself).
+- **C**: the subnet the interface is on;
+- **L**: a /32 for the interface's own address (so the router knows packets to it are for itself).
 
-Shut an interface down, or unplug it, and both disappear — along with any static route that depended on them.
+Shut an interface down, or unplug it, and both disappear: along with any static route that depended on them.
 
 ## Administrative distance and metric
 
 The <Term id="administrative-distance">administrative distance</Term> (AD) is how much the router trusts the **source** of a route. Lower is better. The <Term id="metric">metric</Term> compares routes from the **same** source.
 
-| Source             | Default AD            |
-| ------------------ | --------------------- |
-| Connected          | 0                     |
-| Static             | 1                     |
-| eBGP               | 20                    |
-| EIGRP (internal)   | 90                    |
-| OSPF               | 110                   |
-| IS-IS              | 115                   |
-| RIP                | 120                   |
-| iBGP               | 200                   |
-| Unknown / unusable | 255 — never installed |
+| Source             | Default AD           |
+| ------------------ | -------------------- |
+| Connected          | 0                    |
+| Static             | 1                    |
+| eBGP               | 20                   |
+| EIGRP (internal)   | 90                   |
+| OSPF               | 110                  |
+| IS-IS              | 115                  |
+| RIP                | 120                  |
+| iBGP               | 200                  |
+| Unknown / unusable | 255: never installed |
 
 When two sources offer the **same prefix**, only the one with the lowest AD is installed in the routing table. The other waits in its protocol's own database.
 

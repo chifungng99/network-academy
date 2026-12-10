@@ -202,7 +202,7 @@ export function dissectFrame(frame: EthernetFrame): Dissection {
         name: 'Tag protocol identifier',
         value: hex(ETHERTYPE_VLAN, 4),
         meaning: inner
-          ? 'A second tag directly after the first: a double-tagged frame. Legitimate in provider Q-in-Q networks — but on an enterprise access port it is the signature of a VLAN-hopping attempt.'
+          ? 'A second tag directly after the first: a double-tagged frame. Legitimate in provider Q-in-Q networks, but on an enterprise access port it is the signature of a VLAN-hopping attempt.'
           : 'Says "a VLAN tag follows" (0x8100).',
       },
       w.u16(ETHERTYPE_VLAN),
@@ -870,7 +870,7 @@ function writeIcmp(w: Writer, m: IcmpMessage, bytes: number[]) {
             name: 'Original IP header + 8 bytes',
             value: `${m.data.length} bytes`,
             meaning:
-              'The start of the packet that caused the error (its IP header and first 8 bytes of payload), so the sender can tell which of its packets failed — here, which ping sequence number.',
+              'The start of the packet that caused the error (its IP header and first 8 bytes of payload), so the sender can tell which of its packets failed: here, which ping sequence number.',
           }
         : {
             id: 'icmp.data',
@@ -1171,7 +1171,7 @@ function writeTcp(w: Writer, t: TcpSegment, bytes: number[]) {
       name: 'Acknowledgement number',
       value: t.flags.ack ? String(t.ack >>> 0) : '0 (not used)',
       meaning: t.flags.ack
-        ? 'The next byte the sender expects to receive from the other side — i.e. “I have everything before this”. Valid because the ACK flag is set.'
+        ? 'The next byte the sender expects to receive from the other side: i.e. “I have everything before this”. Valid because the ACK flag is set.'
         : 'Ignored: the ACK flag is not set (only the very first SYN has no ACK).',
       illustrative: t.flags.ack,
     },
@@ -1316,7 +1316,7 @@ function writeEsp(w: Writer, e: EspPacket, bytes: number[]) {
       name: 'Sequence number',
       value: String(e.seq),
       meaning:
-        'Counts packets on this SA. The receiver rejects numbers it has already seen — anti-replay protection.',
+        'Counts packets on this SA. The receiver rejects numbers it has already seen: anti-replay protection.',
     },
     bytes.slice(4, 8),
   );
@@ -1333,9 +1333,9 @@ function writeEsp(w: Writer, e: EspPacket, bytes: number[]) {
     {
       id: 'esp.data',
       name: 'Encrypted payload',
-      value: `${cipherLen} bytes — the original packet (${e.inner.src} → ${e.inner.dst}), padding and trailer`,
+      value: `${cipherLen} bytes: the original packet (${e.inner.src} → ${e.inner.dst}), padding and trailer`,
       meaning:
-        'In tunnel mode the entire original IP packet — its private addresses, ports and data — is encrypted here. Anyone on the path sees only the two tunnel endpoints. (The simulator shows stand-in bytes, not real AES output.)',
+        'In tunnel mode the entire original IP packet (its private addresses, ports and data) is encrypted here. Anyone on the path sees only the two tunnel endpoints. (The simulator shows stand-in bytes, not real AES output.)',
     },
     bytes.slice(8 + ESP_IV, 8 + ESP_IV + cipherLen),
   );
@@ -1357,7 +1357,7 @@ function writeIke(w: Writer, m: IkeMessage, bytes: number[]) {
     'ikev2',
     7,
     'Internet Key Exchange version 2',
-    `${m.exchange} ${m.response ? 'response' : 'request'}${m.notify ? ` — ${m.notify}` : ''}`,
+    `${m.exchange} ${m.response ? 'response' : 'request'}${m.notify ? `, ${m.notify}` : ''}`,
   );
   w.field(
     {
@@ -1387,14 +1387,14 @@ function writeIke(w: Writer, m: IkeMessage, bytes: number[]) {
       name: 'Payloads',
       value: m.notify
         ? `Notify: ${m.notify}`
-        : `${m.payloads.join(', ')}${m.proposals ? ` — ${m.proposals.map((p) => `${p.encryption}${p.integrity ? `/${p.integrity}` : ''}/${p.prf}/DH ${p.dh}`).join('; ')}` : ''}`,
+        : `${m.payloads.join(', ')}${m.proposals ? `: ${m.proposals.map((p) => `${p.encryption}${p.integrity ? `/${p.integrity}` : ''}/${p.prf}/DH ${p.dh}`).join('; ')}` : ''}`,
       meaning: m.notify
         ? m.notify === 'NO_PROPOSAL_CHOSEN'
-          ? 'The responder accepts none of the offered algorithm sets — the two ends are configured differently. The tunnel can’t come up.'
+          ? 'The responder accepts none of the offered algorithm sets: the two ends are configured differently. The tunnel can’t come up.'
           : 'The responder could not verify the initiator’s AUTH value: a different pre-shared key (or an untrusted certificate). The tunnel can’t come up.'
         : m.exchange === 'IKE_AUTH'
-          ? 'Identities, authentication, the IPsec proposal and traffic selectors — all inside the encrypted SK payload, so an observer sees none of them.'
-          : 'In the clear: the algorithm proposals, the Diffie-Hellman public value and a nonce. Safe to expose — the shared secret can’t be computed from them.',
+          ? 'Identities, authentication, the IPsec proposal and traffic selectors: all inside the encrypted SK payload, so an observer sees none of them.'
+          : 'In the clear: the algorithm proposals, the Diffie-Hellman public value and a nonce. Safe to expose: the shared secret can’t be computed from them.',
     },
     bytes.slice(28),
   );
@@ -1421,7 +1421,7 @@ function writeSyslog(w: Writer, m: SyslogMessage, bytes: number[]) {
       name: 'Message',
       value: `${m.seq}: ${m.timestamp}: ${m.text}`,
       meaning:
-        'Sequence number (service sequence-numbers), timestamp (service timestamps log datetime msec — it is only useful if the clock is synchronised by NTP), then %FACILITY-SEVERITY-MNEMONIC: description. Syslog over UDP 514 is unacknowledged and unencrypted.',
+        'Sequence number (service sequence-numbers), timestamp (service timestamps log datetime msec; only useful if the clock is synchronised by NTP), then %FACILITY-SEVERITY-MNEMONIC: description. Syslog over UDP 514 is unacknowledged and unencrypted.',
     },
     bytes.slice(priLen),
   );
@@ -1436,7 +1436,7 @@ function writeSnmp(w: Writer, m: SnmpMessage, bytes: number[]) {
       name: 'Version / community',
       value: `SNMPv2c, community "${m.community}"`,
       meaning:
-        'SNMPv2c identifies the sender only by the community string, sent in clear text — effectively a shared password anyone capturing traffic can read. SNMPv3 adds authentication and encryption (authPriv).',
+        'SNMPv2c identifies the sender only by the community string, sent in clear text: effectively a shared password anyone capturing traffic can read. SNMPv3 adds authentication and encryption (authPriv).',
     },
     bytes.slice(0, 4 + m.community.length + 2),
   );
@@ -1446,7 +1446,7 @@ function writeSnmp(w: Writer, m: SnmpMessage, bytes: number[]) {
       name: 'SNMPv2-Trap PDU',
       value: m.varbinds.map((v) => `${v.name} = ${v.value}`).join('; '),
       meaning:
-        'A trap is unsolicited: the agent tells the manager that something happened, without being asked. The variable bindings carry MIB objects as OIDs — here sysUpTime, the trap type (snmpTrapOID) and details from the IF-MIB about the interface.',
+        'A trap is unsolicited: the agent tells the manager that something happened, without being asked. The variable bindings carry MIB objects as OIDs: here sysUpTime, the trap type (snmpTrapOID) and details from the IF-MIB about the interface.',
     },
     bytes.slice(4 + m.community.length + 2),
   );
@@ -1492,7 +1492,7 @@ function writeDhcp(w: Writer, m: DhcpMessage, bytes: number[]) {
       name: 'ciaddr / yiaddr / siaddr / giaddr',
       value: `${m.ciaddr} / ${m.yiaddr} / ${m.siaddr} / ${m.giaddr}`,
       meaning:
-        'ciaddr: the client\'s current address (0.0.0.0 while it has none). yiaddr: "your" address — the one being offered or assigned. siaddr: next server (for network boot). giaddr: the relay agent — the router interface that relayed the request, which also tells the server which scope to use.',
+        'ciaddr: the client\'s current address (0.0.0.0 while it has none). yiaddr: "your" address, the one being offered or assigned. siaddr: next server (for network boot). giaddr: the relay agent, the router interface that relayed the request, which also tells the server which scope to use.',
     },
     bytes.slice(12, 28),
   );
@@ -1599,7 +1599,7 @@ function writeHsrp(w: Writer, m: HsrpMessage, bytes: number[]) {
       name: 'Authentication',
       value: `"${m.auth}"`,
       meaning:
-        'HSRPv1 authentication is a plain-text string — "cisco" by default — visible to anyone who captures a Hello. Use MD5 authentication (standby 1 authentication md5) in production.',
+        'HSRPv1 authentication is a plain-text string, "cisco" by default, visible to anyone who captures a Hello. Use MD5 authentication (standby 1 authentication md5) in production.',
     },
     bytes.slice(8, 16),
   );
@@ -1651,8 +1651,8 @@ function writeTls(w: Writer, m: TlsMessage, bytes: number[]) {
         {
           id: `tls.${i}.hello`,
           name: 'ClientHello',
-          value: `SNI ${r.sni ?? '—'} · ALPN ${(r.alpn ?? []).join(', ')} · TLS 1.3 · key share x25519`,
-          meaning: `The client's opening message, in clear text. It offers TLS versions and cipher suites, a key share for the Diffie–Hellman exchange, and — importantly — the Server Name Indication (${r.sni}): the site name, visible to anyone on the path. Look for it in the hex dump. (Encrypted Client Hello, ECH, hides it, but is not yet universal.)`,
+          value: `SNI ${r.sni ?? 'none'} · ALPN ${(r.alpn ?? []).join(', ')} · TLS 1.3 · key share x25519`,
+          meaning: `The client's opening message, in clear text. It offers TLS versions and cipher suites, a key share for the Diffie–Hellman exchange, and, importantly, the Server Name Indication (${r.sni}): the site name, visible to anyone on the path. Look for it in the hex dump. (Encrypted Client Hello, ECH, hides it, but is not yet universal.)`,
         },
         body,
       );
@@ -1663,7 +1663,7 @@ function writeTls(w: Writer, m: TlsMessage, bytes: number[]) {
           name: 'ServerHello',
           value: `TLS 1.3 · TLS_AES_128_GCM_SHA256 · key share x25519`,
           meaning:
-            'The server picks the cipher suite and sends its own key share. From these two key shares both sides derive the same secret keys — the keys themselves never cross the network. Everything after this record is encrypted.',
+            'The server picks the cipher suite and sends its own key share. From these two key shares both sides derive the same secret keys: the keys themselves never cross the network. Everything after this record is encrypted.',
         },
         body,
       );
@@ -1685,7 +1685,7 @@ function writeTls(w: Writer, m: TlsMessage, bytes: number[]) {
           name: 'Encrypted payload',
           value: `${r.length} bytes of ciphertext`,
           meaning:
-            'Only the two endpoints hold the keys. An eavesdropper — or a firewall without TLS inspection — sees the IP addresses, ports, SNI, record sizes and timing, but not this content.',
+            'Only the two endpoints hold the keys. An eavesdropper, or a firewall without TLS inspection, sees the IP addresses, ports, SNI, record sizes and timing, but not this content.',
           illustrative: true,
         },
         body,
@@ -1820,7 +1820,7 @@ function writeDns(w: Writer, m: DnsMessage, bytes: number[]) {
       name: 'Flags',
       value: flagParts.join(', '),
       meaning:
-        'RD (recursion desired): “please do the whole lookup for me” — set by clients asking a resolver. RA: the server offers recursion. AA: the answer comes from a server authoritative for the zone.',
+        'RD (recursion desired): “please do the whole lookup for me”, set by clients asking a resolver. RA: the server offers recursion. AA: the answer comes from a server authoritative for the zone.',
     },
     bytes.slice(2, 4),
   );
@@ -1872,7 +1872,7 @@ function writeDns(w: Writer, m: DnsMessage, bytes: number[]) {
   section(
     m.additional,
     'Additional',
-    'Helpful extras — here the IP addresses of the referred name servers (“glue”), so the resolver doesn’t need another lookup to reach them.',
+    'Helpful extras: here the IP addresses of the referred name servers (“glue”), so the resolver doesn’t need another lookup to reach them.',
   );
   w.end();
 }
@@ -1901,9 +1901,9 @@ function writeNetflow(w: Writer, m: NetflowMessage, bytes: number[]) {
       {
         id: `netflow.record.${i}`,
         name: `Flow ${i + 1}`,
-        value: `${PROTO_SHORT[r.protocol] ?? r.protocol} ${r.src}${r.srcPort ? `:${r.srcPort}` : ''} → ${r.dst}${r.dstPort ? `:${r.dstPort}` : ''} — ${r.packets} packet${r.packets === 1 ? '' : 's'}, ${r.bytes} bytes${r.protocol === 6 ? `, flags ${[r.tcpFlags & 2 && 'SYN', r.tcpFlags & 16 && 'ACK', r.tcpFlags & 1 && 'FIN', r.tcpFlags & 4 && 'RST'].filter(Boolean).join('/') || '—'}` : ''}`,
+        value: `${PROTO_SHORT[r.protocol] ?? r.protocol} ${r.src}${r.srcPort ? `:${r.srcPort}` : ''} → ${r.dst}${r.dstPort ? `:${r.dstPort}` : ''}, ${r.packets} packet${r.packets === 1 ? '' : 's'}, ${r.bytes} bytes${r.protocol === 6 ? `, flags ${[r.tcpFlags & 2 && 'SYN', r.tcpFlags & 16 && 'ACK', r.tcpFlags & 1 && 'FIN', r.tcpFlags & 4 && 'RST'].filter(Boolean).join('/') || 'none'}` : ''}`,
         meaning:
-          'Who talked to whom, with what protocol and ports, how much, and when — but not what was said. Flow records are metadata: cheap to keep for months, and enough to spot scans, beaconing and large transfers.',
+          'Who talked to whom, with what protocol and ports, how much, and when, but not what was said. Flow records are metadata: cheap to keep for months, and enough to spot scans, beaconing and large transfers.',
       },
       bytes.slice(24 + i * 24, 24 + (i + 1) * 24),
     );

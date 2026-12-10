@@ -29,7 +29,7 @@ export function VpcPacketWalk() {
       </Field>
 
       <fieldset className="mt-3">
-        <legend className="text-xs text-faint">Configuration — untick one to break it</legend>
+        <legend className="text-xs text-faint">Configuration: untick one to break it</legend>
         <div className="mt-1 grid gap-1 sm:grid-cols-2">
           {keys.map((k) => (
             <label key={k} className="flex items-start gap-2 text-sm">
@@ -74,8 +74,8 @@ export function VpcPacketWalk() {
         {result.outcome === 'ok'
           ? 'The connection works: the request and its reply both get through.'
           : result.outcome === 'request'
-            ? 'The request never arrives, so the client gives up — a timeout, or a refusal if something answers.'
-            : 'The request arrived, but the reply was dropped — from the client’s side it just times out. Missing return routes and stateless NACL rules cause exactly this.'}
+            ? 'The request never arrives, so the client gives up: a timeout, or a refusal if something answers.'
+            : 'The request arrived, but the reply was dropped. From the client’s side it just times out. Missing return routes and stateless NACL rules cause exactly this.'}
       </p>
 
       <details className="mt-3 text-xs text-muted">

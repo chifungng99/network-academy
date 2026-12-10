@@ -3,10 +3,10 @@
  *   - Every configured interface address installs a CONNECTED route for its subnet (AD 0) and a
  *     LOCAL /32 route for the address itself. Interfaces that are down install nothing.
  *   - A static route is installed only if it is usable: its exit interface is up, or its next hop
- *     resolves — recursively, through other routes in the table — to a connected subnet.
+ *     resolves (recursively, through other routes in the table) to a connected subnet.
  *   - For each prefix only the routes with the lowest administrative distance are installed (the
  *     RIB). A floating static route (higher AD) stays out until the better route disappears.
- *   - Lookup: longest prefix match first. AD only ever compares routes to the *same* prefix — a /24
+ *   - Lookup: longest prefix match first. AD only ever compares routes to the *same* prefix: a /24
  *     from any source beats a /16, whatever their ADs. Equal routes: the lowest metric, then the first.
  */
 import { ipToInt, networkAddress, parseCidr, prefixToMaskInt, type Ipv4 } from '../addressing/ipv4';

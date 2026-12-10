@@ -150,7 +150,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'The receiving application can’t keep up — a host problem, not the network',
+        label: 'The receiving application can’t keep up: a host problem, not the network',
       },
       {
         id: 'b',
@@ -218,7 +218,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'd',
-        label: 'Share them freely — they’re just packets',
+        label: 'Share them freely: they’re just packets',
       },
     ],
     answer: ['a', 'b', 'c'],

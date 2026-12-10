@@ -468,7 +468,7 @@ export function terminalCommands(
       ios(
         'show ip interface',
         showIpInterface(topology, device),
-        'Abbreviated: the first lines of each interface — its state, address, DHCP relay and access lists.',
+        'Abbreviated: the first lines of each interface (its state, address, DHCP relay and access lists).',
       ),
     ];
   }

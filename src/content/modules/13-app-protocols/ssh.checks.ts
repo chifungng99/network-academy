@@ -69,7 +69,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Find out why before connecting — the device was rebuilt, or someone is in the middle',
+        label: 'Find out why before connecting: the device was rebuilt, or someone is in the middle',
       },
       {
         id: 'c',

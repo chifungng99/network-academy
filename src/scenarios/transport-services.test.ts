@@ -58,7 +58,7 @@ describe('TCP: a connection start to finish', () => {
   it('leaves the client in TIME-WAIT and the server closed', () => {
     expect(host(r, 'PC-A').tcp.map((c) => c.state)).toEqual(['TIME-WAIT']);
     expect(host(r, 'WEB1').tcp).toEqual([]);
-    expect(host(r, 'PC-A').console).toEqual(['HTTP/1.1 200 OK — 115 bytes of text/html from 192.168.10.80']);
+    expect(host(r, 'PC-A').console).toEqual(['HTTP/1.1 200 OK: 115 bytes of text/html from 192.168.10.80']);
   });
 
   it('TCP checksums are correct on the wire', () => {

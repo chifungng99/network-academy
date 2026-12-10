@@ -1,14 +1,14 @@
 ---
 title: Consulting case study
-summary: A network assessment of a fictional 120-person firm, end to end — scope and authorisation, gathering evidence, rating findings by likelihood and impact, writing findings that get fixed, and an executive summary a non-technical reader can act on.
+summary: 'A network assessment of a fictional 120-person firm, end to end: scope and authorisation, gathering evidence, rating findings by likelihood and impact, writing findings that get fixed, and an executive summary a non-technical reader can act on.'
 estMinutes: 40
 objectives: [np009:3.1, np009:4.1, np009:4.2]
 simulations: []
 glossary: [risk, defence-in-depth, segmentation, least-privilege]
 sources:
-  - title: 'NIST SP 800-30 Rev. 1 — Guide for Conducting Risk Assessments'
+  - title: 'NIST SP 800-30 Rev. 1: Guide for Conducting Risk Assessments'
     url: 'https://csrc.nist.gov/pubs/sp/800/30/r1/final'
-  - title: 'NIST SP 800-115 — Technical Guide to Information Security Testing and Assessment'
+  - title: 'NIST SP 800-115: Technical Guide to Information Security Testing and Assessment'
     url: 'https://csrc.nist.gov/pubs/sp/800/115/final'
   - title: 'CIS Critical Security Controls'
     url: 'https://www.cisecurity.org/controls'
@@ -23,10 +23,10 @@ The firm in this case is **fictional**: _Kestrel & Vale_, a 120-person accountin
 
 Before touching anything, agree in writing:
 
-- **Scope** — which sites, networks, devices and cloud services are in, and which are out.
-- **Activities** — configuration review, interviews, passive monitoring, scanning (and from where), and whether anything intrusive is allowed.
-- **Authorisation** — signed by someone with the authority to grant it, naming the people doing the work and the dates. Scanning or capturing without it is, at best, a serious breach of trust.
-- **Handling of data** — configurations, captures and findings are sensitive; agree where they're stored and when they're destroyed.
+- **Scope**: which sites, networks, devices and cloud services are in, and which are out.
+- **Activities**: configuration review, interviews, passive monitoring, scanning (and from where), and whether anything intrusive is allowed.
+- **Authorisation**: signed by someone with the authority to grant it, naming the people doing the work and the dates. Scanning or capturing without it is, at best, a serious breach of trust.
+- **Handling of data**: configurations, captures and findings are sensitive; agree where they're stored and when they're destroyed.
 
 ## 2. Evidence
 
@@ -34,7 +34,7 @@ Use the course's tools, and trust evidence over descriptions:
 
 | Source                             | What you look for                                               | Module     |
 | ---------------------------------- | --------------------------------------------------------------- | ---------- |
-| Documentation and interviews       | Diagrams, IP plan, change process — and whether reality matches | 20         |
+| Documentation and interviews       | Diagrams, IP plan, change process, and whether reality matches  | 20         |
 | Switch and router configurations   | VLANs, trunks, ACLs, management access, logging                 | 07, 15, 16 |
 | Firewall rules and logs            | Over-broad rules, unused rules, logging                         | 15         |
 | Wireless survey                    | SSIDs, security modes, rogue APs                                | 18         |
@@ -56,20 +56,20 @@ What the assessment found, rated by **likelihood** and **impact** (NIST SP 800-3
 
 A finding that gets fixed is written so anyone can act on it:
 
-> **F1 — Guest Wi-Fi reaches the internal network (High).**
+> **F1: Guest Wi-Fi reaches the internal network (High).**
 > **Observation:** A laptop joined to the guest SSID received 10.10.10.87 and could reach the file server (10.10.10.20) on SMB.
 > **Evidence:** screenshot of `ipconfig`; `Test-NetConnection 10.10.10.20 -Port 445` succeeded; the AP maps both SSIDs to VLAN 10.
-> **Risk:** any visitor — or anyone within range of the guest network — can reach client files and staff devices.
+> **Risk:** any visitor, or anyone within range of the guest network, can reach client files and staff devices.
 > **Recommendation:** put the guest SSID in its own VLAN with an ACL or firewall policy permitting internet only (as in the previous lesson); test that it fails to reach internal ranges.
-> **Effort:** low — a configuration change in a maintenance window.
+> **Effort:** low: a configuration change in a maintenance window.
 
 ## 4. Prioritise
 
 Risk alone doesn't set the order; effort matters too. Put the findings on two axes:
 
 - **Quick wins** (high risk, low effort): F1 (separate the guest VLAN), F2 (SSH only, per-person accounts with AAA, management ACL).
-- **Projects** (high value, more effort): F3 (central logging and a SIEM), F4 (a second link and an HA firewall pair — a budget decision).
-- **Housekeeping**: F5 (update the diagrams — and make it part of change management), F6 (schedule a restore test).
+- **Projects** (high value, more effort): F3 (central logging and a SIEM), F4 (a second link and an HA firewall pair, a budget decision).
+- **Housekeeping**: F5 (update the diagrams, and make it part of change management), F6 (schedule a restore test).
 
 ## 5. The executive summary
 
@@ -77,11 +77,11 @@ The partners won't read the findings table. One page, no jargon, answering their
 
 > Kestrel & Vale's network supports the business, but **two issues put client data at risk today**: visitors on the guest Wi-Fi can reach the internal network, and network equipment is managed with a shared password over an unencrypted protocol. Both can be fixed within a week at little cost, and we recommend doing so now. Over the next quarter, we recommend central logging so that incidents can be investigated, and a decision on a second internet connection, since a single failure currently stops all work. Detailed findings and steps follow.
 
-Then a debrief: walk through the findings, agree owners and dates, and offer a **retest** — the only proof a finding is closed.
+Then a debrief: walk through the findings, agree owners and dates, and offer a **retest**, the only proof a finding is closed.
 
 ## Your turn
 
-Pick a network you're **authorised** to examine — your home network counts — and write three findings in the format above, with one executive-summary paragraph. The skills in this course are exactly the evidence-gathering half of that job; the writing half is what makes the evidence useful.
+Pick a network you're **authorised** to examine (your home network counts) and write three findings in the format above, with one executive-summary paragraph. The skills in this course are exactly the evidence-gathering half of that job; the writing half is what makes the evidence useful.
 
 ## Check your understanding
 

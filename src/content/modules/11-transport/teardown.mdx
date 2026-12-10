@@ -1,12 +1,12 @@
 ---
 title: Connection termination
-summary: Closing a TCP connection gracefully with FIN, half-close, TIME-WAIT and why it exists, and the abrupt alternative — RST.
+summary: 'Closing a TCP connection gracefully with FIN, half-close, TIME-WAIT and why it exists, and the abrupt alternative: RST.'
 estMinutes: 15
 objectives: [np009:1.1, np009:5.5]
 simulations: [tcp-handshake]
 glossary: [tcp]
 sources:
-  - title: 'RFC 9293 — Transmission Control Protocol (§3.6 closing a connection)'
+  - title: 'RFC 9293: Transmission Control Protocol (§3.6 closing a connection)'
     url: 'https://www.rfc-editor.org/rfc/rfc9293'
 lastReviewed: '2026-11-26'
 ---
@@ -17,8 +17,8 @@ A TCP connection is two independent byte streams, one in each direction, and eac
 
 ## The graceful close: FIN
 
-1. The side that has finished sending (say the client) sends **FIN** — "no more data from me" — and enters **FIN-WAIT-1**.
-2. The other side acknowledges it (the client moves to **FIN-WAIT-2**). It can **keep sending** — a **half-close**.
+1. The side that has finished sending (say the client) sends **FIN**, "no more data from me", and enters **FIN-WAIT-1**.
+2. The other side acknowledges it (the client moves to **FIN-WAIT-2**). It can **keep sending**: a **half-close**.
 3. When it is done too, it sends its own **FIN** (**LAST-ACK**).
 4. The first side acknowledges that FIN and enters **TIME-WAIT**.
 
@@ -33,11 +33,11 @@ The side that closed **first** waits in TIME-WAIT for **2 × MSL** (maximum segm
 - if its final ACK is lost, the other side will resend its FIN, and it can still answer;
 - stray, delayed segments from this connection die out before the same 5-tuple can be reused.
 
-Linux waits 60 s; Windows defaults to 120 s (or 240 s on older versions). A busy server that closes connections itself can accumulate thousands of TIME-WAIT sockets — usually harmless, occasionally an ephemeral-port problem on a client making many short connections.
+Linux waits 60 s; Windows defaults to 120 s (or 240 s on older versions). A busy server that closes connections itself can accumulate thousands of TIME-WAIT sockets, usually harmless, occasionally an ephemeral-port problem on a client making many short connections.
 
 ## The abrupt close: RST
 
-A **RST** (reset) aborts a connection immediately — no FIN exchange, no TIME-WAIT, buffered data discarded. It is sent:
+A **RST** (reset) aborts a connection immediately: no FIN exchange, no TIME-WAIT, buffered data discarded. It is sent:
 
 - in answer to a SYN for a port where nothing listens ("connection refused");
 - when an application aborts a connection, or a segment arrives for a connection that no longer exists;

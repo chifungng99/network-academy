@@ -1,7 +1,7 @@
 import type { StpConfig, StpPortConfig, Topology } from '@/engine';
 
 /**
- * Three switches in a triangle — the smallest redundant Layer 2 design, and the smallest loop.
+ * Three switches in a triangle: the smallest redundant Layer 2 design, and the smallest loop.
  * PC-A on SW1 and PC-B on SW2. SW3 is an older switch with the lowest MAC address, so with
  * default priorities it wins the root election. Private addresses; MAC addresses are fictional.
  *
@@ -108,7 +108,7 @@ export function withPortfast(t: Topology): Topology {
 
 /**
  * Someone plugs a switch from a lab into SW2 Gi1/0/2 at `at` ms. It is configured with priority 0,
- * so it claims — correctly, by the rules — to be the best root. `guard` sets protection on SW2 Gi1/0/2.
+ * so it claims (correctly, by the rules) to be the best root. `guard` sets protection on SW2 Gi1/0/2.
  */
 export function withRogueSwitch(t: Topology, at: number, guard: StpPortConfig = {}): Topology {
   return {

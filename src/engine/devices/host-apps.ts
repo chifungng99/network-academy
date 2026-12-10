@@ -467,7 +467,7 @@ function handleDnsQuery(
         decision: {
           rule: 'resolver-cache-hit',
           detail:
-            'Someone asked for this name recently and the cached record has not expired, so the resolver answers immediately — no queries to the internet at all. This is why most DNS lookups take a millisecond or two.',
+            'Someone asked for this name recently and the cached record has not expired, so the resolver answers immediately: no queries to the internet at all. This is why most DNS lookups take a millisecond or two.',
         },
       });
       dnsReply(ctx, device, ip.src, udp.srcPort, DNS_PORT, {
@@ -630,7 +630,7 @@ function handleUpstreamResponse(
       layer: 7,
       ingress,
       frame,
-      summary: `Referral: ask the “${ns.name}” name servers — next query goes to ${ns.data} (${glue.data})`,
+      summary: `Referral: ask the “${ns.name}” name servers, next query goes to ${ns.data} (${glue.data})`,
       decision: {
         rule: 'resolver-referral',
         detail: `${ip.src} did not have the answer but pointed one level further down the tree. The resolver caches the NS and glue records (so future lookups for anything under “${ns.name}” can start there) and asks ${glue.data}.`,
@@ -716,7 +716,7 @@ function openConnection(ctx: SimContext, device: DeviceSpec, taskId: number) {
     device: device.id,
     kind: 'tcp',
     layer: 4,
-    summary: `${device.label} opens a TCP connection from port ${localPort} to ${task.ip}:${task.port} — sends SYN (state SYN-SENT)`,
+    summary: `${device.label} opens a TCP connection from port ${localPort} to ${task.ip}:${task.port}: sends SYN (state SYN-SENT)`,
     decision: {
       rule: 'tcp-active-open',
       detail: `Step 1 of the three-way handshake. The OS picks an ephemeral source port (${localPort}) and a random initial sequence number (ISN ${iss}; Wireshark will show it as Seq=0). The SYN also advertises an MSS of ${TCP_MSS} bytes. Nothing can be sent to the application until the handshake completes.`,
@@ -743,7 +743,7 @@ function stateChange(
 
 /**
  * An ICMP Destination Unreachable that quotes one of our own TCP SYNs (the original IP header and the
- * first 8 bytes — the ports). For "administratively prohibited" and other hard errors during
+ * first 8 bytes: the ports). For "administratively prohibited" and other hard errors during
  * connection set-up, the client gives up straight away instead of waiting for SYN retransmissions to
  * time out (RFC 1122 4.2.3.9; browsers report it as an error). Returns true if it was handled.
  */
@@ -780,7 +780,7 @@ export function tcpIcmpError(
     summary: `${device.label} receives an ICMP error from ${ip.src} for its SYN: ${text}`,
     decision: {
       rule: 'tcp-icmp-unreachable',
-      detail: `The ICMP message quotes ${device.label}'s own SYN (ports ${srcPort} → ${dstPort}), so the TCP stack knows which connection failed and gives up at once — the browser shows an error rather than spinning until a timeout. The sender is ${ip.src}: the device that refused to forward the packet, not ${dst}.`,
+      detail: `The ICMP message quotes ${device.label}'s own SYN (ports ${srcPort} → ${dstPort}), so the TCP stack knows which connection failed and gives up at once: the browser shows an error rather than spinning until a timeout. The sender is ${ip.src}: the device that refused to forward the packet, not ${dst}.`,
     },
     changes: [change],
   });
@@ -814,7 +814,7 @@ export function handleTcp(
           summary: `Nothing is listening on ${device.label} port ${seg.dstPort}: it refuses the connection with RST`,
           decision: {
             rule: 'tcp-refused',
-            detail: `No application has a socket listening on TCP ${seg.dstPort}. The OS answers immediately with RST (reset), ACKing the SYN, which tells the client “connection refused”. (A firewall that silently drops the SYN would cause a timeout instead — a useful difference when troubleshooting.)`,
+            detail: `No application has a socket listening on TCP ${seg.dstPort}. The OS answers immediately with RST (reset), ACKing the SYN, which tells the client “connection refused”. (A firewall that silently drops the SYN would cause a timeout instead: a useful difference when troubleshooting.)`,
           },
         });
         const rst: TcpSegment = {
@@ -904,7 +904,7 @@ export function handleTcp(
         ...base,
         layer: 4,
         kind: 'tcp',
-        summary: `${device.label} receives SYN-ACK (Ack=${peerAck}) — connection ESTABLISHED; it sends the final ACK`,
+        summary: `${device.label} receives SYN-ACK (Ack=${peerAck}): connection ESTABLISHED; it sends the final ACK`,
         decision: {
           rule: 'tcp-established-client',
           detail: `The SYN-ACK acknowledges our SYN (Ack = our ISN + 1, shown as Ack=1). Step 3: ${device.label} acknowledges the server’s SYN (Ack = server ISN + 1). Both sides now know each other’s starting sequence numbers.`,
@@ -922,7 +922,7 @@ export function handleTcp(
         ...base,
         layer: 4,
         kind: 'tcp',
-        summary: `${device.label} receives the final ACK — connection ESTABLISHED`,
+        summary: `${device.label} receives the final ACK: connection ESTABLISHED`,
         decision: {
           rule: 'tcp-established-server',
           detail:
@@ -948,7 +948,7 @@ export function handleTcp(
           ...base,
           layer: 4,
           kind: 'tcp',
-          summary: `${device.label} receives FIN — the client has finished (state CLOSE-WAIT)`,
+          summary: `${device.label} receives FIN: the client has finished (state CLOSE-WAIT)`,
           decision: {
             rule: 'tcp-fin-received',
             detail:
@@ -961,7 +961,7 @@ export function handleTcp(
           device: device.id,
           layer: 4,
           kind: 'tcp',
-          summary: `${device.label} sends its own FIN (combined with the ACK) — state LAST-ACK`,
+          summary: `${device.label} sends its own FIN (combined with the ACK): state LAST-ACK`,
           decision: {
             rule: 'tcp-passive-close',
             detail:
@@ -996,7 +996,7 @@ export function handleTcp(
           ...base,
           layer: 4,
           kind: 'tcp',
-          summary: `${device.label} receives the server’s FIN${ackedFin ? ' (which also ACKs its own FIN)' : ''} — sends the last ACK and enters TIME-WAIT`,
+          summary: `${device.label} receives the server’s FIN${ackedFin ? ' (which also ACKs its own FIN)' : ''}: sends the last ACK and enters TIME-WAIT`,
           decision: {
             rule: 'tcp-time-wait',
             detail:
@@ -1030,7 +1030,7 @@ export function handleTcp(
           ...base,
           layer: 4,
           kind: 'tcp',
-          summary: `${device.label} receives the last ACK — connection CLOSED`,
+          summary: `${device.label} receives the last ACK: connection CLOSED`,
           decision: {
             rule: 'tcp-closed',
             detail:
@@ -1056,11 +1056,11 @@ function clientAfterConnect(ctx: SimContext, device: DeviceSpec, conn: TcpConn, 
       device: device.id,
       layer: 4,
       kind: 'tcp',
-      summary: `${device.label}: port ${conn.remotePort} is open — it closes the connection straight away (FIN)`,
+      summary: `${device.label}: port ${conn.remotePort} is open. It closes the connection straight away (FIN)`,
       decision: {
         rule: 'tcp-active-close',
         detail:
-          'The handshake succeeded, which proves something is listening. A port check closes immediately — exactly what a port scanner does to map exposed services.',
+          'The handshake succeeded, which proves something is listening. A port check closes immediately: exactly what a port scanner does to map exposed services.',
       },
       changes: [change],
     });
@@ -1090,7 +1090,7 @@ function clientAfterConnect(ctx: SimContext, device: DeviceSpec, conn: TcpConn, 
       summary: `${device.label}'s browser starts TLS: ClientHello for ${host}`,
       decision: {
         rule: 'tls-client-hello',
-        detail: `HTTPS = HTTP inside TLS. Before any HTTP can be sent, the two sides agree keys. The ClientHello offers TLS 1.3, cipher suites and a Diffie–Hellman key share — and names the site it wants (SNI: ${host}) and the protocols it speaks (ALPN: h2, http/1.1). It is sent in clear text.`,
+        detail: `HTTPS = HTTP inside TLS. Before any HTTP can be sent, the two sides agree keys. The ClientHello offers TLS 1.3, cipher suites and a Diffie–Hellman key share, and names the site it wants (SNI: ${host}) and the protocols it speaks (ALPN: h2, http/1.1). It is sent in clear text.`,
       },
     });
     sendTcp(ctx, device, c2, { psh: true, ack: true }, hello);
@@ -1194,7 +1194,7 @@ function clientReceiveData(
     printLine(
       ctx,
       device,
-      `${responseStatus(res)} — ${res.body.length} bytes of text/html from ${task.tls ? 'https://' : ''}${task.name ?? task.ip}${task.tls ? ' (TLS 1.3, HTTP/2)' : ''}`,
+      `${responseStatus(res)}: ${res.body.length} bytes of text/html from ${task.tls ? 'https://' : ''}${task.name ?? task.ip}${task.tls ? ' (TLS 1.3, HTTP/2)' : ''}`,
     );
     updateTask(ctx, device, task.id, { state: 'done' });
   }
@@ -1286,7 +1286,7 @@ function serverTls(
       summary: `${device.label} answers with ServerHello and its encrypted certificate for ${site}`,
       decision: {
         rule: 'tls-server-hello',
-        detail: `The server reads the SNI (${site}) to choose which certificate to present, accepts TLS 1.3 and h2 (HTTP/2) from the ALPN list, and sends its own key share in the ServerHello. Both sides can now compute the same secret keys, so the rest of the server's flight — its certificate chain, a signature proving it holds the private key, and Finished — is already encrypted. One round trip completes the TLS 1.3 handshake.`,
+        detail: `The server reads the SNI (${site}) to choose which certificate to present, accepts TLS 1.3 and h2 (HTTP/2) from the ALPN list, and sends its own key share in the ServerHello. Both sides can now compute the same secret keys, so the rest of the server's flight (its certificate chain, a signature proving it holds the private key, and Finished) is already encrypted. One round trip completes the TLS 1.3 handshake.`,
       },
     });
     const flight: TlsMessage = {
@@ -1322,10 +1322,10 @@ function serverTls(
     ...base,
     layer: 7,
     kind: 'app-data',
-    summary: `${device.label} decrypts the request (GET ${req.headers.find(([k]) => k === ':path')?.[1] ?? '/'} for ${host}) and returns 200 — encrypted`,
+    summary: `${device.label} decrypts the request (GET ${req.headers.find(([k]) => k === ':path')?.[1] ?? '/'} for ${host}) and returns 200: encrypted`,
     decision: {
       rule: 'http-response',
-      detail: `The client's Finished message proves it derived the same keys; the next record holds the HTTP/2 request. The server decrypts it, builds the response and encrypts it. Anyone in between saw only TLS “Application Data” records of a certain size — not the path, the headers, cookies or the page.`,
+      detail: `The client's Finished message proves it derived the same keys; the next record holds the HTTP/2 request. The server decrypts it, builds the response and encrypts it. Anyone in between saw only TLS “Application Data” records of a certain size, not the path, the headers, cookies or the page.`,
     },
   });
   sendTcp(
@@ -1361,10 +1361,10 @@ function clientTlsHandshake(
     ...base,
     layer: 7,
     kind: 'app-data',
-    summary: `${device.label} verifies the certificate for ${host} — TLS established; it sends Finished and the encrypted request`,
+    summary: `${device.label} verifies the certificate for ${host}: TLS established; it sends Finished and the encrypted request`,
     decision: {
       rule: 'tls-established-client',
-      detail: `The browser derives the keys from the two key shares, decrypts the server's flight, and checks that the certificate is valid for ${host}, unexpired, and chains up to a root CA it trusts, and that the signature and Finished MAC verify. Then it sends its own Finished and — in the same flight — the HTTP/2 request, encrypted. TLS 1.3 needs just one round trip before application data flows.`,
+      detail: `The browser derives the keys from the two key shares, decrypts the server's flight, and checks that the certificate is valid for ${host}, unexpired, and chains up to a root CA it trusts, and that the signature and Finished MAC verify. Then it sends its own Finished and, in the same flight, the HTTP/2 request, encrypted. TLS 1.3 needs just one round trip before application data flows.`,
     },
     changes: [change],
   });
@@ -1423,7 +1423,7 @@ function startQuic(ctx: SimContext, device: DeviceSpec, task: AppTask) {
     device: device.id,
     kind: 'app-data',
     layer: 7,
-    summary: `${device.label}'s browser opens a QUIC connection to ${task.ip}:443 — one Initial packet carries the TLS ClientHello`,
+    summary: `${device.label}'s browser opens a QUIC connection to ${task.ip}:443: one Initial packet carries the TLS ClientHello`,
     decision: {
       rule: 'quic-initial',
       detail: `HTTP/3 runs over QUIC, which runs over UDP. There is no TCP handshake: the very first datagram already carries the TLS 1.3 ClientHello (SNI ${host}, ALPN h3), so transport and encryption are set up together. The datagram is padded to 1200 bytes, as QUIC requires, so a spoofed small request cannot trigger a large reply (an amplification attack).`,
@@ -1474,7 +1474,7 @@ export function handleQuic(
       summary: `${device.label} accepts the QUIC connection and replies with its handshake in one datagram`,
       decision: {
         rule: 'quic-server-hello',
-        detail: `The server's reply coalesces two QUIC packets: an Initial packet with the ServerHello, and a Handshake packet with its encrypted certificate, CertificateVerify and Finished — the same TLS 1.3 messages as over TCP, carried in QUIC CRYPTO frames.`,
+        detail: `The server's reply coalesces two QUIC packets: an Initial packet with the ServerHello, and a Handshake packet with its encrypted certificate, CertificateVerify and Finished, the same TLS 1.3 messages as over TCP, carried in QUIC CRYPTO frames.`,
       },
     });
     sendQuic(
@@ -1503,10 +1503,10 @@ export function handleQuic(
       ...base,
       layer: 7,
       kind: 'app-data',
-      summary: `${device.label} verifies the certificate — QUIC established after one round trip; the HTTP/3 request goes in the same datagram`,
+      summary: `${device.label} verifies the certificate: QUIC established after one round trip; the HTTP/3 request goes in the same datagram`,
       decision: {
         rule: 'quic-established',
-        detail: `Compare HTTPS over TCP: there, one round trip for the TCP handshake was followed by one for TLS before the request could leave. QUIC combines them, so the request is sent after a single round trip (and with 0-RTT resumption on a repeat visit, immediately). The browser acknowledges the server's packets, sends its Finished, and the GET in a 1-RTT packet — all coalesced in one datagram.`,
+        detail: `Compare HTTPS over TCP: there, one round trip for the TCP handshake was followed by one for TLS before the request could leave. QUIC combines them, so the request is sent after a single round trip (and with 0-RTT resumption on a repeat visit, immediately). The browser acknowledges the server's packets, sends its Finished, and the GET in a 1-RTT packet: all coalesced in one datagram.`,
       },
     });
     const req = h2Request(host, task?.path ?? '/', 'HTTP/3');
@@ -1533,7 +1533,7 @@ export function handleQuic(
       decision: {
         rule: 'http-response',
         detail:
-          'The handshake is confirmed (HANDSHAKE_DONE), and the response travels in a STREAM frame. Each HTTP/3 request uses its own QUIC stream, so one lost packet only delays that stream — unlike TCP, where a loss stalls everything behind it (head-of-line blocking).',
+          'The handshake is confirmed (HANDSHAKE_DONE), and the response travels in a STREAM frame. Each HTTP/3 request uses its own QUIC stream, so one lost packet only delays that stream: unlike TCP, where a loss stalls everything behind it (head-of-line blocking).',
       },
     });
     sendQuic(ctx, device, conn, [
@@ -1554,7 +1554,7 @@ export function handleQuic(
     printLine(
       ctx,
       device,
-      `HTTP/3 200 — ${res.body.length} bytes of text/html from https://${task.name ?? task.ip} (QUIC, TLS 1.3)`,
+      `HTTP/3 200: ${res.body.length} bytes of text/html from https://${task.name ?? task.ip} (QUIC, TLS 1.3)`,
     );
     updateTask(ctx, device, task.id, { state: 'done' });
     ctx.step({
@@ -1565,7 +1565,7 @@ export function handleQuic(
       decision: {
         rule: 'http-received',
         detail:
-          'The page arrived over QUIC. The browser acknowledges it; the connection stays open for further requests and closes itself after an idle timeout — there is no FIN/TIME-WAIT dance in QUIC.',
+          'The page arrived over QUIC. The browser acknowledges it; the connection stays open for further requests and closes itself after an idle timeout: there is no FIN/TIME-WAIT dance in QUIC.',
       },
     });
     sendQuic(ctx, device, conn, [{ type: '1-RTT', frames: ['ACK'], length: 40 }]);

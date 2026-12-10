@@ -6,28 +6,28 @@ objectives: [np009:1.4]
 simulations: []
 glossary: [port, tcp, udp]
 sources:
-  - title: 'IANA — Service Name and Transport Protocol Port Number Registry'
+  - title: 'IANA: Service Name and Transport Protocol Port Number Registry'
     url: 'https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml'
-  - title: 'RFC 6335 — IANA Procedures for the Management of the Service Name and Transport Protocol Port Number Registry'
+  - title: 'RFC 6335: IANA Procedures for the Management of the Service Name and Transport Protocol Port Number Registry'
     url: 'https://www.rfc-editor.org/rfc/rfc6335'
 lastReviewed: '2026-11-28'
 ---
 
 # Well-known ports reference
 
-Ports 0–1023 are **well-known** (system) ports, 1024–49151 **registered**, and 49152–65535 **dynamic** (ephemeral) — the range clients pick their source ports from. A port identifies a service by convention only: anything can listen anywhere, so a firewall rule that allows "port 443" allows whatever answers there.
+Ports 0–1023 are **well-known** (system) ports, 1024–49151 **registered**, and 49152–65535 **dynamic** (ephemeral): the range clients pick their source ports from. A port identifies a service by convention only: anything can listen anywhere, so a firewall rule that allows "port 443" allows whatever answers there.
 
 ## Management and remote access
 
 | Port        | Protocol                 | Transport     | Secure alternative / note             |
 | ----------- | ------------------------ | ------------- | ------------------------------------- |
-| 22          | SSH, SFTP, SCP           | TCP           | —                                     |
+| 22          | SSH, SFTP, SCP           | TCP           | n/a                                   |
 | 23          | Telnet                   | TCP           | Replace with SSH (22)                 |
 | 161 / 162   | SNMP / SNMP traps        | UDP           | Use SNMPv3 (same ports)               |
 | 514         | Syslog                   | UDP           | Syslog over TLS on TCP 6514           |
 | 3389        | RDP                      | TCP (and UDP) | Never expose directly to the internet |
-| 49          | TACACS+                  | TCP           | —                                     |
-| 1812 / 1813 | RADIUS auth / accounting | UDP           | —                                     |
+| 49          | TACACS+                  | TCP           | n/a                                   |
+| 1812 / 1813 | RADIUS auth / accounting | UDP           | n/a                                   |
 
 ## Web, file and mail
 

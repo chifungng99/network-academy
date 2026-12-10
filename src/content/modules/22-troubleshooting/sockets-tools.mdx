@@ -1,16 +1,16 @@
 ---
 title: netstat, ss and curl
-summary: Checking the transport and application layers — which ports are listening and which connections exist, testing a single TCP port, and making HTTP requests by hand with curl to see status codes, redirects, headers and TLS problems.
+summary: Checking the transport and application layers, which ports are listening and which connections exist, testing a single TCP port, and making HTTP requests by hand with curl to see status codes, redirects, headers and TLS problems.
 estMinutes: 25
 objectives: [np009:5.5, np009:5.3]
 simulations: []
 glossary: [socket, port, tcp, https]
 sources:
-  - title: 'Microsoft — netstat'
+  - title: 'Microsoft: netstat'
     url: 'https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netstat'
-  - title: 'Linux man-pages — ss(8)'
+  - title: 'Linux man-pages: ss(8)'
     url: 'https://man7.org/linux/man-pages/man8/ss.8.html'
-  - title: 'curl — man page'
+  - title: 'curl: man page'
     url: 'https://curl.se/docs/manpage.html'
 lastReviewed: '2026-11-30'
 ---
@@ -38,10 +38,10 @@ LISTEN  0       511     0.0.0.0:80           0.0.0.0:*
 LISTEN  0       128     127.0.0.1:5432       0.0.0.0:*
 ```
 
-- `0.0.0.0:80` (or `*:80`, `[::]:80`): listening on **every** address — reachable from the network, firewall permitting.
-- `127.0.0.1:5432`: listening on **loopback only**. Remote clients get "connection refused" however open the firewall is — a very common cause of "it works on the server but not from anywhere else".
+- `0.0.0.0:80` (or `*:80`, `[::]:80`): listening on **every** address, reachable from the network, firewall permitting.
+- `127.0.0.1:5432`: listening on **loopback only**. Remote clients get "connection refused" however open the firewall is: a very common cause of "it works on the server but not from anywhere else".
 - No line for the port at all: the service isn't running, or listens on another port.
-- Many connections stuck in `SYN-SENT` on a client: its SYNs aren't being answered — a path or firewall problem. Many in `SYN-RECV` on a server: its SYN-ACKs aren't being acknowledged — a return-path problem, or a SYN flood.
+- Many connections stuck in `SYN-SENT` on a client: its SYNs aren't being answered, a path or firewall problem. Many in `SYN-RECV` on a server: its SYN-ACKs aren't being acknowledged, a return-path problem, or a SYN flood.
 
 ## Testing one port
 
@@ -61,12 +61,12 @@ The three outcomes match the three fingerprints from the tickets: **succeeded** 
 
 `curl` makes the request a browser would, and shows you everything:
 
-- `curl -v http://intranet.corp.example/` — the DNS result, the TCP connect, the TLS handshake, the request and response headers.
-- `curl -I https://…` — headers only: the **status code** (200 OK, 301/302 redirects, 401/403 access, 404 not found, 500/502/503 server and proxy errors — Module 13).
-- `curl -L` follows redirects; `curl --resolve intranet.corp.example:443:192.168.30.81 https://intranet.corp.example/` sends the request to a chosen server **without changing DNS** — perfect for testing one node behind a load balancer.
-- TLS errors appear plainly: an expired or untrusted certificate, or a name that doesn't match. (`-k` skips verification for a test — never as a fix.)
+- `curl -v http://intranet.corp.example/`: the DNS result, the TCP connect, the TLS handshake, the request and response headers.
+- `curl -I https://…` (headers only): the **status code** (200 OK, 301/302 redirects, 401/403 access, 404 not found, 500/502/503 server and proxy errors; Module 13).
+- `curl -L` follows redirects; `curl --resolve intranet.corp.example:443:192.168.30.81 https://intranet.corp.example/` sends the request to a chosen server **without changing DNS**: perfect for testing one node behind a load balancer.
+- TLS errors appear plainly: an expired or untrusted certificate, or a name that doesn't match. (`-k` skips verification for a test: never as a fix.)
 
-A **502 Bad Gateway** or **504 Gateway Timeout** comes from a proxy or load balancer, and means _its_ connection to the server behind it failed — so the problem is one hop further back than the client can see (Module 19).
+A **502 Bad Gateway** or **504 Gateway Timeout** comes from a proxy or load balancer, and means _its_ connection to the server behind it failed, so the problem is one hop further back than the client can see (Module 19).
 
 ## Check your understanding
 

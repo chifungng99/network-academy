@@ -43,7 +43,7 @@ export type Action =
   /** Bring IPv6 up on a host's interfaces (link-local + DAD, then Router Solicitation if SLAAC). */
   | { type: 'ipv6-up' }
   | { type: 'ping6'; to: string; count?: number }
-  /** Send an unsolicited Router Advertisement (a router — or a rogue host). */
+  /** Send an unsolicited Router Advertisement (a router, or a rogue host). */
   | { type: 'send-ra' }
   /** Attack: send a double-tagged ICMP echo (802.1Q outer + inner tag) to hop into another VLAN. */
   | { type: 'send-double-tagged'; to: Ipv4; outerVlan: number; innerVlan: number }
@@ -117,7 +117,7 @@ export type Timer =
   | { type: 'arp-spoof-next'; impersonate: Ipv4; left: number; intervalMs: number; n: number }
   /** Traceroute: no answer for this hop within the timeout. */
   | { type: 'trace-timeout'; hop: number }
-  /** DHCP client: no answer yet — retry, or give up and self-assign (APIPA). */
+  /** DHCP client: no answer yet, retry, or give up and self-assign (APIPA). */
   | { type: 'dhcp-retry'; xid: number; attempt: number };
 
 export interface ScheduledAction {
@@ -158,7 +158,7 @@ export interface SimContext {
   schedule(delayMs: number, device: DeviceId, timer: Timer): void;
   step(input: StepInput): void;
   /**
-   * Changes a device's configuration during the run — e.g. a DHCP client receiving its address.
+   * Changes a device's configuration during the run: e.g. a DHCP client receiving its address.
    * Only this run's private copy of the topology changes; the scenario's topology is untouched.
    */
   configure(
@@ -186,9 +186,9 @@ export interface SimulateOptions {
   seed?: number;
   /** Safety valve against runaway scenarios (e.g. a loop without STP). */
   maxSteps?: number;
-  /** At the step limit: throw (default — an authoring error), or stop and record a final step (a deliberate loop). */
+  /** At the step limit: throw (default, an authoring error), or stop and record a final step (a deliberate loop). */
   onStepLimit?: 'throw' | 'stop';
-  /** Ignore events after this time (ms) — needed when protocols send periodic messages for ever. */
+  /** Ignore events after this time (ms): needed when protocols send periodic messages for ever. */
   untilMs?: number;
   behaviours: Partial<Record<DeviceSpec['kind'], DeviceBehaviour>>;
 }
@@ -370,16 +370,16 @@ export function simulate(original: Topology, opts: SimulateOptions): Trace {
   while (queue.length > 0) {
     if (steps.length >= maxSteps) {
       if (opts.onStepLimit !== 'stop')
-        throw new Error(`Simulation exceeded ${maxSteps} steps — possible loop.`);
+        throw new Error(`Simulation exceeded ${maxSteps} steps: possible loop.`);
       const inFlight = queue.filter((e) => e.type === 'arrive').length;
       ctx.step({
         device: steps.at(-1)?.device ?? topology.devices[0]!.id,
         kind: 'sim-limit',
         layer: 2,
-        summary: `Simulation stopped after ${maxSteps} steps — ${inFlight} frame${inFlight === 1 ? ' is' : 's are'} still on the wire, and nothing would ever stop them`,
+        summary: `Simulation stopped after ${maxSteps} steps: ${inFlight} frame${inFlight === 1 ? ' is' : 's are'} still on the wire, and nothing would ever stop them`,
         decision: {
           rule: 'step-limit',
-          detail: `Ethernet frames have no TTL, so in a Layer 2 loop they circulate until the loop is broken. A real network would keep going at line rate — the simulation stops here so your browser doesn't. ${inFlight} frames were still in flight.`,
+          detail: `Ethernet frames have no TTL, so in a Layer 2 loop they circulate until the loop is broken. A real network would keep going at line rate: the simulation stops here so your browser doesn't. ${inFlight} frames were still in flight.`,
           data: { inFlight },
         },
       });
@@ -400,7 +400,7 @@ export function simulate(original: Topology, opts: SimulateOptions): Trace {
         summary: `The segment never arrives: it is lost on link ${ev.link}`,
         decision: {
           rule: 'link-loss',
-          detail: `A frame can be lost to bit errors (the receiver's NIC drops it on a bad FCS) or dropped by a congested queue somewhere along the path. IP doesn't notice or care. ${l4?.kind === 'tcp' ? 'TCP will notice — through duplicate ACKs or a timeout — and send the data again.' : ''}`,
+          detail: `A frame can be lost to bit errors (the receiver's NIC drops it on a bad FCS) or dropped by a congested queue somewhere along the path. IP doesn't notice or care. ${l4?.kind === 'tcp' ? 'TCP will notice, through duplicate ACKs or a timeout, and send the data again.' : ''}`,
           data: { link: ev.link },
         },
         ...(changes.length ? { changes } : {}),
@@ -449,7 +449,7 @@ export function simulate(original: Topology, opts: SimulateOptions): Trace {
         summary: `The link between ${name(link.a)} and ${name(link.b)} fails`,
         decision: {
           rule: 'link-down',
-          detail: `A cable is cut (or a transceiver dies). Both ends lose the signal at once and their interfaces go down/down — no protocol has to notice it; the line protocol drops immediately.`,
+          detail: `A cable is cut (or a transceiver dies). Both ends lose the signal at once and their interfaces go down/down: no protocol has to notice it; the line protocol drops immediately.`,
           data: { link: link.id },
         },
       });

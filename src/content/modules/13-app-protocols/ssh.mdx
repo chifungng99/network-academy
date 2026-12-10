@@ -6,26 +6,26 @@ objectives: [ccna2:4.1, np009:1.4, np009:4.3]
 simulations: []
 glossary: [ssh, telnet]
 sources:
-  - title: 'RFC 4251 — The Secure Shell (SSH) Protocol Architecture'
+  - title: 'RFC 4251: The Secure Shell (SSH) Protocol Architecture'
     url: 'https://www.rfc-editor.org/rfc/rfc4251'
-  - title: 'RFC 4253 — The Secure Shell (SSH) Transport Layer Protocol'
+  - title: 'RFC 4253: The Secure Shell (SSH) Transport Layer Protocol'
     url: 'https://www.rfc-editor.org/rfc/rfc4253'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-28'
 ---
 
 # SSH (and why not Telnet)
 
-Network devices are managed remotely over a command line. <Term id="telnet">Telnet</Term> (TCP 23) sends everything — including the username and password — in clear text: anyone who can capture the traffic can read it. <Term id="ssh">SSH</Term> (TCP 22) does the same job inside an encrypted, integrity-protected channel.
+Network devices are managed remotely over a command line. <Term id="telnet">Telnet</Term> (TCP 23) sends everything, including the username and password, in clear text: anyone who can capture the traffic can read it. <Term id="ssh">SSH</Term> (TCP 22) does the same job inside an encrypted, integrity-protected channel.
 
 ## How SSH works
 
-1. **Transport** — after exchanging version strings (`SSH-2.0-…`), client and server agree algorithms and run a Diffie-Hellman key exchange. The server signs the exchange with its **host key**, proving its identity.
-2. **User authentication** — inside the encrypted channel: a password, or (better) a public key, whose private half never leaves the client.
-3. **Connection** — channels for an interactive shell, a command, file transfer (SFTP, SCP) or forwarded ports.
+1. **Transport**: after exchanging version strings (`SSH-2.0-…`), client and server agree algorithms and run a Diffie-Hellman key exchange. The server signs the exchange with its **host key**, proving its identity.
+2. **User authentication**: inside the encrypted channel: a password, or (better) a public key, whose private half never leaves the client.
+3. **Connection**: channels for an interactive shell, a command, file transfer (SFTP, SCP) or forwarded ports.
 
-The first time you connect, the client has never seen the server's host key and asks you to accept its fingerprint. After that it remembers it (`known_hosts`) and warns loudly if it changes. A changed key means the device was rebuilt — or someone is in the middle. **Check the fingerprint out of band before accepting it.**
+The first time you connect, the client has never seen the server's host key and asks you to accept its fingerprint. After that it remembers it (`known_hosts`) and warns loudly if it changes. A changed key means the device was rebuilt, or someone is in the middle. **Check the fingerprint out of band before accepting it.**
 
 Use SSH version 2 only; version 1 has known weaknesses.
 
@@ -48,8 +48,8 @@ R1(config-line)# exec-timeout 10 0
 **AAA** moves the user database off the device: with `aaa new-model`, the router asks a RADIUS or TACACS+ server to authenticate (and authorise and account for) each login, keeping a local user as a fallback for when the server is unreachable. TACACS+ (TCP 49) encrypts the whole body and can authorise individual commands; RADIUS (UDP 1812/1813) encrypts only the password.
 
 <Callout type="info" title="Not simulated here">
-  The simulator doesn't model management sessions. The packet-level story — a TCP connection to port 22, then
-  an encrypted stream — is the same as for any TLS-protected protocol.
+  The simulator doesn't model management sessions. The packet-level story: a TCP connection to port 22, then
+  an encrypted stream: is the same as for any TLS-protected protocol.
 </Callout>
 
 <ConsultantLens>

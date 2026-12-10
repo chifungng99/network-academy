@@ -26,7 +26,7 @@ function table(): Uint32Array {
   return crcTable;
 }
 
-/** IEEE 802.3 CRC-32 — the Ethernet Frame Check Sequence. */
+/** IEEE 802.3 CRC-32: the Ethernet Frame Check Sequence. */
 export function crc32(bytes: ArrayLike<number>): number {
   const t = table();
   let c = 0xffffffff;

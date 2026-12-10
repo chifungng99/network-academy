@@ -25,7 +25,7 @@ async function answerAll(sim: Locator, answers: string[], max = 6) {
 test('stateful firewall: sessions let replies back in; a stateless ACL breaks browsing', async ({ page }) => {
   await page.goto('/simulations/stateful-vs-stateless');
   const sim = page.getByTestId('simulation');
-  await answerAll(sim, ['Yes — it matches a session PC-A opened', 'Drops it: no policy for that zone pair']);
+  await answerAll(sim, ['Yes: it matches a session PC-A opened', 'Drops it: no policy for that zone pair']);
   await expect(sim.getByText('Simulation complete.')).toBeVisible();
   await sim.getByRole('tab', { name: 'Device tables' }).click();
   await sim.getByRole('tab', { name: 'FW1' }).click();

@@ -1,14 +1,14 @@
 ---
 title: ping and traceroute
-summary: What ping's results really tell you — replies, timeouts, unreachables and TTLs — how traceroute maps a path hop by hop on Windows, Linux and macOS, and testing the MTU.
+summary: What ping's results really tell you (replies, timeouts, unreachables and TTLs), how traceroute maps a path hop by hop on Windows, Linux and macOS, and testing the MTU.
 estMinutes: 30
 objectives: [np009:5.5, ccna2:2.4, ccna2:3.2]
 simulations: [traceroute]
 glossary: [icmp, ttl, traceroute, mtu]
 sources:
-  - title: 'Linux man-pages — ping(8)'
+  - title: 'Linux man-pages: ping(8)'
     url: 'https://man7.org/linux/man-pages/man8/ping.8.html'
-  - title: 'Microsoft — tracert'
+  - title: 'Microsoft: tracert'
     url: 'https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tracert'
 lastReviewed: '2026-11-30'
 ---
@@ -19,14 +19,14 @@ lastReviewed: '2026-11-30'
 
 | Output                                                               | Meaning                                                                                        | Look at                                               |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `Reply from 192.168.30.80: … TTL=63`                                 | It works both ways. TTL 63 from a Linux host (64) means one router                             | —                                                     |
+| `Reply from 192.168.30.80: … TTL=63`                                 | It works both ways. TTL 63 from a Linux host (64) means one router                             | n/a                                                   |
 | `Request timed out.`                                                 | No answer at all: the request was lost, the reply was lost, or something dropped ICMP silently | Both directions; firewalls; the target's own firewall |
 | `Reply from 192.168.10.10: Destination host unreachable.`            | Your **own** host couldn't ARP for the next hop                                                | Your gateway, mask, the local link                    |
 | `Reply from 192.168.10.1: Destination net unreachable.`              | A **router** had no route                                                                      | That router's routing table                           |
 | `Reply from 192.168.10.1: Communication administratively prohibited` | An ACL or firewall refused it, and said so                                                     | That device's ACLs                                    |
 | `TTL expired in transit`                                             | A routing loop, or too low a TTL                                                               | The routers around the loop                           |
 
-Two rules: **read the address in the reply** — it tells you _who_ reported the problem — and **remember a failed ping proves little**. Many hosts block ICMP echo — Windows' built-in firewall blocks inbound ping by default — so test the real service too (next lessons).
+Two rules: **read the address in the reply** (it tells you _who_ reported the problem) and **remember a failed ping proves little**. Many hosts block ICMP echo (Windows' built-in firewall blocks inbound ping by default), so test the real service too (next lessons).
 
 Windows sends 4 pings of 32 bytes; Linux and macOS ping until stopped (`-c 4` for four) with 56 bytes of data. Windows uses `-n`, `-l` (size) and `-f` (don't fragment); Linux uses `-c`, `-s` and `-M do`.
 
@@ -51,11 +51,11 @@ ping -M do -s 1472 192.0.2.80   (Linux)
 Reading it:
 
 - `* * *` at one hop with later hops answering: that router just doesn't send Time Exceeded (or rate-limits it). Not a fault.
-- `* * *` from some hop **onwards**: the path breaks after the last router that answered — or a firewall blocks the probe type. Try another probe type (`-T -p 443` on Linux).
+- `* * *` from some hop **onwards**: the path breaks after the last router that answered, or a firewall blocks the probe type. Try another probe type (`-T -p 443` on Linux).
 - A sudden latency jump that **persists** to the end: congestion or distance at that hop. A jump at one hop only: that router answers slowly, not that it forwards slowly.
 - The same addresses repeating: a routing loop.
 
-`pathping` (Windows) and `mtr` (Linux, macOS) combine the two: they trace the path, then ping every hop for a while and report **loss and latency per hop** — the tool for intermittent problems.
+`pathping` (Windows) and `mtr` (Linux, macOS) combine the two: they trace the path, then ping every hop for a while and report **loss and latency per hop**, the tool for intermittent problems.
 
 <Simulation id="traceroute" topic="22-troubleshooting/reachability" />
 

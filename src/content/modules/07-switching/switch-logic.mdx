@@ -1,21 +1,21 @@
 ---
 title: How a switch forwards frames
-summary: Learn, flood, forward, filter — the four decisions a switch makes for every frame, and the forwarding methods that decide when it starts sending.
+summary: 'Learn, flood, forward, filter: the four decisions a switch makes for every frame, and the forwarding methods that decide when it starts sending.'
 estMinutes: 20
 objectives: [ccna2:2.4, np009:2.2]
 simulations: [arp-local]
 glossary: [switch, mac-address-table, flooding, broadcast-domain, mac-address]
 sources:
-  - title: 'IEEE 802.1Q — Bridges and Bridged Networks (forwarding process)'
+  - title: 'IEEE 802.1Q: Bridges and Bridged Networks (forwarding process)'
     url: 'https://www.ieee802.org/1/'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-26'
 ---
 
 # How a switch forwards frames
 
-A <Term id="switch">switch</Term> connects devices on the same network and decides, for every frame, which port or ports it goes out of. It only reads the **Ethernet header** — destination and source MAC — and it makes four kinds of decision.
+A <Term id="switch">switch</Term> connects devices on the same network and decides, for every frame, which port or ports it goes out of. It only reads the **Ethernet header**, destination and source MAC, and it makes four kinds of decision.
 
 ## The four decisions
 
@@ -24,7 +24,7 @@ A <Term id="switch">switch</Term> connects devices on the same network and decid
 | **Learn**   | Records the frame's **source** MAC against the port (and VLAN) it arrived on, in its <Term id="mac-address-table">MAC address table</Term>.                            |
 | **Flood**   | Destination is **broadcast**, **multicast**, or a MAC it hasn't learned (**unknown unicast**): send a copy out of every port in the VLAN except the one it came in on. |
 | **Forward** | Destination MAC is in the table: send it out of **that one port** only.                                                                                                |
-| **Filter**  | Destination MAC is on the **same port** the frame arrived on: drop it — the destination already has it.                                                                |
+| **Filter**  | Destination MAC is on the **same port** the frame arrived on: drop it, because the destination already has it.                                                         |
 
 Watch all four in the ARP simulation: SW1 learns PC-A's MAC from the broadcast, floods the request, learns PC-B's MAC from the reply and forwards it to one port only.
 
@@ -37,22 +37,22 @@ Watch all four in the ARP simulation: SW1 learns PC-A's MAC from the broadcast, 
 
 ## When does a switch start sending?
 
-| Method                | Starts forwarding after…                               | Checks the FCS?        | Notes                                                               |
-| --------------------- | ------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------- |
-| **Store-and-forward** | The whole frame has arrived                            | Yes — drops bad frames | The default on almost all modern switches                           |
-| **Cut-through**       | The destination MAC (first 6 bytes after the preamble) | No                     | Lowest latency; forwards damaged frames too (data centres, trading) |
-| **Fragment-free**     | The first 64 bytes                                     | No                     | A compromise: filters most collision fragments                      |
+| Method                | Starts forwarding after…                               | Checks the FCS?       | Notes                                                               |
+| --------------------- | ------------------------------------------------------ | --------------------- | ------------------------------------------------------------------- |
+| **Store-and-forward** | The whole frame has arrived                            | Yes: drops bad frames | The default on almost all modern switches                           |
+| **Cut-through**       | The destination MAC (first 6 bytes after the preamble) | No                    | Lowest latency; forwards damaged frames too (data centres, trading) |
+| **Fragment-free**     | The first 64 bytes                                     | No                    | A compromise: filters most collision fragments                      |
 
 ## Switch vs hub vs router
 
-- A **hub** repeats every bit everywhere — no learning, one shared collision domain.
+- A **hub** repeats every bit everywhere: no learning, one shared collision domain.
 - A **switch** forwards by MAC address within a network (a VLAN); every port is its own collision domain, but all ports in a VLAN share one broadcast domain.
 - A **router** forwards by IP address between networks, and stops broadcasts.
 
 <ConsultantLens>
   Because a switch sends unicast frames only where they need to go, a laptop plugged into a switch port can't
   normally sniff other people's traffic. Attackers get around that by making the switch flood (MAC flooding,
-  next lesson), by poisoning ARP so traffic comes to them, or by getting a SPAN port configured — so who can
+  next lesson), by poisoning ARP so traffic comes to them, or by getting a SPAN port configured, so who can
   change switch configuration matters.
 </ConsultantLens>
 

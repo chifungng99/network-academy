@@ -133,7 +133,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation: 'Easy to spoof — combine with profiling and a restricted VLAN.',
+    explanation: 'Easy to spoof: combine with profiling and a restricted VLAN.',
     tags: ['dot1x'],
     objectives: ['np009:4.3'],
     difficulty: 'core',
@@ -177,7 +177,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Posture checks — is the device managed, patched, protected — with remediation for failures',
+        label: 'Posture checks (is the device managed, patched, protected) with remediation for failures',
       },
       {
         id: 'c',

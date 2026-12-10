@@ -26,7 +26,7 @@ test('DHCP DORA: relay, lease and ipconfig', async ({ page }) => {
   await page.goto('/simulations/dhcp-dora');
   const sim = page.getByTestId('simulation');
   await answerAll(sim, [
-    'To 255.255.255.255, from 0.0.0.0 — a broadcast',
+    'To 255.255.255.255, from 0.0.0.0: a broadcast',
     'The relay puts its own interface address (giaddr) in the message',
   ]);
   await expect(sim.getByText('Simulation complete.')).toBeVisible();
@@ -42,7 +42,7 @@ test('DHCP DORA: relay, lease and ipconfig', async ({ page }) => {
 test('rogue DHCP: snooping protects the client', async ({ page }) => {
   await page.goto('/simulations/rogue-dhcp');
   const sim = page.getByTestId('simulation');
-  await answerAll(sim, ['ROGUE’s — it arrived first']);
+  await answerAll(sim, ['ROGUE’s: it arrived first']);
   await sim.getByRole('tab', { name: 'Device tables' }).click();
   await sim.getByRole('tab', { name: 'PC-A' }).click();
   await expect(sim.locator('dd', { hasText: /^192\.168\.10\.66$/ }).first()).toBeVisible();

@@ -132,7 +132,7 @@ export function Term({ id, children }: { id: string; children: ReactNode }) {
       >
         <span className="block font-semibold">
           {term.term}
-          {term.expansion && <span className="font-normal text-muted"> — {term.expansion}</span>}
+          {term.expansion && <span className="font-normal text-muted">: {term.expansion}</span>}
         </span>
         <span className="mt-1 block text-muted">{term.definition}</span>
       </span>

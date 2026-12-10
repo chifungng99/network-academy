@@ -1,18 +1,18 @@
 /**
  * Layer 2 switch (IEEE 802.1D forwarding with 802.1Q VLANs):
- *   0. ADMIT  — work out the frame's VLAN from the ingress port: an access port's VLAN, or the
+ *   0. ADMIT: work out the frame's VLAN from the ingress port: an access port's VLAN, or the
  *               802.1Q tag on a trunk (untagged = native VLAN). Port security is checked here.
- *   1. LEARN  — record the source MAC against the ingress port and VLAN.
- *   2. DECIDE — broadcast/multicast/unknown unicast → flood within the VLAN; known unicast → forward;
+ *   1. LEARN : record the source MAC against the ingress port and VLAN.
+ *   2. DECIDE: broadcast/multicast/unknown unicast → flood within the VLAN; known unicast → forward;
  *               destination on the ingress port → filter (drop).
- *   3. EGRESS — access ports send untagged; trunks send tagged, except for the native VLAN.
+ *   3. EGRESS: access ports send untagged; trunks send tagged, except for the native VLAN.
  * The switch never looks above Layer 2.
  *
  * Spanning tree (devices/stp.ts) decides which ports may learn and forward; BPDUs are handled there.
  *
  * Simplifications (stated in scenario assumptions): no MAC aging timer,
  * multicast is flooded as if IGMP snooping were disabled, no DTP (trunks are configured statically).
- * An access port accepts a tagged frame whose tag equals its own VLAN (stripping that tag) — the
+ * An access port accepts a tagged frame whose tag equals its own VLAN (stripping that tag): the
  * behaviour the double-tagging VLAN-hopping attack relies on.
  */
 import { isBroadcastMac, isGroupMac, toCiscoMac } from '../addressing/mac';
@@ -156,7 +156,7 @@ function portSecurity(
     layer: 2,
     summary:
       violation === 'shutdown'
-        ? `Port-security violation on ${port.id}: ${frame.src} is not allowed — ${device.label} puts the port into err-disabled state`
+        ? `Port-security violation on ${port.id}: ${frame.src} is not allowed; ${device.label} puts the port into err-disabled state`
         : `Port-security violation on ${port.id}: ${device.label} drops the frame from ${frame.src}${violation === 'restrict' ? ' and logs it' : ''}`,
     decision: {
       rule: `port-security-${violation}`,
@@ -165,7 +165,7 @@ function portSecurity(
           ? `${port.id} already has its maximum of ${max} secure MAC address${max > 1 ? 'es' : ''} (${secure.join(', ')}). With violation mode shutdown (the default), the switch disables the whole port: %PORT_SECURITY-2-PSECURE_VIOLATION, then the port is err-disabled until an administrator runs shutdown / no shutdown (or err-disable recovery is configured). Every device on the port loses its connection.`
           : violation === 'restrict'
             ? `Mode restrict: frames from unknown MACs are dropped, a syslog message is sent and the violation counter (now ${count}) increases. The port stays up for the secure address.`
-            : 'Mode protect: frames from unknown MACs are dropped silently — no log, no counter. The port stays up.',
+            : 'Mode protect: frames from unknown MACs are dropped silently, no log, no counter. The port stays up.',
     },
     changes:
       violation === 'shutdown'
@@ -329,7 +329,7 @@ export const switchBehaviour: DeviceBehaviour = {
     const sendOut = (out: InterfaceSpec) => ctx.send({ device: device.id, iface: out.id }, egressFrame(out));
     const describePort = (out: InterfaceSpec) =>
       isTrunk(out)
-        ? `${out.id} (trunk${vlan === nativeOf(out) ? ', native VLAN — untagged' : `, tagged VLAN ${vlan}`})`
+        ? `${out.id} (trunk${vlan === nativeOf(out) ? ', native VLAN, untagged' : `, tagged VLAN ${vlan}`})`
         : out.id;
 
     // ── 2. Forwarding decision ────────────────────────────────────────────
@@ -411,7 +411,7 @@ export const switchBehaviour: DeviceBehaviour = {
       summary: `${device.label} forwards the frame out of ${describePort(out)} only`,
       decision: {
         rule: 'known-unicast',
-        detail: `${learnNote}MAC table lookup: ${frame.dst} (VLAN ${vlan}) → ${known.port}. Known unicast is sent out of exactly one port; no other device sees it.${isTrunk(out) && vlan !== nativeOf(out) ? ` ${known.port} is a trunk, so the switch inserts an 802.1Q tag (VLAN ${vlan}) after the source MAC — 4 extra bytes — and recalculates the FCS.` : ''}`,
+        detail: `${learnNote}MAC table lookup: ${frame.dst} (VLAN ${vlan}) → ${known.port}. Known unicast is sent out of exactly one port; no other device sees it.${isTrunk(out) && vlan !== nativeOf(out) ? ` ${known.port} is a trunk, so the switch inserts an 802.1Q tag (VLAN ${vlan}) after the source MAC, 4 extra bytes, and recalculates the FCS.` : ''}`,
         data: { port: known.port, vlan },
       },
       changes: carried,

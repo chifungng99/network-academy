@@ -1,23 +1,23 @@
 ---
 title: The DNS hierarchy
-summary: How the world's names are organised — the root, top-level domains, delegation, zones and authoritative servers — and who is responsible for which part.
+summary: How the world's names are organised (the root, top-level domains, delegation, zones and authoritative servers) and who is responsible for which part.
 estMinutes: 20
 objectives: [np009:1.4, np009:3.4, ccna2:4.4]
 simulations: [dns-resolution]
 glossary: [dns, dns-resolver]
 sources:
-  - title: 'RFC 1034 — Domain Names: Concepts and Facilities'
+  - title: 'Domain Names: Concepts and Facilities (RFC 1034)'
     url: 'https://www.rfc-editor.org/rfc/rfc1034'
-  - title: 'IANA — Root Zone Database'
+  - title: 'IANA: Root Zone Database'
     url: 'https://www.iana.org/domains/root/db'
-  - title: 'root-servers.org — Root Server Technical Operations'
+  - title: 'root-servers.org: Root Server Technical Operations'
     url: 'https://root-servers.org/'
 lastReviewed: '2026-11-26'
 ---
 
 # The DNS hierarchy
 
-<Term id="dns">DNS</Term> turns names that people use into the addresses that networks use — for billions of
+<Term id="dns">DNS</Term> turns names that people use into the addresses that networks use: for billions of
 names, changing constantly, managed by millions of organisations. It works because it is a **hierarchy** in
 which every level delegates the level below.
 
@@ -34,7 +34,7 @@ which every level delegates the level below.
 
 ## Delegation and zones
 
-A **zone** is the part of the tree one set of servers is responsible for. The root zone doesn't know where www.example.com is — it only knows which servers are **authoritative** for `com`. The `com` servers only know who is authoritative for `example.com`. Each level hands out **NS records** (and the matching addresses, "glue") pointing one level down: a **delegation**.
+A **zone** is the part of the tree one set of servers is responsible for. The root zone doesn't know where www.example.com is: it only knows which servers are **authoritative** for `com`. The `com` servers only know who is authoritative for `example.com`. Each level hands out **NS records** (and the matching addresses, "glue") pointing one level down: a **delegation**.
 
 An **authoritative** server holds the real records for its zone and answers with the AA (authoritative answer) flag. A **recursive resolver** holds nothing of its own; it finds answers by walking the tree, then caches them.
 
@@ -44,7 +44,7 @@ Watch a resolver walk from the root to the authoritative server:
 
 ## Internal and split DNS
 
-Organisations run their own zones too — `corp.example.com` served by Active Directory domain controllers, for example. **Split-horizon** DNS gives different answers to internal and external clients for the same name (an internal address inside, a public one outside).
+Organisations run their own zones too: `corp.example.com` served by Active Directory domain controllers, for example. **Split-horizon** DNS gives different answers to internal and external clients for the same name (an internal address inside, a public one outside).
 
 <ConsultantLens>
   Expired domains and forgotten delegations are an attack surface: a CNAME still pointing at a cloud resource

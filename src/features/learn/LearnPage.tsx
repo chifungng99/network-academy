@@ -18,7 +18,7 @@ export function LearnPage() {
       <p className="mt-2 max-w-3xl text-muted">
         24 modules in 7 parts, from first principles to the depth needed for the Cisco CCNA (200-301 v2.0) and
         CompTIA Network+ (N10-009), with a cybersecurity consulting lens throughout. Prerequisites are
-        suggestions, not locks — explore freely.
+        suggestions, not locks: explore freely.
       </p>
 
       <div role="group" aria-label="Show part" className="mt-6 flex flex-wrap gap-2">

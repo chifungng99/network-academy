@@ -8,11 +8,11 @@ estMinutes: 70
 topics: [09-routing/static-routes, 09-routing/routing-table, 09-routing/lpm]
 objectives: [ccna2:3.1, ccna2:3.2, np009:2.1]
 sources:
-  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+  - title: 'Cisco Networking Academy: Cisco Packet Tracer'
     url: 'https://www.netacad.com/cisco-packet-tracer'
-  - title: 'RFC 1812 — Requirements for IP Version 4 Routers (§5.2.4 route lookup)'
+  - title: 'RFC 1812: Requirements for IP Version 4 Routers (§5.2.4 route lookup)'
     url: 'https://www.rfc-editor.org/rfc/rfc1812'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.1, 3.2)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (3.1, 3.2)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-12-02'
 ---
@@ -51,14 +51,14 @@ lastReviewed: '2026-12-02'
 
 The plan: the **primary** path is the direct R1–R3 link. The path through R2 is a **backup** that should only carry traffic when the primary fails. R3 is a branch router whose only way out is towards head office, so it gets a default route.
 
-## Part 1 — Build and address
+## Part 1: Build and address
 
 1. Place three **2911** routers, one switch per LAN (any 2960) and the two PCs. A 2911 has three Gigabit ports, Gi0/0–Gi0/2, which is exactly what R1 and R3 need. Use cross-over cables between routers.
 2. Configure every interface from the table (`ip address …` and `no shutdown`), and the PCs.
 3. On each router, `show ip route connected`. Each router knows only its own networks.
 4. From PC-A, `ping 192.168.3.10`. It fails. Find out **where** with `tracert 192.168.3.10`.
 
-## Part 2 — Static and default routes
+## Part 2: Static and default routes
 
 1. R1 needs a route to LAN-C over the direct link:
 
@@ -82,7 +82,7 @@ The plan: the **primary** path is the direct R1–R3 link. The path through R2 i
 
    And on R3, `show ip route` now starts with `Gateway of last resort is 10.0.13.1 to network 0.0.0.0`, and includes `S*    0.0.0.0/0 [1/0] via 10.0.13.1`.
 
-## Part 3 — Floating static routes
+## Part 3: Floating static routes
 
 First, R2 must be able to carry traffic between the LANs. It's a transit router, so it needs a route to each:
 
@@ -103,7 +103,7 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1 5
 3. `show ip route static` on R1 and R3, and `tracert 192.168.3.10` from PC-A.
 4. `no shutdown` on R1 Gi0/2, and check that traffic returns to the primary path.
 
-## Part 4 — The failure it can't see
+## Part 4: The failure it can't see
 
 Fail the primary link again (`shutdown` on R1 Gi0/2), so traffic is on the backup. Now a second fault: `shutdown` on **R2 Gi0/1** (the R2–R3 link). R1's own interfaces don't change.
 

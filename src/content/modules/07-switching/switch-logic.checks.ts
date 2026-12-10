@@ -212,7 +212,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Collision domains — each port is its own',
+        label: 'Collision domains: each port is its own',
       },
       {
         id: 'c',

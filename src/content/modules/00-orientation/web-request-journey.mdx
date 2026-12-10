@@ -1,6 +1,6 @@
 ---
 title: The journey of a web request
-summary: What really happens between pressing Enter and seeing a page — DNS, ARP, switching, NAT, routing, TCP, TLS and HTTP — as a map of the whole course.
+summary: What really happens between pressing Enter and seeing a page (DNS, ARP, switching, NAT, routing, TCP, TLS and HTTP) as a map of the whole course.
 estMinutes: 40
 objectives: [np009:1.1, np009:1.4, ccna2:3.1, ccna2:4.3, ccna2:4.4]
 simulations: [web-request-journey]
@@ -25,19 +25,19 @@ glossary:
     ttl,
   ]
 sources:
-  - title: 'RFC 1034 — Domain Names: Concepts and Facilities'
+  - title: 'Domain Names: Concepts and Facilities (RFC 1034)'
     url: 'https://www.rfc-editor.org/rfc/rfc1034'
-  - title: 'RFC 9293 — Transmission Control Protocol (TCP)'
+  - title: 'RFC 9293: Transmission Control Protocol (TCP)'
     url: 'https://www.rfc-editor.org/rfc/rfc9293'
-  - title: 'RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3'
+  - title: 'RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3'
     url: 'https://www.rfc-editor.org/rfc/rfc8446'
-  - title: 'RFC 9000 — QUIC: A UDP-Based Multiplexed and Secure Transport'
+  - title: 'QUIC: A UDP-Based Multiplexed and Secure Transport (RFC 9000)'
     url: 'https://www.rfc-editor.org/rfc/rfc9000'
-  - title: 'RFC 9114 — HTTP/3'
+  - title: 'RFC 9114: HTTP/3'
     url: 'https://www.rfc-editor.org/rfc/rfc9114'
-  - title: 'RFC 3022 — Traditional IP Network Address Translator (Traditional NAT)'
+  - title: 'RFC 3022: Traditional IP Network Address Translator (Traditional NAT)'
     url: 'https://www.rfc-editor.org/rfc/rfc3022'
-  - title: 'RFC 5737 — IPv4 Address Blocks Reserved for Documentation'
+  - title: 'RFC 5737: IPv4 Address Blocks Reserved for Documentation'
     url: 'https://www.rfc-editor.org/rfc/rfc5737'
 lastReviewed: '2026-11-24'
 ---
@@ -55,7 +55,7 @@ Your laptop is on a home network behind a home router. The website is hosted in 
 | Device          | Role                                                                              | Address                    |
 | --------------- | --------------------------------------------------------------------------------- | -------------------------- |
 | Laptop          | Runs the browser                                                                  | 192.168.1.10/24 (private)  |
-| Home switch     | Connects devices in the home (built into most home routers)                       | —                          |
+| Home switch     | Connects devices in the home (built into most home routers)                       | n/a                        |
 | Home router     | <Term id="default-gateway">Default gateway</Term>; does <Term id="nat">NAT</Term> | 192.168.1.1 · 203.0.113.2  |
 | ISP             | Your internet provider's router; runs your DNS resolver                           | 203.0.113.1, 198.51.100.53 |
 | Transit         | Carries traffic between networks                                                  | 203.0.113.6                |
@@ -88,7 +88,7 @@ The <Term id="switch">switch</Term> floods that broadcast and learns which port 
 <Callout type="key" title="Two addresses, two jobs">
   The **IP** destination is the far end (the DNS server, later the web server). The **Ethernet (MAC)**
   destination is only the next hop. Routers rewrite the Ethernet header at every hop; the IP addresses stay
-  the same end to end — except where NAT deliberately changes them.
+  the same end to end, except where NAT deliberately changes them.
 </Callout>
 
 ### 3. Leave home: NAT
@@ -135,7 +135,7 @@ Count the round trips across the internet, from the laptop's point of view:
 | Step                  | HTTPS over TCP (HTTP/2) | HTTP/3 over QUIC |
 | --------------------- | ----------------------- | ---------------- |
 | DNS (if not cached)   | 1, to the resolver      | 1                |
-| TCP handshake         | 1                       | —                |
+| TCP handshake         | 1                       | n/a              |
 | TLS 1.3 handshake     | 1                       | 1 (combined)     |
 | HTTP request/response | 1                       | 1                |
 | **Total**             | **4**                   | **3**            |

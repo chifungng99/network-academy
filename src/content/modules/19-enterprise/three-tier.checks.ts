@@ -170,7 +170,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: 'b',
     explanation:
-      'Each access switch is its own Layer 3 boundary, so its VLANs end there — the price of losing STP blocking and gaining faster failover.',
+      'Each access switch is its own Layer 3 boundary, so its VLANs end there: the price of losing STP blocking and gaining faster failover.',
     tags: ['enterprise', 'three-tier'],
     objectives: ['np009:1.6'],
     difficulty: 'stretch',
@@ -232,7 +232,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: 'b',
     explanation:
-      'A small office has too few users to justify separate layers — one router-switch-AP box does it all.',
+      'A small office has too few users to justify separate layers: one router-switch-AP box does it all.',
     tags: ['enterprise', 'three-tier', 'soho'],
     objectives: ['np009:1.6'],
     difficulty: 'core',

@@ -7,7 +7,7 @@ export const NARROW_PX = 560;
 const NARROW_ZOOM = 2;
 
 /**
- * Lets a fixed-aspect diagram be zoomed and panned (by scrolling) — mainly for phones, where an
+ * Lets a fixed-aspect diagram be zoomed and panned (by scrolling), mainly for phones, where an
  * 800-unit-wide diagram is too small to read. While zoomed, `focus` (a point in diagram units)
  * is kept in view, so the device acting in the current step doesn't drift off-screen.
  */

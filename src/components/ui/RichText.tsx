@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 
 /**
  * Minimal inline formatting for narration strings: paragraphs (blank line), **bold**, *emphasis*
- * and `code`. Deliberately tiny — long-form content belongs in MDX.
+ * and `code`. Deliberately tiny: long-form content belongs in MDX.
  */
 export function RichText({ text, className }: { text: string; className?: string }) {
   return (

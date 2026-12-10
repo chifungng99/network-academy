@@ -33,12 +33,12 @@ const pathsTo = (s: TraceStep) =>
     ).length,
   );
 
-/** Module 10 flagship: OSPF from first Hello to a working routing table — and what happens when a link fails. */
+/** Module 10 flagship: OSPF from first Hello to a working routing table, and what happens when a link fails. */
 export const ospfSpf = defineScenario({
   id: 'ospf-spf',
   title: 'OSPF: neighbours, DR election, LSAs and SPF',
   summary:
-    'Four routers start OSPF at the same moment. Watch them find neighbours, elect a DR on the shared Ethernet segment, exchange databases, flood LSAs and run SPF — then PC-A pings a server three routers away.',
+    'Four routers start OSPF at the same moment. Watch them find neighbours, elect a DR on the shared Ethernet segment, exchange databases, flood LSAs and run SPF, then PC-A pings a server three routers away.',
   defaultLabel: 'Default: all links up, default costs',
   topology: ospfCampus,
   actions: [ping(45_000)],
@@ -58,12 +58,12 @@ export const ospfSpf = defineScenario({
     {
       match: { kind: 'ospf', rule: 'ospf-new-neighbor', nth: 1 },
       title: 'Init: “I can hear you”',
-      body: 'R4 hears a Hello from R2. The parameters match, so R2 becomes a neighbour in the **Init** state — but R2’s Hello doesn’t list R4 yet, so the relationship is only one-way so far. R4 answers with its own Hello.',
+      body: 'R4 hears a Hello from R2. The parameters match, so R2 becomes a neighbour in the **Init** state, but R2’s Hello doesn’t list R4 yet, so the relationship is only one-way so far. R4 answers with its own Hello.',
     },
     {
       match: { kind: 'ospf', rule: 'ospf-2way', nth: 1 },
       title: '2-Way, then straight to ExStart',
-      body: 'Now R2’s Hello lists R4’s router ID: both routers hear each other — **2-Way**. R2–R4 is a point-to-point link, so there is no DR to elect: they become adjacent immediately and start exchanging database descriptions (**ExStart**).',
+      body: 'Now R2’s Hello lists R4’s router ID: both routers hear each other, **2-Way**. R2–R4 is a point-to-point link, so there is no DR to elect: they become adjacent immediately and start exchanging database descriptions (**ExStart**).',
     },
     {
       match: { kind: 'ospf', rule: 'ospf-full', nth: 1 },
@@ -91,7 +91,7 @@ export const ospfSpf = defineScenario({
       match: { kind: 'route-lookup', device: 'R1', pdu: 'icmp-echo-request' },
       exceptVariants: ['link-fail', 'cost', 'hello-mismatch'],
       title: 'Two equal paths',
-      body: 'R1 has two OSPF routes to 192.168.40.0/24 with the same cost (3): via R2 and via R3. Both are installed — equal-cost multipath — and traffic is shared between them (this model always uses the first).',
+      body: 'R1 has two OSPF routes to 192.168.40.0/24 with the same cost (3): via R2 and via R3. Both are installed, equal-cost multipath, and traffic is shared between them (this model always uses the first).',
     },
     {
       match: { kind: 'complete', device: 'PC-A', nth: 1 },
@@ -102,13 +102,13 @@ export const ospfSpf = defineScenario({
       variants: ['link-fail'],
       match: { kind: 'link-down', device: 'R2' },
       title: 'R2–R4 fails',
-      body: 'The link goes down. R2 and R4 see it immediately (the interface goes down/down), drop each other as neighbours — no need to wait for the 40-second dead interval — and flood new Router-LSAs without that link.',
+      body: 'The link goes down. R2 and R4 see it immediately (the interface goes down/down), drop each other as neighbours, no need to wait for the 40-second dead interval, and flood new Router-LSAs without that link.',
     },
     {
       variants: ['link-fail'],
       match: { kind: 'ospf', rule: 'ospf-spf', device: 'R1', nth: 3 },
       title: 'R1 reroutes in milliseconds',
-      body: 'The new LSAs reach R1, SPF runs again, and the path via R2 disappears: only the path via R3 is left. Convergence took well under a second — compare the static routes of Module 09, which would still point at the dead link.',
+      body: 'The new LSAs reach R1, SPF runs again, and the path via R2 disappears: only the path via R3 is left. Convergence took well under a second: compare the static routes of Module 09, which would still point at the dead link.',
     },
     {
       variants: ['link-fail'],
@@ -120,7 +120,7 @@ export const ospfSpf = defineScenario({
       variants: ['hello-mismatch'],
       match: { kind: 'ospf', rule: 'ospf-hello-mismatch', nth: 1 },
       title: 'Mismatched timers',
-      body: 'R4 Gi0/0 is configured with `ip ospf hello-interval 5` (dead interval 20 s). R2 still uses 10/40. Hello and dead intervals must match, so each side discards the other’s Hellos and they never become neighbours. One of the most common reasons an OSPF adjacency doesn’t come up — along with mismatched areas, subnet masks, MTU or authentication.',
+      body: 'R4 Gi0/0 is configured with `ip ospf hello-interval 5` (dead interval 20 s). R2 still uses 10/40. Hello and dead intervals must match, so each side discards the other’s Hellos and they never become neighbours. One of the most common reasons an OSPF adjacency doesn’t come up: along with mismatched areas, subnet masks, MTU or authentication.',
     },
     {
       variants: ['priority'],
@@ -158,9 +158,9 @@ export const ospfSpf = defineScenario({
       exceptVariants: ['link-fail'],
       prompt: 'How many OSPF routes does R1 have to 192.168.40.0/24 (SRV1’s network)?',
       options: [
-        { id: '1', label: 'One — the shortest' },
-        { id: '2', label: 'Two — via R2 and via R3, equal cost' },
-        { id: '3', label: 'Three — one per neighbour' },
+        { id: '1', label: 'One: the shortest' },
+        { id: '2', label: 'Two: via R2 and via R3, equal cost' },
+        { id: '3', label: 'Three: one per neighbour' },
       ],
       answer: pathsTo,
       explanation:
@@ -172,10 +172,10 @@ export const ospfSpf = defineScenario({
       match: { kind: 'ospf', rule: 'ospf-spf', device: 'R1', nth: 3 },
       prompt: 'The R2–R4 link has just failed. How long until R1 has a working route to SRV1 again?',
       options: [
-        { id: 'ms', label: 'Milliseconds — the link-down is seen at once and flooded' },
-        { id: '40s', label: '40 seconds — the dead interval' },
-        { id: '30s', label: '30 seconds — like spanning tree' },
-        { id: 'never', label: 'Never — someone must fix the route' },
+        { id: 'ms', label: 'Milliseconds: the link-down is seen at once and flooded' },
+        { id: '40s', label: '40 seconds: the dead interval' },
+        { id: '30s', label: '30 seconds: like spanning tree' },
+        { id: 'never', label: 'Never: someone must fix the route' },
       ],
       answer: (s) => (s.time - 50_000 < 1000 ? 'ms' : '40s'),
       explanation:

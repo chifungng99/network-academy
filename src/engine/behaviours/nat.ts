@@ -61,7 +61,7 @@ function natAddressOnly(ctx: SimContext, device: DeviceSpec, p: Ipv4Packet): Ipv
       summary: `${device.label} translates the source ${p.src} → ${st.globalIp} (static NAT)`,
       decision: {
         rule: 'nat-static-out',
-        detail: `ip nat inside source static ${st.insideIp} ${st.globalIp}: a permanent one-to-one mapping. Only the address changes — ports are left alone, because ${st.globalIp} belongs to this one inside host and nobody else. The same entry works in both directions, which is why static NAT is used for servers that must be reachable from outside.`,
+        detail: `ip nat inside source static ${st.insideIp} ${st.globalIp}: a permanent one-to-one mapping. Only the address changes: ports are left alone, because ${st.globalIp} belongs to this one inside host and nobody else. The same entry works in both directions, which is why static NAT is used for servers that must be reachable from outside.`,
       },
     });
     return withSourceIp(p, st.globalIp);
@@ -80,7 +80,7 @@ function natAddressOnly(ctx: SimContext, device: DeviceSpec, p: Ipv4Packet): Ipv
         summary: `${device.label} drops the packet from ${p.src}: NAT pool ${nat.pool.name} is exhausted`,
         decision: {
           rule: 'nat-pool-exhausted',
-          detail: `Dynamic NAT without overload gives each inside host a whole public address from the pool, for as long as its translation lasts. Pool ${nat.pool.name} has ${nat.pool.addresses.length} address${nat.pool.addresses.length === 1 ? '' : 'es'} (${nat.pool.addresses.join(', ')}), all in use, so ${p.src} gets no translation and the packet is dropped — silently: the host just sees its connection time out. (show ip nat statistics counts these as misses.) The usual fix is the overload keyword: PAT on the pool.`,
+          detail: `Dynamic NAT without overload gives each inside host a whole public address from the pool, for as long as its translation lasts. Pool ${nat.pool.name} has ${nat.pool.addresses.length} address${nat.pool.addresses.length === 1 ? '' : 'es'} (${nat.pool.addresses.join(', ')}), all in use, so ${p.src} gets no translation and the packet is dropped, silently: the host just sees its connection time out. (show ip nat statistics counts these as misses.) The usual fix is the overload keyword: PAT on the pool.`,
         },
       });
       return null;
@@ -97,7 +97,7 @@ function natAddressOnly(ctx: SimContext, device: DeviceSpec, p: Ipv4Packet): Ipv
     decision: {
       rule: created ? 'nat-dynamic-new' : 'nat-dynamic-existing',
       detail: created
-        ? `Dynamic NAT: ${p.src} is matched by the NAT access list, and the router takes the next free address in pool ${nat.pool.name}, ${entry.insideGlobal}, for this host alone. Ports are not changed. The address stays with ${p.src} until the translation times out (24 hours by default on IOS for address-only entries) — ${nat.pool.addresses.length - s.nat.filter((e) => e.proto === 'ip' && e.type === 'dynamic').length - 1} left in the pool.`
+        ? `Dynamic NAT: ${p.src} is matched by the NAT access list, and the router takes the next free address in pool ${nat.pool.name}, ${entry.insideGlobal}, for this host alone. Ports are not changed. The address stays with ${p.src} until the translation times out (24 hours by default on IOS for address-only entries): ${nat.pool.addresses.length - s.nat.filter((e) => e.proto === 'ip' && e.type === 'dynamic').length - 1} left in the pool.`
         : `${p.src} already holds ${entry.insideGlobal} from pool ${nat.pool.name}; the existing translation is reused.`,
     },
     changes: created
@@ -197,7 +197,7 @@ export function natOutbound(
 
 /**
  * Outside → inside (before routing). Returns the translated packet, or null when no translation
- * matches (the packet is then handled normally — e.g. as traffic to the router itself).
+ * matches (the packet is then handled normally, e.g. as traffic to the router itself).
  */
 export function natInbound(
   ctx: SimContext,
@@ -219,7 +219,7 @@ export function natInbound(
         rule: ipEntry.type === 'static' ? 'nat-static-in' : 'nat-dynamic-return',
         detail:
           ipEntry.type === 'static'
-            ? `Static NAT maps ${ipEntry.insideGlobal} to ${ipEntry.insideLocal} permanently, so a connection from the internet to ${ipEntry.insideGlobal} — any port — is translated and routed inside, even though nothing inside started it. That is the point of static NAT for a server, and also its risk: every port on the inside host is exposed unless an ACL or firewall filters it.`
+            ? `Static NAT maps ${ipEntry.insideGlobal} to ${ipEntry.insideLocal} permanently, so a connection from the internet to ${ipEntry.insideGlobal}, any port, is translated and routed inside, even though nothing inside started it. That is the point of static NAT for a server, and also its risk: every port on the inside host is exposed unless an ACL or firewall filters it.`
             : `${ipEntry.insideGlobal} is on loan from the pool to ${ipEntry.insideLocal}, so the router rewrites the destination back before routing it inside.`,
       },
     });
@@ -239,7 +239,7 @@ export function natInbound(
       rule: entry.type === 'static' ? 'nat-static-inbound' : 'nat-return',
       detail:
         entry.type === 'static'
-          ? `A static translation (port forward) maps ${entry.insideGlobal} to ${entry.insideLocal}, so this connection from the internet is let through to the inside host — even though nothing inside started it.`
+          ? `A static translation (port forward) maps ${entry.insideGlobal} to ${entry.insideLocal}, so this connection from the internet is let through to the inside host, even though nothing inside started it.`
           : `This packet arrived on the outside interface addressed to ${entry.insideGlobal}. The NAT table shows that belongs to ${entry.insideLocal}, so the router rewrites the destination back before routing it inside. Only packets that match a translation get in this way.`,
     },
   });

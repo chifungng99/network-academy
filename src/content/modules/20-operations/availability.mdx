@@ -1,12 +1,12 @@
 ---
 title: Availability and DR metrics
-summary: How availability is measured — nines, MTBF and MTTR — what RPO and RTO mean for backups and recovery, hot, warm and cold sites, and why untested plans fail.
+summary: How availability is measured (nines, MTBF and MTTR), what RPO and RTO mean for backups and recovery, hot, warm and cold sites, and why untested plans fail.
 estMinutes: 20
 objectives: [np009:3.3]
 simulations: []
 glossary: [rpo-rto]
 sources:
-  - title: 'NIST SP 800-34 Rev. 1 — Contingency Planning Guide for Federal Information Systems'
+  - title: 'NIST SP 800-34 Rev. 1: Contingency Planning Guide for Federal Information Systems'
     url: 'https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final'
 lastReviewed: '2026-11-28'
 ---
@@ -29,9 +29,9 @@ Two measures explain it:
 - **MTBF** (mean time between failures): how long things work, on average, before failing.
 - **MTTR** (mean time to repair or recover): how long they take to fix.
 
-Availability ≈ MTBF ÷ (MTBF + MTTR). You raise it by failing less often (better hardware, redundancy — HSRP, OSPF and EtherChannel from earlier modules) or by recovering faster (monitoring, spares, documented procedures, automation).
+Availability ≈ MTBF ÷ (MTBF + MTTR). You raise it by failing less often (better hardware, redundancy: HSRP, OSPF and EtherChannel from earlier modules) or by recovering faster (monitoring, spares, documented procedures, automation).
 
-Components in **series** multiply: two 99.9 % devices in a chain give about 99.8 %. Components in **parallel** (redundant pairs) do much better — the service is down only if both are.
+Components in **series** multiply: two 99.9 % devices in a chain give about 99.8 %. Components in **parallel** (redundant pairs) do much better: the service is down only if both are.
 
 ## Disaster recovery
 
@@ -50,7 +50,7 @@ Cloud services now provide much of this as **active-active** designs across avai
 
 ## Test it
 
-A recovery plan that has never been tested is a hypothesis. Tabletop exercises walk through the plan; failover tests actually switch to the secondary; restore tests prove that backups — including **network device configurations** — can really be restored.
+A recovery plan that has never been tested is a hypothesis. Tabletop exercises walk through the plan; failover tests actually switch to the secondary; restore tests prove that backups, including **network device configurations**, can really be restored.
 
 <Callout type="info" title="Not simulated here">
   Failover itself appears in the HSRP and OSPF simulations (Module 10); this lesson is about measuring and

@@ -42,7 +42,7 @@ export const questions: QuestionInput[] = [
       {
         id: 'b',
         label:
-          'No — they separate traffic, but if the router between them routes everything, any host can reach any other',
+          'No: they separate traffic, but if the router between them routes everything, any host can reach any other',
       },
       {
         id: 'c',
@@ -99,7 +99,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'No implicit trust from network location — every flow is allowed explicitly',
+        label: 'No implicit trust from network location: every flow is allowed explicitly',
       },
       {
         id: 'c',

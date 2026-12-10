@@ -1,16 +1,16 @@
 ---
 title: Subnetting step by step
-summary: Why networks are divided into subnets, and a fast, reliable method for finding any subnet's network, broadcast and host range — then practising until it's automatic.
+summary: Why networks are divided into subnets, and a fast, reliable method for finding any subnet's network, broadcast and host range, then practising until it's automatic.
 estMinutes: 45
 objectives: [ccna2:1.3, np009:1.7]
 simulations: []
 glossary: [subnet-mask, network-address, broadcast-address, broadcast-domain, cidr]
 sources:
-  - title: 'RFC 950 — Internet Standard Subnetting Procedure'
+  - title: 'RFC 950: Internet Standard Subnetting Procedure'
     url: 'https://www.rfc-editor.org/rfc/rfc950'
-  - title: 'RFC 4632 — Classless Inter-domain Routing (CIDR)'
+  - title: 'RFC 4632: Classless Inter-domain Routing (CIDR)'
     url: 'https://www.rfc-editor.org/rfc/rfc4632'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-24'
 ---
@@ -58,7 +58,7 @@ To find the subnet that any address belongs to:
 3. **Network:** the largest multiple of the block size that is not above the address's value in that octet. Octets to the right become 0.
 4. **Broadcast:** the next block's start minus one in that octet, with 255 in every octet to the right. Usable hosts are everything in between.
 
-### Example 1 — 192.168.10.77/26 (last octet)
+### Example 1: 192.168.10.77/26 (last octet)
 
 - /26 = 255.255.255.**192**; interesting octet: the 4th.
 - Block size = 256 − 192 = **64** → subnets start at 0, 64, 128, 192.
@@ -66,7 +66,7 @@ To find the subnet that any address belongs to:
 - The next subnet starts at 128, so the **broadcast is 192.168.10.127**.
 - Usable: **.65 – .126** (62 hosts).
 
-### Example 2 — 172.16.45.200/20 (third octet)
+### Example 2: 172.16.45.200/20 (third octet)
 
 - /20 = 255.255.**240**.0; interesting octet: the 3rd.
 - Block size = 256 − 240 = **16** → 0, 16, 32, 48 … in the 3rd octet.
@@ -74,7 +74,7 @@ To find the subnet that any address belongs to:
 - The **broadcast is 172.16.47.255**: 48 − 1 = 47 in the 3rd octet, and 255 after it.
 - Usable: **172.16.32.1 – 172.16.47.254** (2¹² − 2 = 4,094 hosts).
 
-### Example 3 — 10.45.130.7/12 (second octet)
+### Example 3: 10.45.130.7/12 (second octet)
 
 - /12 = 255.**240**.0.0; interesting octet: the 2nd.
 - Block size 16 → 0, 16, 32, 48 … in the 2nd octet. 45 is in the block starting at **32**.

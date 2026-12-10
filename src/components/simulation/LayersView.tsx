@@ -6,7 +6,7 @@ import { layerVar, osiVar } from './layer-colours';
 
 /**
  * The Layers view ("protocol stack elevator"): for the current step, the device's protocol
- * stack — how far up it unwraps the frame, or down which layers it wraps the data — next to the
+ * stack (how far up it unwraps the frame, or down which layers it wraps the data) next to the
  * frame's headers as nested boxes. The step's animation progress walks through the layers, so
  * encapsulation and decapsulation happen one layer at a time.
  */
@@ -87,14 +87,14 @@ function explain(dir: Direction, kind: string, label: string, depth: number, arp
       ? `${label} builds an ARP message and puts it straight into an Ethernet frame (EtherType 0x0806). There is no IP header and no TCP or UDP: ARP lives on the local link only.`
       : `${label} reads the Ethernet header, sees EtherType 0x0806 and hands the contents to ARP. ARP messages are carried directly in Ethernet, with no IP header, so nothing goes any higher.`;
   if (kind === 'switch')
-    return `${label} is a switch: it reads the Ethernet header (Layer 2) — the destination MAC address — to choose an exit port, and passes everything inside unread. The frame leaves exactly as it arrived.`;
+    return `${label} is a switch: it reads the Ethernet header (Layer 2), the destination MAC address, to choose an exit port, and passes everything inside unread. The frame leaves exactly as it arrived.`;
   if (kind === 'router')
     return dir === 'up'
       ? `${label} is a router: it checks and removes the Ethernet header (it was addressed to this router), then reads the IP header (Layer ${depth}) to decide where the packet goes next. It doesn’t look inside the TCP or UDP data.`
-      : `${label} wraps the same IP packet — TTL one lower — in a brand-new Ethernet header for the next link: new source and destination MAC, new FCS. Layers 4 and above travel untouched.`;
+      : `${label} wraps the same IP packet, TTL one lower, in a brand-new Ethernet header for the next link: new source and destination MAC, new FCS. Layers 4 and above travel untouched.`;
   return dir === 'down'
-    ? `${label} builds the frame from the top down. Each layer wraps what the layer above handed it in its own header — encapsulation — and the network card sends the finished frame as bits.`
-    : `${label} unwraps the frame from the bottom up — decapsulation. Each layer reads its own header, uses it to decide what to do (and which layer to hand the rest to), and strips it off. Here it goes up to Layer ${depth}.`;
+    ? `${label} builds the frame from the top down. Each layer wraps what the layer above handed it in its own header (encapsulation), and the network card sends the finished frame as bits.`
+    : `${label} unwraps the frame from the bottom up: decapsulation. Each layer reads its own header, uses it to decide what to do (and which layer to hand the rest to), and strips it off. Here it goes up to Layer ${depth}.`;
 }
 
 export function LayersView({
@@ -205,7 +205,7 @@ export function LayersView({
                   </span>
                 </span>
                 <span className="max-w-[6rem] truncate text-right font-mono text-2xs text-muted">
-                  {protos.join(', ') || '—'}
+                  {protos.join(', ') || 'none'}
                 </span>
               </li>
             );
@@ -226,7 +226,7 @@ export function LayersView({
               return (
                 <span
                   key={`${l.id}-${i}`}
-                  title={`${l.name}: ${l.length} bytes${opaque ? ' — carried, not read here' : ''}`}
+                  title={`${l.name}: ${l.length} bytes${opaque ? ', carried, not read here' : ''}`}
                   className={cn(
                     'flex min-w-12 flex-col justify-center rounded-sm border px-1.5 py-1 transition-opacity',
                     shown

@@ -15,7 +15,7 @@ export const questions: QuestionInput[] = [
       {
         id: 'b',
         label: 'PC-B must first accept a TCP connection',
-        why: 'Ping uses ICMP, not TCP — and nothing at Layer 4 can happen before a frame can be delivered.',
+        why: 'Ping uses ICMP, not TCP, and nothing at Layer 4 can happen before a frame can be delivered.',
       },
       {
         id: 'c',
@@ -41,7 +41,7 @@ export const questions: QuestionInput[] = [
     prompt: 'What is the destination MAC address of an ARP request frame?',
     options: [
       { id: 'a', label: '00:00:00:00:00:00' },
-      { id: 'b', label: 'ff:ff:ff:ff:ff:ff', why: 'Correct — the broadcast address.' },
+      { id: 'b', label: 'ff:ff:ff:ff:ff:ff', why: 'Correct: the broadcast address.' },
       { id: 'c', label: 'The target device’s MAC address' },
       { id: 'd', label: 'The default gateway’s MAC address' },
     ],
@@ -99,7 +99,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: ['a', 'c', 'e'],
     explanation:
-      'ARP has its own EtherType (0x0806) and no IP header, so it cannot be routed. The target learns the requester’s mapping from the request’s sender fields. ARP has no authentication — the basis of ARP spoofing. UDP 67 is DHCP.',
+      'ARP has its own EtherType (0x0806) and no IP header, so it cannot be routed. The target learns the requester’s mapping from the request’s sender fields. ARP has no authentication: the basis of ARP spoofing. UDP 67 is DHCP.',
     tags: ['arp', 'arp-security'],
     objectives: ['np009:1.1', 'np009:4.2'],
     difficulty: 'core',
@@ -138,11 +138,11 @@ export const questions: QuestionInput[] = [
     prompt:
       'After PC-A successfully pings PC-B (all caches empty at the start), which device has learned nothing new?',
     options: [
-      { id: 'a', label: 'SW1 — switches don’t keep tables' },
+      { id: 'a', label: 'SW1: switches don’t keep tables' },
       { id: 'b', label: 'PC-B' },
       {
         id: 'c',
-        label: 'PC-C — it received the ARP request but was not the target and had no entry for PC-A',
+        label: 'PC-C: it received the ARP request but was not the target and had no entry for PC-A',
       },
       { id: 'd', label: 'PC-A' },
     ],
@@ -180,14 +180,14 @@ export const questions: QuestionInput[] = [
     prompt:
       'PC-A should be 192.168.10.10/24 but was mistakenly configured as 192.168.10.10/28. PC-B is 192.168.10.20/24 on the same switch. What happens when PC-A pings PC-B?',
     options: [
-      { id: 'a', label: 'It works — they are on the same switch' },
+      { id: 'a', label: 'It works: they are on the same switch' },
       { id: 'b', label: 'PC-A treats PC-B as remote and ARPs for its default gateway instead' },
       { id: 'c', label: 'PC-A ARPs for PC-B but PC-B refuses to reply because their masks differ' },
       { id: 'd', label: 'The switch drops the traffic because of the mask mismatch' },
     ],
     answer: 'b',
     explanation:
-      'With /28, PC-A’s network is 192.168.10.0–15, so .20 appears to be on another network. PC-A hands the packet to its gateway — ARPing for the gateway, not for PC-B. Switches never see masks at all.',
+      'With /28, PC-A’s network is 192.168.10.0–15, so .20 appears to be on another network. PC-A hands the packet to its gateway: ARPing for the gateway, not for PC-B. Switches never see masks at all.',
     tags: ['local-vs-remote', 'troubleshooting'],
     objectives: ['ccna2:1.3', 'np009:1.7'],
     difficulty: 'core',

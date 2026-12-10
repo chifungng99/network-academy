@@ -95,7 +95,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'Waiting — it times out',
+        label: 'Waiting: it times out',
       },
       {
         id: 'b',

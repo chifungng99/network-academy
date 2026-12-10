@@ -1,21 +1,21 @@
 ---
 title: Packet filtering and ACLs
-summary: What an access list is, what standard and extended ACLs can match, wildcard masks, and how a router checks a packet against one — first match, then the implicit deny.
+summary: 'What an access list is, what standard and extended ACLs can match, wildcard masks, and how a router checks a packet against one: first match, then the implicit deny.'
 estMinutes: 25
 objectives: [ccna2:4.6, np009:4.3]
 simulations: [acl-filtering]
 glossary: [acl, wildcard-mask, implicit-deny]
 sources:
-  - title: 'Cisco — Security and VPN Configuration Guide (Cisco IOS XE): IP Access List Overview'
+  - title: 'Security and VPN Configuration Guide (Cisco IOS XE): IP Access List Overview (Cisco)'
     url: 'https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/security-vpn/security-vpn/m_sec-access-list-ov-0.html'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (4.6 IPv4 access control lists)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (4.6 IPv4 access control lists)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-28'
 ---
 
 # Packet filtering and ACLs
 
-An <Term id="acl">access control list</Term> (ACL) is an ordered list of **permit** and **deny** statements. Applied to a router interface in one direction, it decides — packet by packet — what may pass. It's the oldest and simplest kind of firewall: it looks at headers only, and it remembers nothing between packets (it is **stateless**).
+An <Term id="acl">access control list</Term> (ACL) is an ordered list of **permit** and **deny** statements. Applied to a router interface in one direction, it decides, packet by packet, what may pass. It's the oldest and simplest kind of firewall: it looks at headers only, and it remembers nothing between packets (it is **stateless**).
 
 ## Standard and extended
 
@@ -45,9 +45,9 @@ To get the wildcard for a prefix, subtract the mask from 255.255.255.255: /20 �
 1. The router takes the ACL applied to that interface and direction.
 2. It compares the packet with each line **in order**, top to bottom.
 3. The **first line that matches** decides: permit or deny. No later line is looked at.
-4. If no line matches, the packet hits the <Term id="implicit-deny">implicit deny</Term> — an invisible `deny any` at the end of every ACL.
+4. If no line matches, the packet hits the <Term id="implicit-deny">implicit deny</Term>: an invisible `deny any` at the end of every ACL.
 
-A denied packet is dropped. By default an IOS router also sends the sender ICMP Destination Unreachable, code 13 — "administratively prohibited".
+A denied packet is dropped. By default an IOS router also sends the sender ICMP Destination Unreachable, code 13: "administratively prohibited".
 
 ## Try it
 

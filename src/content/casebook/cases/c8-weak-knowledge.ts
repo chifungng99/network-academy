@@ -34,10 +34,10 @@ const CONFIG = [
 
 const REPORT = [
   'Executive summary: the perimeter is well configured and presents a low risk overall.',
-  'F1 (Low) — NAT hides every internal host from the internet, so inbound filtering needs no further work.',
-  'F2 (High) — OUTSIDE-IN contains “permit tcp any any established”, which lets any internet host open a connection to any internal host.',
-  'F3 (High) — INSIDE-OUT is applied inbound on the inside interface, so it filters traffic arriving from the internet; it fails to block inbound SMTP.',
-  'F4 (Informational) — Telnet is used to manage the router, but access-class 30 limits it to the internal LAN, so the risk is negligible.',
+  'F1 (Low): NAT hides every internal host from the internet, so inbound filtering needs no further work.',
+  'F2 (High): OUTSIDE-IN contains “permit tcp any any established”, which lets any internet host open a connection to any internal host.',
+  'F3 (High): INSIDE-OUT is applied inbound on the inside interface, so it filters traffic arriving from the internet; it fails to block inbound SMTP.',
+  'F4 (Informational): Telnet is used to manage the router, but access-class 30 limits it to the internal LAN, so the risk is negligible.',
   'Observation: OUTSIDE-IN ends with a deny that logs everything not explicitly permitted.',
   'Observation: NAT overload translates the internal LAN to the router’s public address.',
   'Observation: router management is limited to the internal LAN by access-list 30.',

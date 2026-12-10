@@ -70,7 +70,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'No — the NAT gateway only translates connections started from inside',
+        label: 'No: the NAT gateway only translates connections started from inside',
       },
       {
         id: 'c',
@@ -184,7 +184,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'PAT — many addresses share one, distinguished by port',
+        label: 'PAT: many addresses share one, distinguished by port',
       },
       {
         id: 'c',

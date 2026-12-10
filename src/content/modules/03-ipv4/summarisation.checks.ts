@@ -34,7 +34,7 @@ export const questions: QuestionInput[] = [
         id: 'a',
         label: 'It also covers 192.168.0.0/24 and 192.168.3.0/24, which may not be behind this router',
       },
-      { id: 'b', label: 'Nothing — it covers exactly the two networks' },
+      { id: 'b', label: 'Nothing: it covers exactly the two networks' },
       { id: 'c', label: '/22 is not a valid prefix length' },
     ],
     answer: 'a',
@@ -68,7 +68,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'Nothing changes — the summary stays advertised while the branch has any of its subnets',
+        label: 'Nothing changes: the summary stays advertised while the branch has any of its subnets',
       },
       { id: 'b', label: 'The summary is withdrawn and re-advertised with every flap' },
       { id: 'c', label: 'Head office’s routing table fills with duplicate routes' },
@@ -85,8 +85,8 @@ export const questions: QuestionInput[] = [
     prompt:
       'A router knows 10.20.0.0/16 via R-Sydney and 10.20.99.0/24 via R-Melbourne. Where does it send a packet for 10.20.99.7?',
     options: [
-      { id: 'a', label: 'R-Melbourne — the /24 is the longest match' },
-      { id: 'b', label: 'R-Sydney — summaries take priority' },
+      { id: 'a', label: 'R-Melbourne: the /24 is the longest match' },
+      { id: 'b', label: 'R-Sydney: summaries take priority' },
       { id: 'c', label: 'Both, load-balanced' },
     ],
     answer: 'a',

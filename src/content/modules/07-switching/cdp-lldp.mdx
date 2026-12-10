@@ -1,14 +1,14 @@
 ---
 title: CDP and LLDP
-summary: The neighbour-discovery protocols that let switches, routers, phones and access points tell each other who they are — how to read them, how to use them to check documentation, and what they reveal to an attacker.
+summary: 'The neighbour-discovery protocols that let switches, routers, phones and access points tell each other who they are: how to read them, how to use them to check documentation, and what they reveal to an attacker.'
 estMinutes: 20
 objectives: [ccna2:2.3, np009:2.2]
 simulations: []
 glossary: [cdp-lldp, switch, voice-vlan]
 sources:
-  - title: 'IEEE 802.1AB — Station and Media Access Control Connectivity Discovery (LLDP)'
+  - title: 'IEEE 802.1AB: Station and Media Access Control Connectivity Discovery (LLDP)'
     url: 'https://www.ieee802.org/1/'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (2.3 CDP and LLDP)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (2.3 CDP and LLDP)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-26'
 ---
@@ -20,7 +20,7 @@ Network devices regularly announce themselves to whatever is plugged into each p
 |                       | **CDP**                             | **LLDP**                                          |
 | --------------------- | ----------------------------------- | ------------------------------------------------- |
 | Standard              | Cisco proprietary                   | IEEE 802.1AB, vendor-neutral                      |
-| On by default (Cisco) | Yes                                 | No — enable with `lldp run`                       |
+| On by default (Cisco) | Yes                                 | No: enable with `lldp run`                        |
 | Sent every            | 60 s (holdtime 180 s)               | 30 s (TTL 120 s)                                  |
 | Destination MAC       | 01:00:0c:cc:cc:cc                   | 01:80:c2:00:00:0e                                 |
 | Extensions            | Native VLAN, VTP domain, voice VLAN | LLDP-MED for phones (voice VLAN, power, location) |
@@ -47,7 +47,7 @@ SEP001E7A   Gig 1/0/10      171       H P M        IP Phone    Port 1
 
 ## What they reveal
 
-Everything a CDP or LLDP frame contains is sent in clear text to whatever is plugged into the port — including a laptop on a desk port. That is a free reconnaissance gift: device model and **software version** (to look up vulnerabilities), management IP addresses, VLAN numbers.
+Everything a CDP or LLDP frame contains is sent in clear text to whatever is plugged into the port, including a laptop on a desk port. That is a free reconnaissance gift: device model and **software version** (to look up vulnerabilities), management IP addresses, VLAN numbers.
 
 Best practice: keep CDP/LLDP on infrastructure links where it's useful, and turn it off on user-facing ports:
 
@@ -62,7 +62,7 @@ SW1(config-if-range)# no lldp transmit
 <ConsultantLens>
   One of the first things a tester does on a network port is capture for a minute: CDP/LLDP usually names the
   switch, its model and exact software version, and the management VLAN. If that works from a meeting-room
-  port, it's a finding — low severity on its own, but it makes every next step easier.
+  port, it's a finding: low severity on its own, but it makes every next step easier.
 </ConsultantLens>
 
 ## Check your understanding

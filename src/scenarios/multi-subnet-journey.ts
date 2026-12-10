@@ -14,7 +14,7 @@ const withRoutes = (t: Topology, id: string, routes: StaticRouteSpec[]): Topolog
 
 const ttlOf = (s: TraceStep) => String((s.frame?.payload as Ipv4Packet | undefined)?.ttl ?? '');
 
-/** Module 09 flagship: one packet, three routers — what changes at every hop and what doesn't. */
+/** Module 09 flagship: one packet, three routers, what changes at every hop and what doesn't. */
 export const multiSubnetJourney = defineScenario({
   id: 'multi-subnet-journey',
   title: 'Hop by hop: a packet across three routers',
@@ -38,43 +38,43 @@ export const multiSubnetJourney = defineScenario({
       match: { kind: 'route-lookup', device: 'R1', nth: 1 },
       exceptVariants: ['ipv6', 'exit-interface', 'recursive'],
       title: 'R1: strip, look up, rebuild',
-      body: 'R1 removes the Ethernet frame (it was addressed to R1), reads the destination IP, and finds only its default route: next hop R2 (10.0.12.2). It lowers the TTL from 128 to 127, recalculates the header checksum, and needs R2’s MAC address — another ARP, on a different link.',
+      body: 'R1 removes the Ethernet frame (it was addressed to R1), reads the destination IP, and finds only its default route: next hop R2 (10.0.12.2). It lowers the TTL from 128 to 127, recalculates the header checksum, and needs R2’s MAC address: another ARP, on a different link.',
     },
     {
       match: { kind: 'route-lookup', device: 'R2', nth: 1 },
       exceptVariants: ['ipv6', 'exit-interface'],
       title: 'R2: same packet, new frame',
-      body: 'Compare the frame R2 receives with the one it sends (Layers view). **Source and destination IP: unchanged.** Source and destination **MAC: both new** — R2’s Gi0/1 and R3’s Gi0/0. **TTL: one lower.** That is all a router changes (NAT aside).',
+      body: 'Compare the frame R2 receives with the one it sends (Layers view). **Source and destination IP: unchanged.** Source and destination **MAC: both new**, R2’s Gi0/1 and R3’s Gi0/0. **TTL: one lower.** That is all a router changes (NAT aside).',
     },
     {
       match: { kind: 'icmp-reply', device: 'SRV1' },
       exceptVariants: ['ipv6', 'exit-interface'],
       title: 'Arrived with TTL 125',
-      body: 'Three routers, three decrements: 128 → 125. A receiver can estimate how far away the sender is from the TTL — and `traceroute` uses the TTL deliberately, sending packets with TTL 1, 2, 3… to make each router reply in turn.',
+      body: 'Three routers, three decrements: 128 → 125. A receiver can estimate how far away the sender is from the TTL, and `traceroute` uses the TTL deliberately, sending packets with TTL 1, 2, 3… to make each router reply in turn.',
     },
     {
       match: { kind: 'complete', device: 'PC-A' },
       exceptVariants: ['ipv6', 'no-return', 'exit-interface'],
       title: 'Routing is two-way',
-      body: 'The reply needed its own routes: R3 → R2 → R1 back to 192.168.1.0/24. Every router on the path needs a route in **both** directions — the reply’s path is decided independently and could even differ. Try the _missing return route_ what-if.',
+      body: 'The reply needed its own routes: R3 → R2 → R1 back to 192.168.1.0/24. Every router on the path needs a route in **both** directions: the reply’s path is decided independently and could even differ. Try the _missing return route_ what-if.',
     },
     {
       variants: ['no-return'],
       match: { kind: 'no-route', device: 'R2' },
       title: 'No way back',
-      body: 'The request reached SRV1, and SRV1 replied — but R2 has no route to 192.168.1.0/24 (and no default), so it drops the reply and sends ICMP Network Unreachable to SRV1. PC-A just sees `Request timed out`. A one-way failure like this is why a ping failing doesn’t tell you which direction is broken: check the routing table on every hop, in both directions.',
+      body: 'The request reached SRV1, and SRV1 replied, but R2 has no route to 192.168.1.0/24 (and no default), so it drops the reply and sends ICMP Network Unreachable to SRV1. PC-A just sees `Request timed out`. A one-way failure like this is why a ping failing doesn’t tell you which direction is broken: check the routing table on every hop, in both directions.',
     },
     {
       variants: ['recursive'],
       match: { kind: 'route-lookup', device: 'R1', nth: 1 },
       title: 'A recursive lookup',
-      body: 'R1’s route says `ip route 192.168.30.0 255.255.255.0 10.0.23.2` — R3’s address, which is not on any of R1’s links. IOS looks up 10.0.23.2 in turn, finds `10.0.23.0/30 via 10.0.12.2`, and so sends the frame to R2. Recursive routes work, but every lookup depends on another route; a fully specified route (exit interface plus a directly connected next hop) is clearer.',
+      body: 'R1’s route says `ip route 192.168.30.0 255.255.255.0 10.0.23.2`: R3’s address, which is not on any of R1’s links. IOS looks up 10.0.23.2 in turn, finds `10.0.23.0/30 via 10.0.12.2`, and so sends the frame to R2. Recursive routes work, but every lookup depends on another route; a fully specified route (exit interface plus a directly connected next hop) is clearer.',
     },
     {
       variants: ['exit-interface'],
       match: { kind: 'route-lookup', device: 'R1', nth: 1 },
       title: 'An exit-interface-only route',
-      body: '`ip route 192.168.30.0 255.255.255.0 GigabitEthernet0/1` names no next hop, so R1 treats every address in 192.168.30.0/24 as if it were on the Gi0/1 link — and ARPs for SRV1 itself.',
+      body: '`ip route 192.168.30.0 255.255.255.0 GigabitEthernet0/1` names no next hop, so R1 treats every address in 192.168.30.0/24 as if it were on the Gi0/1 link, and ARPs for SRV1 itself.',
     },
     {
       variants: ['exit-interface'],
@@ -86,7 +86,7 @@ export const multiSubnetJourney = defineScenario({
       variants: ['ipv6'],
       match: { kind: 'route-lookup', device: 'R1', nth: 1 },
       title: 'IPv6: link-local next hops',
-      body: 'R1’s IPv6 default route is `ipv6 route ::/0 GigabitEthernet0/1 FE80::2`. The next hop is R2’s **link-local** address, so the exit interface is required — fe80:: addresses exist on every link and only mean something with one. Instead of ARP, R1 uses a Neighbor Solicitation to find R2’s MAC.',
+      body: 'R1’s IPv6 default route is `ipv6 route ::/0 GigabitEthernet0/1 FE80::2`. The next hop is R2’s **link-local** address, so the exit interface is required: fe80:: addresses exist on every link and only mean something with one. Instead of ARP, R1 uses a Neighbor Solicitation to find R2’s MAC.',
     },
     {
       variants: ['ipv6'],
@@ -113,7 +113,7 @@ export const multiSubnetJourney = defineScenario({
         return s.decision?.data?.nextHop !== ip?.dst ? 'r3-srv' : 'srv-srv';
       },
       explanation:
-        'The IP destination is always the final destination; the MAC destination is always the next device on this link — here R3. Each router builds a fresh frame for the next link.',
+        'The IP destination is always the final destination; the MAC destination is always the next device on this link: here R3. Each router builds a fresh frame for the next link.',
     },
     {
       id: 'ttl-at-server',
@@ -152,7 +152,7 @@ export const multiSubnetJourney = defineScenario({
     {
       id: 'exit-interface',
       label: 'Exit-interface-only route on R1',
-      description: 'R1: ip route 192.168.30.0 255.255.255.0 GigabitEthernet0/1 — no next hop.',
+      description: 'R1: ip route 192.168.30.0 255.255.255.0 GigabitEthernet0/1, no next hop.',
       patchTopology: (t) => withRoutes(t, 'R1', [{ to: '192.168.30.0/24', iface: 'Gi0/1' }]),
     },
     {

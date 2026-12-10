@@ -50,7 +50,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'Something shared by that branch — its router, WAN link, a server or a recent change there',
+        label: 'Something shared by that branch: its router, WAN link, a server or a recent change there',
       },
       {
         id: 'b',

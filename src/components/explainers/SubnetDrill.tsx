@@ -14,7 +14,7 @@ import { ExplainerFrame, inputClass } from './ExplainerFrame';
 
 /**
  * Unlimited subnetting practice. Questions are generated and checked by the engine; every answer
- * comes with a worked solution. Practice only — results are not recorded towards mastery.
+ * comes with a worked solution. Practice only: results are not recorded towards mastery.
  */
 export function SubnetDrill({ level: initialLevel = 'foundation' as DrillLevel }: { level?: DrillLevel }) {
   const rng = useMemo(() => createRng(Date.now() >>> 0), []);
@@ -137,7 +137,7 @@ export function SubnetDrill({ level: initialLevel = 'foundation' as DrillLevel }
             ) : (
               <XCircle size={16} className="text-bad" />
             )}
-            {result ? 'Correct' : `Not quite — the answer is ${q.answer}`}
+            {result ? 'Correct' : `Not quite: the answer is ${q.answer}`}
           </p>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted">
             {q.steps.filter(Boolean).map((s) => (

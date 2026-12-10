@@ -71,8 +71,8 @@ export const questions: QuestionInput[] = [
     type: 'single',
     prompt: 'Can 192.168.8.0/24 hold three subnets of 100 hosts each?',
     options: [
-      { id: 'no', label: 'No — each needs a /25 (128 addresses), and a /24 holds only two /25s' },
-      { id: 'yes', label: 'Yes — 3 × 100 = 300 is less than 512' },
+      { id: 'no', label: 'No: each needs a /25 (128 addresses), and a /24 holds only two /25s' },
+      { id: 'yes', label: 'Yes: 3 × 100 = 300 is less than 512' },
       { id: 'yes2', label: 'Yes, using /26s' },
     ],
     answer: 'no',

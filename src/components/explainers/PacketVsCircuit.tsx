@@ -113,7 +113,7 @@ export function PacketVsCircuit() {
       <div className="mt-4 space-y-3">
         <Lane
           title="Circuit switching"
-          detail={`Setup ${SETUP_MS} ms, then a reserved ${formatBps(circuit.rateBps)} — even when others are idle`}
+          detail={`Setup ${SETUP_MS} ms, then a reserved ${formatBps(circuit.rateBps)}, even when others are idle`}
           progress={progress(circuit.ms, SETUP_MS)}
           setup={elapsed !== null && elapsed < SETUP_MS}
           done={elapsed !== null && elapsed >= circuit.ms}
@@ -140,11 +140,11 @@ export function PacketVsCircuit() {
       </div>
 
       <p className="mt-3 text-xs leading-relaxed text-muted">
-        A circuit gives you a guaranteed, steady rate — great for a phone call, wasteful for bursty data,
+        A circuit gives you a guaranteed, steady rate: great for a phone call, wasteful for bursty data,
         because the reserved capacity sits idle between bursts. Packet switching lets everyone use the whole
         link when it’s free; you only slow down when many people send at once. The classic example: if 35
         people share this link and each is active 10% of the time, the chance that more than 10 are active at
-        once is about <strong className="text-text">{(busy * 100).toFixed(2)}%</strong> — so a packet-switched
+        once is about <strong className="text-text">{(busy * 100).toFixed(2)}%</strong>, so a packet-switched
         link serves 35 users where circuits would serve 10.
       </p>
       <p className="mt-1 text-2xs text-faint">

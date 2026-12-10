@@ -210,7 +210,7 @@ export const questions: QuestionInput[] = [
       {
         id: 'b',
         label:
-          'So the subnet is advertised but no Hellos are sent — no neighbour (or attacker) can form an adjacency there',
+          'So the subnet is advertised but no Hellos are sent: no neighbour (or attacker) can form an adjacency there',
       },
       {
         id: 'c',

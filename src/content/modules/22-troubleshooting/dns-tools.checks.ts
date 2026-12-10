@@ -37,7 +37,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'The name doesn’t exist in the zone — a missing record or a typo',
+        label: 'The name doesn’t exist in the zone: a missing record or a typo',
       },
       {
         id: 'b',
@@ -94,7 +94,7 @@ export const questions: QuestionInput[] = [
       {
         id: 'a',
         label:
-          'The resolver couldn’t complete the lookup — broken delegation, DNSSEC failure, unreachable authoritative servers',
+          'The resolver couldn’t complete the lookup: broken delegation, DNSSEC failure, unreachable authoritative servers',
       },
       {
         id: 'b',

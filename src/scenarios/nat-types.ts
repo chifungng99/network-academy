@@ -17,7 +17,7 @@ export const natTypes = defineScenario({
   id: 'nat-types',
   title: 'Static NAT, dynamic NAT and PAT',
   summary:
-    'Three PCs browse out through a pool of only two public addresses, and a customer on the internet reaches the company web server through a static mapping. Who gets an address, who doesn’t — and what overload changes.',
+    'Three PCs browse out through a pool of only two public addresses, and a customer on the internet reaches the company web server through a static mapping. Who gets an address, who doesn’t, and what overload changes.',
   defaultLabel: 'Default: dynamic NAT pool (no overload) and static NAT',
   topology: officeNatPool,
   actions: [GET('PC-A', 0), GET('PC-B', 300), GET('PC-C', 600), GET('EXT1', 900, 'http://203.0.113.20/')],
@@ -33,19 +33,19 @@ export const natTypes = defineScenario({
       exceptVariants: ['overload', 'interface-pat'],
       match: { kind: 'nat-translate', device: 'R1', rule: 'nat-dynamic-new', nth: 1 },
       title: 'Dynamic NAT: a whole address each',
-      body: 'PC-A matches access list 1, so R1 takes the first free address from pool OFFICE — **203.0.113.17** — and gives it to PC-A alone. Only the IP address changes; ports stay as they are. Open R1’s device tables: `show ip nat translations` shows `--- 203.0.113.17 192.168.10.10 --- ---`.',
+      body: 'PC-A matches access list 1, so R1 takes the first free address from pool OFFICE, **203.0.113.17**, and gives it to PC-A alone. Only the IP address changes; ports stay as they are. Open R1’s device tables: `show ip nat translations` shows `--- 203.0.113.17 192.168.10.10 --- ---`.',
     },
     {
       exceptVariants: ['overload', 'interface-pat'],
       match: { kind: 'nat-translate', device: 'R1', rule: 'nat-dynamic-new', nth: 2 },
       title: 'The pool is now empty',
-      body: 'PC-B gets the second and last address, **203.0.113.18**. PC-A has finished browsing, but its translation stays — dynamic entries last until they time out (24 hours by default). The pool is a one-to-one lending scheme, and both addresses are lent out.',
+      body: 'PC-B gets the second and last address, **203.0.113.18**. PC-A has finished browsing, but its translation stays: dynamic entries last until they time out (24 hours by default). The pool is a one-to-one lending scheme, and both addresses are lent out.',
     },
     {
       exceptVariants: ['overload', 'interface-pat'],
       match: { kind: 'nat-translate', device: 'R1', rule: 'nat-pool-exhausted' },
       title: 'PC-C gets nothing',
-      body: 'No free address, so R1 drops PC-C’s SYN. No error comes back — PC-C’s browser just waits and times out, which is what makes pool exhaustion confusing to troubleshoot ("the internet works for some people"). `show ip nat statistics` would show the misses. Try the _overload_ what-if.',
+      body: 'No free address, so R1 drops PC-C’s SYN. No error comes back: PC-C’s browser just waits and times out, which is what makes pool exhaustion confusing to troubleshoot ("the internet works for some people"). `show ip nat statistics` would show the misses. Try the _overload_ what-if.',
     },
     {
       variants: ['overload'],
@@ -57,31 +57,31 @@ export const natTypes = defineScenario({
       variants: ['overload', 'interface-pat'],
       match: { kind: 'nat-translate', device: 'R1', rule: 'nat-new', nth: 3 },
       title: 'Three hosts, one address',
-      body: 'PC-C gets in too — same public address, told apart by source port. One address can carry tens of thousands of conversations this way, which is why PAT is what almost every network actually uses.',
+      body: 'PC-C gets in too: same public address, told apart by source port. One address can carry tens of thousands of conversations this way, which is why PAT is what almost every network actually uses.',
     },
     {
       variants: ['interface-pat'],
       match: { kind: 'nat-translate', device: 'R1', rule: 'nat-new', nth: 1 },
       title: 'PAT on the interface',
-      body: '`ip nat inside source list 1 interface GigabitEthernet0/1 overload` needs no pool: R1 uses its own outside address, **203.0.113.2**. This is the home and small-office configuration — and it keeps working when the ISP changes that address by DHCP.',
+      body: '`ip nat inside source list 1 interface GigabitEthernet0/1 overload` needs no pool: R1 uses its own outside address, **203.0.113.2**. This is the home and small-office configuration, and it keeps working when the ISP changes that address by DHCP.',
     },
     {
       exceptVariants: ['server-outbound'],
       match: { kind: 'nat-translate', device: 'R1', rule: 'nat-static-in', nth: 1 },
       title: 'Static NAT lets the customer in',
-      body: 'EXT1 connects to **203.0.113.20**. The static entry maps it to SRV1 permanently, so R1 translates the destination to 192.168.10.50 and routes it inside — no inside host had to start anything. Dynamic translations could never do this: until an inside host sends something, there’s no entry to match.',
+      body: 'EXT1 connects to **203.0.113.20**. The static entry maps it to SRV1 permanently, so R1 translates the destination to 192.168.10.50 and routes it inside: no inside host had to start anything. Dynamic translations could never do this: until an inside host sends something, there’s no entry to match.',
     },
     {
       exceptVariants: ['server-outbound'],
       match: { kind: 'complete', device: 'EXT1' },
-      title: 'Published — and exposed',
+      title: 'Published, and exposed',
       body: 'The web page loads. But a static one-to-one mapping translates **every port**, not just 80: anything listening on SRV1 is now reachable from the internet. Publish servers with a firewall or ACL in front, or use a static PAT entry (port forward) for just the ports needed.',
     },
     {
       variants: ['server-outbound'],
       match: { kind: 'nat-translate', device: 'R1', rule: 'nat-static-out', nth: 1 },
       title: 'Static NAT works both ways',
-      body: 'SRV1 starts a connection out, and the static entry translates its source to **203.0.113.20** — the same address customers use to reach it. Mail servers rely on this: the address they send from must match their DNS records.',
+      body: 'SRV1 starts a connection out, and the static entry translates its source to **203.0.113.20**: the same address customers use to reach it. Mail servers rely on this: the address they send from must match their DNS records.',
     },
   ],
   checkpoints: [
@@ -125,7 +125,7 @@ export const natTypes = defineScenario({
       options: [
         { id: '80', label: 'Only port 80' },
         { id: 'all', label: 'Every port' },
-        { id: 'none', label: 'None — NAT blocks inbound connections' },
+        { id: 'none', label: 'None: NAT blocks inbound connections' },
       ],
       answer: () => 'all',
       explanation:
@@ -142,7 +142,7 @@ export const natTypes = defineScenario({
     {
       id: 'interface-pat',
       label: 'PAT on the outside interface',
-      description: 'ip nat inside source list 1 interface GigabitEthernet0/1 overload — no pool at all.',
+      description: 'ip nat inside source list 1 interface GigabitEthernet0/1 overload: no pool at all.',
       patchTopology: (t) => r1Nat(t, () => ({ pool: undefined })),
     },
     {

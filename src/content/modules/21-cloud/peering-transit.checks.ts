@@ -21,7 +21,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'd',
-        label: 'It can — overlap is fine',
+        label: 'It can: overlap is fine',
       },
     ],
     answer: 'a',
@@ -41,7 +41,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'No — peering is not transitive',
+        label: 'No: peering is not transitive',
       },
       {
         id: 'c',

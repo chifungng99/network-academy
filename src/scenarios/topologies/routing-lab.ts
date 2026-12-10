@@ -18,7 +18,7 @@ const r = (
 
 /**
  * Three routers in a triangle, used to practise route selection. R1 knows overlapping routes:
- * static routes, routes learned from OSPF (shown as already learned — OSPF itself arrives in
+ * static routes, routes learned from OSPF (shown as already learned: OSPF itself arrives in
  * Module 10), and a default route. R2 and R3 own the destination addresses as loopbacks.
  * Private and documentation addresses (RFC 1918, RFC 5737); MAC addresses are fictional.
  */

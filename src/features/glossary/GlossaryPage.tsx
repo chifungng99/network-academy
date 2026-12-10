@@ -95,7 +95,7 @@ export function GlossaryPage() {
                     <dt className="font-display font-semibold">
                       {t.term}
                       {t.expansion && (
-                        <span className="font-sans font-normal text-muted"> — {t.expansion}</span>
+                        <span className="font-sans font-normal text-muted">: {t.expansion}</span>
                       )}
                     </dt>
                     <dd className="mt-1 text-sm leading-relaxed text-muted">{t.definition}</dd>

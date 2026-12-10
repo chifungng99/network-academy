@@ -1,14 +1,14 @@
 ---
 title: Cloud load balancing and DNS
-summary: Managed load balancers (Layer 7 application and Layer 4 network), auto scaling behind them, and cloud DNS — public and private zones, alias records, and routing policies for failover and latency.
+summary: 'Managed load balancers (Layer 7 application and Layer 4 network), auto scaling behind them, and cloud DNS: public and private zones, alias records, and routing policies for failover and latency.'
 estMinutes: 25
 objectives: [np009:1.3, np009:1.2]
 simulations: []
 glossary: [load-balancer, elasticity, dns, health-check]
 sources:
-  - title: 'AWS — What is Elastic Load Balancing?'
+  - title: 'AWS: What is Elastic Load Balancing?'
     url: 'https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html'
-  - title: 'Microsoft — Azure networking services overview'
+  - title: 'Microsoft: Azure networking services overview'
     url: 'https://learn.microsoft.com/en-us/azure/networking/networking-overview'
 lastReviewed: '2026-11-29'
 ---
@@ -17,13 +17,13 @@ lastReviewed: '2026-11-29'
 
 ## Load balancers as a service
 
-Everything in the _Load balancers_ lesson (Module 19) applies, but you don't buy or patch the appliance — you create it, and the provider runs it redundantly across availability zones.
+Everything in the _Load balancers_ lesson (Module 19) applies, but you don't buy or patch the appliance: you create it, and the provider runs it redundantly across availability zones.
 
-| Need                                                              | AWS                                           | Azure                                          |
-| ----------------------------------------------------------------- | --------------------------------------------- | ---------------------------------------------- |
-| Layer 7 — HTTP/HTTPS, path and host routing, TLS termination, WAF | Application Load Balancer                     | Application Gateway (and Front Door, globally) |
-| Layer 4 — TCP/UDP, very high throughput, static IPs               | Network Load Balancer                         | Azure Load Balancer                            |
-| Global — send users to the nearest healthy region                 | Route 53 routing policies, Global Accelerator | Front Door, Traffic Manager                    |
+| Need                                                             | AWS                                           | Azure                                          |
+| ---------------------------------------------------------------- | --------------------------------------------- | ---------------------------------------------- |
+| Layer 7: HTTP/HTTPS, path and host routing, TLS termination, WAF | Application Load Balancer                     | Application Gateway (and Front Door, globally) |
+| Layer 4: TCP/UDP, very high throughput, static IPs               | Network Load Balancer                         | Azure Load Balancer                            |
+| Global: send users to the nearest healthy region                 | Route 53 routing policies, Global Accelerator | Front Door, Traffic Manager                    |
 
 A typical public application:
 
@@ -35,15 +35,15 @@ Only the load balancer is in the public subnets; the servers have no public IPs 
 
 ## Elasticity behind the load balancer
 
-**Health checks** remove failed servers, and an **auto scaling group** (AWS) or **virtual machine scale set** (Azure) replaces them — and adds servers when average CPU or request count rises, removes them when it falls. The load balancer registers each new server automatically. This is NIST's _rapid elasticity_ made concrete: capacity follows demand, and you pay for it only while it's needed.
+**Health checks** remove failed servers, and an **auto scaling group** (AWS) or **virtual machine scale set** (Azure) replaces them, and adds servers when average CPU or request count rises, removes them when it falls. The load balancer registers each new server automatically. This is NIST's _rapid elasticity_ made concrete: capacity follows demand, and you pay for it only while it's needed.
 
 ## Cloud DNS
 
 **Route 53** and **Azure DNS** host your zones on the provider's anycast name servers.
 
 - **Public zones** answer the internet: `shop.example.com`.
-- **Private zones** answer only inside the VPCs/VNets they're attached to — names for internal services, and the private-endpoint names from the earlier lesson.
-- A load balancer's addresses can change, so you point names at it with an **alias** record (Route 53) or **alias record set** (Azure), which follows it automatically — at the zone apex too, where a CNAME isn't allowed.
+- **Private zones** answer only inside the VPCs/VNets they're attached to: names for internal services, and the private-endpoint names from the earlier lesson.
+- A load balancer's addresses can change, so you point names at it with an **alias** record (Route 53) or **alias record set** (Azure), which follows it automatically: at the zone apex too, where a CNAME isn't allowed.
 
 **Routing policies** turn DNS into a traffic tool: **failover** (answer with the primary site while its health check passes, else the secondary), **weighted** (send 10% of users to a new version), **latency-based** or **geolocation** (the nearest region). Remember DNS answers are cached for their TTL: failover by DNS is only as fast as the TTL allows.
 

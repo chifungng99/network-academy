@@ -9,7 +9,9 @@ import { useProgress } from '@/state/progress';
 import { WeakAreas } from './WeakAreas';
 
 const fmt = (t?: number) =>
-  t ? new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+  t
+    ? new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+    : 'not set';
 
 export function ProgressPage() {
   const topics = useProgress((s) => s.topics);
@@ -157,7 +159,7 @@ export function ProgressPage() {
                     <StatusPill status={r.status} />
                   </td>
                   <td className="px-4 py-2 tabular-nums">
-                    {best === null ? '—' : `${Math.round(best * 100)}%`}
+                    {best === null ? 'none yet' : `${Math.round(best * 100)}%`}
                   </td>
                   <td className="px-4 py-2 tabular-nums">{p?.attempts.length ?? 0}</td>
                   <td className="px-4 py-2">{fmt(p?.nextReviewAt)}</td>

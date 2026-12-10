@@ -120,7 +120,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation: 'Both round to the minimum of 1 — so raise auto-cost reference-bandwidth.',
+    explanation: 'Both round to the minimum of 1, so raise auto-cost reference-bandwidth.',
     tags: ['ospf', 'cost'],
     objectives: ['ccna2:3.3'],
     difficulty: 'core',
@@ -156,7 +156,7 @@ export const questions: QuestionInput[] = [
   {
     id: 'os-metric',
     type: 'single',
-    prompt: '"O 192.168.40.0/24 [110/3]" — what is the 3?',
+    prompt: '"O 192.168.40.0/24 [110/3]": what is the 3?',
     options: [
       {
         id: 'a',

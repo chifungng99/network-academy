@@ -172,7 +172,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: 'a',
     explanation:
-      'Each device attaches to a link through a network interface — wired or wireless — which has its own MAC address.',
+      'Each device attaches to a link through a network interface, wired or wireless, which has its own MAC address.',
     tags: ['basics', 'devices'],
     difficulty: 'foundation',
   },
@@ -227,7 +227,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation: 'Unknown devices — a forgotten printer or an unmanaged switch — sit outside every control.',
+    explanation: 'Unknown devices, a forgotten printer or an unmanaged switch, sit outside every control.',
     tags: ['basics', 'security'],
     difficulty: 'core',
   },

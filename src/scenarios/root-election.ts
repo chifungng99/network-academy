@@ -32,7 +32,7 @@ export const rootElection = defineScenario({
   id: 'root-election',
   title: 'Spanning tree: root election and port roles',
   summary:
-    'The same triangle, now with spanning tree (PVST+). Watch the switches elect a root, choose root and designated ports, and block one port — then see what timers, PortFast, Rapid PVST+ and a rogue switch change.',
+    'The same triangle, now with spanning tree (PVST+). Watch the switches elect a root, choose root and designated ports, and block one port, then see what timers, PortFast, Rapid PVST+ and a rogue switch change.',
   defaultLabel: 'Default: PVST+, all priorities 32768',
   topology: stpTriangle(true),
   actions: [ping(32_000)],
@@ -51,11 +51,11 @@ export const rootElection = defineScenario({
     {
       match: { kind: 'stp', rule: 'stp-new-root', nth: 1 },
       title: 'A better offer',
-      body: 'A BPDU advertising a lower bridge ID arrives. The switch stops claiming to be root, adopts the better one, and its **root port** becomes the port that heard it. Then it passes the news on — with its own cost to the root added.',
+      body: 'A BPDU advertising a lower bridge ID arrives. The switch stops claiming to be root, adopts the better one, and its **root port** becomes the port that heard it. Then it passes the news on: with its own cost to the root added.',
     },
     {
       match: { kind: 'stp', rule: 'stp-block', nth: 1 },
-      title: 'One port blocks — the loop is broken',
+      title: 'One port blocks: the loop is broken',
       body: 'On the link that isn’t needed, both switches compare what they could offer: the lower root cost wins, then the lower sender bridge ID. The winner’s port is **designated**; the loser’s port becomes an **alternate** port and blocks. Every switch now has exactly one path to the root.',
     },
     {
@@ -74,13 +74,13 @@ export const rootElection = defineScenario({
       match: { kind: 'filter', device: 'SW2', rule: 'stp-discard', nth: 1 },
       exceptVariants: ['rogue-root', 'early-ping', 'rapid'],
       title: 'The alternate port at work',
-      body: 'PC-A’s ARP broadcast reaches SW2 over the direct link — and is discarded, because that port is the alternate. The copy that went via the other path is the only one that counts.',
+      body: 'PC-A’s ARP broadcast reaches SW2 over the direct link, and is discarded, because that port is the alternate. The copy that went via the other path is the only one that counts.',
     },
     {
       match: { kind: 'complete', device: 'PC-A' },
       variants: ['default'],
       title: 'The long way round',
-      body: 'The ping works, but look at the path: PC-A → SW1 → **SW3** → SW2 → PC-B, although SW1 and SW2 are cabled together. SW3 became root only because it is the oldest switch with the lowest MAC address. Traffic follows the tree towards the root, so the root should be a well-placed, powerful switch — chosen deliberately. Try the _root primary_ what-if.',
+      body: 'The ping works, but look at the path: PC-A → SW1 → **SW3** → SW2 → PC-B, although SW1 and SW2 are cabled together. SW3 became root only because it is the oldest switch with the lowest MAC address. Traffic follows the tree towards the root, so the root should be a well-placed, powerful switch: chosen deliberately. Try the _root primary_ what-if.',
     },
     {
       variants: ['root-primary'],
@@ -103,14 +103,14 @@ export const rootElection = defineScenario({
     {
       variants: ['rapid'],
       match: { kind: 'filter', device: 'SW1', rule: 'stp-discard', nth: 1 },
-      title: 'Rapid — but not towards hosts',
+      title: 'Rapid, but not towards hosts',
       body: 'The switch-to-switch links converged in milliseconds (RSTP’s proposal/agreement handshake), but the port to PC-A is still **discarding**. A PC can’t take part in the handshake, so without PortFast the port falls back to the old timers. Rapid PVST+ still needs `spanning-tree portfast` on edge ports.',
     },
     {
       variants: ['rapid-portfast'],
       match: { kind: 'stp', rule: 'stp-forwarding', nth: 1 },
       title: 'Forwarding in milliseconds',
-      body: 'With RSTP, a designated port proposes, the neighbour agrees (after briefly blocking its own non-edge ports), and both forward — no listening or learning timers. Edge ports with PortFast forward from the start.',
+      body: 'With RSTP, a designated port proposes, the neighbour agrees (after briefly blocking its own non-edge ports), and both forward: no listening or learning timers. Edge ports with PortFast forward from the start.',
     },
     {
       variants: ['rapid-portfast'],
@@ -128,25 +128,25 @@ export const rootElection = defineScenario({
       variants: ['rogue-root'],
       match: { kind: 'stp', device: 'SW2', rule: 'stp-new-root', nth: 3 },
       title: 'A new root',
-      body: 'SW2 accepts the lab switch as root — the rules say it should — and tells SW1 and SW3. The whole tree is rebuilt around a switch under someone’s desk.',
+      body: 'SW2 accepts the lab switch as root (the rules say it should) and tells SW1 and SW3. The whole tree is rebuilt around a switch under someone’s desk.',
     },
     {
       variants: ['rogue-root'],
       match: { kind: 'arp-failed', device: 'PC-A' },
       title: 'An outage nobody asked for',
-      body: 'While the tree is rebuilt, SW1 blocks its port towards SW3, and SW2’s port towards SW1 — previously the alternate — must go through listening and learning before it forwards: 30 seconds with no path from SW1 to SW2. PC-A’s ARP requests die at SW2’s listening port. A careless — or malicious — switch has caused an outage and now sits at the centre of the topology, where it could see traffic. **BPDU guard** and **root guard** prevent this.',
+      body: 'While the tree is rebuilt, SW1 blocks its port towards SW3, and SW2’s port towards SW1, previously the alternate, must go through listening and learning before it forwards: 30 seconds with no path from SW1 to SW2. PC-A’s ARP requests die at SW2’s listening port. A careless (or malicious) switch has caused an outage and now sits at the centre of the topology, where it could see traffic. **BPDU guard** and **root guard** prevent this.',
     },
     {
       variants: ['bpdu-guard'],
       match: { kind: 'stp', rule: 'bpdu-guard' },
       title: 'BPDU guard',
-      body: 'SW2 Gi1/0/2 has `spanning-tree bpduguard enable`. An edge port should never hear a BPDU, so the first one err-disables it. The rest of the network never knows. Apply it (with PortFast) on every access port — `spanning-tree portfast bpduguard default` does that globally.',
+      body: 'SW2 Gi1/0/2 has `spanning-tree bpduguard enable`. An edge port should never hear a BPDU, so the first one err-disables it. The rest of the network never knows. Apply it (with PortFast) on every access port: `spanning-tree portfast bpduguard default` does that globally.',
     },
     {
       variants: ['root-guard'],
       match: { kind: 'stp', rule: 'root-guard' },
       title: 'Root guard',
-      body: 'SW2 Gi1/0/2 has `spanning-tree guard root`: that port may never lead to the root. The superior BPDU is refused and the port goes **root-inconsistent** (blocked) instead of err-disabled — it recovers by itself when the BPDUs stop. Root guard suits ports towards switches you don’t control but must connect, such as a customer’s; BPDU guard suits ports where no switch belongs at all.',
+      body: 'SW2 Gi1/0/2 has `spanning-tree guard root`: that port may never lead to the root. The superior BPDU is refused and the port goes **root-inconsistent** (blocked) instead of err-disabled: it recovers by itself when the BPDUs stop. Root guard suits ports towards switches you don’t control but must connect, such as a customer’s; BPDU guard suits ports where no switch belongs at all.',
     },
     {
       variants: ['bpdu-guard', 'root-guard'],
@@ -168,7 +168,7 @@ export const rootElection = defineScenario({
       ],
       answer: bestBridge,
       explanation:
-        'Lowest bridge ID wins: priority first, then MAC address. With equal priorities (32769) the lowest MAC — SW3’s 00:0a:41:33:00:01, typically the oldest switch — wins. Configure the priority so the root is a switch you chose.',
+        'Lowest bridge ID wins: priority first, then MAC address. With equal priorities (32769) the lowest MAC (SW3’s 00:0a:41:33:00:01, typically the oldest switch) wins. Configure the priority so the root is a switch you chose.',
     },
     {
       id: 'blocked',

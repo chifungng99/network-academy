@@ -84,8 +84,8 @@ export const questions: QuestionInput[] = [
     type: 'single',
     prompt: 'A network engineer addresses a router-to-router link as 10.0.0.0/31. Is this valid?',
     options: [
-      { id: 'a', label: 'Yes — on point-to-point links both addresses of a /31 are usable (RFC 3021)' },
-      { id: 'b', label: 'No — a /31 has no usable hosts because of the network and broadcast addresses' },
+      { id: 'a', label: 'Yes: on point-to-point links both addresses of a /31 are usable (RFC 3021)' },
+      { id: 'b', label: 'No: a /31 has no usable hosts because of the network and broadcast addresses' },
       { id: 'c', label: 'Only for IPv6' },
     ],
     answer: 'a',
@@ -100,7 +100,7 @@ export const questions: QuestionInput[] = [
     prompt:
       'A colleague says “10.50.0.0 is a Class A address, so its mask is 255.0.0.0.” What is the best response?',
     options: [
-      { id: 'a', label: 'Correct — the first octet determines the mask' },
+      { id: 'a', label: 'Correct: the first octet determines the mask' },
       {
         id: 'b',
         label:
@@ -110,7 +110,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: 'b',
     explanation:
-      'Classful addressing was replaced by CIDR in 1993. 10.0.0.0/8 is often split into many /24s or smaller — the configured mask is what counts.',
+      'Classful addressing was replaced by CIDR in 1993. 10.0.0.0/8 is often split into many /24s or smaller: the configured mask is what counts.',
     tags: ['cidr'],
     objectives: ['np009:1.7'],
     difficulty: 'core',
@@ -120,9 +120,9 @@ export const questions: QuestionInput[] = [
     type: 'single',
     prompt: 'A router has four configured interfaces. How many IPv4 addresses does it have?',
     options: [
-      { id: 'a', label: 'One — IP addresses identify devices' },
-      { id: 'b', label: 'At least four — one per configured interface' },
-      { id: 'c', label: 'None — routers only use MAC addresses' },
+      { id: 'a', label: 'One: IP addresses identify devices' },
+      { id: 'b', label: 'At least four: one per configured interface' },
+      { id: 'c', label: 'None: routers only use MAC addresses' },
     ],
     answer: 'b',
     explanation:

@@ -10,7 +10,7 @@ const CORRECT: Record<string, string> = {
   'sw1-broadcast': 'Sends it out of every other port in the VLAN',
   'pc-c-reaction': 'Discards it: the target IP isn’t its own',
   'sw1-reply-port': 'Gi1/0/1 only',
-  'pc-b-needs-arp': 'No — it already learned PC-A’s MAC',
+  'pc-b-needs-arp': 'No: it already learned PC-A’s MAC',
 };
 
 async function completeSimulation(page: Page) {
@@ -68,7 +68,7 @@ async function answerKnowledgeCheck(page: Page) {
     }
   }
 
-  await pick('PC-C — it received the ARP request');
+  await pick('PC-C: it received the ARP request');
   await pick('The PC sent ARP requests for 192.168.10.50 and nothing answered');
   await pick('PC-A treats PC-B as remote and ARPs for its default gateway instead');
   await pick('Dynamic ARP Inspection, backed by DHCP snooping');
@@ -89,7 +89,7 @@ test('full vertical slice: simulation + knowledge check → practised', async ({
   await completeSimulation(page);
   await answerKnowledgeCheck(page);
   const check = page.getByTestId('knowledge-check');
-  await expect(check.getByText('100% — 11 of 11 correct')).toBeVisible();
+  await expect(check.getByText('100% (11 of 11 correct)')).toBeVisible();
   await expect(check.getByText('Practised', { exact: true })).toBeVisible();
   await expect(page.getByTestId('toasts').getByText('Lesson practised')).toBeVisible();
 

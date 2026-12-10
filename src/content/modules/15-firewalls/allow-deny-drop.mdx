@@ -1,16 +1,16 @@
 ---
 title: Allow, deny and drop
-summary: What really happens to a blocked packet — dropped silently, or rejected with an ICMP error or a TCP reset — what the sender sees in each case, and which to use where.
+summary: What really happens to a blocked packet (dropped silently, or rejected with an ICMP error or a TCP reset), what the sender sees in each case, and which to use where.
 estMinutes: 15
 objectives: [np009:4.3, np009:5.5, ccna2:4.6]
 simulations: [acl-filtering]
 glossary: [acl, icmp]
 sources:
-  - title: 'RFC 1812 — Requirements for IP Version 4 Routers (§5.2.7.1, Destination Unreachable)'
+  - title: 'RFC 1812: Requirements for IP Version 4 Routers (§5.2.7.1, Destination Unreachable)'
     url: 'https://www.rfc-editor.org/rfc/rfc1812'
-  - title: 'IANA — ICMP Parameters (type 3 code 13: Communication Administratively Prohibited)'
+  - title: 'ICMP Parameters (type 3 code 13: Communication Administratively Prohibited) (IANA)'
     url: 'https://www.iana.org/assignments/icmp-parameters'
-  - title: 'NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy'
+  - title: 'NIST SP 800-41 Rev. 1: Guidelines on Firewalls and Firewall Policy'
     url: 'https://csrc.nist.gov/pubs/sp/800/41/r1/final'
 lastReviewed: '2026-11-28'
 ---
@@ -27,7 +27,7 @@ lastReviewed: '2026-11-28'
 
 ## What an IOS ACL does
 
-A `deny` in an IOS ACL drops the packet **and**, by default, sends ICMP Destination Unreachable with code 13 (communication administratively prohibited), rate-limited. That's what PC-G sees in the simulation — a reply from its own gateway:
+A `deny` in an IOS ACL drops the packet **and**, by default, sends ICMP Destination Unreachable with code 13 (communication administratively prohibited), rate-limited. That's what PC-G sees in the simulation, a reply from its own gateway:
 
 ```
 Reply from 192.168.20.1: Communication administratively prohibited.
@@ -50,9 +50,9 @@ When something "doesn't work", the response tells you where to look:
 | Symptom                                     | Likely cause                                          |
 | ------------------------------------------- | ----------------------------------------------------- |
 | "Administratively prohibited" from a router | An ACL on that router                                 |
-| "Connection refused" (TCP RST) instantly    | A firewall reject — or nothing listening on that port |
+| "Connection refused" (TCP RST) instantly    | A firewall reject, or nothing listening on that port  |
 | A timeout                                   | A silent drop, a routing problem, or the host is down |
-| "Destination net unreachable"               | A router without a route — not a filter               |
+| "Destination net unreachable"               | A router without a route, not a filter                |
 
 <ConsultantLens>
   During an external test, the difference between "filtered" (no answer) and "closed" (RST) in a port scan is

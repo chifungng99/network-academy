@@ -199,7 +199,7 @@ export const questions: QuestionInput[] = [
     ],
     answer: 'b',
     explanation:
-      'They let one interface carry many protocols and applications — demultiplexing on the way up the stack.',
+      'They let one interface carry many protocols and applications: demultiplexing on the way up the stack.',
     tags: ['encapsulation'],
     difficulty: 'core',
   },

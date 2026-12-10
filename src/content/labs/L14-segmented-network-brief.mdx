@@ -1,7 +1,7 @@
 ---
 number: 14
 title: Build a segmented enterprise network to a brief
-summary: Design and build a small office network from a written brief — VLANs, a VLSM address plan, a Layer 3 core, PAT, segmentation ACLs, locked-down management and access ports — then prove it with a table of acceptance tests.
+summary: Design and build a small office network from a written brief (VLANs, a VLSM address plan, a Layer 3 core, PAT, segmentation ACLs, locked-down management and access ports), then prove it with a table of acceptance tests.
 tools: [Cisco Packet Tracer]
 level: Advanced
 estMinutes: 180
@@ -15,13 +15,13 @@ topics:
   ]
 objectives: [ccna2:2.1, ccna2:2.2, ccna2:4.1, ccna2:4.3, ccna2:4.6, ccna2:4.7, np009:1.6, np009:4.3]
 sources:
-  - title: 'Cisco Networking Academy — Cisco Packet Tracer'
+  - title: 'Cisco Networking Academy: Cisco Packet Tracer'
     url: 'https://www.netacad.com/cisco-packet-tracer'
-  - title: 'RFC 1918 — Address Allocation for Private Internets'
+  - title: 'RFC 1918: Address Allocation for Private Internets'
     url: 'https://www.rfc-editor.org/rfc/rfc1918'
-  - title: 'RFC 5737 — IPv4 Address Blocks Reserved for Documentation'
+  - title: 'RFC 5737: IPv4 Address Blocks Reserved for Documentation'
     url: 'https://www.rfc-editor.org/rfc/rfc5737'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-12-02'
 ---
@@ -126,7 +126,7 @@ Largest first, with growth:
 | 20 FINANCE | 10.20.2.0/26   | 255.255.255.192 | 10.20.2.1  | .10–.62    | 62       |
 | 50 SERVERS | 10.20.2.64/27  | 255.255.255.224 | 10.20.2.65 | static     | 30       |
 | 99 MGMT    | 10.20.2.96/28  | 255.255.255.240 | 10.20.2.97 | static     | 14       |
-| Core–edge  | 10.20.2.112/30 | 255.255.255.252 | —          | —          | 2        |
+| Core–edge  | 10.20.2.112/30 | 255.255.255.252 | n/a        | n/a        | 2        |
 
 SRV1 is 10.20.2.66, FIN-SRV 10.20.2.67; switch management addresses are 10.20.2.98–.100 and the admin PC 10.20.2.110. That leaves 10.20.2.116–10.20.3.255 free for growth. VLAN 999 is the native VLAN and VLAN 998 parks unused ports; neither has an address.
 

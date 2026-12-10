@@ -167,7 +167,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation: 'One protocol — IP — runs over every link technology and under every application.',
+    explanation: 'One protocol, IP, runs over every link technology and under every application.',
     tags: ['tcpip'],
     difficulty: 'core',
   },

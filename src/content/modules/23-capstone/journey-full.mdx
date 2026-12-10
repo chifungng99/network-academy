@@ -1,21 +1,21 @@
 ---
-title: The journey of a web request — full depth
-summary: The Module 00 journey again, now with everything in between — the address the laptop got before it started, every table it consults, each protocol's job and the module that taught it, the security controls along the path, and how each stage fails.
+title: 'The journey of a web request: full depth'
+summary: "The Module 00 journey again, now with everything in between: the address the laptop got before it started, every table it consults, each protocol's job and the module that taught it, the security controls along the path, and how each stage fails."
 estMinutes: 40
 objectives: [np009:1.1, np009:1.4, np009:5.5]
 simulations: [web-request-journey]
 glossary: [encapsulation, tcp-ip-model, root-cause]
 sources:
-  - title: 'RFC 1122 — Requirements for Internet Hosts: Communication Layers'
+  - title: 'Requirements for Internet Hosts: Communication Layers (RFC 1122)'
     url: 'https://www.rfc-editor.org/rfc/rfc1122'
-  - title: 'RFC 9110 — HTTP Semantics'
+  - title: 'RFC 9110: HTTP Semantics'
     url: 'https://www.rfc-editor.org/rfc/rfc9110.html'
-  - title: 'RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3'
+  - title: 'RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3'
     url: 'https://www.rfc-editor.org/rfc/rfc8446'
 lastReviewed: '2026-11-30'
 ---
 
-# The journey of a web request — full depth
+# The journey of a web request: full depth
 
 In Module 00 you watched a laptop open https://www.example.com and met eight stages with names you didn't know yet. Now you know all of them. Run the simulation once more, and this time narrate every step yourself before reading the explanation.
 
@@ -27,7 +27,7 @@ The laptop already has what it needs, from earlier conversations:
 
 - **A link.** Ethernet negotiated speed and duplex (Module 04), or Wi-Fi associated and completed the WPA handshake (Module 18). On an enterprise switch the port put it in an access VLAN (07), perhaps after 802.1X (16).
 - **An address.** DHCP's Discover–Offer–Request–Acknowledge gave it an address, mask, gateway and DNS servers (12); IPv6 may have formed its own with SLAAC (06).
-- **Time.** NTP set its clock (12) — without it, the certificate check later would fail.
+- **Time.** NTP set its clock (12): without it, the certificate check later would fail.
 
 ## The journey, stage by stage
 
@@ -42,23 +42,23 @@ The laptop already has what it needs, from earlier conversations:
 | 7. Security            | TLS 1.3: key exchange, the server's certificate checked against trusted CAs, the name and the date                                                  | 13         | Expired or wrong-name certificate, clock skew | `curl -v`                                 |
 | 8. The request         | HTTP GET with a Host header (and SNI in TLS); status 200, headers, content; often from a CDN or reverse proxy, behind a load balancer               | 13, 19     | 4xx/5xx; 502 from a proxy                     | `curl -I`                                 |
 
-At every hop, the **frame** is rebuilt — new source and destination MACs for each link — while the **packet** keeps its addresses (apart from NAT) and the **segment** is untouched. That is encapsulation (Module 02) doing exactly what the layer model promised.
+At every hop, the **frame** is rebuilt, new source and destination MACs for each link, while the **packet** keeps its addresses (apart from NAT) and the **segment** is untouched. That is encapsulation (Module 02) doing exactly what the layer model promised.
 
 ## Who sees what along the way
 
 In an organisation, the same request crosses several controls, and each records something (Modules 15–17, 20):
 
-- the **access switch** — DHCP snooping and Dynamic ARP Inspection check the laptop's claims;
-- the **firewall** — a session entry, a log line, perhaps URL filtering by the SNI name;
-- a **proxy** or secure web gateway — the URL, if it inspects TLS;
-- **NetFlow** — the 5-tuple, bytes and timing, for the SIEM;
-- **DNS logs** — the name asked for, the cheapest and richest security signal of all.
+- the **access switch**: DHCP snooping and Dynamic ARP Inspection check the laptop's claims;
+- the **firewall**: a session entry, a log line, perhaps URL filtering by the SNI name;
+- a **proxy** or secure web gateway: the URL, if it inspects TLS;
+- **NetFlow**: the 5-tuple, bytes and timing, for the SIEM;
+- **DNS logs**: the name asked for, the cheapest and richest security signal of all.
 
 Encryption hides content, not the conversation: who talked to whom, when, for how long and how much is still visible.
 
 ## In your own words
 
-Explaining this journey clearly — in an interview, to a client, or to a new colleague — is one of the best tests of understanding. Try it out loud in five minutes, then in one minute, then for someone who has never heard of DNS. If one stage is hazy, the module column above tells you where to go back.
+Explaining this journey clearly (in an interview, to a client, or to a new colleague) is one of the best tests of understanding. Try it out loud in five minutes, then in one minute, then for someone who has never heard of DNS. If one stage is hazy, the module column above tells you where to go back.
 
 ## Check your understanding
 

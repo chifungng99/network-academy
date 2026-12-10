@@ -53,7 +53,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation: 'fd00::/8 (part of fc00::/7) is unique local — the IPv6 counterpart of private addresses.',
+    explanation: 'fd00::/8 (part of fc00::/7) is unique local: the IPv6 counterpart of private addresses.',
     tags: ['address-types'],
     objectives: ['ccna2:1.4'],
     difficulty: 'foundation',

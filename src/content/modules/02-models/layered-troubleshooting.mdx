@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting with the layers
-summary: Use the layers to troubleshoot methodically — bottom-up, top-down or divide-and-conquer — with the right tool at each layer and the CompTIA troubleshooting steps around it.
+summary: Use the layers to troubleshoot methodically (bottom-up, top-down or divide-and-conquer) with the right tool at each layer and the CompTIA troubleshooting steps around it.
 estMinutes: 30
 objectives: [np009:5.1, np009:5.5, ccna2:1.6, ccna2:2.4]
 simulations: []
@@ -8,9 +8,9 @@ glossary: [osi-model, arp, default-gateway, dns, port, icmp]
 sources:
   - title: 'CompTIA Network+ N10-009 exam objectives (domain 5.0, Network Troubleshooting)'
     url: 'https://www.comptia.org/certifications/network'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
-  - title: 'RFC 792 — Internet Control Message Protocol'
+  - title: 'RFC 792: Internet Control Message Protocol'
     url: 'https://www.rfc-editor.org/rfc/rfc792'
 lastReviewed: '2026-11-24'
 ---
@@ -22,13 +22,13 @@ lastReviewed: '2026-11-24'
 ## Three approaches
 
 - **Bottom-up:** start at Layer 1 (is it plugged in, is the link up?) and work upwards. Thorough; best when you suspect a physical or local problem, or have no idea at all.
-- **Top-down:** start at the application (what exactly fails, and what error does it show?) and work down. Best when lower layers obviously work — other apps are fine.
+- **Top-down:** start at the application (what exactly fails, and what error does it show?) and work down. Best when lower layers obviously work: other apps are fine.
 - **Divide and conquer:** start in the middle, usually at Layer 3 with a `ping`. If it works, Layers 1–3 are fine along that path, so look up; if it fails, look down. Fastest in practice.
 
 <Callout type="key" title="The single most useful split">
-  "**Can you ping it by IP address?**" If yes, the cable, the switch, addressing and routing all work — look
-  at DNS, ports, firewalls or the application. If no, the problem is at Layer 3 or below. (Caveat: some hosts
-  and firewalls block ping, so a failed ping is a clue, not proof.)
+  "**Can you ping it by IP address?**" If yes, the cable, the switch, addressing and routing all work: look at
+  DNS, ports, firewalls or the application. If no, the problem is at Layer 3 or below. (Caveat: some hosts and
+  firewalls block ping, so a failed ping is a clue, not proof.)
 </Callout>
 
 ## Tools by layer
@@ -39,7 +39,7 @@ lastReviewed: '2026-11-24'
 | 2 Data link   | Does the switch see the MAC? Is ARP resolving? | `arp -a` / `ip neigh`                                                  | `show mac address-table`, `show interfaces status`               |
 | 3 Network     | Right address, mask, gateway? Reachable? Path? | `ipconfig /all` / `ip addr`; `ping`; `tracert` / `traceroute`          | `show ip interface brief`, `show ip route`, `ping`, `traceroute` |
 | 4 Transport   | Is the port open and reachable?                | `Test-NetConnection host -Port 443` / `nc -zv host 443`; `netstat -an` | `show access-lists` (hit counts)                                 |
-| 7 Application | Does the name resolve? What does the app say?  | `nslookup` / `dig`; `curl -v`; browser developer tools                 | —                                                                |
+| 7 Application | Does the name resolve? What does the app say?  | `nslookup` / `dig`; `curl -v`; browser developer tools                 | n/a                                                              |
 
 ## The CompTIA method
 
@@ -59,7 +59,7 @@ The layered approaches live inside step 2 and 3: they are how you form and test 
 
 > A user can't open the intranet site, but email works.
 
-- **Top-down:** email works, so Layers 1–3 on the user's side are probably fine. `nslookup intranet.corp.example` — returns the right address. `Test-NetConnection 192.168.20.10 -Port 443` — fails. `ping 192.168.20.10` — works.
+- **Top-down:** email works, so Layers 1–3 on the user's side are probably fine. `nslookup intranet.corp.example`: returns the right address. `Test-NetConnection 192.168.20.10 -Port 443`: fails. `ping 192.168.20.10`: works.
 - **Conclusion:** Layer 3 works to the server; Layer 4 to port 443 doesn't. Theory: the web service is down, or a firewall or ACL blocks 443. Check the server (`ss -tlnp` on Linux) and any ACL hit counters in between.
 
 Notice how each test eliminated whole layers. That is the method.

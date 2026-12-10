@@ -41,7 +41,7 @@ export const questions: QuestionInput[] = [
       },
       {
         id: 'b',
-        label: 'Iteratively — it follows referrals itself',
+        label: 'Iteratively: it follows referrals itself',
       },
       {
         id: 'c',

@@ -6,9 +6,9 @@ objectives: [ccna2:4.6]
 simulations: [acl-filtering]
 glossary: [acl, wildcard-mask]
 sources:
-  - title: 'Cisco — Security and VPN Configuration Guide (Cisco IOS XE): IP Access List Overview'
+  - title: 'Security and VPN Configuration Guide (Cisco IOS XE): IP Access List Overview (Cisco)'
     url: 'https://www.cisco.com/c/en/us/td/docs/routers/ios-xe/security-vpn/security-vpn/m_sec-access-list-ov-0.html'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (4.6 IPv4 access control lists)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (4.6 IPv4 access control lists)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-28'
 ---
@@ -31,7 +31,7 @@ New lines are always added **at the end**. On older IOS the only way to change t
 
 ## Named ACLs
 
-Named ACLs have their own configuration mode, and every line has a **sequence number** — so you can insert and delete individual lines:
+Named ACLs have their own configuration mode, and every line has a **sequence number**, so you can insert and delete individual lines:
 
 ```
 R1(config)# ip access-list extended GUEST-IN
@@ -55,7 +55,7 @@ R1(config-if)# ip access-group GUEST-IN in
 
 You can apply **one ACL per interface, per direction, per protocol** (IPv4 and IPv6 are separate). Outbound ACLs don't filter traffic the router itself originates.
 
-To control who can manage the router, apply a standard ACL to the VTY lines with `access-class` — not `access-group`:
+To control who can manage the router, apply a standard ACL to the VTY lines with `access-class`, not `access-group`:
 
 ```
 R1(config)# access-list 5 permit 192.168.99.0 0.0.0.255

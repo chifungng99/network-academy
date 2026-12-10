@@ -41,7 +41,7 @@ test('traceroute lists every hop, then shows a loop', async ({ page }) => {
 test('syslog and SNMP: only R2 reaches the management station', async ({ page }) => {
   await page.goto('/simulations/syslog-snmp');
   const sim = page.getByTestId('simulation');
-  await answerAll(sim, ['No — R1’s route to NMS1 went down with the link', 'UDP 162']);
+  await answerAll(sim, ['No: R1’s route to NMS1 went down with the link', 'UDP 162']);
   await expect(sim.getByText('Simulation complete.')).toBeVisible();
   await expect(sim.getByRole('row', { name: /SNMP/ }).first()).toBeVisible();
   await sim.getByRole('tab', { name: 'Device tables' }).click();

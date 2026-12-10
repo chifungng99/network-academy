@@ -102,7 +102,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'TLS — the certificate appears not yet valid or expired',
+        label: 'TLS: the certificate appears not yet valid or expired',
       },
       {
         id: 'b',
@@ -130,7 +130,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'Who talked to whom, when, how much — and usually the server name (DNS, SNI)',
+        label: 'Who talked to whom, when, how much, and usually the server name (DNS, SNI)',
       },
       {
         id: 'b',
@@ -215,19 +215,19 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'ARP — between Layers 2 and 3',
+        label: 'ARP: between Layers 2 and 3',
       },
       {
         id: 'b',
-        label: 'TCP — Layer 4',
+        label: 'TCP: Layer 4',
       },
       {
         id: 'c',
-        label: 'HTTP — Layer 7',
+        label: 'HTTP: Layer 7',
       },
       {
         id: 'd',
-        label: 'DNS — Layer 2',
+        label: 'DNS: Layer 2',
       },
     ],
     answer: ['a', 'b', 'c'],

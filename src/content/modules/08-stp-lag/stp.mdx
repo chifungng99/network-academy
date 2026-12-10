@@ -1,14 +1,14 @@
 ---
 title: 'Spanning Tree: root election and port roles'
-summary: How switches elect a root bridge, choose root and designated ports, and block the rest — plus the timers and port states of classic 802.1D.
+summary: How switches elect a root bridge, choose root and designated ports, and block the rest, plus the timers and port states of classic 802.1D.
 estMinutes: 35
 objectives: [ccna2:2.5, ccna2:2.4, np009:2.2]
 simulations: [root-election]
 glossary: [stp, bpdu, root-bridge, bridge-id]
 sources:
-  - title: 'IEEE 802.1D — MAC Bridges (spanning tree algorithm)'
+  - title: 'IEEE 802.1D: MAC Bridges (spanning tree algorithm)'
     url: 'https://www.ieee802.org/1/'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (2.5 Rapid PVST+)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (2.5 Rapid PVST+)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-26'
 ---
@@ -19,7 +19,7 @@ The <Term id="stp">Spanning Tree Protocol</Term> turns a network full of loops i
 
 ## Step 1: elect the root bridge
 
-Every switch has a <Term id="bridge-id">bridge ID</Term>: a **priority** (default 32768, in steps of 4096) plus — on Cisco switches — the **VLAN number** (the extended system ID), then the switch's **MAC address**. VLAN 1 with default priority gives 32769.
+Every switch has a <Term id="bridge-id">bridge ID</Term>: a **priority** (default 32768, in steps of 4096) plus, on Cisco switches, the **VLAN number** (the extended system ID), then the switch's **MAC address**. VLAN 1 with default priority gives 32769.
 
 Each switch starts by claiming to be the root. When it hears a BPDU with a lower bridge ID, it gives up its claim and passes the better one on. Soon every switch agrees: **the lowest bridge ID is the root bridge.**
 
@@ -40,7 +40,7 @@ The **root port** is the port with the best path to the root. "Best" is decided 
 
 ## Step 3: one designated port per link
 
-On every link, the switch offering the best path to the root (same tie-breakers) owns the **designated port**. All the root's ports are designated. Any port that is neither root nor designated **blocks** — the **alternate** port. That is what breaks the loop.
+On every link, the switch offering the best path to the root (same tie-breakers) owns the **designated port**. All the root's ports are designated. Any port that is neither root nor designated **blocks**: the **alternate** port. That is what breaks the loop.
 
 <Simulation id="root-election" topic="08-stp-lag/stp" />
 
@@ -51,13 +51,13 @@ On every link, the switch offering the best path to the root (same tie-breakers)
 | **Blocking**   | Receives             | No          | No            | Until its role changes (max age 20 s) |
 | **Listening**  | Yes                  | No          | No            | Forward delay, 15 s                   |
 | **Learning**   | Yes                  | Yes         | No            | Forward delay, 15 s                   |
-| **Forwarding** | Yes                  | Yes         | Yes           | —                                     |
+| **Forwarding** | Yes                  | Yes         | Yes           | n/a                                   |
 
-The root sends a BPDU every **hello time (2 s)**. A switch that stops hearing them waits **max age (20 s)** before acting on the failure, then listening and learning again — up to **50 seconds** of outage. That slowness is why Rapid STP exists (next lesson).
+The root sends a BPDU every **hello time (2 s)**. A switch that stops hearing them waits **max age (20 s)** before acting on the failure, then listening and learning again: up to **50 seconds** of outage. That slowness is why Rapid STP exists (next lesson).
 
 ## Choosing the root yourself
 
-Left alone, the root is the switch with the lowest MAC address — often the **oldest** one, perhaps in a cupboard at the edge of the network. Traffic flows along the tree towards the root, so choose it: the core or distribution switch.
+Left alone, the root is the switch with the lowest MAC address, often the **oldest** one, perhaps in a cupboard at the edge of the network. Traffic flows along the tree towards the root, so choose it: the core or distribution switch.
 
 ```
 DSW1(config)# spanning-tree vlan 1-4094 priority 4096
@@ -68,7 +68,7 @@ Or with the macros `spanning-tree vlan 10 root primary` / `root secondary` (whic
 
 <ConsultantLens>
   `show spanning-tree root` on a few switches tells you whether anyone designed the tree. A root with default
-  priority, or different roots in different VLANs by accident, is a quick finding — and the start of the story
+  priority, or different roots in different VLANs by accident, is a quick finding, and the start of the story
   for "why is traffic between two floors going via the basement?"
 </ConsultantLens>
 

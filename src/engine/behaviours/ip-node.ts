@@ -72,7 +72,7 @@ export function nicAccepts(
       decision: {
         rule: 'nic-mcast-filter',
         detail:
-          'IPv6 multicast frames go to 33:33:xx:xx:xx:xx addresses. The NIC is told which groups the host has joined and silently drops the rest — so, unlike an ARP broadcast, most devices never have to process a Neighbor Solicitation that isn’t for them.',
+          'IPv6 multicast frames go to 33:33:xx:xx:xx:xx addresses. The NIC is told which groups the host has joined and silently drops the rest, so, unlike an ARP broadcast, most devices never have to process a Neighbor Solicitation that isn’t for them.',
       },
     });
     return false;
@@ -287,10 +287,10 @@ export function sendArpRequest(
     summary:
       attempt === 1
         ? `${device.label} broadcasts an ARP request out of ${ifc.id}: "Who has ${target}? Tell ${me}"`
-        : `No reply yet — ${device.label} sends ARP request ${attempt} of ${ARP_MAX_ATTEMPTS} for ${target}`,
+        : `No reply yet, ${device.label} sends ARP request ${attempt} of ${ARP_MAX_ATTEMPTS} for ${target}`,
     decision: {
       rule: attempt === 1 ? 'arp-broadcast' : 'arp-retry',
-      detail: `Sent to ff:ff:ff:ff:ff:ff because ${device.label} does not know which device has ${target} — every device in the broadcast domain must receive the question.`,
+      detail: `Sent to ff:ff:ff:ff:ff:ff because ${device.label} does not know which device has ${target}: every device in the broadcast domain must receive the question.`,
     },
   });
   ctx.schedule(ARP_TIMEOUT_MS, device.id, { type: 'arp-timeout', target, attempt });
@@ -391,7 +391,7 @@ export function handleArp(
 
   const role =
     arp.op === 1 && isTarget
-      ? `The request asks for ${arp.targetIp}, which is ${device.label}'s address${device.kind === 'router' ? ` on ${ifc.id}` : ''}. Before replying, it records the asker's mapping (${arp.senderIp} → ${arp.senderMac}) — it will almost certainly need it to send its reply traffic.`
+      ? `The request asks for ${arp.targetIp}, which is ${device.label}'s address${device.kind === 'router' ? ` on ${ifc.id}` : ''}. Before replying, it records the asker's mapping (${arp.senderIp} → ${arp.senderMac}): it will almost certainly need it to send its reply traffic.`
       : arp.op === 2 && isTarget
         ? `This is the answer ${device.label} was waiting for: ${arp.senderIp} is at ${arp.senderMac}.`
         : `${device.label} is not the target, but already had an entry for ${arp.senderIp}, so it updates it (RFC 826 "merge").`;

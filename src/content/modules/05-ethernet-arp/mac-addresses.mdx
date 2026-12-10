@@ -1,23 +1,23 @@
 ---
 title: MAC addresses
-summary: The structure of a 48-bit MAC address — OUI, the unicast/multicast and universal/local bits — plus broadcast and multicast MACs, formats, and randomisation.
+summary: The structure of a 48-bit MAC address (OUI, the unicast/multicast and universal/local bits), plus broadcast and multicast MACs, formats, and randomisation.
 estMinutes: 20
 objectives: [np009:1.1, ccna2:2.1]
 simulations: []
 glossary: [mac-address, broadcast, multicast, unicast]
 sources:
-  - title: 'IEEE — Guidelines for Use of Extended Unique Identifier (EUI), Organizationally Unique Identifier (OUI), and Company ID (CID)'
+  - title: 'IEEE: Guidelines for Use of Extended Unique Identifier (EUI), Organizationally Unique Identifier (OUI), and Company ID (CID)'
     url: 'https://standards.ieee.org/products-programs/regauth/'
-  - title: 'RFC 1112 — Host Extensions for IP Multicasting (§6.4 mapping to Ethernet)'
+  - title: 'RFC 1112: Host Extensions for IP Multicasting (§6.4 mapping to Ethernet)'
     url: 'https://www.rfc-editor.org/rfc/rfc1112'
-  - title: 'RFC 2464 — Transmission of IPv6 Packets over Ethernet Networks (§7 multicast mapping)'
+  - title: 'RFC 2464: Transmission of IPv6 Packets over Ethernet Networks (§7 multicast mapping)'
     url: 'https://www.rfc-editor.org/rfc/rfc2464'
 lastReviewed: '2026-11-24'
 ---
 
 # MAC addresses
 
-A <Term id="mac-address">MAC address</Term> is 48 bits — six bytes — written in hexadecimal. The same address in three common notations:
+A <Term id="mac-address">MAC address</Term> is 48 bits, six bytes, written in hexadecimal. The same address in three common notations:
 
 | Notation               | Example             | Used by                 |
 | ---------------------- | ------------------- | ----------------------- |
@@ -37,12 +37,12 @@ A <Term id="mac-address">MAC address</Term> is 48 bits — six bytes — written
 
 Two bits in the **first byte** have special meanings:
 
-| Bit (of the first byte)            | 0                                    | 1                                          |
-| ---------------------------------- | ------------------------------------ | ------------------------------------------ |
-| Least significant — **I/G**        | Individual (unicast)                 | **Group** (multicast or broadcast)         |
-| Second least significant — **U/L** | Universally administered (burned in) | **Locally administered** (set by software) |
+| Bit (of the first byte)           | 0                                    | 1                                          |
+| --------------------------------- | ------------------------------------ | ------------------------------------------ |
+| Least significant: **I/G**        | Individual (unicast)                 | **Group** (multicast or broadcast)         |
+| Second least significant: **U/L** | Universally administered (burned in) | **Locally administered** (set by software) |
 
-So `01:00:5e:…` is a multicast address (first byte `01` → I/G bit set), and an address whose second hex digit is 2, 6, A or E (`x2`, `x6`, `xA`, `xE`) is locally administered — which is how randomised MAC addresses are marked.
+So `01:00:5e:…` is a multicast address (first byte `01` → I/G bit set), and an address whose second hex digit is 2, 6, A or E (`x2`, `x6`, `xA`, `xE`) is locally administered, which is how randomised MAC addresses are marked.
 
 ## Special addresses
 
@@ -51,17 +51,17 @@ So `01:00:5e:…` is a multicast address (first byte `01` → I/G bit set), and 
 | `ff:ff:ff:ff:ff:ff` | **Broadcast**: every device on the LAN                                      |
 | `01:00:5e:xx:xx:xx` | **IPv4 multicast**: the low 23 bits of the IPv4 group address (224.0.0.0/4) |
 | `33:33:xx:xx:xx:xx` | **IPv6 multicast**: the low 32 bits of the IPv6 group address               |
-| `01:80:c2:00:00:00` | Spanning Tree BPDUs (Module 08) — link-local, never forwarded by switches   |
+| `01:80:c2:00:00:00` | Spanning Tree BPDUs (Module 08): link-local, never forwarded by switches    |
 
 <Deeper title="Why only 23 bits for IPv4 multicast?">
 
-IPv4 multicast addresses have 28 variable bits (224.0.0.0/4), but the IEEE block reserved for them gives only 23 bits after `01:00:5e` and a fixed 0 bit. So 32 different IPv4 groups map to each multicast MAC address — 224.1.1.1 and 225.1.1.1 share `01:00:5e:01:01:01`. Hosts therefore filter again at the IP layer.
+IPv4 multicast addresses have 28 variable bits (224.0.0.0/4), but the IEEE block reserved for them gives only 23 bits after `01:00:5e` and a fixed 0 bit. So 32 different IPv4 groups map to each multicast MAC address: 224.1.1.1 and 225.1.1.1 share `01:00:5e:01:01:01`. Hosts therefore filter again at the IP layer.
 
 </Deeper>
 
 ## Randomised MAC addresses
 
-Phones and laptops now often use a **random, locally administered** MAC address on Wi-Fi — sometimes a different one per network — so shops and venues can't track a device across locations. It breaks the old assumption that a MAC address identifies a device, which matters for DHCP reservations, MAC-based access lists and investigations.
+Phones and laptops now often use a **random, locally administered** MAC address on Wi-Fi, sometimes a different one per network, so shops and venues can't track a device across locations. It breaks the old assumption that a MAC address identifies a device, which matters for DHCP reservations, MAC-based access lists and investigations.
 
 <ConsultantLens>
   MAC addresses are trivial to change, so they are **identifiers, not authenticators**. MAC filtering on Wi-Fi

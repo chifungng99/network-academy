@@ -1,26 +1,26 @@
 ---
 number: 17
 title: 'Automation: Ansible gathers facts and pushes OSPF to FRRouting'
-summary: Run two FRRouting routers in containers, let Ansible gather their facts, then push an OSPF configuration from a template — dry-run it first, prove it's idempotent, and catch a hand-made change that a naive playbook can't see.
+summary: "Run two FRRouting routers in containers, let Ansible gather their facts, then push an OSPF configuration from a template: dry-run it first, prove it's idempotent, and catch a hand-made change that a naive playbook can't see."
 tools: [Docker (OrbStack), Ansible, FRRouting]
 level: Advanced
 estMinutes: 90
 topics: [20-operations/ansible, 20-operations/config-management, 10-dynamic-routing/ospf-neighbours]
 objectives: [ccna2:5.5, ccna2:5.3, ccna2:3.3, np009:3.1]
 sources:
-  - title: 'Ansible documentation — Getting started'
+  - title: 'Ansible documentation: Getting started'
     url: 'https://docs.ansible.com/ansible/latest/getting_started/index.html'
-  - title: 'Ansible documentation — Validating tasks: check mode and diff mode'
+  - title: 'Validating tasks: check mode and diff mode (Ansible documentation)'
     url: 'https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_checkmode.html'
-  - title: 'Ansible documentation — Handlers: running operations on change'
+  - title: 'Handlers: running operations on change (Ansible documentation)'
     url: 'https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_handlers.html'
-  - title: 'community.docker — docker connection plugin'
+  - title: 'community.docker: docker connection plugin'
     url: 'https://docs.ansible.com/ansible/latest/collections/community/docker/docker_connection.html'
-  - title: 'FRRouting documentation — OSPFv2'
+  - title: 'FRRouting documentation: OSPFv2'
     url: 'https://docs.frrouting.org/en/latest/ospfd.html'
-  - title: 'FRRouting documentation — Basic setup (the daemons file)'
+  - title: 'FRRouting documentation: Basic setup (the daemons file)'
     url: 'https://docs.frrouting.org/en/latest/setup.html'
-  - title: 'FRRouting — official container images (quay.io/frrouting/frr)'
+  - title: 'FRRouting: official container images (quay.io/frrouting/frr)'
     url: 'https://quay.io/repository/frrouting/frr'
 lastReviewed: '2026-12-02'
 ---
@@ -40,7 +40,7 @@ OrbStack (from L00), and Python 3, which macOS provides. If `python3 --version` 
 
 Work in a folder of its own, such as `~/network-labs/L17`. Every file below goes in it.
 
-## Part 1 — Install Ansible
+## Part 1: Install Ansible
 
 Ansible runs from a Python virtual environment, so nothing is installed system-wide:
 
@@ -54,7 +54,7 @@ ansible --version
 
 ansible-core 2.15 is the newest release that runs on the Python 3.9 macOS ships; if you've installed a newer Python, a newer ansible-core works too. The `community.docker` collection lets Ansible run commands **inside** containers with `docker exec`, so the routers need no SSH server. Run `source ~/network-labs/ansible-venv/bin/activate` again in each new Terminal window.
 
-## Part 2 — Two routers
+## Part 2: Two routers
 
 ```
  r1 ─ lan1 172.31.1.0/24 (.254)
@@ -89,7 +89,7 @@ ansible-core 2.15 is the newest release that runs on the Python 3.9 macOS ships;
 
 3. Check: `docker exec r1 vtysh -c "show daemons"` lists `zebra` and `ospfd`. Ignore a warning about a missing `vtysh.conf`; Ansible will create one.
 
-## Part 3 — Facts
+## Part 3: Facts
 
 Ansible needs an **inventory** (what to manage) and **playbooks** (what to do).
 
@@ -134,7 +134,7 @@ ansible-playbook -i inventory.ini facts.yml
 
 Expect each router's operating system (Alpine Linux), its two IPv4 addresses, and a line like `FRRouting 10.7.1_git (r1) on Linux(…)`. The recap at the end says `changed=0`: gathering facts changes nothing.
 
-## Part 4 — Push OSPF from a template
+## Part 4: Push OSPF from a template
 
 `frr.conf.j2`, the desired configuration, with the per-router values from the inventory:
 
@@ -218,7 +218,7 @@ The **handler** runs only when the configuration file changed. `frr-reload.py` i
 
 3. **Predict, then run it a third time.** What will the recap say?
 
-## Part 5 — Drift: the change Ansible can't see
+## Part 5. Drift: the change Ansible can't see
 
 1. Someone "fixes" r1 by hand:
 
@@ -248,7 +248,7 @@ The **handler** runs only when the configuration file changed. `frr-reload.py` i
 
 4. Run it with `--check` first, then without. Then once more.
 
-## Part 6 — Tidy up
+## Part 6: Tidy up
 
 ```
 docker rm -f r1 r2

@@ -39,7 +39,7 @@ export const attackAndDefend = defineScenario({
     {
       match: { kind: 'attack', device: 'MALLORY', rule: 'scan-start' },
       title: 'Reconnaissance',
-      body: 'A laptop on the staff LAN — compromised, or plugged in by an intruder — starts mapping the server network: one SYN per port, 20 ms apart. This is usually the first visible step of an attack inside a network.',
+      body: 'A laptop on the staff LAN (compromised, or plugged in by an intruder) starts mapping the server network: one SYN per port, 20 ms apart. This is usually the first visible step of an attack inside a network.',
     },
     {
       variants: ['default', 'no-siem'],
@@ -51,37 +51,37 @@ export const attackAndDefend = defineScenario({
       exceptVariants: ['no-span'],
       match: { kind: 'attack', device: 'MALLORY', rule: 'scan-report' },
       title: 'What the attacker learned',
-      body: 'Ports 22 (SSH) and 80 (HTTP) answered SYN-ACK — open. The rest answered RST — closed, but the host is there. Next the attacker would identify the software on those two ports and look for a weakness. Fewer open ports, and filtering between user and server networks (Module 15), shrink this list.',
+      body: 'Ports 22 (SSH) and 80 (HTTP) answered SYN-ACK: open. The rest answered RST: closed, but the host is there. Next the attacker would identify the software on those two ports and look for a weakness. Fewer open ports, and filtering between user and server networks (Module 15), shrink this list.',
     },
     {
       exceptVariants: ['no-siem'],
       match: { kind: 'monitoring', device: 'IDS1', rule: 'ids-alert-arp' },
       title: 'The baseline says otherwise',
-      body: 'MALLORY now claims to be the gateway. IDS1 knows 192.168.10.1 belongs to R1’s MAC, so the forged reply contradicts its baseline. Detection, not prevention: the hosts still received it — Dynamic ARP Inspection (Module 16) is what would have stopped it.',
+      body: 'MALLORY now claims to be the gateway. IDS1 knows 192.168.10.1 belongs to R1’s MAC, so the forged reply contradicts its baseline. Detection, not prevention: the hosts still received it; Dynamic ARP Inspection (Module 16) is what would have stopped it.',
     },
     {
       variants: ['default'],
       match: { kind: 'app', device: 'SIEM1', rule: 'syslog-received', nth: 1 },
       title: 'Into the SIEM',
-      body: 'Each IDS alert goes to SIEM1 as a syslog message. The SIEM’s value is correlation: an IDS alert, a router’s flow records and a server’s login failures from the same source, in one timeline — and someone (or an automated rule) to act on it.',
+      body: 'Each IDS alert goes to SIEM1 as a syslog message. The SIEM’s value is correlation: an IDS alert, a router’s flow records and a server’s login failures from the same source, in one timeline, and someone (or an automated rule) to act on it.',
     },
     {
       variants: ['default', 'no-span'],
       match: { kind: 'monitoring', device: 'R1', rule: 'netflow-export' },
       title: 'Flows tell the story too',
-      body: 'R1 sends its flow cache to the collector. In it, MALLORY → SRV1 appears as many one-packet flows, each a lone SYN to a different port, with RST flows coming back. NetFlow sees no content, but it sees **every** routed conversation — so it catches the scan even where no IDS is watching.',
+      body: 'R1 sends its flow cache to the collector. In it, MALLORY → SRV1 appears as many one-packet flows, each a lone SYN to a different port, with RST flows coming back. NetFlow sees no content, but it sees **every** routed conversation, so it catches the scan even where no IDS is watching.',
     },
     {
       variants: ['no-span'],
       match: { kind: 'attack', device: 'MALLORY', rule: 'scan-report' },
       title: 'The IDS missed the scan',
-      body: 'Without a SPAN session, SW1 sends MALLORY’s SYNs only to R1’s port, as switches do with known unicast. IDS1 never sees them. It did see the forged ARP — a broadcast reaches every port. **Sensor placement and mirroring decide what an IDS can detect.**',
+      body: 'Without a SPAN session, SW1 sends MALLORY’s SYNs only to R1’s port, as switches do with known unicast. IDS1 never sees them. It did see the forged ARP: a broadcast reaches every port. **Sensor placement and mirroring decide what an IDS can detect.**',
     },
     {
       variants: ['no-siem'],
       match: { kind: 'monitoring', device: 'IDS1', rule: 'ids-alert-arp' },
       title: 'Alerts nobody reads',
-      body: 'IDS1 detected both attacks — and told nobody: no SIEM, no syslog, no flows. Its console fills up on a box in a rack. Detection is only useful if alerts reach people (or automation) who will act on them.',
+      body: 'IDS1 detected both attacks, and told nobody: no SIEM, no syslog, no flows. Its console fills up on a box in a rack. Detection is only useful if alerts reach people (or automation) who will act on them.',
     },
   ],
   checkpoints: [
@@ -92,8 +92,8 @@ export const attackAndDefend = defineScenario({
         'SRV1 runs a web server (80) and SSH (22), and no firewall filters the scan. What will the scan report for port 23?',
       options: [
         { id: 'open', label: 'open' },
-        { id: 'closed', label: 'closed — SRV1 answers RST' },
-        { id: 'filtered', label: 'filtered — no answer' },
+        { id: 'closed', label: 'closed: SRV1 answers RST' },
+        { id: 'filtered', label: 'filtered: no answer' },
       ],
       answer: () => 'closed',
       explanation:
@@ -105,8 +105,8 @@ export const attackAndDefend = defineScenario({
       match: { kind: 'attack', device: 'MALLORY', rule: 'scan-start' },
       prompt: 'There’s no SPAN session. Will IDS1 see MALLORY’s SYNs to the server?',
       options: [
-        { id: 'no', label: 'No — they’re unicast to R1’s MAC, so SW1 sends them only to R1’s port' },
-        { id: 'yes', label: 'Yes — an IDS sees all traffic on the switch' },
+        { id: 'no', label: 'No: they’re unicast to R1’s MAC, so SW1 sends them only to R1’s port' },
+        { id: 'yes', label: 'Yes: an IDS sees all traffic on the switch' },
       ],
       answer: () => 'no',
       explanation:

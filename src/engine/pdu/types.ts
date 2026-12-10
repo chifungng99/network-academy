@@ -1,6 +1,6 @@
 /**
  * Protocol Data Units as structured, nested objects. A frame contains a packet, which contains
- * a segment/message — exactly mirroring encapsulation. PDUs are plain data (no classes) so they
+ * a segment/message: exactly mirroring encapsulation. PDUs are plain data (no classes) so they
  * can be snapshotted, compared and serialised freely.
  */
 import type { Ipv4 } from '../addressing/ipv4';
@@ -31,9 +31,9 @@ export interface EthernetFrame {
   src: MacAddr;
   /** Present only on 802.1Q trunk links. */
   dot1q?: Dot1QTag;
-  /** A second (inner) tag — only in double-tagged frames, e.g. a VLAN-hopping attack or Q-in-Q. */
+  /** A second (inner) tag: only in double-tagged frames, e.g. a VLAN-hopping attack or Q-in-Q. */
   dot1qInner?: Dot1QTag;
-  /** EtherType (≥ 0x0600), or — for 802.3 frames with an LLC header, like BPDUs — the payload length. */
+  /** EtherType (≥ 0x0600), or (for 802.3 frames with an LLC header, like BPDUs), the payload length. */
   etherType: number;
   payload: ArpPacket | Ipv4Packet | Ipv6Packet | BpduPacket;
 }
@@ -136,8 +136,8 @@ export interface IpsecProposal {
 
 /**
  * ESP (RFC 4303) in tunnel mode: the whole original packet travels encrypted inside. Modelled
- * structurally — the bytes on the wire are deterministic pseudo-random "ciphertext", not real
- * encryption — like TLS elsewhere in the simulator.
+ * structurally: the bytes on the wire are deterministic pseudo-random "ciphertext", not real
+ * encryption: like TLS elsewhere in the simulator.
  */
 export interface EspPacket {
   kind: 'esp';
@@ -390,7 +390,7 @@ export interface TlsRecord {
   /** Payload length in bytes (illustrative for encrypted records). */
   length: number;
   encrypted: boolean;
-  /** Server Name Indication — sent in clear text in the ClientHello. */
+  /** Server Name Indication: sent in clear text in the ClientHello. */
   sni?: string;
   /** Application-Layer Protocol Negotiation: offered (client) or chosen (server). */
   alpn?: string[];

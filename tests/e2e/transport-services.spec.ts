@@ -24,7 +24,7 @@ async function answerAll(sim: Locator, answers: string[]) {
 test('TCP simulation: predictions, completion and an HTTP dissection', async ({ page }) => {
   await page.goto('/simulations/tcp-handshake');
   const sim = page.getByTestId('simulation');
-  await answerAll(sim, ['Ack=1', 'Ack = 1 + the request', 'PC-A — the side that closed first']);
+  await answerAll(sim, ['Ack=1', 'Ack = 1 + the request', 'PC-A: the side that closed first']);
   await expect(sim.getByText('Simulation complete.')).toBeVisible();
   await sim
     .getByRole('row', { name: /GET \/ HTTP\/1\.1/ })
@@ -42,8 +42,8 @@ test('DNS simulation: the root answers with a referral', async ({ page }) => {
   const sim = page.getByTestId('simulation');
   await answerAll(sim, [
     'A referral to the .com name servers',
-    'No — RES1 queries iteratively',
-    'No — RES1 is not authoritative',
+    'No: RES1 queries iteratively',
+    'No: RES1 is not authoritative',
   ]);
   await expect(sim.getByText('Simulation complete.')).toBeVisible();
   await sim.getByRole('tab', { name: 'Device tables' }).click();

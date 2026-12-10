@@ -151,7 +151,7 @@ export const questions: QuestionInput[] = [
       },
     ],
     answer: 'b',
-    explanation: 'The MAC address table maps MAC addresses to ports and VLANs — a Layer 2 view.',
+    explanation: 'The MAC address table maps MAC addresses to ports and VLANs: a Layer 2 view.',
     tags: ['troubleshooting', 'tools'],
     objectives: ['ccna2:2.4'],
     difficulty: 'core',

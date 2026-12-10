@@ -99,7 +99,7 @@ export function SubnetSplitter({
                     <td className="px-2 py-1">
                       {s.firstHost} – {s.lastHost}
                     </td>
-                    <td className="px-2 py-1">{p >= 31 ? '—' : s.broadcast}</td>
+                    <td className="px-2 py-1">{p >= 31 ? 'none' : s.broadcast}</td>
                   </tr>
                 ))}
               </tbody>

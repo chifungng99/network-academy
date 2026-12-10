@@ -1,28 +1,28 @@
 ---
 title: What is a computer network?
-summary: Devices, links, addresses and rules — the four ingredients every network has, from two laptops on a cable to the internet.
+summary: 'Devices, links, addresses and rules: the four ingredients every network has, from two laptops on a cable to the internet.'
 estMinutes: 15
 objectives: [np009:1.6]
 simulations: [arp-local]
 glossary: [nic, switch, router, mac-address, ip-address, lan, wan]
 sources:
-  - title: 'RFC 1122 — Requirements for Internet Hosts'
+  - title: 'RFC 1122: Requirements for Internet Hosts'
     url: 'https://www.rfc-editor.org/rfc/rfc1122'
-  - title: 'IEEE 802.3 — Ethernet working group'
+  - title: 'IEEE 802.3: Ethernet working group'
     url: 'https://www.ieee802.org/3/'
 lastReviewed: '2026-11-24'
 ---
 
 # What is a computer network?
 
-A **computer network** is two or more devices connected so they can exchange data. That is all — but every network, from two laptops on one cable to the internet, is built from the same four ingredients.
+A **computer network** is two or more devices connected so they can exchange data. That is all, but every network, from two laptops on one cable to the internet, is built from the same four ingredients.
 
 ## The four ingredients
 
-1. **Nodes** — the devices. **End devices** (hosts) create or use data: laptops, phones, servers, printers, cameras, sensors. **Intermediary devices** move data between them: switches, routers, access points, firewalls.
-2. **Links** — the media that carry signals: copper cable, fibre, radio (Wi-Fi, cellular). Every device connects to a link through a <Term id="nic">network interface</Term>.
-3. **Addresses** — so data can be sent to the right place. A <Term id="mac-address">MAC address</Term> identifies an interface on the local link; an <Term id="ip-address">IP address</Term> identifies a host across networks.
-4. **Protocols** — the rules both sides follow: message formats, order, what to do when something goes wrong. Ethernet, IP, TCP, DNS and HTTP are all protocols.
+1. **Nodes**: the devices. **End devices** (hosts) create or use data: laptops, phones, servers, printers, cameras, sensors. **Intermediary devices** move data between them: switches, routers, access points, firewalls.
+2. **Links**: the media that carry signals: copper cable, fibre, radio (Wi-Fi, cellular). Every device connects to a link through a <Term id="nic">network interface</Term>.
+3. **Addresses**: so data can be sent to the right place. A <Term id="mac-address">MAC address</Term> identifies an interface on the local link; an <Term id="ip-address">IP address</Term> identifies a host across networks.
+4. **Protocols**: the rules both sides follow: message formats, order, what to do when something goes wrong. Ethernet, IP, TCP, DNS and HTTP are all protocols.
 
 <Callout type="key" title="Protocols are agreements">
   Two devices from different vendors, built years apart, can talk because both follow the same published
@@ -42,11 +42,11 @@ Here is the smallest useful network: three PCs on one switch. PC-A wants to ping
 
 ## Networks of networks
 
-A single building's network is a <Term id="lan">LAN</Term>. Connect LANs over distance and you have a <Term id="wan">WAN</Term>. Connect tens of thousands of independently run networks with routers and a common protocol — IP — and you have **the internet**. No one owns it; each network agrees to exchange traffic with its neighbours.
+A single building's network is a <Term id="lan">LAN</Term>. Connect LANs over distance and you have a <Term id="wan">WAN</Term>. Connect tens of thousands of independently run networks with routers and a common protocol, IP, and you have **the internet**. No one owns it; each network agrees to exchange traffic with its neighbours.
 
 <ConsultantLens>
   The first question in any network security assessment is "what is connected?" An accurate inventory of
-  nodes, links and addresses — including the forgotten printer and the unmanaged switch under a desk — is the
+  nodes, links and addresses, including the forgotten printer and the unmanaged switch under a desk, is the
   foundation of every other control. You can't protect what you don't know exists.
 </ConsultantLens>
 

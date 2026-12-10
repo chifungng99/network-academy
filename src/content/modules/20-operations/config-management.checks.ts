@@ -210,7 +210,7 @@ export const questions: QuestionInput[] = [
       {
         id: 'b',
         label:
-          'Check-mode diff, then a few devices in a maintenance window, verify, then the rest — with a rollback ready',
+          'Check-mode diff, then a few devices in a maintenance window, verify, then the rest: with a rollback ready',
       },
       {
         id: 'c',

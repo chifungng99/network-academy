@@ -1,23 +1,23 @@
 ---
 title: Voice VLANs
-summary: How one access port carries a phone and the PC plugged into it, in two VLANs — and why voice gets its own VLAN at all.
+summary: How one access port carries a phone and the PC plugged into it, in two VLANs, and why voice gets its own VLAN at all.
 estMinutes: 15
 objectives: [ccna2:2.2, np009:2.2]
 simulations: []
 glossary: [voice-vlan, access-port, cdp-lldp, poe]
 sources:
-  - title: 'IEEE 802.1Q — Bridges and Bridged Networks (priority, PCP)'
+  - title: 'IEEE 802.1Q: Bridges and Bridged Networks (priority, PCP)'
     url: 'https://www.ieee802.org/1/'
-  - title: 'ANSI/TIA-1057 — LLDP for Media Endpoint Devices (LLDP-MED) (overview)'
+  - title: 'ANSI/TIA-1057: LLDP for Media Endpoint Devices (LLDP-MED) (overview)'
     url: 'https://tiaonline.org/products-and-services/standards/'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-26'
 ---
 
 # Voice VLANs
 
-Desk IP phones usually have a built-in two-port switch: the wall cable goes into the phone, and the PC plugs into the phone. One cable, one switch port — but two kinds of traffic that you want to treat differently. The answer is a <Term id="voice-vlan">voice VLAN</Term>.
+Desk IP phones usually have a built-in two-port switch: the wall cable goes into the phone, and the PC plugs into the phone. One cable, one switch port, but two kinds of traffic that you want to treat differently. The answer is a <Term id="voice-vlan">voice VLAN</Term>.
 
 ## How it works
 
@@ -32,7 +32,7 @@ SW1(config-if)# switchport voice vlan 150
 - The **phone** tags its own voice frames for the **voice VLAN** (150), with **priority 5** in the 802.1Q PCP field.
 - The phone learns which VLAN to use from the switch, through **CDP** (Cisco phones) or **LLDP-MED**.
 
-The port is still an access port — `show interfaces status` shows it in VLAN 10 — but it also accepts frames tagged for VLAN 150. Cisco calls this the auxiliary VLAN.
+The port is still an access port (`show interfaces status` shows it in VLAN 10), but it also accepts frames tagged for VLAN 150. Cisco calls this the auxiliary VLAN.
 
 ## Why a separate VLAN for voice?
 

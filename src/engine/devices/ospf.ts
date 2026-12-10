@@ -1,16 +1,16 @@
 /**
  * OSPFv2 on routers (RFC 2328), single area 0:
  *
- *   NEIGHBOURS — Hellos to 224.0.0.5; a neighbour goes Init → 2-Way when it lists our router ID.
+ *   NEIGHBOURS: Hellos to 224.0.0.5; a neighbour goes Init → 2-Way when it lists our router ID.
  *                Hello/dead intervals and the subnet mask must match.
- *   DR/BDR     — on broadcast (Ethernet) segments, after the wait timer (= dead interval) or as soon
+ *   DR/BDR    : on broadcast (Ethernet) segments, after the wait timer (= dead interval) or as soon
  *                as a Hello names an existing DR/BDR: highest priority, then highest router ID.
  *                DROthers only become adjacent with the DR and BDR.
- *   ADJACENCY  — ExStart/Exchange: each side sends a Database Description of its LSA headers;
+ *   ADJACENCY: ExStart/Exchange: each side sends a Database Description of its LSA headers;
  *                Loading: LS Requests for what is missing, answered with LS Updates; then Full.
- *   FLOODING   — LS Updates are acknowledged with LS Acks. On a broadcast segment, others send to
+ *   FLOODING  : LS Updates are acknowledged with LS Acks. On a broadcast segment, others send to
  *                the DR/BDR (224.0.0.6) and the DR re-floods to everyone (224.0.0.5).
- *   SPF        — Dijkstra over Router and Network LSAs, 50 ms after a change (changes are batched);
+ *   SPF       : Dijkstra over Router and Network LSAs, 50 ms after a change (changes are batched);
  *                the results compete with other routes by administrative distance (110).
  *
  * Simplifications (scenario assumptions and ACCURACY.md): Hellos are sent when OSPF starts and when
@@ -241,7 +241,7 @@ export function ospfStart(ctx: SimContext, d: DeviceSpec) {
     summary: `${d.label} starts OSPF (router ID ${routerId}) and sends Hellos out of ${active.map(([id]) => id).join(', ') || 'no interfaces'}`,
     decision: {
       rule: 'ospf-start',
-      detail: `Router ID ${routerId}${d.ospf?.routerId ? ' (configured with router-id)' : d.interfaces.some((i) => isLoopback(i) && i.ip) ? ' — its highest loopback address' : ' — its highest interface address'}. Hellos go to 224.0.0.5 (all OSPF routers) with TTL 1: OSPF only ever talks to directly connected neighbours.${passive.length ? ` ${passive.join(', ')} ${passive.length > 1 ? 'are' : 'is'} passive or loopback: advertised, but no Hellos are sent there.` : ''}${waiting.length ? ` ${waiting.join(', ')} ${waiting.length > 1 ? 'are' : 'is'} a broadcast (Ethernet) network: the router waits ${ifaces[waiting[0]!]!.deadInterval} s (the wait timer) to learn about any existing DR before electing one.` : ''} It also creates its own Router-LSA, describing its interfaces.`,
+      detail: `Router ID ${routerId}${d.ospf?.routerId ? ' (configured with router-id)' : d.interfaces.some((i) => isLoopback(i) && i.ip) ? ', its highest loopback address' : ', its highest interface address'}. Hellos go to 224.0.0.5 (all OSPF routers) with TTL 1: OSPF only ever talks to directly connected neighbours.${passive.length ? ` ${passive.join(', ')} ${passive.length > 1 ? 'are' : 'is'} passive or loopback: advertised, but no Hellos are sent there.` : ''}${waiting.length ? ` ${waiting.join(', ')} ${waiting.length > 1 ? 'are' : 'is'} a broadcast (Ethernet) network: the router waits ${ifaces[waiting[0]!]!.deadInterval} s (the wait timer) to learn about any existing DR before electing one.` : ''} It also creates its own Router-LSA, describing its interfaces.`,
     },
     changes: [{ device: d.id, table: 'ospf', op: 'add', key: 'router-id', after: routerId }],
   });
@@ -380,7 +380,7 @@ function hello(
   }
   const after = os(ctx, d).neighbors.find((n) => n.routerId === nbr.routerId && n.iface === ifc.id)!;
   const summary = !existing
-    ? `${d.label} hears a Hello from ${pkt.routerId} on ${ifc.id}: new neighbour (${after.state === '2-Way' ? '2-Way — it already lists us' : 'Init'})`
+    ? `${d.label} hears a Hello from ${pkt.routerId} on ${ifc.id}: new neighbour (${after.state === '2-Way' ? '2-Way: it already lists us' : 'Init'})`
     : before !== after.state
       ? `${d.label} sees its own router ID in ${pkt.routerId}'s Hello: neighbour ${before} → ${after.state}`
       : `${d.label} receives ${pkt.routerId}'s Hello on ${ifc.id}: nothing new`;
@@ -397,7 +397,7 @@ function hello(
             ? ' It already lists our router ID, so the relationship is two-way at once.'
             : ` Our router ID isn't listed yet, so the neighbour is in Init. ${d.label} replies with a Hello of its own listing ${pkt.routerId}.`
           : before !== after.state
-            ? ' Our router ID is in its neighbour list: both routers now hear each other — 2-Way.'
+            ? ' Our router ID is in its neighbour list: both routers now hear each other, 2-Way.'
             : ''
       }${note}`,
       data: { neighbor: pkt.routerId, state: after.state },
@@ -460,10 +460,10 @@ export function waitTimerExpired(ctx: SimContext, d: DeviceSpec, ifaceId: Interf
     kind: 'ospf',
     layer: 3,
     transmissions: out,
-    summary: `${d.label} ${ifaceId}: wait timer over — DR ${g.dr}, BDR ${g.bdr}; ${d.label} is ${g.state === 'DROTHER' ? 'a DROther' : `the ${g.state}`}`,
+    summary: `${d.label} ${ifaceId}: wait timer over, DR ${g.dr}, BDR ${g.bdr}; ${d.label} is ${g.state === 'DROTHER' ? 'a DROther' : `the ${g.state}`}`,
     decision: {
       rule: 'ospf-dr-election',
-      detail: `After ${g.deadInterval} s nobody has claimed to be DR, so the routers on this segment elect one from the neighbours they can see two-way: highest priority wins, then highest router ID. The BDR is chosen first, then the DR (the BDR is promoted if no router already claims to be DR). The election is not pre-emptive: a better router that arrives later does not take over. ${g.state === 'DR' || g.state === 'BDR' ? `As ${g.state}, ${d.label} becomes adjacent with every other router on the segment` : `As a DROther, ${d.label} becomes adjacent only with the DR and BDR; with other DROthers it stays at 2-Way`}${adj.length ? ` — starting with ${adj.join(', ')}` : ''}.`,
+      detail: `After ${g.deadInterval} s nobody has claimed to be DR, so the routers on this segment elect one from the neighbours they can see two-way: highest priority wins, then highest router ID. The BDR is chosen first, then the DR (the BDR is promoted if no router already claims to be DR). The election is not pre-emptive: a better router that arrives later does not take over. ${g.state === 'DR' || g.state === 'BDR' ? `As ${g.state}, ${d.label} becomes adjacent with every other router on the segment` : `As a DROther, ${d.label} becomes adjacent only with the DR and BDR; with other DROthers it stays at 2-Way`}${adj.length ? `, starting with ${adj.join(', ')}` : ''}.`,
       data: { dr: g.dr, bdr: g.bdr, state: g.state },
     },
     changes: [
@@ -550,7 +550,7 @@ function dbd(
     transmissions: out,
     summary: need.length
       ? `${d.label} compares ${nbr.routerId}'s database summary with its own and requests ${need.length} LSA${need.length > 1 ? 's' : ''} (Loading)`
-      : `${d.label} compares ${nbr.routerId}'s database summary: nothing missing — neighbour Full`,
+      : `${d.label} compares ${nbr.routerId}'s database summary: nothing missing, neighbour Full`,
     decision: {
       rule: need.length ? 'ospf-loading' : 'ospf-full',
       detail: `The Database Description lists ${pkt.dbd.headers.length} LSA header${pkt.dbd.headers.length === 1 ? '' : 's'}: ${pkt.dbd.headers.map(lsaLabel).join(', ') || 'none'}. ${master} has the higher router ID, so it is the master of the exchange (ExStart → Exchange). ${
@@ -610,7 +610,7 @@ function lsu(
     return !mine || mine.seq < l.seq;
   });
   if (!fresh.length) {
-    // A copy we already have (an implicit acknowledgement) — but it still satisfies a pending request.
+    // A copy we already have (an implicit acknowledgement), but it still satisfies a pending request.
     const n = o.neighbors.find((x) => x.routerId === nbr.routerId && x.iface === nbr.iface)!;
     if (n.state === 'Loading') {
       const pending = (n.pending ?? []).filter((k) => !pkt.lsas.some((l) => keyOf(l) === k));
@@ -621,10 +621,10 @@ function lsu(
           ...base,
           kind: 'ospf',
           transmissions: out,
-          summary: `${d.label} already has these LSAs (they arrived by another path) — neighbour ${nbr.routerId} is now Full`,
+          summary: `${d.label} already has these LSAs (they arrived by another path): neighbour ${nbr.routerId} is now Full`,
           decision: {
             rule: 'ospf-full',
-            detail: `Everything ${d.label} requested from ${nbr.routerId} is now in its database — some copies came by flooding from another neighbour first. The request list is empty, so the adjacency is Full.`,
+            detail: `Everything ${d.label} requested from ${nbr.routerId} is now in its database: some copies came by flooding from another neighbour first. The request list is empty, so the adjacency is Full.`,
             data: { full: true },
           },
           changes: [
@@ -667,7 +667,7 @@ function lsu(
     ...base,
     kind: 'ospf',
     transmissions: out,
-    summary: `${d.label} installs ${fresh.map(lsaLabel).join(', ')} from ${nbr.routerId}${full ? ` — neighbour ${nbr.routerId} is now Full` : ''}`,
+    summary: `${d.label} installs ${fresh.map(lsaLabel).join(', ')} from ${nbr.routerId}${full ? `, neighbour ${nbr.routerId} is now Full` : ''}`,
     decision: {
       rule: full ? 'ospf-full' : fresh.some((l) => l.type === 2) ? 'ospf-lsu-network' : 'ospf-lsu',
       detail: `${fresh.length > 1 ? 'These LSAs are' : 'This LSA is'} new or newer (higher sequence number) than ${d.label}'s copy, so ${d.label} adds ${fresh.length > 1 ? 'them' : 'it'} to its link-state database and acknowledges with an LS Acknowledgment.${

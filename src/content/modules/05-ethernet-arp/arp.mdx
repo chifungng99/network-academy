@@ -1,6 +1,6 @@
 ---
 title: ARP on a local network
-summary: How a host turns an IP address into the MAC address it needs to deliver a frame — and why that matters for security.
+summary: How a host turns an IP address into the MAC address it needs to deliver a frame, and why that matters for security.
 estMinutes: 30
 objectives: [ccna2:2.4, ccna2:1.6, ccna2:4.7, np009:1.1, np009:4.2, np009:5.5]
 simulations: [arp-local]
@@ -17,22 +17,22 @@ glossary:
     dai,
   ]
 sources:
-  - title: 'RFC 826 — An Ethernet Address Resolution Protocol'
+  - title: 'RFC 826: An Ethernet Address Resolution Protocol'
     url: 'https://www.rfc-editor.org/rfc/rfc826'
-  - title: 'RFC 1122 — Requirements for Internet Hosts (§2.3.2 ARP)'
+  - title: 'RFC 1122: Requirements for Internet Hosts (§2.3.2 ARP)'
     url: 'https://www.rfc-editor.org/rfc/rfc1122'
-  - title: 'RFC 5227 — IPv4 Address Conflict Detection'
+  - title: 'RFC 5227: IPv4 Address Conflict Detection'
     url: 'https://www.rfc-editor.org/rfc/rfc5227'
-  - title: 'Microsoft Learn — arp command'
+  - title: 'Microsoft Learn: arp command'
     url: 'https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/arp'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-23'
 ---
 
 # ARP on a local network
 
-Every time a device on your network talks to another, it first has to answer a question you never see: **"what is the hardware address of the next device I'm handing this to?"** The Address Resolution Protocol (<Term id="arp">ARP</Term>) answers it. It is tiny, it runs constantly, it has no security whatsoever — and understanding it explains a surprising number of real-world faults and attacks.
+Every time a device on your network talks to another, it first has to answer a question you never see: **"what is the hardware address of the next device I'm handing this to?"** The Address Resolution Protocol (<Term id="arp">ARP</Term>) answers it. It is tiny, it runs constantly, it has no security whatsoever, and understanding it explains a surprising number of real-world faults and attacks.
 
 ## Why ARP exists
 
@@ -40,10 +40,10 @@ A device on an Ethernet network has two different addresses, and they do differe
 
 |             | <Term id="ip-address">IP address</Term>         | <Term id="mac-address">MAC address</Term>          |
 | ----------- | ----------------------------------------------- | -------------------------------------------------- |
-| Layer       | 3 — Network                                     | 2 — Data link                                      |
+| Layer       | 3 (Network)                                     | 2 (Data link)                                      |
 | Example     | `192.168.10.20`                                 | `00:1a:a0:10:00:14`                                |
 | Assigned by | Configuration (manual or DHCP)                  | The NIC manufacturer (burned in)                   |
-| Scope       | End to end, across many networks                | Only the local link — it changes at every router   |
+| Scope       | End to end, across many networks                | Only the local link: it changes at every router    |
 | Answers     | _Where_ in the internetwork is the destination? | _Which NIC_ on this wire should pick up the frame? |
 
 Applications and users work with IP addresses (or with names that DNS turns into IP addresses). But an Ethernet <Term id="nic">NIC</Term> only accepts frames addressed to **its own MAC address** (or to broadcast/multicast addresses). So before a host can put an IP packet on the wire, it has to fill in the frame's destination MAC address. It knows the IP address; it needs the MAC.
@@ -61,7 +61,7 @@ Before ARP is involved at all, the sending host decides **who it is going to han
 
 <Callout type="key" title="The point most beginners miss">
   A host only ever ARPs for its **next hop**. When you browse to a server on the internet, your laptop never
-  ARPs for the server — it ARPs for your router. The IP destination stays the server's address; only the
+  ARPs for the server: it ARPs for your router. The IP destination stays the server's address; only the
   *frame's* MAC destination is the router's.
 </Callout>
 
@@ -73,17 +73,17 @@ Every host keeps an **ARP cache**: a short-lived table of IP → MAC mappings it
 
 The ARP **request** says, in effect: _"Who has 192.168.10.20? Tell 192.168.10.10."_ Because the sender doesn't know which device that is, the frame is sent to the <Term id="broadcast">broadcast</Term> MAC address `ff:ff:ff:ff:ff:ff`, so every device in the <Term id="broadcast-domain">broadcast domain</Term> receives it. The request includes the sender's own IP _and_ MAC, so the answer can come straight back.
 
-### 4. The owner replies — unicast
+### 4. The owner replies: unicast
 
-Only the device that owns the target IP replies. Its ARP **reply** — _"192.168.10.20 is at 00:1a:a0:10:00:14"_ — is sent **unicast**, directly to the requester's MAC. Before replying, it also caches the requester's mapping: it is about to need it.
+Only the device that owns the target IP replies. Its ARP **reply**, _"192.168.10.20 is at 00:1a:a0:10:00:14"_, is sent **unicast**, directly to the requester's MAC. Before replying, it also caches the requester's mapping: it is about to need it.
 
 ### 5. Cache it, release the packet
 
 The requester stores the answer and finally sends the held packet, now inside a frame with the correct destination MAC.
 
 <Callout type="info" title="ARP never leaves the local network">
-  ARP messages sit directly inside Ethernet frames — <Term id="ethertype">EtherType</Term> `0x0806` — with no
-  IP header. Routers do not forward them. That is why ARP only ever resolves addresses within one broadcast
+  ARP messages sit directly inside Ethernet frames, <Term id="ethertype">EtherType</Term> `0x0806`, with no IP
+  header. Routers do not forward them. That is why ARP only ever resolves addresses within one broadcast
   domain (one VLAN, one subnet).
 </Callout>
 
@@ -112,10 +112,10 @@ Use the **What if…** selector in the simulation. For each one, **predict first
 
 <Deeper title="Answers (open after you've tried them)">
 
-1. Yes. PC-A skips ARP, but SW1's MAC table is empty, so the echo request is **unknown unicast** and gets flooded. PC-C's NIC discards it because the destination MAC isn't its own. And PC-B still has to ARP for PC-A before it can reply — it never saw PC-A's ARP request this time.
+1. Yes. PC-A skips ARP, but SW1's MAC table is empty, so the echo request is **unknown unicast** and gets flooded. PC-C's NIC discards it because the destination MAC isn't its own. And PC-B still has to ARP for PC-A before it can reply: it never saw PC-A's ARP request this time.
 2. Four: echo request PC-A → SW1 → PC-B, and echo reply PC-B → SW1 → PC-A. No broadcasts at all. This is the normal steady state of a network.
 3. Three ARP requests a second apart, then `Reply from 192.168.10.10: Destination host unreachable.` Note the address: **PC-A's own**. Windows generates this message locally when ARP fails. It is _not_ a router reporting a problem. Misreading this sends people hunting for a routing fault that doesn't exist.
-4. With a /28 mask PC-A's network is 192.168.10.0–15, so .20 looks **remote**. PC-A ARPs for its default gateway (192.168.10.1) instead of PC-B — and there is no router. A wrong mask is a classic help-desk fault: "I can reach some machines on my floor but not others."
+4. With a /28 mask PC-A's network is 192.168.10.0–15, so .20 looks **remote**. PC-A ARPs for its default gateway (192.168.10.1) instead of PC-B, and there is no router. A wrong mask is a classic help-desk fault: "I can reach some machines on my floor but not others."
 
 </Deeper>
 
@@ -172,7 +172,7 @@ The simulation keeps entries for the whole scenario.
 
 ## Security: ARP trusts everyone
 
-ARP has **no authentication**. Any device can send an ARP reply — even one nobody asked for — and most hosts will update their caches from it. That makes **ARP spoofing** (also called ARP poisoning) one of the simplest attacks on a local network:
+ARP has **no authentication**. Any device can send an ARP reply, even one nobody asked for, and most hosts will update their caches from it. That makes **ARP spoofing** (also called ARP poisoning) one of the simplest attacks on a local network:
 
 1. An attacker on the same VLAN sends forged ARP replies: _"192.168.10.1 (the gateway) is at **my** MAC."_
 2. Victims update their caches. Their traffic to the internet now goes to the attacker first.

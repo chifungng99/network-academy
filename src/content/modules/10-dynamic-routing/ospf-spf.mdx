@@ -1,21 +1,21 @@
 ---
 title: LSAs and SPF
-summary: How OSPF builds the same map on every router — Router and Network LSAs, the link-state database, reliable flooding — and how SPF and cost turn it into routes.
+summary: How OSPF builds the same map on every router (Router and Network LSAs, the link-state database, reliable flooding) and how SPF and cost turn it into routes.
 estMinutes: 30
 objectives: [ccna2:3.3, ccna2:3.1, np009:2.1]
 simulations: [ospf-spf]
 glossary: [lsa, spf, ospf, convergence, metric]
 sources:
-  - title: 'RFC 2328 — OSPF Version 2 (§12 LSAs, §13 flooding, §16 routing table calculation)'
+  - title: 'RFC 2328: OSPF Version 2 (§12 LSAs, §13 flooding, §16 routing table calculation)'
     url: 'https://www.rfc-editor.org/rfc/rfc2328'
-  - title: 'Cisco — CCNA 200-301 v2.0 exam topics (3.3)'
+  - title: 'Cisco: CCNA 200-301 v2.0 exam topics (3.3)'
     url: 'https://learningnetwork.cisco.com/s/ccna-v2-exam-topics'
 lastReviewed: '2026-11-26'
 ---
 
 # LSAs and SPF
 
-OSPF is a **link-state** protocol: routers don't tell each other routes, they tell each other **facts about links**. Every router in the area ends up with the same collection of facts — the **link-state database (LSDB)** — and computes its own best paths from it.
+OSPF is a **link-state** protocol: routers don't tell each other routes, they tell each other **facts about links**. Every router in the area ends up with the same collection of facts, the **link-state database (LSDB)**, and computes its own best paths from it.
 
 ## The LSAs you need for CCNA (single area)
 
@@ -24,9 +24,9 @@ OSPF is a **link-state** protocol: routers don't tell each other routes, they te
 | **Type 1 Router-LSA**  | Every router        | Its own links: point-to-point links to neighbours, links to transit networks (via the DR), stub networks (LANs, loopbacks), each with a cost |
 | **Type 2 Network-LSA** | The DR of a segment | The segment and every router attached to it                                                                                                  |
 
-(Multi-area OSPF adds Type 3 summary LSAs between areas, and Type 5 for external routes — beyond CCNA's single-area scope.)
+(Multi-area OSPF adds Type 3 summary LSAs between areas, and Type 5 for external routes: beyond CCNA's single-area scope.)
 
-Each LSA has a **sequence number**. A newer copy (higher sequence) replaces an older one. LSAs are **flooded** to every router in the area in LS Updates, and every LS Update is **acknowledged** — unacknowledged LSAs are retransmitted — so flooding is reliable. LSAs are refreshed every 30 minutes and expire after an hour (MaxAge).
+Each LSA has a **sequence number**. A newer copy (higher sequence) replaces an older one. LSAs are **flooded** to every router in the area in LS Updates, and every LS Update is **acknowledged**: unacknowledged LSAs are retransmitted, so flooding is reliable. LSAs are refreshed every 30 minutes and expire after an hour (MaxAge).
 
 ## SPF
 
@@ -36,7 +36,7 @@ Each router runs **Dijkstra's shortest path first** algorithm with itself as the
 
 ## Cost
 
-`cost = reference bandwidth / interface bandwidth`, with a minimum of 1. The default reference bandwidth is **100 Mb/s**, so Fast Ethernet, Gigabit and 10-Gigabit all cost 1 — OSPF can't tell them apart. Fix it on **every** router:
+`cost = reference bandwidth / interface bandwidth`, with a minimum of 1. The default reference bandwidth is **100 Mb/s**, so Fast Ethernet, Gigabit and 10-Gigabit all cost 1: OSPF can't tell them apart. Fix it on **every** router:
 
 ```
 R1(config-router)# auto-cost reference-bandwidth 100000   ! in Mb/s: 100 Gb/s = cost 1
@@ -53,7 +53,7 @@ O     192.168.40.0/24 [110/3] via 10.0.0.3, 00:00:07, GigabitEthernet0/1
                       [110/3] via 10.0.0.2, 00:00:07, GigabitEthernet0/1
 ```
 
-`[110/3]`: AD 110, cost 3. Two next hops: equal-cost multipath. Loopbacks appear as /32s — OSPF advertises loopback interfaces as host routes.
+`[110/3]`: AD 110, cost 3. Two next hops: equal-cost multipath. Loopbacks appear as /32s: OSPF advertises loopback interfaces as host routes.
 
 ## Check your understanding
 

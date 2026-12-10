@@ -1,18 +1,18 @@
 ---
 title: IPsec
-summary: How IPsec protects traffic between two gateways — IKEv2's two exchanges, ESP and AH, tunnel and transport mode, SAs and SPIs — and how to read a tunnel that won't come up.
+summary: How IPsec protects traffic between two gateways (IKEv2's two exchanges, ESP and AH, tunnel and transport mode, SAs and SPIs) and how to read a tunnel that won't come up.
 estMinutes: 30
 objectives: [ccna2:4.5, np009:4.1, np009:1.4]
 simulations: [ipsec-tunnel]
 glossary: [ipsec, ike, esp, vpn]
 sources:
-  - title: 'RFC 4301 — Security Architecture for the Internet Protocol'
+  - title: 'RFC 4301: Security Architecture for the Internet Protocol'
     url: 'https://www.rfc-editor.org/rfc/rfc4301'
-  - title: 'RFC 7296 — Internet Key Exchange Protocol Version 2 (IKEv2)'
+  - title: 'RFC 7296: Internet Key Exchange Protocol Version 2 (IKEv2)'
     url: 'https://www.rfc-editor.org/rfc/rfc7296'
-  - title: 'RFC 4303 — IP Encapsulating Security Payload (ESP)'
+  - title: 'RFC 4303: IP Encapsulating Security Payload (ESP)'
     url: 'https://www.rfc-editor.org/rfc/rfc4303'
-  - title: 'NIST SP 800-77 Rev. 1 — Guide to IPsec VPNs'
+  - title: 'NIST SP 800-77 Rev. 1: Guide to IPsec VPNs'
     url: 'https://csrc.nist.gov/pubs/sp/800/77/r1/final'
 lastReviewed: '2026-11-28'
 ---
@@ -21,7 +21,7 @@ lastReviewed: '2026-11-28'
 
 <Term id="ipsec">IPsec</Term> protects IP packets themselves: confidentiality (encryption), integrity,
 authentication of the peer, and protection against replayed packets. Unlike TLS, which an application uses for
-its own connections, IPsec works at Layer 3 — it can protect **all** traffic between two networks without the
+its own connections, IPsec works at Layer 3: it can protect **all** traffic between two networks without the
 applications knowing. It's the standard for site-to-site <Term id="vpn">VPNs</Term>.
 
 ## Two parts: IKE and ESP
@@ -33,10 +33,10 @@ applications knowing. It's the standard for site-to-site <Term id="vpn">VPNs</Te
 
 IKEv2 needs just two exchanges (four messages):
 
-| Exchange        | Carries                                                                                            | Visible on the wire?          |
-| --------------- | -------------------------------------------------------------------------------------------------- | ----------------------------- |
-| **IKE_SA_INIT** | Proposals (SA), Diffie-Hellman public values (KE), nonces                                          | Yes — nothing in it is secret |
-| **IKE_AUTH**    | Identities, authentication (pre-shared key or certificate), the IPsec SA and its traffic selectors | No — already encrypted        |
+| Exchange        | Carries                                                                                            | Visible on the wire?         |
+| --------------- | -------------------------------------------------------------------------------------------------- | ---------------------------- |
+| **IKE_SA_INIT** | Proposals (SA), Diffie-Hellman public values (KE), nonces                                          | Yes: nothing in it is secret |
+| **IKE_AUTH**    | Identities, authentication (pre-shared key or certificate), the IPsec SA and its traffic selectors | No: already encrypted        |
 
 The result is an **IKE SA** (for control messages, rekeying and keepalives) and a pair of **IPsec SAs**, one per direction, each identified by an **SPI** (Security Parameters Index) chosen by the receiver.
 
@@ -72,7 +72,7 @@ ESP has no ports, so PAT can't translate it. When a NAT sits between the peers, 
 | IKE up, but no traffic (`TS_UNACCEPTABLE`)                     | Traffic selectors (protected networks) don't mirror each other |
 | Tunnel up, packets encrypted but none decrypted at the far end | Something in the path drops ESP, or routing at the far end     |
 
-`show crypto ikev2 sa` shows the IKE SA; `show crypto ipsec sa` shows the IPsec SAs with their SPIs and **#pkts encaps / decaps** counters — the quickest way to see which direction is failing.
+`show crypto ikev2 sa` shows the IKE SA; `show crypto ipsec sa` shows the IPsec SAs with their SPIs and **#pkts encaps / decaps** counters: the quickest way to see which direction is failing.
 
 ## Check your understanding
 

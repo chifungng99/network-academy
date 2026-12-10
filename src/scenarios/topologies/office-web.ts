@@ -1,6 +1,6 @@
 import type { Topology } from '@/engine';
 
-/** A PC and a web server on the same LAN — the simplest setting for watching TCP. MACs are fictional. */
+/** A PC and a web server on the same LAN: the simplest setting for watching TCP. MACs are fictional. */
 export const officeWeb: Topology = {
   id: 'office-web',
   name: 'Office LAN with a web server',

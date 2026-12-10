@@ -149,7 +149,7 @@ export const questions: QuestionInput[] = [
     options: [
       {
         id: 'a',
-        label: 'You can’t — delete and retype the ACL',
+        label: 'You can’t: delete and retype the ACL',
       },
       {
         id: 'b',
