@@ -372,3 +372,43 @@
 .anim-glow {
   animation: na-glow 900ms ease-out 2;
 }
+
+/*
+ * Page-change highlight (PageFlash): a soft accent glow around the content area after in-app
+ * navigation, so the eye knows where the new page is. It sits under the phone header (z-20) and the
+ * sidebar (z-40), ignores the pointer, and fades in and out once.
+ */
+@keyframes na-page-flash {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.page-flash {
+  position: fixed;
+  inset: 3.5rem 0 0 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent),
+    inset 0 0 28px color-mix(in srgb, var(--accent) 22%, transparent);
+  animation: na-page-flash 1200ms ease-out forwards;
+}
+@media (min-width: 1024px) {
+  .page-flash {
+    inset: 0 0 0 15rem;
+  }
+}
+/* Reduced motion: no fade, just a still outline while it's shown (the timer removes it). */
+@media (prefers-reduced-motion: reduce) {
+  .page-flash {
+    animation: none;
+    opacity: 0.8;
+  }
+}

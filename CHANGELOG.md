@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed: slower simulations, and a highlight when the page changes
+
+- **Simulations play at 0.5× by default**, so the first steps don't go by before you know where to look. If your saved speed was 1× (the old default), it moves to 0.5×; any other speed you chose is kept. The speed menu still offers 0.25× to 4×.
+- **A soft glow around the content area** when you move to another page inside the app: one fade in and out, so your eye goes to the new content. It doesn't flash on first load, never blocks a click, and is hidden from screen readers (they already hear the new page's heading). With reduced motion it's a still outline for the same moment.
+
 ## [1.0.0] — 2026-12-06 — Phase 7: Publication
 
 Phase 7, milestones 7.1, 7.2, 7.4 and 7.5 (PRs #53–#57). Network Academy is public, live and open source. It's the first stable release: the whole course, from first principles to CCNA v2.0 and Network+ N10-009, free in any browser, with no account. The final name (milestone 7.3) is deferred; it will arrive in a later release without affecting anyone's progress.

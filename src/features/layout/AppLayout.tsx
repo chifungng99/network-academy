@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { usePageAnnouncer } from './usePageAnnouncer';
+import { PageFlash } from './PageFlash';
 import { cn } from '@/lib/cn';
 import { useSettings } from '@/state/settings';
 import { Toaster } from '@/components/feedback/Toaster';
@@ -188,6 +189,7 @@ export function AppLayout() {
           <Outlet />
           <Toaster />
         </main>
+        <PageFlash />
       </div>
       <ScrollRestoration />
     </div>
