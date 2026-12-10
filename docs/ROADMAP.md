@@ -166,9 +166,25 @@ From the specification's §13 and Phase 7. Exit criteria: a public repository (o
 7. **Sandbox v1:** hosts and switches, built with React Flow and running on the same engine.
 8. **Quality:** accessibility audit with axe in Playwright; Layers view (encapsulation) in the workspace.
 
+## After v1.0: open tasks
+
+Learner feedback from the project lead (11 Dec 2026), fixed in steps:
+
+| Task                                                                                                                                                                                    | Status            |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| **Slower simulations:** default playback 0.5× (a stored 1×, the old default, moves to 0.5×)                                                                                             | Built (on branch) |
+| **Show where the page changed:** a soft glow around the content area after in-app navigation                                                                                            | Built (on branch) |
+| **Writing style:** remove em dashes from everything a learner reads (lessons, questions, examples, quizzes, simulation narration, the interface), and add the rule to the content guide | Next              |
+
+Still open (none started):
+
+1. **Housekeeping:** move the GitHub Actions workflows off Node 20.
+2. **The name (7.3):** ships as v1.1.0, with a redirect page at the old Pages address so saved links keep working.
+3. **Network+ N10-010:** map the course once CompTIA publishes the final objectives (launch expected around mid-2027).
+4. **Simulator features:** EtherChannel, VRRP or BGP in the engine.
+5. **The project lead's own checks:** the VoiceOver checklist (`docs/ACCESSIBILITY.md`); the official Network+ objectives PDF against the course; labs L11 and L13–L15 in Packet Tracer.
+
 ## Backlog / ideas
 
-- Export a simulation trace as `.pcap` and open it in Wireshark (also validates the serialisers).
-- Read-only simulated `show` and host commands in a terminal panel.
 - Optional AI-assisted grading for written answers (never required).
 - Translations.
