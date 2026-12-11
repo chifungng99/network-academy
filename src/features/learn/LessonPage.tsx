@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { MDXProvider } from '@mdx-js/react';
-import { Clock, ExternalLink } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, ExternalLink } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { hasQuestions } from '@/content/checks';
 import { getModule } from '@/content/curriculum';
@@ -17,6 +17,8 @@ import { useProgress } from '@/state/progress';
 import { playCue } from '@/lib/sound';
 import { useToasts } from '@/state/toasts';
 import { NotFoundPage } from '../layout/NotFoundPage';
+import { cn } from '@/lib/cn';
+import { useSettings } from '@/state/settings';
 
 export function LessonPage() {
   const { moduleId = '', topicId = '' } = useParams();
@@ -25,6 +27,8 @@ export function LessonPage() {
   const mod = getModule(moduleId);
   const [Body, setBody] = useState<ComponentType | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const guideHidden = useSettings((s) => s.lessonGuideHidden);
+  const setGuideHidden = useSettings((s) => s.setLessonGuideHidden);
   const openTopic = useProgress((s) => s.openTopic);
   const progress = useProgress((s) => s.topics[key]);
   const topics = useProgress((s) => s.topics);
@@ -100,8 +104,45 @@ export function LessonPage() {
   const labLinks = <LabLinks labs={labsFor(key)} />;
 
   return (
-    <div className="mx-auto max-w-[88rem] lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
-      <aside className="lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-auto">
+    <div
+      className={cn(
+        'mx-auto max-w-[88rem] lg:grid lg:gap-10',
+        guideHidden ? 'lg:grid-cols-[2rem_minmax(0,1fr)]' : 'lg:grid-cols-[15rem_minmax(0,1fr)]',
+      )}
+    >
+      {guideHidden && (
+        <div className="hidden lg:block">
+          <button
+            type="button"
+            onClick={() => setGuideHidden(false)}
+            aria-label="Show module guide"
+            title="Show module guide"
+            className="sticky top-6 flex flex-col items-center gap-2 rounded-md border border-border bg-surface px-1 py-3 text-faint shadow-1 hover:border-accent hover:text-text"
+          >
+            <ChevronRight size={16} />
+            <span className="text-2xs font-semibold tracking-[0.08em] uppercase [writing-mode:vertical-rl]">
+              Module guide
+            </span>
+          </button>
+        </div>
+      )}
+      <aside
+        className={cn(
+          'lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-auto',
+          guideHidden && 'lg:hidden',
+        )}
+      >
+        <div className="mb-1 hidden justify-end lg:flex">
+          <button
+            type="button"
+            onClick={() => setGuideHidden(true)}
+            title="Hide the module guide for more room"
+            className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-2xs text-faint hover:bg-surface-2 hover:text-text"
+          >
+            <ChevronLeft size={14} aria-hidden />
+            Hide guide
+          </button>
+        </div>
         <ModuleTree mod={mod} rows={rows} current={topicId} />
         <div className="mt-6 hidden space-y-6 lg:block">
           <OnThisPage sections={sections} active={active} />
@@ -152,7 +193,7 @@ export function LessonPage() {
           </div>
         )}
 
-        <div className="mt-10 max-w-[72ch] space-y-4 lg:hidden">
+        <div className={cn('mt-10 max-w-[72ch] space-y-4', !guideHidden && 'lg:hidden')}>
           {finish}
           {labLinks}
         </div>

@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef } from 'react';
 import type { PacketRow, Topology } from '@/engine';
 import { pduVisual } from '@/components/diagram/pdu-visual';
+import { scrollToEnd } from '@/lib/scroll';
 
 /**
  * Ladder (sequence) diagram of every frame transmitted so far: one lifeline per device, one arrow
@@ -27,14 +28,17 @@ export const SequenceView = memo(function SequenceView({
   const rowH = 34;
   const width = left * 2 + colW * (devices.length - 1);
   const height = top + Math.max(rows.length, 1) * rowH + 24;
-  const bottomRef = useRef<SVGGElement>(null);
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [rows.length]);
+  const boxRef = useRef<HTMLDivElement>(null);
+  // Scroll this box only: scrollIntoView would also scroll the page.
+  useEffect(() => scrollToEnd(boxRef.current, true), [rows.length]);
 
   return (
-    <div className="h-full overflow-auto" tabIndex={0} aria-label="Sequence diagram (scrollable)">
+    <div
+      ref={boxRef}
+      className="h-full overflow-auto"
+      tabIndex={0}
+      aria-label="Sequence diagram (scrollable)"
+    >
       <svg
         viewBox={`0 0 ${width} ${height}`}
         width={width}
@@ -97,7 +101,6 @@ export const SequenceView = memo(function SequenceView({
           return (
             <g
               key={r.no}
-              ref={i === rows.length - 1 ? bottomRef : undefined}
               className="cursor-pointer"
               onClick={() => onSelectRow(r)}
               opacity={current ? 1 : 0.72}

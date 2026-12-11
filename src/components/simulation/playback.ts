@@ -39,9 +39,11 @@ export interface PlaybackOptions {
 }
 
 /** Base durations at 1× (ms). Steps that move frames across links take longer. */
+/** How long a step lasts at 1×. Version 3 of the settings doubled these, so 1× is the pace learners
+ * found comfortable (the old 0.5×). */
 export function stepDuration(step: TraceStep | undefined): number {
   if (!step) return 0;
-  return step.transmissions?.length ? 1300 : 750;
+  return step.transmissions?.length ? 2600 : 1500;
 }
 
 export class PlaybackController {

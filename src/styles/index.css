@@ -404,6 +404,9 @@
   .page-flash {
     inset: 0 0 0 15rem;
   }
+  [data-sidebar='hidden'] .page-flash {
+    inset: 0;
+  }
 }
 /* Reduced motion: no fade, just a still outline while it's shown (the timer removes it). */
 @media (prefers-reduced-motion: reduce) {

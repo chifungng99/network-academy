@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed: a calmer 1×, a steady page, and more room to read
+
+- **1× is now the calm pace** (what 0.5× was), and the speed menu offers 0.5×, 0.75×, 1× and 1.5×. 2× and 4× are gone: too fast to follow. A saved speed keeps the same pace under its new label.
+- **The page no longer jumps** when a new frame appears in the packet list or the sequence diagram: only the list itself scrolls.
+- **Glossary terms**: hover (or tap once on a touch screen) for the definition; click (or tap again) for the full glossary entry, where a **Back** button returns you to the same spot in the lesson.
+- **Hide the menu and the module guide** on wide screens, with the arrow at the top of each. A tab at the left edge brings each back, and your choice is remembered.
+
 ### Changed: slower simulations, and a highlight when the page changes
 
 - **Simulations play at 0.5× by default**, so the first steps don't go by before you know where to look. If your saved speed was 1× (the old default), it moves to 0.5×; any other speed you chose is kept. The speed menu still offers 0.25× to 4×.

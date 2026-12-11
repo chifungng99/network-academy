@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef } from 'react';
 import { formatSimTime, type PacketRow } from '@/engine';
 import { cn } from '@/lib/cn';
+import { scrollToEnd } from '@/lib/scroll';
 
 const protoColour: Record<string, string> = {
   ARP: 'text-l2',
@@ -21,13 +22,12 @@ export const PacketList = memo(function PacketList({
   selectedNo: number | null;
   onSelect(row: PacketRow): void;
 }) {
-  const endRef = useRef<HTMLTableRowElement>(null);
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [rows.length]);
+  const boxRef = useRef<HTMLDivElement>(null);
+  // Follow new frames by scrolling this box only. scrollIntoView would also scroll the page.
+  useEffect(() => scrollToEnd(boxRef.current), [rows.length]);
 
   return (
-    <div className="h-full overflow-auto" tabIndex={0} aria-label="Packet list (scrollable)">
+    <div ref={boxRef} className="h-full overflow-auto" tabIndex={0} aria-label="Packet list (scrollable)">
       <table className="w-full border-collapse font-mono text-2xs">
         <thead className="sticky top-0 z-10 bg-surface-2 text-left text-faint">
           <tr>
@@ -49,10 +49,9 @@ export const PacketList = memo(function PacketList({
               </td>
             </tr>
           )}
-          {rows.map((r, i) => (
+          {rows.map((r) => (
             <tr
               key={r.no}
-              ref={i === rows.length - 1 ? endRef : undefined}
               onClick={() => onSelect(r)}
               onKeyDown={(e) => e.key === 'Enter' && onSelect(r)}
               tabIndex={0}
