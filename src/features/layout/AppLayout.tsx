@@ -18,8 +18,11 @@ import {
   VolumeX,
   Waypoints,
   X,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { runScrollRestore } from '@/lib/scroll';
 import { usePageAnnouncer } from './usePageAnnouncer';
 import { PageFlash } from './PageFlash';
 import { cn } from '@/lib/cn';
@@ -46,13 +49,20 @@ export function AppLayout() {
   const setSound = useSettings((s) => s.setSound);
   const readAloud = useSettings((s) => s.readAloud);
   const setReadAloud = useSettings((s) => s.setReadAloud);
+  const sidebarHidden = useSettings((s) => s.sidebarHidden);
+  const setSidebarHidden = useSettings((s) => s.setSidebarHidden);
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+  useEffect(() => {
+    // The page-change glow lines up with the content area, which grows when the menu is hidden.
+    document.documentElement.dataset.sidebar = sidebarHidden ? 'hidden' : 'shown';
+  }, [sidebarHidden]);
   useEffect(() => setMenuOpen(false), [location.pathname]);
+  useEffect(() => runScrollRestore(location.pathname + location.search + location.hash), [location]);
   usePageAnnouncer('main');
 
   return (
@@ -69,6 +79,7 @@ export function AppLayout() {
         className={cn(
           'fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-border bg-surface transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
           menuOpen ? 'translate-x-0' : '-translate-x-full',
+          sidebarHidden && 'lg:hidden',
         )}
         aria-label="Main navigation"
       >
@@ -89,6 +100,15 @@ export function AppLayout() {
             aria-label="Close menu"
           >
             <X size={18} />
+          </button>
+          <button
+            type="button"
+            className="-mr-1.5 ml-auto hidden rounded-md p-1 text-faint hover:bg-surface-2 hover:text-text lg:block"
+            onClick={() => setSidebarHidden(true)}
+            aria-label="Hide menu"
+            title="Hide menu"
+          >
+            <ChevronLeft size={18} />
           </button>
         </div>
         <nav className="flex-1 overflow-y-auto p-2">
@@ -173,6 +193,22 @@ export function AppLayout() {
         />
       )}
 
+      {sidebarHidden && (
+        <button
+          type="button"
+          onClick={() => setSidebarHidden(false)}
+          aria-label="Show menu"
+          title="Show menu"
+          className="fixed top-6 left-0 z-40 hidden flex-col items-center gap-2 rounded-r-md border border-l-0 border-border bg-surface px-1 py-3 text-faint shadow-1 hover:border-accent hover:text-text lg:flex"
+        >
+          <ChevronRight size={16} />
+          <Network size={14} className="text-accent" aria-hidden />
+          <span className="text-2xs font-semibold tracking-[0.08em] uppercase [writing-mode:vertical-rl]">
+            Menu
+          </span>
+        </button>
+      )}
+
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-canvas/90 px-4 backdrop-blur lg:hidden">
           <button
@@ -185,7 +221,10 @@ export function AppLayout() {
           </button>
           <span className="font-semibold">Network Academy</span>
         </header>
-        <main id="main" className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+        <main
+          id="main"
+          className={cn('min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8', sidebarHidden && 'lg:pl-16')}
+        >
           <Outlet />
           <Toaster />
         </main>

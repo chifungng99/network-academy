@@ -14,6 +14,12 @@ interface Settings {
   readAloud: boolean;
   /** The learner's target exam, for the dashboard and Certification page. CCNA by default. */
   exam: Exam;
+  /** Wide screens only: the main navigation is tucked away behind a tab at the left edge. */
+  sidebarHidden: boolean;
+  /** Wide screens only: the module guide beside a lesson is tucked away behind a tab. */
+  lessonGuideHidden: boolean;
+  setSidebarHidden(hidden: boolean): void;
+  setLessonGuideHidden(hidden: boolean): void;
   setTheme(t: Theme): void;
   setSpeed(s: number): void;
   setSound(on: boolean): void;
@@ -21,10 +27,10 @@ interface Settings {
   setExam(e: Exam): void;
 }
 
-export const SPEEDS = [0.25, 0.5, 1, 1.5, 2, 4];
-/** Simulations play at half speed unless the learner picks another: at 1× the first steps went by
- * before a newcomer knew where to look. */
-export const DEFAULT_SPEED = 0.5;
+/** Playback speeds on offer. 1× is a calm pace for a first viewing; nothing faster than 1.5×, because
+ * at 2× and above the steps went by too fast to follow. */
+export const SPEEDS = [0.5, 0.75, 1, 1.5];
+export const DEFAULT_SPEED = 1;
 
 export const useSettings = create<Settings>()(
   persist(
@@ -34,6 +40,10 @@ export const useSettings = create<Settings>()(
       sound: false,
       readAloud: false,
       exam: 'ccna2',
+      sidebarHidden: false,
+      lessonGuideHidden: false,
+      setSidebarHidden: (sidebarHidden) => set({ sidebarHidden }),
+      setLessonGuideHidden: (lessonGuideHidden) => set({ lessonGuideHidden }),
       setTheme: (theme) => set({ theme }),
       setSpeed: (speed) => set({ speed }),
       setSound: (sound) => set({ sound }),
@@ -42,17 +52,25 @@ export const useSettings = create<Settings>()(
     }),
     {
       name: 'network-academy:settings',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => localStorage),
       migrate: migrateSettings,
     },
   ),
 );
 
-/** Version 1 → 2: the default speed fell from 1× to 0.5×. A stored 1× was almost always the old
- * default rather than a choice, so it moves to the new default; any other speed is kept. */
+/** Migrations:
+ * - 1 → 2: the default fell from 1× to 0.5×. A stored 1× was almost always the old default rather
+ *   than a choice, so it moved to the new default.
+ * - 2 → 3: steps last twice as long at each speed, so the old 0.5× is the new 1×. A stored speed is
+ *   doubled in label terms (same pace as before) and snapped to the nearest speed still offered. */
 export function migrateSettings(persisted: unknown, version: number): Partial<Settings> {
   const state = (persisted ?? {}) as Partial<Settings>;
+  if (version >= 3 || typeof state.speed !== 'number') return state;
   if (version < 2 && state.speed === 1) return { ...state, speed: DEFAULT_SPEED };
-  return state;
+  return { ...state, speed: nearestSpeed(state.speed * 2) };
+}
+
+export function nearestSpeed(s: number): number {
+  return SPEEDS.reduce((best, x) => (Math.abs(x - s) < Math.abs(best - s) ? x : best), DEFAULT_SPEED);
 }

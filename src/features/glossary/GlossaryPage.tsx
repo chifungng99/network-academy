@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
-import { useLocation } from 'react-router';
+import { ArrowLeft, Search } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router';
+import { requestScrollRestore } from '@/lib/scroll';
+import type { GlossaryReturn } from '@/components/learning/LessonBlocks';
 import { getTerm, glossary } from '@/content/glossary';
 import { cn } from '@/lib/cn';
 
 export function GlossaryPage() {
   const [q, setQ] = useState('');
-  const { hash } = useLocation();
+  const { hash, state } = useLocation();
+  const navigate = useNavigate();
   const target = hash.slice(1);
+  // Set when a term in a lesson brought the learner here: Back returns to the same spot, because
+  // going back in history lets the router restore the scroll position.
+  const back = (state as GlossaryReturn | null)?.from ? (state as GlossaryReturn) : null;
   useEffect(() => {
     if (target) document.getElementById(`term-${target}`)?.scrollIntoView({ block: 'center' });
   }, [target]);
@@ -33,6 +39,19 @@ export function GlossaryPage() {
         any lesson to see its definition.
       </p>
       <div className="sticky top-0 z-10 -mx-1 mt-5 bg-canvas/95 px-1 pt-1 pb-3 backdrop-blur">
+        {back && (
+          <button
+            type="button"
+            onClick={() => {
+              requestScrollRestore(back.from, back.y);
+              navigate(-1);
+            }}
+            className="mb-2 inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-text shadow-1 hover:border-accent"
+          >
+            <ArrowLeft size={15} aria-hidden />
+            Back to {back.fromTitle}
+          </button>
+        )}
         <label className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 shadow-1">
           <Search size={16} className="text-faint" />
           <span className="sr-only">Search the glossary</span>
@@ -107,6 +126,11 @@ export function GlossaryPage() {
                             {i > 0 && ', '}
                             <a
                               href={`#${id}`}
+                              onClick={(e) => {
+                                // Replace rather than push, so Back still returns to the lesson.
+                                e.preventDefault();
+                                navigate({ hash: id }, { replace: true, state });
+                              }}
                               className="text-link underline decoration-link/40 underline-offset-2 hover:decoration-link"
                             >
                               {getTerm(id)?.term ?? id}

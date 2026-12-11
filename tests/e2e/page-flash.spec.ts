@@ -21,7 +21,9 @@ test('changing page flashes the content area once; the first load does not', asy
   await expect(flash).toHaveCount(0, { timeout: 3000 });
 });
 
-test('simulations start at half speed', async ({ page }) => {
+test('simulations start at 1×, the calm pace, with nothing above 1.5×', async ({ page }) => {
   await page.goto('/simulations/arp-local');
-  await expect(page.getByLabel('Speed', { exact: true }).first()).toHaveValue('0.5');
+  await expect(page.getByLabel('Speed', { exact: true }).first()).toHaveValue('1');
+  const options = await page.getByLabel('Speed', { exact: true }).first().locator('option').allTextContents();
+  expect(options).toEqual(['0.5×', '0.75×', '1×', '1.5×']);
 });

@@ -170,11 +170,20 @@ From the specification's §13 and Phase 7. Exit criteria: a public repository (o
 
 Learner feedback from the project lead (11 Dec 2026), fixed in steps:
 
-| Task                                                                                                                                                                                    | Status            |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| **Slower simulations:** default playback 0.5× (a stored 1×, the old default, moves to 0.5×)                                                                                             | Built (on branch) |
-| **Show where the page changed:** a soft glow around the content area after in-app navigation                                                                                            | Built (on branch) |
-| **Writing style:** remove em dashes from everything a learner reads (lessons, questions, examples, quizzes, simulation narration, the interface), and add the rule to the content guide | Built (on branch) |
+| Task                                                                                                                                                                                    | Status        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| **Slower simulations:** default playback 0.5× (a stored 1×, the old default, moves to 0.5×)                                                                                             | Done (merged) |
+| **Show where the page changed:** a soft glow around the content area after in-app navigation                                                                                            | Done (merged) |
+| **Writing style:** remove em dashes from everything a learner reads (lessons, questions, examples, quizzes, simulation narration, the interface), and add the rule to the content guide | Done (merged) |
+
+Second round (11 Dec 2026):
+
+| Task                                                                                    | Status            |
+| --------------------------------------------------------------------------------------- | ----------------- |
+| **Speeds:** the old 0.5× becomes 1×; no 2× or 4×                                        | Built (on branch) |
+| **Packet list:** new frames no longer scroll the page                                   | Built (on branch) |
+| **Glossary terms:** hover for the definition, click for the glossary with a Back button | Built (on branch) |
+| **Room to read:** hide and restore the menu and the module guide                        | Built (on branch) |
 
 Still open (none started):
 
